@@ -3939,7 +3939,7 @@ StatusBar,Features/StatusBar/StatusBarMenuBuilder.swift,StatusBarMenuBuilder,ite
 StatusBar,Features/StatusBar/StatusBarModule.swift,StatusBarModule,start,func,10,KEEP,AppModule 协议；AppBootstrap.swift:25 注册，startAll:34 派发
 StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,init,init,14,KEEP,在状态栏按钮上加透明覆盖层并注册 fileURL 拖放（按钮不可子类化）
 StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,init,init,21,KEEP,在状态栏按钮上加透明覆盖层并注册 fileURL 拖放（按钮不可子类化）
-StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,hitTest,func,28,KEEP,恒返回 nil：拖放靠 registerForDraggedTypes 派发，点击仍落到 NSStatusBarButton
+StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,hitTest,func,28,KEEP,StatusBarController将透明代理安装为状态栏按钮子视图；调用super.hitTest保留原生命中流程以承接文件拖放，四种鼠标事件由forwardMouse交回原NSStatusBarButton
 StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,mouseDown,func,32,KEEP,覆盖视图接收左键按下后转给forwardMouse；由StatusBarController安装的父NSStatusBarButton继续其原生点击跟踪
 StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,rightMouseDown,func,33,KEEP,覆盖视图接收右键按下后转给forwardMouse的rightMouseDown分支，与父按钮注册的右键抬起action配套
 StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,mouseUp,func,34,KEEP,覆盖视图接收左键抬起后转给forwardMouse的mouseUp分支，保留父按钮sendAction的leftMouseUp入口
