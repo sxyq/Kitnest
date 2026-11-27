@@ -3,6 +3,12 @@ import CoreGraphics
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
+import WebKit
+
+private final class HTMLImportWaiter: @unchecked Sendable {
+    let semaphore = DispatchSemaphore(value: 0)
+    var attributed: NSAttributedString?
+}
 
 // MARK: - 读取结果
 
@@ -14,6 +20,7 @@ public struct ClipboardReadResult {
     public let subtitle: String?
     public let imageData: Data?
     public let richTextData: Data?
+    public let htmlData: Data?
     public let fileURLs: [URL]
     public let sourceApp: String?
     public let imageHash: String?
@@ -25,12 +32,13 @@ public struct ClipboardReadResult {
                 subtitle: String? = nil,
                 imageData: Data? = nil,
                 richTextData: Data? = nil,
+                htmlData: Data? = nil,
                 fileURLs: [URL] = [],
                 sourceApp: String? = nil,
                 imageHash: String? = nil,
                 fileIconKey: String? = nil) {
         self.type = type; self.content = content; self.title = title; self.subtitle = subtitle
-        self.imageData = imageData; self.richTextData = richTextData; self.fileURLs = fileURLs
+        self.imageData = imageData; self.richTextData = richTextData; self.htmlData = htmlData; self.fileURLs = fileURLs
         self.sourceApp = sourceApp; self.imageHash = imageHash; self.fileIconKey = fileIconKey
     }
 
@@ -39,6 +47,9 @@ public struct ClipboardReadResult {
         switch type {
         case .image: return (imageData ?? Data()).isEmpty
         case .file:  return fileURLs.isEmpty
+        case .richtext:
+            return (content ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && (richTextData ?? Data()).isEmpty && (htmlData ?? Data()).isEmpty
         default:     return (content ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
     }
@@ -143,24 +154,22 @@ public final class ClipboardPasteboardReader {
     // MARK: 优先级 3：富文本
 
     private func readRichText(types: [NSPasteboard.PasteboardType], source: String?) -> ClipboardReadResult? {
-        var richData = types.contains(.rtf) ? pasteboard.data(forType: .rtf) : nil
-        var htmlPlain: String?
+        let richData = types.contains(.rtf) ? pasteboard.data(forType: .rtf) : nil
         if richData == nil, types.contains(.html) {
-            if let htmlData = pasteboard.data(forType: .html) {
-                guard let attributed = try? NSAttributedString(
-                    data: htmlData,
-                    options: [.documentType: NSAttributedString.DocumentType.html],
-                    documentAttributes: nil),
-                      let rtf = attributed.rtf(from: NSRange(location: 0, length: attributed.length),
-                                               documentAttributes: [:]) else { return nil }
-                richData = rtf
-                htmlPlain = attributed.string
+            if let htmlData = pasteboard.data(forType: .html), !htmlData.isEmpty {
+                let plain = pasteboard.string(forType: .string)
+                return ClipboardReadResult(type: .richtext,
+                                           content: plain,
+                                           title: plain?.firstLineBrief,
+                                           subtitle: plain.map { "富文本 · \($0.count) 字符" },
+                                           htmlData: htmlData,
+                                           sourceApp: source)
             }
         }
         guard let data = richData, !data.isEmpty else { return nil }
 
         // 富文本同时带一份纯文本副本，作为 content / 搜索源
-        let plain = pasteboard.string(forType: .string) ?? htmlPlain ?? Self.plainText(from: data) ?? ""
+        let plain = pasteboard.string(forType: .string) ?? Self.plainText(from: data) ?? ""
         guard !plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
 
         return ClipboardReadResult(type: .richtext,
@@ -171,10 +180,39 @@ public final class ClipboardPasteboardReader {
                                    sourceApp: source)
     }
 
+    /// 持久化队列等待回调以维持写入顺序；WebKit 在主线程驱动窗口并异步回调结果。
+    static func normalizeHTML(_ result: ClipboardReadResult) -> ClipboardReadResult? {
+        guard let htmlData = result.htmlData else { return result }
+        let waiter = HTMLImportWaiter()
+        NSAttributedString.loadFromHTML(data: htmlData, options: [:]) { attributed, _, _ in
+            waiter.attributed = attributed
+            waiter.semaphore.signal()
+        }
+        waiter.semaphore.wait()
+        if let attributed = waiter.attributed,
+           let rtf = attributed.rtf(from: NSRange(location: 0, length: attributed.length),
+                                    documentAttributes: [:]) {
+            let plain = result.content ?? attributed.string
+            if !plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                return ClipboardReadResult(type: .richtext,
+                                           content: plain,
+                                           title: plain.firstLineBrief,
+                                           subtitle: "富文本 · \(plain.count) 字符",
+                                           richTextData: rtf,
+                                           sourceApp: result.sourceApp)
+            }
+        }
+        return result.content.flatMap { capturedTextResult($0, sourceApp: result.sourceApp) }
+    }
+
     // MARK: 优先级 4：纯文本
 
     private func readText(types: [NSPasteboard.PasteboardType], source: String?) -> ClipboardReadResult? {
         guard types.contains(.string), let text = pasteboard.string(forType: .string) else { return nil }
+        return Self.capturedTextResult(text, sourceApp: source)
+    }
+
+    private static func capturedTextResult(_ text: String, sourceApp: String?) -> ClipboardReadResult? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         // v202：地址栏/聊天窗复制来的链接常常只有 .string（没有 .URL 类型）。
@@ -184,13 +222,13 @@ public final class ClipboardPasteboardReader {
                                        content: trimmed,
                                        title: trimmed.firstLineBrief,
                                        subtitle: url.host,
-                                       sourceApp: source)
+                                       sourceApp: sourceApp)
         }
         return ClipboardReadResult(type: .text,
                                    content: text,
                                    title: trimmed.firstLineBrief,
-                                   subtitle: source.map { "文本 · \($0)" } ?? "文本",
-                                   sourceApp: source)
+                                   subtitle: sourceApp.map { "文本 · \($0)" } ?? "文本",
+                                   sourceApp: sourceApp)
     }
 
     /// 整段文本是否恰好是一个 http(s)/www 链接（首尾无其他字符）

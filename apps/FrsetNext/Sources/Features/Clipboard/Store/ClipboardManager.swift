@@ -349,7 +349,9 @@ public final class ClipboardManager: ObservableObject {
             currentPollingInterval = Self.burstPollingInterval
             schedulePoll(interval: Self.burstPollingInterval)
         }
-        insert(result)
+        enqueue(result, onNormalizationFailure: retryOnFailure ? { [weak self] in
+            self?.scheduleRetry(forceRead: true)
+        } : nil)
     }
 
     /// 在持久化串行队列上执行：落盘 + 去重判定 + 入库
@@ -1066,8 +1068,23 @@ public final class ClipboardManager: ObservableObject {
 
     /// 通用写入：外部构造的读取结果走与粘贴板捕获完全相同的 去重 → 落盘 → 入库 管线
     public func insert(_ result: ClipboardReadResult) {
-        guard !result.isEmpty else { return }
-        queue.async { [weak self] in self?.writeToDatabase(result) }
+        enqueue(result)
+    }
+
+    private func enqueue(_ input: ClipboardReadResult, onNormalizationFailure: (() -> Void)? = nil) {
+        guard !input.isEmpty else { return }
+        queue.async { [weak self] in
+            guard let self else { return }
+            autoreleasepool {
+                guard let result = ClipboardPasteboardReader.normalizeHTML(input) else {
+                    if let onNormalizationFailure {
+                        DispatchQueue.main.async(execute: onNormalizationFailure)
+                    }
+                    return
+                }
+                self.writeToDatabase(result)
+            }
+        }
     }
 
     /// 外部事件写入：图片（截图模块产出；data 为 PNG/TIFF 原始数据，指纹在内部补算）

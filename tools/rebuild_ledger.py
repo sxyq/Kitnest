@@ -212,7 +212,8 @@ EVIDENCE = {
     ("Features/Capture/Workflow/WorkflowSettingsPane.swift", "init"):
         "2026-11-21：工作流设置草稿只读取一次配置，当前值与已保存值共用同一组UUID，首次示例不会因两次随机身份生成而被标成未保存",
     ("Features/Clipboard/Store/ClipboardManager.swift", "readAndIngest"):
-        "2026-11-21：由poll调用；粘贴板读取失败时仅初次调用安排强制poll补读，可替换已有普通计数Timer且不续排补读，成功后的忽略规则和入库沿原实现",
+        "poll在主线程调用；按原守卫读取、过滤忽略应用并切换突发轮询；HTML结果通过串行持久化队列转换，"
+        "转换失败沿用纯文本/链接分类，无可用文本时按原retryOnFailure安排一次强制poll补读。",
     ("Features/Clipboard/UI/ClipboardTableHostView.swift", "deinit"):
         "2026-11-20：Coordinator释放时移除bind持有的回顶block observer，结束宿主重建后的旧通知注册；滚动代理仍只弱持有视图",
     ("Features/Monitor/Storage/DiskIndex.swift", "removing"):
@@ -3744,6 +3745,16 @@ EVIDENCE.update({
         "ClipboardFilterKind.matches的link分支调用；url类型直接接纳，其余按现有content的http://、https://或www.前缀判断，供示例与预览内存过滤使用",
     ("Features/Clipboard/Store/ClipboardManager.swift", "reportInsertFailure"):
         "捕获持久化串行队列在insert失败且该dedupeKey不存在时调用；沿队列更新时间戳，30秒内合并错误提示，再由主队列呈现保存失败Toast，落盘文件由上游保留",
+    ("Features/Clipboard/Store/ClipboardManager.swift", "enqueue"):
+        "捕获结果进入既有utility串行队列；HTML导入及RTF导出完成后复用writeToDatabase；"
+        "转换失败时先沿用纯文本/链接分类，无可用文本才回主线程沿原retryOnFailure重读；"
+        "串行队列保持捕获结果的写入顺序。",
+    ("Features/Clipboard/Store/ClipboardPasteboardReader.swift", "normalizeHTML"):
+        "在持久化串行队列调用WebKit loadFromHTML异步导入并等待结果，随后导出RTF；"
+        "导入或RTF导出失败时复用纯文本/链接分类，无有效纯文本才由调用方安排原重读。",
+    ("Features/Clipboard/Store/ClipboardPasteboardReader.swift", "capturedTextResult"):
+        "readText与HTML转换失败路径共用原文本分类；trim后判空，整段http(s)/www链接仍建url条目，"
+        "其余内容保留原文、来源与标题规则。",
     ("Features/Clipboard/Store/TagStore.swift", "refreshSync"):
         "refresh投递后台后调用；数据库递归锁内读取组、标签及关联，按组顺序和更新时间排列标签，独立映射锁替换关联表，再主线程发布groups与tags及可选变化通知",
     ("Features/Clipboard/Store/TagStore.swift", "isUniqueConstraintViolation"):
