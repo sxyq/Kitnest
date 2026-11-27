@@ -1461,18 +1461,22 @@ struct ArchiveBrowserView: View {
         VStack(spacing: 0) {
             if model.loading {
                 Spacer(); ProgressView(); Spacer()
-            } else if model.visibleEntries.isEmpty {
-                emptyState
             } else {
-                switch model.viewMode {
-                case .list:
-                    entryHeader
-                    Divider()
-                    ArchiveEntryTableRepresentable(model: model)
-                case .icons:
-                    iconGrid
-                case .columns:
-                    columnBrowser
+                // 同轮空态判断与内容视图共用筛选结果，搜索时只遍历一次完整条目表。
+                let visibleEntries = model.visibleEntries
+                if visibleEntries.isEmpty {
+                    emptyState
+                } else {
+                    switch model.viewMode {
+                    case .list:
+                        entryHeader
+                        Divider()
+                        ArchiveEntryTableRepresentable(model: model, visibleEntries: visibleEntries)
+                    case .icons:
+                        iconGrid(entries: visibleEntries)
+                    case .columns:
+                        columnBrowser(entries: visibleEntries)
+                    }
                 }
             }
         }
@@ -1526,12 +1530,12 @@ struct ArchiveBrowserView: View {
 
     // MARK: 分栏视图（v290：Finder 式无限列，ArcZip 第三档 1:1）
 
-    @ViewBuilder private var columnBrowser: some View {
+    @ViewBuilder private func columnBrowser(entries: [ArchiveEntry]) -> some View {
         // 搜索是全量的：分栏模式下直接落回列表表格（ArcZip 搜索结果同为扁平列表）
         if !model.searchText.isEmpty {
             entryHeader
             Divider()
-            ArchiveEntryTableRepresentable(model: model)
+            ArchiveEntryTableRepresentable(model: model, visibleEntries: entries)
         } else {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 0) {
@@ -1550,13 +1554,13 @@ struct ArchiveBrowserView: View {
     }
 
     // v127（ArcZip P1）：图标视图（LazyVGrid + 缩略图磁贴；点选/右键/双击/拖出在 AppKit 层）
-    private var iconGrid: some View {
+    private func iconGrid(entries: [ArchiveEntry]) -> some View {
         ScrollView {
             LazyVGrid(
                 columns: [GridItem(.adaptive(minimum: 92, maximum: 120), spacing: 10)],
                 spacing: 12
             ) {
-                ForEach(model.visibleEntries) { entry in
+                ForEach(entries) { entry in
                     ArchiveEntryTile(entry: entry, archivePath: model.url.path, size: 64)
                         .padding(6)
                         .background(
@@ -1862,6 +1866,7 @@ struct ColumnScrollMemory: NSViewRepresentable {
 
 struct ArchiveEntryTableRepresentable: NSViewRepresentable {
     @ObservedObject var model: ArchiveBrowserModel
+    let visibleEntries: [ArchiveEntry]
 
     func makeNSView(context: Context) -> ArchiveEntryTableHost {
         let host = ArchiveEntryTableHost()
@@ -1872,7 +1877,7 @@ struct ArchiveEntryTableRepresentable: NSViewRepresentable {
     func updateNSView(_ nsView: ArchiveEntryTableHost, context: Context) {
         nsView.model = model
         nsView.menuActions.model = model
-        nsView.syncFromModel()
+        nsView.syncFromModel(visibleEntries: visibleEntries)
     }
 }
 

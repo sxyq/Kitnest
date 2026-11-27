@@ -710,14 +710,14 @@ Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,lay
 Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,hoverChanged,func,115,KEEP,2026-11-18：表格移动离开及滚动共用；相同行忽略；从本次entries快照取条目并交唯一悬停服务
 Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,startHoverProbeIfNeeded,func,132,KEEP,2026-11-18：syncFromModel调用；仅probe.archiveHover开启后依次悬停最多四行；动态defaults入口保留
 Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,doubleClicked,func,148,KEEP,2026-11-18：init的doubleAction与target绑定；以clickedRow从表格entries快照取条目交model.activate
-Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,syncFromModel,func,157,KEEP,2026-11-18：Representable更新入口；每轮只取一次visibleEntries并比较完整Equatable条目；先保存entries再reloadData；选择同步期间不反写；同路径内容更新可刷新行
-Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,numberOfRows,func,184,KEEP,2026-11-18：NSTableViewDataSource回调；直接返回本次entries数量，移除重新过滤及目录排序
-Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,tableView,func,188,KEEP,2026-11-18：NSTableViewDelegate按行取entries；优先复用带identifier的ArchiveEntryRowView并update；新行仅初始化一次控件与约束
-Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,tableViewSelectionDidChange,func,205,KEEP,2026-11-18：NSTableView选择通知；用同一entries将选中行转路径集合；仅变化时写model.selection；同步标记避免反写
-Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,tableView,func,215,KEEP,2026-11-18：NSTableView拖出回调；从entries取条目交共用文件承诺工厂；多选拖出交系统组装
-Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryRowView,init,init,247,KEEP,2026-11-18：viewFor创建未有可复用行时调用；建立图标文本与布局约束后交update填内容；复用行不再重建控件
-Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryRowView,update,func,305,KEEP,2026-11-18：归档表格viewFor复用行和行初始化共用；更新图标锁路径标记名称大小与压缩率，保留既有控件和约束
-Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryRowView,init,init,315,KEEP,2026-11-18：程序化NSView required coder签名；当前表格不从nib加载
+Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,syncFromModel,func,157,KEEP,2026-11-28：Representable传入browserPane本轮筛选数组，表格不再重复读取visibleEntries；比较完整Equatable条目后按需reloadData，选择同步期间不反写；同路径内容更新可刷新行
+Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,numberOfRows,func,183,KEEP,2026-11-18：NSTableViewDataSource回调；直接返回本次entries数量，移除重新过滤及目录排序
+Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,tableView,func,187,KEEP,2026-11-18：NSTableViewDelegate按行取entries；优先复用带identifier的ArchiveEntryRowView并update；新行仅初始化一次控件与约束
+Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,tableViewSelectionDidChange,func,204,KEEP,2026-11-18：NSTableView选择通知；用同一entries将选中行转路径集合；仅变化时写model.selection；同步标记避免反写
+Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,tableView,func,214,KEEP,2026-11-18：NSTableView拖出回调；从entries取条目交共用文件承诺工厂；多选拖出交系统组装
+Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryRowView,init,init,246,KEEP,2026-11-18：viewFor创建未有可复用行时调用；建立图标文本与布局约束后交update填内容；复用行不再重建控件
+Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryRowView,update,func,304,KEEP,2026-11-18：归档表格viewFor复用行和行初始化共用；更新图标锁路径标记名称大小与压缩率，保留既有控件和约束
+Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryRowView,init,init,314,KEEP,2026-11-18：程序化NSView required coder签名；当前表格不从nib加载
 Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,init,init,40,KEEP,ArchiveEntryThumbnail唯一静态实例传入limit=3；仅保存最大活动提取数，锁与等待闭包队列由实例持有
 Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,acquire,func,42,KEEP,load在utility队列缓存未命中后调用；锁内增加活动数或追加等待闭包，锁外开始提取，排队不占阻塞线程
 Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,release,func,54,KEEP,缓存命中和提取失败及渲染完成各归还一次；有等待者时锁外同步转交且活动数不变，否则递减活动数；渲染结果先写缓存再转交
@@ -812,21 +812,23 @@ Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserWindowContr
 Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserWindowController,windowWillClose,func,1258,KEEP,2026-11-18：AppKit关闭回调；清本窗网页目录并从open移除；通知悬停服务本归档关闭及是否最后一窗
 Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserWindowController,undo,func,1265,KEEP,2026-11-17：@objc暴露系统编辑菜单undo动作；只交模型原undoStack.undo；与工具栏使用同一栈和异步完成链
 Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserWindowController,redo,func,1266,KEEP,2026-11-17：@objc暴露系统编辑菜单redo动作；只交模型原undoStack.redo；不另建NSUndoManager或第二份历史
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveColumnView,row,func,1710,KEEP,各目录列ForEach创建行；单击目录展开右列，单击文件聚焦预览，双击文件外部打开，悬停复用同一预览服务；右键沿原模型动作处理
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ColumnScrollMemory,makeNSView,func,1785,KEEP,每列LazyVStack背景创建ProbeView并设置同一model与dirPath，探针不创建另一套滚动视图
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ColumnScrollMemory,updateNSView,func,1792,KEEP,SwiftUI更新现有探针时同步model和dirPath，再调用restoreOnce；恢复方法自身限制每个探针只成功恢复一次
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ProbeView,viewDidMoveToWindow,func,1806,KEEP,AppKit挂载回调先调用super，仅有window时在下一次主队列调度弱引用探针查找宿主NSScrollView
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ProbeView,locateScrollView,func,1813,KEEP,挂载及首次恢复共用；沿superview查找最近NSScrollView，弱持有宿主并只登记一次contentView的bounds变化通知
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ProbeView,scrolled,func,1832,KEEP,contentView的bounds变化通知调用；把当前y偏移写入model.columnPositionsByPath对应目录，该字典非Published，滚动不发布整窗刷新
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ProbeView,restoreOnce,func,1839,KEEP,代表更新触发；尚未找到宿主时弱引用主队列续调且最多12次，找到后标记restored并读取该列历史偏移，差值大于1点才更新bounds
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ProbeView,deinit,deinit,1855,KEEP,列探针释放时仅在已登记通知的情况下移除该观察者，model及宿主滚动视图均为弱引用
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveEntryTableRepresentable,makeNSView,func,1866,KEEP,2026-11-17：browserPane列表模式构造NSViewRepresentable；新ArchiveEntryTableHost持同一ObservedObject模型；表格及图标视图共用原选择状态
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveEntryTableRepresentable,updateNSView,func,1872,KEEP,2026-11-17：SwiftUI代表更新时向host及menuActions同步同一模型并syncFromModel；保留既有NSTableView实例
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,PDFViewRepresentable,makeNSView,func,1883,KEEP,2026-11-17：previewPane的PDF分支构造；启用自动缩放及单页连续显示并绑定已读取PDFDocument；不额外重复读磁盘
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,PDFViewRepresentable,updateNSView,func,1890,KEEP,2026-11-17：SwiftUI更新PDF正文时只在document实例变化后替换；原PDFView和用户滚动继续复用
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveInspectorBar,sizeText,func,1914,KEEP,2026-11-17：详情原始大小及压缩大小行调用；复用系统ByteCountFormatter文件口径；目录折叠仍由正文body控制
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveInspectorBar,row,func,1918,KEEP,2026-11-17：详情展开时名称路径大小方法和时间行调用；52pt标签列配单行截断值；按mono选择等宽字体；不执行IO
-Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveInspectorContent,init,init,1996,KEEP,ArchiveBrowserView将模型映射为详情值；多选汇总可见已选条目大小，单选映射当前预览及条目元数据，否则读取源包属性生成归档摘要
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserView,columnBrowser,func,1533,KEEP,browserPane 传入本轮 visibleEntries；搜索时把同一结果交给列表表格，未搜索时沿用原分栏路径与列视图
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserView,iconGrid,func,1557,KEEP,browserPane 传入本轮 visibleEntries；LazyVGrid 使用该列表并保留原选中样式与条目交互
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveColumnView,row,func,1714,KEEP,各目录列ForEach创建行；单击目录展开右列，单击文件聚焦预览，双击文件外部打开，悬停复用同一预览服务；右键沿原模型动作处理
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ColumnScrollMemory,makeNSView,func,1789,KEEP,每列LazyVStack背景创建ProbeView并设置同一model与dirPath，探针不创建另一套滚动视图
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ColumnScrollMemory,updateNSView,func,1796,KEEP,SwiftUI更新现有探针时同步model和dirPath，再调用restoreOnce；恢复方法自身限制每个探针只成功恢复一次
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ProbeView,viewDidMoveToWindow,func,1810,KEEP,AppKit挂载回调先调用super，仅有window时在下一次主队列调度弱引用探针查找宿主NSScrollView
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ProbeView,locateScrollView,func,1817,KEEP,挂载及首次恢复共用；沿superview查找最近NSScrollView，弱持有宿主并只登记一次contentView的bounds变化通知
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ProbeView,scrolled,func,1836,KEEP,contentView的bounds变化通知调用；把当前y偏移写入model.columnPositionsByPath对应目录，该字典非Published，滚动不发布整窗刷新
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ProbeView,restoreOnce,func,1843,KEEP,代表更新触发；尚未找到宿主时弱引用主队列续调且最多12次，找到后标记restored并读取该列历史偏移，差值大于1点才更新bounds
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ProbeView,deinit,deinit,1859,KEEP,列探针释放时仅在已登记通知的情况下移除该观察者，model及宿主滚动视图均为弱引用
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveEntryTableRepresentable,makeNSView,func,1871,KEEP,2026-11-17：browserPane列表模式构造NSViewRepresentable；新ArchiveEntryTableHost持同一ObservedObject模型；表格及图标视图共用原选择状态
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveEntryTableRepresentable,updateNSView,func,1877,KEEP,2026-11-17：SwiftUI代表更新时向host及menuActions同步同一模型并syncFromModel；保留既有NSTableView实例
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,PDFViewRepresentable,makeNSView,func,1888,KEEP,2026-11-17：previewPane的PDF分支构造；启用自动缩放及单页连续显示并绑定已读取PDFDocument；不额外重复读磁盘
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,PDFViewRepresentable,updateNSView,func,1895,KEEP,2026-11-17：SwiftUI更新PDF正文时只在document实例变化后替换；原PDFView和用户滚动继续复用
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveInspectorBar,sizeText,func,1919,KEEP,2026-11-17：详情原始大小及压缩大小行调用；复用系统ByteCountFormatter文件口径；目录折叠仍由正文body控制
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveInspectorBar,row,func,1923,KEEP,2026-11-17：详情展开时名称路径大小方法和时间行调用；52pt标签列配单行截断值；按mono选择等宽字体；不执行IO
+Archive,Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveInspectorContent,init,init,2001,KEEP,ArchiveBrowserView将模型映射为详情值；多选汇总可见已选条目大小，单选映射当前预览及条目元数据，否则读取源包属性生成归档摘要
 Archive,Features/Archive/UI/ArchiveCreateSheet.swift,ArchiveCreateModel,init,init,47,KEEP,2026-11-18：创建控制器唯一构造；保存不变源文件及父目录；Windows名称问题按源初始化一次；单源取干名多源取父目录名；套用首预设
 Archive,Features/Archive/UI/ArchiveCreateSheet.swift,ArchiveCreateModel,applyPreset,func,62,KEEP,2026-11-18：初始化与五个预设按钮调用；取presets格式及强度后统一syncOutputExtension；格式onChange再次同步须保持同一文件名
 Archive,Features/Archive/UI/ArchiveCreateSheet.swift,ArchiveCreateModel,syncOutputExtension,func,72,KEEP,2026-11-18：预设和格式变化及创建前调用；只替换zip或7z或完整tar.gz后缀；保留普通点号且重复同步不叠加tar；TAR.GZ关闭不支持的分卷
