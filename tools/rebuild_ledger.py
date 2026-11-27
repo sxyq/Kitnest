@@ -661,7 +661,7 @@ EVIDENCE.update({
     ("Features/Monitor/Storage/DiskIndex.swift", "physicalSize"):
         "文件物理占用 = st_blocks×512（APFS 透明压缩下 st_size 会虚高，/System 差 17GB）",
     ("Features/Monitor/Storage/DiskIndex.swift", "decodeSnapshot"):
-        "缓存格式迁移：先按二进制 plist 解，失败回落旧 JSON，升级后老缓存仍能读",
+        "一次 Decoder 先读 schema 再恢复快照，避免为版本判断单独解析整份二进制 plist；旧 schema 在构造节点前拒绝，plist 失败回落旧 JSON，分类缺明细时仍重算",
     ("Features/Monitor/Storage/StorageManagerWindow.swift", "statusLine"):
         "「已索引 X / 整盘已用 Y」+ 节点数 + 截断提示，把覆盖率摊开给用户看",
     ("Features/Monitor/Storage/StorageManagerWindow.swift", "openFullDiskAccessSettings"):
