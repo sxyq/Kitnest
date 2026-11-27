@@ -114,6 +114,22 @@ EVIDENCE = {
         "2026-11-17：extractEntryToTemp返回的嵌套文件路径，按临时根组件数定位本次唯一的首层提取目录；缩略图、悬停缓存与撤销快照共用精确删除单位",
     ("Features/Archive/Core/ArchiveCore.swift", "emitNewEntriesIfDue"):
         "listStreaming 每 150ms 调用；锁内只截取上次发布后的新增条目，并按解析顺序投递到串行队列，避免大归档反复复制和筛选完整条目数组",
+    ("Features/Archive/Core/ArchiveCore.swift", "listStreaming"):
+        "后台启动单个7zz列表进程，以字节缓冲解析stdout并按150ms投递新增条目；stdout尾读后finish补全最终列表，deliveryQueue保证预览批次先于completion；ArchiveBrowserModel.reload负责代次过滤与界面状态。",
+    ("Features/Archive/Core/ArchiveCore.swift", "makeEntry"):
+        "完整解析与 ListOutputStreamer 共用的字段映射；从 7zz -slt 键值块构造 ArchiveEntry，统一路径、目录、大小、日期、加密、链接和安全标记。",
+    ("Features/Archive/Core/ArchiveCore.swift", "init"):
+        "保存单文件流条目缺少 Path 字段时使用的归档名；只初始化不可变解析上下文。",
+    ("Features/Archive/Core/ArchiveCore.swift", "feed"):
+        "readabilityHandler 分块输入；锁内追加原始字节，只在完整换行处解码并消费，超过4MB已读前缀时裁掉已消费字节；返回新建条目数供150ms发射判断。",
+    ("Features/Archive/Core/ArchiveCore.swift", "finish"):
+        "进程流结束时在同一状态锁内解析无尾换行残片、刷新最后字段块并返回全量条目；与关闭handler后的尾读配对。",
+    ("Features/Archive/Core/ArchiveCore.swift", "decode"):
+        "直接从完整行 ArraySlice 解码；先尝试 UTF-8，再用 isoLatin1 保留任意剩余字节，不再为每行复制中间字节数组。",
+    ("Features/Archive/Core/ArchiveCore.swift", "consume"):
+        "空行结束当前7zz字段块并触发flush；其余行按首个 ` = ` 拆分，修剪键名后存入当前块字典。",
+    ("Features/Archive/Core/ArchiveCore.swift", "flush"):
+        "调用共用 makeEntry 映射当前字段块并追加有效条目，随后清空字段字典开始下一块。",
     ("Features/Archive/Core/ArchiveUndoStack.swift", "deinit"):
         "2026-11-17：Snapshot仅由删除前提取和添加后复制两处构造，持有独立临时根目录；撤销重做及异步回调共享同一引用，最后引用释放才删目录，失败沿原Log提示",
     ("Features/Archive/UI/ArchiveTextPreview.swift", "header"):
