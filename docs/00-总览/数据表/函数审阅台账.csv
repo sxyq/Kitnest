@@ -521,21 +521,21 @@ AI,Features/AI/Translation/TranslationToolSession.swift,TranslationToolSession,p
 AI,Features/AI/Translation/TranslationToolSession.swift,TranslationToolSession,attempt,func,238,KEEP,translate L77 / complete L97 / translateDocument L130 按优先级回落
 AI,Features/AI/Translation/TranslationToolSession.swift,TranslationToolSession,remember,func,265,KEEP,记录最近一次成功翻译的实际 Provider，供结果提示显示真实服务
 AI,Features/AI/Views/AIChatView.swift,MarkdownText,init,init,12,KEEP,MarkdownText.init；ChatBubble L44 渲染消息
-AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,init,init,92,KEEP,AIChatViewModel.init；@StateObject 创建，预铺缓存模型
-AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,onAppear,func,103,KEEP,body .onAppear L232；接管最近会话并按需拉模型
-AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,refreshModels,func,120,KEEP,onAppear L107 与顶部菜单「刷新模型列表」L254
-AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,send,func,136,KEEP,发送按钮 L377；写用户消息 + 自动标题 + 起流
-AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,stop,func,157,KEEP,停止按钮 L369 与 startNewChat L153
-AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,startNewChat,func,162,KEEP,新建会话按钮 L275
-AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,ensureSession,func,179,KEEP,send L135 取当前会话，没有则新建
-AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,performStream,func,189,KEEP,send L143 起的 Task 调用，流式累积并回主线程
-AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,commit,func,222,KEEP,performStream L181 正常收尾写入助手消息
-AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,finishPartial,func,242,KEEP,performStream L187 出错/取消时保留已产出片段
-AI,Features/AI/Views/AIChatView.swift,AIChatView,init,init,263,KEEP,AIChatView.init；AISectionView:414 构造
-AI,Features/AI/Views/AIChatView.swift,AIChatView,lastAnchor,func,374,KEEP,onChange 滚动定位 L321
-AI,Features/AI/Views/AIChatView.swift,AIChatView,errorBanner,func,378,KEEP,body L227 错误横幅
-AI,Features/AI/Views/AIChatView.swift,AISectionView,init,init,442,KEEP,AISectionView.init；AIModule.start L24 注册面板
-AI,Features/AI/Views/AIChatView.swift,AISectionState,init,init,469,KEEP,AISectionState.init；@StateObject 持有页签状态
+AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,init,init,93,KEEP,AIChatViewModel.init；@StateObject 创建，预铺缓存模型
+AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,onAppear,func,104,KEEP,body .onAppear L232；接管最近会话并按需拉模型
+AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,refreshModels,func,130,KEEP,onAppear L107 与顶部菜单「刷新模型列表」L254
+AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,send,func,146,KEEP,发送按钮 L377；写用户消息 + 自动标题 + 起流
+AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,stop,func,167,KEEP,停止按钮 L369 与 startNewChat L153
+AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,startNewChat,func,172,KEEP,新建会话按钮 L275
+AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,ensureSession,func,189,KEEP,send L135 取当前会话，没有则新建
+AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,performStream,func,199,KEEP,send L143 起的 Task 调用，流式累积并回主线程
+AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,commit,func,232,KEEP,performStream L181 正常收尾写入助手消息
+AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,finishPartial,func,252,KEEP,performStream L187 出错/取消时保留已产出片段
+AI,Features/AI/Views/AIChatView.swift,AIChatView,init,init,273,KEEP,AIChatView.init；AISectionView:414 构造
+AI,Features/AI/Views/AIChatView.swift,AIChatView,lastAnchor,func,384,KEEP,onChange 滚动定位 L321
+AI,Features/AI/Views/AIChatView.swift,AIChatView,errorBanner,func,388,KEEP,body L227 错误横幅
+AI,Features/AI/Views/AIChatView.swift,AISectionView,init,init,452,KEEP,AISectionView.init；AIModule.start L24 注册面板
+AI,Features/AI/Views/AIChatView.swift,AISectionState,init,init,479,KEEP,AISectionState.init；@StateObject 持有页签状态
 AI,Features/AI/Views/AICredentialJournal.swift,AICredentialJournalEntry,init,init,28,KEEP,2026-11-20：日志record构造值记录，默认生成UUID和当前时间，保存厂商动作及可选凭据摘要；编码不持有原始密钥
 AI,Features/AI/Views/AICredentialJournal.swift,AICredentialJournalStore,init,init,50,KEEP,2026-11-20：共享协调器默认使用shared，初始化只保存日志URL且不读文件；可注入URL供既有调用使用
 AI,Features/AI/Views/AICredentialJournal.swift,AICredentialJournalStore,record,func,55,KEEP,2026-11-20：commit成功后保存删除共用唯一record执行体；已有日志只读一次，未满500条追加，满额同一raw解码后保留最新500条；读取失败沿原catch报告
