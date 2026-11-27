@@ -361,10 +361,6 @@ public final class ProcessFreezer: ObservableObject {
         return st == item.startedAt ? .same : .different
     }
 
-    private func isSameProcess(_ item: FrozenApp) -> Bool {
-        identity(of: item) != .different
-    }
-
     // MARK: - 定时解冻
 
     private func startExpiry() {
