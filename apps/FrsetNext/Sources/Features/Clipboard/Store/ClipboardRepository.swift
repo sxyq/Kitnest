@@ -24,6 +24,8 @@ public struct ClipboardQuery {
     public var favoriteLevel: Int? = nil
     /// 标签分组筛选：nil=不限；按 tags.group_id 子查询（05 号规格 B8：标签分组）
     public var tagGroupID: String? = nil
+    /// 同一搜索的 fetch/count 共用 OCR 索引匹配，避免重复扫描。
+    var precomputedOCRDedupeKeys: Set<String>? = nil
     /// 最近使用：仅最近 24 小时（三栏工作台「最近使用」入口；时间维度与类型/等级正交）
     public var recentOnly: Bool = false
     public var limit: Int = ClipboardRepository.defaultPageSize
@@ -175,7 +177,8 @@ public final class ClipboardRepository: @unchecked Sendable {
             var conditions = [#"content LIKE ? ESCAPE '\'"#, #"title LIKE ? ESCAPE '\'"#, #"alias_title LIKE ? ESCAPE '\'"#]
             values.append(contentsOf: [pattern, pattern, pattern])
             // B11：搜索同样覆盖图片条目的 OCR 文本（OCR 结果以文件落盘，见 ClipboardOCRTextStorage）
-            let ocrKeys = ClipboardOCRTextStorage.matchingDedupeKeys(query: query.search)
+            let ocrKeys = query.precomputedOCRDedupeKeys
+                ?? ClipboardOCRTextStorage.matchingDedupeKeys(query: query.search)
             if !ocrKeys.isEmpty {
                 let placeholders = Array(repeating: "?", count: ocrKeys.count).joined(separator: ",")
                 conditions.append("dedupe_key IN (\(placeholders))")
