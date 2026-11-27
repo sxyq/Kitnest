@@ -1033,8 +1033,8 @@ Capture,Features/Capture/Annotation/AnnotationEditorWindow.swift,AnnotationCanva
 Capture,Features/Capture/Annotation/AnnotationEditorWindow.swift,AnnotationCanvasView,textFieldSubmitted,func,1327,KEEP,2026-11-19：NSTextField target/action调用；确认提交交finishTextEditing
 Capture,Features/Capture/Annotation/AnnotationEditorWindow.swift,AnnotationCanvasView,finishTextEditing,func,1332,KEEP,2026-11-19：回车、失焦、换工具及鼠标点画布调用；先拆输入控件释放临时引用并恢复焦点，空串或取消不产标注
 Capture,Features/Capture/Annotation/AnnotationEditorWindow.swift,AnnotationCanvasView,record,func,1384,KEEP,2026-11-19：所有标注编辑入口调用；连续同ID修改合并为一项，新操作清空重做栈并刷新状态
-Capture,Features/Capture/Annotation/AnnotationEditorWindow.swift,AnnotationCanvasView,breakCoalescing,func,1413,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Capture,Features/Capture/Annotation/AnnotationEditorWindow.swift,AnnotationCanvasView,trimOps,func,1421,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Capture,Features/Capture/Annotation/AnnotationEditorWindow.swift,AnnotationCanvasView,breakCoalescing,func,1413,KEEP,2026-11-27：换工具、新鼠标手势、文字或形状选中变化及离散形状样式变化时调用；递增会话 token 并清除上次修改 token，使 record 仅合并同一会话、同一标注且间隔小于1.5秒的连续修改。
+Capture,Features/Capture/Annotation/AnnotationEditorWindow.swift,AnnotationCanvasView,trimOps,func,1421,KEEP,2026-11-27：record 新增撤销项后调用；先从栈首裁至40项，再按原顺序移除超出8项的最旧 imageSnapshot，保留其余编辑项与次序；合并末条修改时不新增项，因此不重复裁剪。
 Capture,Features/Capture/Annotation/AnnotationEditorWindow.swift,AnnotationCanvasView,undo,func,1436,KEEP,2026-11-19：工具栏及Command-Z调用；操作移入重做栈再逆向应用，空栈直接返回
 Capture,Features/Capture/Annotation/AnnotationEditorWindow.swift,AnnotationCanvasView,redo,func,1447,KEEP,2026-11-19：工具栏及Shift-Command-Z调用；操作移回撤销栈再正向应用，空栈直接返回
 Capture,Features/Capture/Annotation/AnnotationEditorWindow.swift,AnnotationCanvasView,apply,func,1457,KEEP,2026-11-19：undo/redo复用；按操作类型增删/改写标注或切换底图快照，移除缓存并同步当前选择
@@ -1121,13 +1121,13 @@ Capture,Features/Capture/Annotation/ImageProcessor.swift,RGBABuffer,init,init,97
 Capture,Features/Capture/Annotation/ImageProcessor.swift,RGBABuffer,colorAt,func,105,KEEP,2026-11-19：Eyedropper像素采样调用；坐标越界nil，合法索引返回前三个RGB通道
 Capture,Features/Capture/Annotation/ImageProcessor.swift,ImageProcessor,rgbaBuffer,func,114,KEEP,2026-11-19：Eyedropper与Stitcher共享；验证宽度/输入尺寸后按目标宽等比算高，绘制返回行优先RGBA
 Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,textLineRects,func,32,KEEP,2026-11-19：AnnotationCanvas文本笔刷检测调用；Vision accurate识别框转左上像素坐标，识别错误记录后空数组
-Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,prewarm,func,44,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,prewarm,func,44,KEEP,2026-11-27：标注画布仅在文本马赛克启用时预热已解码底图；锁内按 CGImage 身份跳过已有结果或当前任务，utility 队列识别后仅在仍持有该在途图像时发布；画布释放的 clearCache 使迟到预热结果失效。
 Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,clearCache,func,63,KEEP,AnnotationCanvasView.deinit 按 CGImage 身份调用；释放最近截图与文本框并清除同图在途标记，使已关闭画布的 Vision 结果不再写回全局缓存
-Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,recognize,func,74,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,cachedRects,func,109,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,store,func,116,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,recognize,func,74,KEEP,2026-11-27：同步 textLineRects 与后台 prewarm 共用 Vision 识别；accurate 模式、关闭语言纠错、最小文字高度0.004，把有效行框从左下归一化坐标换为左上像素坐标，识别失败记录警告并返回空数组。
+Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,cachedRects,func,109,KEEP,2026-11-27：textLineRects 的首个查询；同一 NSLock 内比较强持有的 CGImage 身份并读取矩形数组，其他图像返回 nil，已识别但无文字的空数组仍作为命中返回。
+Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,store,func,116,KEEP,2026-11-27：textLineRects 同步识别后调用；在同一锁内替换唯一的图像强引用和行框数组，不积累多张截图；后台预热使用其原有在途图像判断后写同一缓存，画布释放按身份清理。
 Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,stroke,func,124,KEEP,2026-11-19：文本马赛克遮盖选择调用；按笔刷半径外扩文本框，检查采样点和相邻点中点命中
-Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,segmentIntersects,func,141,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Capture,Features/Capture/Annotation/MosaicTextOnly.swift,MosaicTextOnly,segmentIntersects,func,141,KEEP,2026-11-27：stroke 先把行框按笔刷半径扩张并判断采样点，未命中时逐段调用；按四边裁剪线段参数区间，平行且位于框外或区间分离时返回 false，处理跨行笔触而不依赖中点采样。
 Capture,Features/Capture/Annotation/ObjectRemovalEngine.swift,RemovalEngine,inpaint,func,27,KEEP,协议要求；本文件 :37 engine 动态派发
 Capture,Features/Capture/Annotation/ObjectRemovalEngine.swift,ObjectRemovalEngine,inpaint,func,35,KEEP,调用方 AnnotationEditorWindow.swift:741
 Capture,Features/Capture/Annotation/ObjectRemovalEngine.swift,DiffusionInpainter,init,init,45,KEEP,本文件 :32 engines 默认实例
