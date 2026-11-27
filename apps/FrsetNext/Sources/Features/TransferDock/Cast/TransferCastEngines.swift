@@ -32,7 +32,7 @@ public enum AirDropSendEngine {
         let known = _service != nil
         lock.unlock()
         if known { return true }
-        DispatchQueue.global(qos: .utility).async { _ = cachedService }
+        serviceQueue.async { _ = cachedService }
         return true
     }
 
@@ -50,6 +50,7 @@ public enum AirDropSendEngine {
     private static var _service: NSSharingService?
     private static var _stamp: TimeInterval = 0
     private static let lock = NSLock()
+    private static let serviceQueue = DispatchQueue(label: "kitnest.airdrop.service", qos: .utility)
     private static let feedbackDelegate = FeedbackDelegate()
 
     private final class FeedbackDelegate: NSObject, NSSharingServiceDelegate {
@@ -64,14 +65,15 @@ public enum AirDropSendEngine {
         }
     }
 
-    /// 重建/取用缓存服务（可能触发 1–3s 的同步初始化，**只允许在后台线程调用**）
+    /// 仅由 serviceQueue 准备服务；初始化期间不持缓存锁，界面读取不等待网络栈。
     private static var cachedService: NSSharingService? {
-        lock.lock(); defer { lock.unlock() }
+        if let s = freshService() { return s }
         let now = Date().timeIntervalSince1970
-        if let s = _service, now - _stamp < 300 { return s }
         let s = NSSharingService(named: .sendViaAirDrop)
+        lock.lock()
         _service = s
         _stamp = now
+        lock.unlock()
         return s
     }
 
@@ -84,7 +86,7 @@ public enum AirDropSendEngine {
 
     /// 预热：把首次实例化的 1~3s 挪到用户点击之前（页面 onAppear 调一次即可）
     public static func warmUp() {
-        DispatchQueue.global(qos: .utility).async {
+        serviceQueue.async {
             _ = cachedService
             Log.info("Transfer", "隔空投送已预热")
         }
@@ -104,7 +106,7 @@ public enum AirDropSendEngine {
             beginSend(service, urls: urls)
             return true
         }
-        DispatchQueue.global(qos: .userInitiated).async {
+        serviceQueue.async(qos: .userInitiated) {
             let service = cachedService
             DispatchQueue.main.async {
                 guard let service else {
