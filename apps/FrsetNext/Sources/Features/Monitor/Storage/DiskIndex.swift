@@ -732,6 +732,13 @@ final class DiskIndexStore: ObservableObject {
         reloadFromCache(autoScanIfMissing: false)
     }
 
+    /// 存储窗口关闭时释放解码后的树；磁盘缓存仍保留，重开窗口会重新读取。
+    func unloadForWindowClose() {
+        cancelScan()
+        loaded = false
+        snapshot = nil
+    }
+
     func reloadFromCache(autoScanIfMissing: Bool = false) {
         let requestedScope = scope
         let revision = indexRevision
