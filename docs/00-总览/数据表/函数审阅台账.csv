@@ -2444,31 +2444,31 @@ CodePreview,Features/CodePreview/CodeLexer.swift,CodeLexer,isDigit,func,353,KEEP
 CodePreview,Features/CodePreview/CodeLexer.swift,Spec,forLanguage,func,374,KEEP,2026-11-20：tokens完整准备语言关键词、类型、注释、引号和专用模式；当前每次着色重建同一规则，列后续复用
 CodePreview,Features/CodePreview/CodeLexer.swift,Spec,set,func,568,KEEP,2026-11-20：forLanguage拆空格表生成关键字和类型集合；空字符串给空集合
 CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,init,init,50,KEEP,2026-11-20：手册代码演示和正式代码预览复用，读既有主题字号行号和折行，着色由任务执行
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,chipLabel,func,238,KEEP,2026-11-20：语言和主题菜单同用，提供文字颜色、边距和圆角底
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,toolbarToggle,func,249,KEEP,2026-11-20：行号及自动换行按钮共用，按启用状态更换颜色与底色
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,rebuild,func,381,KEEP,2026-11-20：task按渲染设置启动后台着色，取消旧任务时不发布结果；主题行号切换目前也会重新着色
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,persist,func,393,KEEP,2026-11-20：渲染设置和换行改变时保存四项偏好，手册与设置示例直接返回
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,copyRichText,func,401,KEEP,2026-11-20：主按钮和菜单共用整段配色及现有行号配置，真实复制后统一显示结果
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,copyAsImage,func,408,KEEP,2026-11-20：复制菜单生成760点宽卡片，成功写系统剪贴板，失败提示并保持原内容
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,copyPlainText,func,419,KEEP,2026-11-20：复制菜单先统一换行和制表符，走纯文本出口，示例只更新显示
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,copyHTMLSource,func,425,KEEP,2026-11-20：复制菜单读取完整载荷中的HTML并写纯文本类型，当前同时生成未使用的RTF
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,flashCopied,func,432,KEEP,2026-11-20：四种复制方式共用结果反馈，成功短时显示状态，失败单独提示
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodeTextViewRepresentable,makeNSView,func,453,KEEP,2026-11-20：SwiftUI从着色结果构造只读可选中正文和带主题行号栏；首次装载正文前准备行首表
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodeTextViewRepresentable,updateNSView,func,504,KEEP,2026-11-20：更新颜色、折行、字体与行号可见性；正文替换才更新行首，保留当前滚动点
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewTextView,setFrameSize,func,570,KEEP,2026-11-20：AppKit改变正文尺寸后沿共用容器宽度同步，使自动换行重排
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewTextView,syncWrapContainer,func,576,KEEP,2026-11-20：折行使用视图内容宽且至少160点，不折行给无限宽；原宿主、尺寸和属性回调共用
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewTextView,copy,func,588,KEEP,2026-11-20：AppKit复制动作取选区或全文，将已有配色交富文本复制，演示不写剪贴板
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodeLineNumberRuler,init,init,618,KEEP,2026-11-20：代码主视图与落盘或归档的透明代码视图共用；注册AppKit文字视图及对应宽度
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodeLineNumberRuler,init,init,628,KEEP,2026-11-20：AppKit所需的归档初始化器；实际均由两个NSTextView宿主直接构造
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodeLineNumberRuler,updateText,func,635,KEEP,2026-11-20：两个NSTextView宿主装入或更换正文时调用，记录UTF-16行首、更新宽度及请求一次重绘；滚动只读取偏移表
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodeLineNumberRuler,updateThickness,func,652,KEEP,2026-11-20：构造、正文更新或字号变化按行数位宽计算；无主题沿原28点固定宽
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodeLineNumberRuler,drawHashMarksAndLabels,func,657,KEEP,2026-11-20：AppKit滚动回调，在UTF-16行首表中二分找到可见首行，只绘制视区行号并保留两种外观
-CodePreview,Features/CodePreview/CodePreviewView.swift,WindowThemeSync,makeCoordinator,func,731,KEEP,待补证据：新增函数，尚未逐个读源码填写
-CodePreview,Features/CodePreview/CodePreviewView.swift,WindowThemeSync,makeNSView,func,733,KEEP,2026-11-20：正式预览挂载透明AppKit宿主以取得同一窗口，设置与手册示例不执行
-CodePreview,Features/CodePreview/CodePreviewView.swift,WindowThemeSync,updateNSView,func,739,KEEP,2026-11-20：主题变化经主队列把正式窗口改为同明暗外观和实底
-CodePreview,Features/CodePreview/CodePreviewView.swift,WindowThemeSync,dismantleNSView,func,764,KEEP,待补证据：新增函数，尚未逐个读源码填写
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewDerivedCache,language,func,788,KEEP,待补证据：新增函数，尚未逐个读源码填写
-CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewDerivedCache,statistics,func,796,KEEP,待补证据：新增函数，尚未逐个读源码填写
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,chipLabel,func,235,KEEP,2026-11-20：语言和主题菜单同用，提供文字颜色、边距和圆角底
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,toolbarToggle,func,246,KEEP,2026-11-20：行号及自动换行按钮共用，按启用状态更换颜色与底色
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,rebuild,func,378,KEEP,2026-11-27：task逐项比较完整正文、文件名、主题、字号和语言选项后在后台着色；旧任务取消后不发布结果。行号由标尺绘制且换行由容器处理，二者不额外重新着色
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,persist,func,390,KEEP,2026-11-20：渲染设置和换行改变时保存四项偏好，手册与设置示例直接返回
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,copyRichText,func,398,KEEP,2026-11-20：主按钮和菜单共用整段配色及现有行号配置，真实复制后统一显示结果
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,copyAsImage,func,405,KEEP,2026-11-20：复制菜单生成760点宽卡片，成功写系统剪贴板，失败提示并保持原内容
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,copyPlainText,func,416,KEEP,2026-11-20：复制菜单先统一换行和制表符，走纯文本出口，示例只更新显示
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,copyHTMLSource,func,422,KEEP,2026-11-20：复制菜单读取完整载荷中的HTML并写纯文本类型，当前同时生成未使用的RTF
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewView,flashCopied,func,429,KEEP,2026-11-20：四种复制方式共用结果反馈，成功短时显示状态，失败单独提示
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodeTextViewRepresentable,makeNSView,func,450,KEEP,2026-11-20：SwiftUI从着色结果构造只读可选中正文和带主题行号栏；首次装载正文前准备行首表
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodeTextViewRepresentable,updateNSView,func,501,KEEP,2026-11-20：更新颜色、折行、字体与行号可见性；正文替换才更新行首，保留当前滚动点
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewTextView,setFrameSize,func,567,KEEP,2026-11-20：AppKit改变正文尺寸后沿共用容器宽度同步，使自动换行重排
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewTextView,syncWrapContainer,func,573,KEEP,2026-11-20：折行使用视图内容宽且至少160点，不折行给无限宽；原宿主、尺寸和属性回调共用
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewTextView,copy,func,585,KEEP,2026-11-20：AppKit复制动作取选区或全文，将已有配色交富文本复制，演示不写剪贴板
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodeLineNumberRuler,init,init,615,KEEP,2026-11-20：代码主视图与落盘或归档的透明代码视图共用；注册AppKit文字视图及对应宽度
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodeLineNumberRuler,init,init,625,KEEP,2026-11-20：AppKit所需的归档初始化器；实际均由两个NSTextView宿主直接构造
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodeLineNumberRuler,updateText,func,632,KEEP,2026-11-20：两个NSTextView宿主装入或更换正文时调用，记录UTF-16行首、更新宽度及请求一次重绘；滚动只读取偏移表
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodeLineNumberRuler,updateThickness,func,649,KEEP,2026-11-20：构造、正文更新或字号变化按行数位宽计算；无主题沿原28点固定宽
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodeLineNumberRuler,drawHashMarksAndLabels,func,654,KEEP,2026-11-20：AppKit滚动回调，在UTF-16行首表中二分找到可见首行，只绘制视区行号并保留两种外观
+CodePreview,Features/CodePreview/CodePreviewView.swift,WindowThemeSync,makeCoordinator,func,728,KEEP,2026-11-27：正式代码预览的 WindowThemeSync 创建独立协调器，弱持有宿主窗口；updateNSView 首次保存原外观、不透明度与底色，供移出视图树时还原，设置演示跳过该宿主。
+CodePreview,Features/CodePreview/CodePreviewView.swift,WindowThemeSync,makeNSView,func,730,KEEP,2026-11-20：正式预览挂载透明AppKit宿主以取得同一窗口，设置与手册示例不执行
+CodePreview,Features/CodePreview/CodePreviewView.swift,WindowThemeSync,updateNSView,func,736,KEEP,2026-11-20：主题变化经主队列把正式窗口改为同明暗外观和实底
+CodePreview,Features/CodePreview/CodePreviewView.swift,WindowThemeSync,dismantleNSView,func,761,KEEP,2026-11-27：代码预览移出视图树时在主队列恢复协调器保存的窗口 appearance、isOpaque 和 backgroundColor，随后清空 saved；没有窗口或原始状态时直接结束，不让代码主题继续覆盖其他预览的玻璃底。
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewDerivedCache,language,func,785,KEEP,2026-11-27：resolvedLanguage 把语言选项、文件名和完整正文作为数组传入；相同输入复用单项结果，变化才自动识别或返回指定语言，不再为比较键拼接整份正文。
+CodePreview,Features/CodePreview/CodePreviewView.swift,CodePreviewDerivedCache,statistics,func,793,KEEP,2026-11-27：状态栏按完整正文复用一次 CodeHighlighter.statistics 结果；未计算的 key 为 nil，首次空正文也执行原统计并得到1行0字符，正文变化才重新逐字符统计。
 CodePreview,Features/CodePreview/CodeRichCopy.swift,CodeRichCopy,copyRichText,func,17,KEEP,2026-11-20：工具条复制整段的入口，按现有选项生成HTML、RTF、纯文本三种格式
 CodePreview,Features/CodePreview/CodeRichCopy.swift,CodeRichCopy,copyAttributed,func,24,KEEP,2026-11-20：正文⌘C使用现成选区配色，将字符底纹转RTF并同时提供HTML和纯文本
 CodePreview,Features/CodePreview/CodeRichCopy.swift,CodeRichCopy,copyPlainText,func,45,KEEP,2026-11-20：纯文本菜单使用唯一系统剪贴板写入，返回AppKit真实结果
@@ -4176,12 +4176,12 @@ Toolbox,Features/Toolbox/Tools/IPAddressService.swift,IPAddressService,displayTe
 Toolbox,Features/Toolbox/Tools/IPAddressService.swift,IPAddressService,chineseNetworkError,func,114,KEEP,queryPublicIP:77 调用；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Tools/MediaTools.swift,ImageCompressor,inputInfo,func,19,KEEP,读取图片格式、透明通道和帧数；拒绝无法解码或含多帧的动图；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Tools/MediaTools.swift,ImageCompressor,compress,func,47,KEEP,BuiltinTools.swift:307（图片压缩工具）调用；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
-Toolbox,Features/Toolbox/Tools/MediaTools.swift,ImageCompressor,pruneOutputs,func,106,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Toolbox,Features/Toolbox/Tools/MediaTools.swift,ImageCompressor,pruneOutputs,func,106,KEEP,2026-11-27：单图工具与批量压缩共用 compress，在写新产物前调用；只选 toolbox 内名称含-压缩-的普通文件，按修改时间保留最近19份后写入第20份，读取或删除失败沿原忽略语义，不处理其他名称和子目录。
 Toolbox,Features/Toolbox/Tools/MediaTools.swift,ImageCompressor,encode,func,124,KEEP,compress:63 调用；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Tools/MediaTools.swift,ImageCompressor,byteText,func,146,KEEP,BuiltinTools.swift:312/313 调用；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Tools/MediaTools.swift,QRCodeGenerator,image,func,161,KEEP,BuiltinTools.swift:374（二维码工具）调用；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Tools/MediaTools.swift,QRCodeGenerator,correctionLevel,func,181,KEEP,image:126 调用；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
-Toolbox,Features/Toolbox/Tools/ToolConverters.swift,TimestampConverter,makeInputFormatter,func,19,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Toolbox,Features/Toolbox/Tools/ToolConverters.swift,TimestampConverter,makeInputFormatter,func,19,KEEP,2026-11-27：日期转时间戳按9种格式依次尝试，每次创建当前 pattern、zh_CN 与当前时区的局部 DateFormatter，首次成功即返回换算结果；工具注册的日期方向和自动识别日期输入共用此路径。
 Toolbox,Features/Toolbox/Tools/ToolConverters.swift,TimestampConverter,convert,func,29,KEEP,BuiltinTools.swift:98（时间戳工具）调用；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Tools/ToolConverters.swift,TimestampConverter,timestampToDate,func,47,KEEP,convert:15/18/23 调用；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Tools/ToolConverters.swift,TimestampConverter,dateToTimestamp,func,73,KEEP,convert:14/25 调用；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
