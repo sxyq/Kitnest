@@ -258,6 +258,10 @@ static void statsTick(void) {
         frset_net_sample(&s_net);
         frset_disk_sample(&s_disk);
         frset_battery_sample(&s_batt);   // 1s（省 IORegistry 开销）
+        // 续航估算也用 IOPS 电源快照，和电池采样同为 1s 即可。
+        // 0.5s 间隔沿用上次结果。
+        double rem = frset_battery_remaining_sec();
+        g_snap.batteryRemainMin = rem > 0 ? rem / 60.0 : -1;
         frset_power_sample(&g_snap.power);
     }
     frset_loadavg(&g_snap.load1, &g_snap.load5, &g_snap.load15);
@@ -302,10 +306,6 @@ static void statsTick(void) {
     g_snap.netDownBps = (double)s_net.down_bps;   g_snap.netUpBps = (double)s_net.up_bps;
     g_snap.batteryPresent = s_batt.present; g_snap.batteryCharging = s_batt.is_charging;
     g_snap.batteryPercent = (double)s_batt.percent;
-    {
-        double rem = frset_battery_remaining_sec();
-        g_snap.batteryRemainMin = rem > 0 ? rem / 60.0 : -1;
-    }
     {
         // v49：后台扫描发布计数（acquire 与后台 release 配对，保证数组可见性）
         int sensorCount = atomic_load_explicit(&s_sensorCountA, memory_order_acquire);
