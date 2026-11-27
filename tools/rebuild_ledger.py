@@ -45,6 +45,117 @@ RENAMES = {
 
 # 新增函数的证据（逐个读过源码后写；键 = (file, name)）
 EVIDENCE = {
+    ("App/FrsetNextApp.swift", "heartbeatURL"):
+        "2026-11-28：ownHeartbeatURL 与 heartbeatStale 共用按 pid 分开的 AppDirectories 心跳路径；"
+        "写入自身记录、读取 holderPid 对应记录，避免无锁运行实例刷新另一实例的心跳时间。",
+    ("App/FrsetNextApp.swift", "pruneForeignHeartbeats"):
+        "2026-11-28：startHeartbeat 投递 utility 队列调用；仅枚举本应用数据目录内 instance.heartbeat. 前缀文件，"
+        "排除自身，修改时间超过60秒或不可读才尝试删除，保持启动主线程不做目录遍历。",
+    ("App/FrsetNextApp.swift", "isLegitimateHolderForTakeover"):
+        "2026-11-28：启动编排发现新鲜卡顿标记后调用；复用锁内部的正 pid、非自身、非僵尸及同 bundle 判据，"
+        "成立才允许向锁持有者发 SIGKILL，未另建一套进程身份规则。",
+    ("App/FrsetNextApp.swift", "writeHolderInPlace"):
+        "2026-11-28：acquire 的两条无锁接管分支调用；O_CLOEXEC 打开既有路径，以 ftruncate、write、fsync 就地写 pid 与构建戳后关句柄，"
+        "不以 rename 换 inode，保留原持有者内核锁的对应关系。",
+    ("Core/Motion/GenieWarp.swift", "settlePreviousLeg"):
+        "2026-11-28：play 在另一窗口抢占运行中动画时调用；先保存旧窗口、方向与完成闭包，再取消旧帧和覆盖层，"
+        "展开终态恢复 alpha=1，收起终态 orderOut，最后补发旧完成闭包；同窗反向仍复用原帧序列。",
+    ("Core/Motion/GenieWarp.swift", "framePlan"):
+        "2026-11-28：play 按时长与屏幕刷新率请求12至48帧；以 bbox 的 RGBA 面积和64MiB预算先决定帧数，"
+        "能容纳全部帧时倍率最高1.25，少于12帧容量时降倍率且最低0.5；实际画质、流畅度与峰值内存仍待安装版测量。",
+    ("Core/UI/LiquidGlass.swift", "syncWindowAttributes"):
+        "2026-11-28：updateNSView 在材质签名判断前调用；设置预览跳过，协调器仅在窗口身份或阴影选项变化时排主队列，"
+        "沿 applyOfficialBackground 应用透明底并按需写 hasShadow，不为每次材质更新重复排队。",
+    ("Core/UI/Support.swift", "keyValue"):
+        "2026-11-28：window、sidebar frost、glassTint、frost、card、inset 与 stroke 的动态色缓存键共用；"
+        "把连续 Double 格式化为两位小数以复用相邻滑条值，动态颜色生成与原外观取值保持原路径。",
+    ("Features/Island/IslandSurface.swift", "makeCoordinator"):
+        "2026-11-28：IslandMaterialHost 的原生视图生命周期创建 GeometryCoordinator；保存上次尺寸与圆角，"
+        "updateNSView 仅在两者变化时通知 surfaceDidChange，材质、深色程度和遮罩更新仍独立执行。",
+    ("Features/Panel/Preview/PreviewPopoverContentView.swift", "isMediaBlocked"):
+        "2026-11-28：PreviewFileView.body 决定是否进入单文件内联区时调用；仅视频扩展名且视频预览关闭时返回 true，"
+        "音频继续原试听分支，fileContent 内的视频分支再次按同一 videoEnabled 设置选择播放器。",
+    ("Features/Recording/RecordingEditorWindow.swift", "windowWillClose"):
+        "2026-11-28：编辑窗口设置 self 为 NSWindowDelegate 后由 AppKit 关窗回调；暂停原 AVPlayer，"
+        "再以当前入点滑条或0秒定位，避免隐藏窗口继续播放音轨，素材与导出状态仍保留。",
+    ("Features/Recording/RecordingEditorWindow.swift", "makeExportSession"):
+        "2026-11-28：exportMovie 的异步导出准备调用；CheckedContinuation 把 HighestQuality 的同步会话构造投递 userInitiated 队列，"
+        "主 Actor 取得可空结果后继续设置输出、时间范围与静音混音，创建失败沿原提示返回。",
+    ("Features/Settings/Panes/FloatingBallSettingsPane.swift", "init"):
+        "2026-11-28：slider 辅助函数创建 FloatingBallSliderRow；保存标题、键、范围、步长与后缀，"
+        "按原五类键默认值初始化局部 Stored；拖动由该行写偏好并应用配置，不通过整页 identity 重建控件。",
+    ("Features/Settings/Panes/PersonalizationPreview.swift", "load"):
+        "2026-11-28：AppearancePreviewBlock.loadWallpaper 调用；主线程取当前屏幕壁纸 URL，锁内命中单项图像缓存即返回，"
+        "未命中时后台 ImageIO 生成最长边1024缩略图，更新同一缓存后回主队列回调，可空结果沿原语义。",
+    ("Features/Settings/Panes/PersonalizationPreview.swift", "loadWallpaper"):
+        "2026-11-28：预览 onAppear 与 needsWallpaper 变为 true 时调用；异步壁纸返回后再次判断当前需求才写 wallpaper，"
+        "需求关闭的 onChange 清空图像，原预览背景、开合及通知演示任务继续沿现有实现。",
+    ("Features/Toolbox/Search/FileNameIndex.swift", "releaseLocked"):
+        "2026-11-28：loadFromDisk 替换映射与 unmap 清理时在 stateLock 内调用；有活动 search 就把旧地址和长度加入 retiringMaps，"
+        "无活动搜索才立即 munmap，避免释放仍被无锁扫描读取的字节池。",
+    ("Features/Toolbox/Search/FileNameIndex.swift", "endScan"):
+        "2026-11-28：search 成功取得映射快照且递增 scanCount 后以 defer 配对调用；锁内减计数，"
+        "最后一个搜索负责 munmap 全部退役映射并清空数组，取消与正常返回都走同一释放路径。",
+    ("Features/Toolbox/Search/SearchSectionView.swift", "waitForNavigation"):
+        "2026-11-28：performFetch 在唯一 WKWebView 上加载搜索 URL；为续体保存递增编号、导航身份与8秒超时项，"
+        "超时只结束同编号等待者并 stopLoading；完成、失败及新请求顶替各自清空并恢复同一等待槽。",
+    ("Features/Toolbox/Search/SearchSectionView.swift", "resolveNavigation"):
+        "2026-11-28：WKNavigationDelegate 的完成、导航失败和 provisional 失败共用；已记录导航时必须同一实例才接受回调，"
+        "随后清空等待槽、取消超时并恢复续体，performFetch 另按 finished、任务取消与请求代次筛选。",
+    ("Features/Toolbox/Search/SearchSectionView.swift", "webViewWebContentProcessDidTerminate"):
+        "2026-11-28：WebContent 进程退出的原生代理回调；切回主 Actor 后取当前等待者，清槽、取消超时并以 failed 恢复续体，"
+        "避免进程已退出仍等待导航8秒；没有等待者时直接结束。",
+    ("Features/TransferDock/Android/AndroidWebDAVServer.swift", "startAsync"):
+        "2026-11-28：投屏扩展服务开关调用；锁内固定 stopSerial，再由专用串行队列执行原8端口启动尝试，"
+        "启动完成后比较停止序号，已被关闭则沿 stop 收监听，结果始终回主队列发布。",
+    ("Features/TransferDock/Android/AndroidWebDAVServer.swift", "reap"):
+        "2026-11-28：pumpDownload 在声明长度耗尽或提前 EOF 时于后台调用；按50ms轮询约5秒，仍运行则 terminate 后再等约1秒，"
+        "仍未退出就关读端并返回，已结束才 waitUntilExit，避免文件增长使 cat 写满管道后永久占用线程。",
+    ("Features/TransferDock/Cast/CastView.swift", "syncExtensionServiceToggles"):
+        "2026-11-28：正式投屏页 onAppear 调用；分别读取 MCPServer 与 AndroidWebDAVServer 的真实 isRunning，"
+        "仅在不同于页面 mcpOn、webdavOn 时赋值，使已存在单例服务与重新出现的开关状态一致。",
+    ("Features/TransferDock/Cast/TransferCastEngines.swift", "freshService"):
+        "2026-11-28：send 与专用准备队列中的 cachedService 共用；短锁内只读取服务与300秒时间条件，过期返回 nil，"
+        "服务初始化已移出此锁并由 serviceQueue 串行执行，界面不再等待后台初始化持锁。",
+    ("Features/TransferDock/Cast/TransferCastEngines.swift", "beginSend"):
+        "2026-11-28：send 命中现成服务或后台准备后回主队列调用；激活本应用后等待120ms，"
+        "设置共享反馈代理并以原 URLs 调系统分享，保留 nonactivating 面板的激活顺序、完成触感和教程通知。",
+    ("Features/TransferDock/UI/BatchImageCompressionWindow.swift", "previewImage"):
+        "2026-11-28：show 为每个压缩行准备原图预览时调用；ImageIO 按方向生成最长边1600缩略图，"
+        "缩略失败保留 NSImage(contentsOf:) 分支，压缩任务仍从 source URL 读取原始素材，不使用预览图导出。",
+    ("Features/TransferDock/UI/TransferDockView.swift", "waitForShareURL"):
+        "2026-11-28：openUploadQR 启动原 LAN 直传服务后从第0次调用；有 shareURL 立即写二维码状态，"
+        "否则每150ms沿主队列续至第20次后提示失败，保留原端口尝试期间约3秒等待与设置预览分支。",
+    ("Features/Monitor/DiskVolumes.swift", "scanVolumes"):
+        "2026-11-28：refresh 在专用串行 utility 队列调用；一次枚举非隐藏挂载卷并读取容量与类型属性，"
+        "排除内部普通卷及无有效容量条目，按本地化卷名排序；仅变化结果回主线程发布，不新增轮询。",
+    ("Features/Monitor/Memory/ProcessFreezer.swift", "identity"):
+        "2026-11-28：resume 直接使用此三态判定；kill(pid,0) 不存活返回 different，启动时刻不可读返回 unknown，"
+        "其余比较冻结时启动时刻；same 与 unknown 发 SIGCONT，different 跳过，遗留且无调用的布尔包装已删除。",
+    ("Features/Monitor/Storage/DiskIndex.swift", "currentState"):
+        "2026-11-28：trash 的磁盘串行队列调用；在同一 NSLock 内取得 mirroredSnapshot 与 mirroredRevision，"
+        "两者由 snapshot.didSet 一起更新，后台裁树不再 main.sync；主线程发布仍按读取的 revision 判断是否过期。",
+    ("Features/Monitor/Storage/DiskIndex.swift", "nextScanToken"):
+        "2026-11-28：rescan 开始与 cancelScan 作废在途任务共用；同一 NSLock 内递增并返回扫描代次，"
+        "完成回调使用捕获代次判断是否仍可持久化，界面发布另按 scanner 身份过滤。",
+    ("Features/Monitor/Storage/DiskIndex.swift", "isCurrentScan"):
+        "2026-11-28：扫描完成回调在写二进制 plist 前调用；与 nextScanToken 共用锁比较捕获代次，"
+        "不等待主队列；取消后的界面结果仍由原 scanner 身份判断丢弃。",
+    ("Features/Monitor/Storage/StorageManagerWindow.swift", "reduce"):
+        "2026-11-28：HeaderHeightMeter 通过原生 PreferenceKey 报告顶部操作带高度，reduce 合并最大值；"
+        "根视图仅接受大于1且变化超过0.5pt的读数，供整窗曲面过渡与两列顶部偏移共用。",
+    ("Features/Monitor/Storage/StorageManagerWindow.swift", "surfaceBackdrop"):
+        "2026-11-28：根 GeometryReader 每轮传入唯一 StorageBodyLayout；同一 geometry 绘制3%主色底衬和1pt强调色描边，"
+        "背景与描边均禁命中，前景操作带与原图块交互保持原路径。",
+    ("Features/Monitor/Storage/StorageManagerWindow.swift", "bodyColumns"):
+        "2026-11-28：根视图把同轮布局和可用高度传入；左侧候选控件与清单使用 listWidth，右侧地图使用 mapWidth，"
+        "两列高度减去实测 headerHeight，并统一向下偏移该高度，保留原玻璃卡与列间距。",
+    ("Features/Monitor/Storage/StorageTreemap.swift", "blob"):
+        "2026-11-28：StorageMapShape.rawPath 的唯一完整轮廓来源；按整窗画布、图块列、顶边及过渡高度生成闭合贝塞尔路径，"
+        "小于等于60pt画布返回空路径；消费方沿原路径缓存裁切与映射，保留有机顶边、左侧微鼓和底弧。",
+    ("Features/Monitor/Views/MonitorDetailView.swift", "modulePicker"):
+        "2026-11-28：监测详情非 pageMode 且宽度不足600pt时调用；消费 body 当轮 availableModules 结果，"
+        "以6pt间距 FlowHStack 换行排列原 moduleButton，选择、键盘导航及可访问性仍由该按钮统一处理。",
     ("Features/Capture/Annotation/AnnotationEditorWindow.swift", "breakCoalescing"):
         "2026-11-27：换工具、新鼠标手势、文字或形状选中变化及离散形状样式变化时调用；"
         "递增会话 token 并清除上次修改 token，使 record 仅合并同一会话、同一标注且间隔小于1.5秒的连续修改。",
@@ -3548,8 +3659,8 @@ EVIDENCE.update({
         "仅由 commitToSaveDirectory 在暂存截图复制到用户目录前调用；ImageIO 读取 PNG 头部宽高，不解码整图，"
         "结果只传给文件名模板的 {w}/{h}，读取失败沿用零尺寸默认值",
     ("Features/Monitor/Memory/ProcessFreezer.swift", "identity"):
-        "由 isSameProcess 在解冻路径调用；先判 PID 存活，再以 rusage 的启动时刻区分 same/different，"
-        "无法读取启动时刻返回 unknown，而 isSameProcess 将 unknown 视为可唤醒，避免冻结记录被永久跳过 SIGCONT",
+        "2026-11-28：resume 直接读取三态；先判 PID 存活，再按 rusage 启动时刻区分 same/different，"
+        "不可读返回 unknown；same 与 unknown 发 SIGCONT，旧布尔包装无调用已删除",
     ("Features/Monitor/Storage/StorageTreemap.swift", "quantize"):
         "仅由 StorageTreemap.onContinuousHover 调用；把鼠标坐标量化到 0.5pt 后再做重复事件判定，"
         "减少亚像素事件触发的 hover 状态与弹簧重算，命中轮廓和图块选择仍使用同一量化坐标",
@@ -3585,13 +3696,13 @@ EVIDENCE.update({
     ("Features/Capture/AirDrop/AirDropSendEngine.swift", "sharingService"):
         "NSSharingServiceDelegate 的成功/失败回调分别触发隔空投送完成或失败触觉；用户取消不记失败",
     ("Features/Capture/AirDrop/AirDropSendEngine.swift", "freshService"):
-        "只在发送入口读取缓存；缓存超过 300 秒即回到后台创建路径，避免主线程同步初始化 NSSharingService",
+        "2026-11-28：send 与专用准备队列共用；短锁只读取服务和300秒时效，初始化已移出缓存锁，未命中交 serviceQueue 准备",
     ("Features/Capture/AirDrop/AirDropSendEngine.swift", "warmUp"):
-        "剪贴板模块启动时在 utility 队列预热系统 AirDrop 服务，防止首次点击承担 AWDL 初始化等待",
+        "2026-11-28：剪贴板模块启动时在专用串行 utility 队列预热 AirDrop；构造服务期间不持界面共用锁，300秒缓存与原发送入口保留",
     ("Features/Capture/AirDrop/AirDropSendEngine.swift", "send"):
-        "截图与剪贴板通知的统一发送入口；空 URL 给提示，冷缓存转后台创建，主线程仅触发系统分享面板",
+        "2026-11-28：截图与剪贴板通知共用；空 URL 提示，短锁取现成服务，未命中交串行队列准备并回主线程发起；初始化不持缓存锁，系统发送交互与实际时延待实测",
     ("Features/Capture/AirDrop/AirDropSendEngine.swift", "beginSend"):
-        "分享服务就绪后激活 App 并延迟 0.12 秒调用 perform，让点击反馈先完成绘制并显示系统 AirDrop 面板",
+        "2026-11-28：服务就绪后主线程激活 App，120ms后设置原反馈代理并 perform；Lite 成功沿 airDropCompleted 触感，用户取消不记失败，不接回已移除的中转教程入口",
     ("Features/Capture/Annotation/MosaicTextOnly.swift", "clearCache"):
         "AnnotationCanvasView.deinit 按 CGImage 身份调用；释放最近截图与对应文本框，清除同图未完成识别标记，使 Vision 结果回调不再把已关闭编辑器的图像写回全局缓存",
     ("Features/Capture/Annotation/AnnotationEditorWindow.swift", "deinit"):

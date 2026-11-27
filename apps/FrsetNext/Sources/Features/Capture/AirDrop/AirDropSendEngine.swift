@@ -8,6 +8,7 @@ public enum AirDropSendEngine {
     private static var _service: NSSharingService?
     private static var _stamp: TimeInterval = 0
     private static let lock = NSLock()
+    private static let serviceQueue = DispatchQueue(label: "kitnest.airdrop.service", qos: .utility)
     private static let feedbackDelegate = FeedbackDelegate()
 
     private final class FeedbackDelegate: NSObject, NSSharingServiceDelegate {
@@ -22,14 +23,15 @@ public enum AirDropSendEngine {
         }
     }
 
+    /// 服务创建只在 serviceQueue 执行，初始化期间不持界面共用缓存锁。
     private static var cachedService: NSSharingService? {
-        lock.lock()
-        defer { lock.unlock() }
+        if let service = freshService() { return service }
         let now = Date().timeIntervalSince1970
-        if let service = _service, now - _stamp < 300 { return service }
         let service = NSSharingService(named: .sendViaAirDrop)
+        lock.lock()
         _service = service
         _stamp = now
+        lock.unlock()
         return service
     }
 
@@ -41,7 +43,7 @@ public enum AirDropSendEngine {
     }
 
     public static func warmUp() {
-        DispatchQueue.global(qos: .utility).async {
+        serviceQueue.async {
             _ = cachedService
             Log.info("AirDrop", "隔空投送已预热")
         }
@@ -57,7 +59,7 @@ public enum AirDropSendEngine {
             beginSend(service, urls: urls)
             return true
         }
-        DispatchQueue.global(qos: .userInitiated).async {
+        serviceQueue.async(qos: .userInitiated) {
             let service = cachedService
             DispatchQueue.main.async {
                 guard let service else {

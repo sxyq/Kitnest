@@ -29,11 +29,11 @@ App,App/FrsetNextApp.swift,AppDelegate,applicationWillTerminate,func,182,KEEP,NS
 App,App/FrsetNextApp.swift,AppDelegate,applicationShouldHandleReopen,func,192,KEEP,NSApplicationDelegate 回调；点 Dock/重开时显示主面板
 App,App/FrsetNextApp.swift,AppDelegate,updateDockPresence,func,202,KEEP,applicationDidFinishLaunching 注册 NSWindow 键状态/关闭通知；函数统计可见标题窗后在 regular 与 accessory 策略间切换
 App,App/FrsetNextApp.swift,AppDelegate,application,func,219,KEEP,NSApplicationDelegate回调；文件URL与kitnest://深链分流，入站URL日志只保留scheme和host，不记录路径、参数或文件名
-App,App/FrsetNextApp.swift,InstanceLock,heartbeatURL,func,681,KEEP,待补证据：新增函数，尚未逐个读源码填写
+App,App/FrsetNextApp.swift,InstanceLock,heartbeatURL,func,681,KEEP,2026-11-28：ownHeartbeatURL 与 heartbeatStale 共用按 pid 分开的 AppDirectories 心跳路径；写入自身记录、读取 holderPid 对应记录，避免无锁运行实例刷新另一实例的心跳时间。
 App,App/FrsetNextApp.swift,InstanceLock,acquire,func,704,KEEP,2026-11-23：单实例锁唯一入口；先 flock(O_CLOEXEC)，失败再按「持有者非活实例/旧构建/心跳超 12s」三条判据接管，只回收放满 3s 的锁，杀不掉就无锁启动不自杀
 App,App/FrsetNextApp.swift,InstanceLock,startHeartbeat,func,759,KEEP,2026-11-23：acquire L… 抢到锁后启动；DispatchSource 2s 一次写 instance.heartbeat，纯后台队列不碰主线程
 App,App/FrsetNextApp.swift,InstanceLock,touchHeartbeat,func,770,KEEP,2026-11-23：startHeartbeat 的定时器回调写入 pid 心跳文件，供 heartbeatStale 判断卡死
-App,App/FrsetNextApp.swift,InstanceLock,pruneForeignHeartbeats,func,775,KEEP,待补证据：新增函数，尚未逐个读源码填写
+App,App/FrsetNextApp.swift,InstanceLock,pruneForeignHeartbeats,func,775,KEEP,2026-11-28：startHeartbeat 投递 utility 队列调用；仅枚举本应用数据目录内 instance.heartbeat. 前缀文件，排除自身，修改时间超过60秒或不可读才尝试删除，保持启动主线程不做目录遍历。
 App,App/FrsetNextApp.swift,InstanceLock,heartbeatStale,func,795,KEEP,2026-11-23：acquire L… 接管判定用；心跳 mtime 超过 12s 即认为持有者卡死
 App,App/FrsetNextApp.swift,InstanceLock,isOutdatedBuild,func,807,KEEP,2026-11-23：acquire L… 接管判定用；锁文件 build= 构建戳与本进程不一致即旧实例
 App,App/FrsetNextApp.swift,InstanceLock,isLegitimateHolderForTakeover,func,821,KEEP,启动路径在新鲜挂死标记下调用；委托同文件 isLegitimateHolder，排除自身、僵尸及非本 bundle 进程，只有确认同一 Kitnest 实例时才允许 SIGKILL，其他情况沿既有无锁接管路径继续启动
@@ -59,7 +59,7 @@ Core,Core/Motion/GenieWarp.swift,GenieWarp,duration,func,228,KEEP,"2026-11-19：
 Core,Core/Motion/GenieWarp.swift,GenieWarp,playIn,func,247,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；PanelController.swift:273 调用
 Core,Core/Motion/GenieWarp.swift,GenieWarp,playOut,func,257,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；PanelController.swift:362 调用
 Core,Core/Motion/GenieWarp.swift,GenieWarp,cancel,func,262,KEEP,"2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；PanelController:207,342 / play:258"
-Core,Core/Motion/GenieWarp.swift,GenieWarp,settlePreviousLeg,func,283,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Core,Core/Motion/GenieWarp.swift,GenieWarp,settlePreviousLeg,func,283,KEEP,2026-11-28：play 在另一窗口抢占运行中动画时调用；先保存旧窗口、方向与完成闭包，再取消旧帧和覆盖层，展开终态恢复 alpha=1，收起终态 orderOut，最后补发旧完成闭包；同窗反向仍复用原帧序列。
 Core,Core/Motion/GenieWarp.swift,GenieWarp,play,func,304,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；playIn与playOut共用入口；同一窗口反向请求交switchDirection复用现有帧序列，新动画采用probe.genieDuration或duration(for:)并预渲染后交startLeg；现有展开/收起日志追加self.duration×1000的实际播放毫秒
 Core,Core/Motion/GenieWarp.swift,GenieWarp,currentPosition,func,572,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；v244 反向播放：当前播放位置
 Core,Core/Motion/GenieWarp.swift,GenieWarp,startLeg,func,580,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；v244 新增：从指定帧播一腿，playIn/playOut/switchDirection 调用
@@ -70,7 +70,7 @@ Core,Core/Motion/GenieWarp.swift,GenieWarp,teardownOverlay,func,701,KEEP,2026-11
 Core,Core/Motion/GenieWarp.swift,GenieWarp,footprintMB,func,710,KEEP,2026-11-23：神灯 play() 阶段计时的内存读数——task_info 取 phys_footprint 换算 MB，只读无副作用，记录帧序列构建前后占用；与 LogArchive.STATUS 的 footprint 各自短小独立
 Core,Core/Motion/GenieWarp.swift,GenieWarp,isBlank,func,724,KEEP,2026-11-21：play在快照后调用；24×24 RGB 缩略图逐像素与首色比较，RGB差异即判非空白、全相同判空白
 Core,Core/Motion/GenieWarp.swift,GenieWarp,easeExponent,func,743,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；v244 新增：缓动指数读取，帧采样循环外调用
-Core,Core/Motion/GenieWarp.swift,GenieWarp,framePlan,func,754,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Core,Core/Motion/GenieWarp.swift,GenieWarp,framePlan,func,754,KEEP,2026-11-28：play 按时长与屏幕刷新率请求12至48帧；以 bbox 的 RGBA 面积和64MiB预算先决定帧数，能容纳全部帧时倍率最高1.25，少于12帧容量时降倍率且最低0.5；实际画质、流畅度与峰值内存仍待安装版测量。
 Core,Core/Motion/GenieWarp.swift,GenieWarp,downscale,func,775,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；play:293 快照降采样
 Core,Core/Motion/GenieWarp.swift,GenieWarp,heldProgress,func,789,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；play:305 probe.genieHold 定格
 Core,Core/Motion/GenieWarp.swift,GenieWarp,snapshot,func,795,KEEP,"2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；play:246,251 抓窗口快照"
@@ -201,7 +201,7 @@ Core,Core/UI/FlowLayout.swift,FlowHStack,placeSubviews,func,30,KEEP,2026-11-20�
 Core,Core/UI/LiquidGlass.swift,LiquidGlassBackground,makeCoordinator,func,104,KEEP,NSViewRepresentable为每个玻璃背景实例保存样式签名，供updateNSView跳过未变化的材质重套
 Core,Core/UI/LiquidGlass.swift,LiquidGlassBackground,makeNSView,func,106,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；NSViewRepresentable 协议，SwiftUI 派发
 Core,Core/UI/LiquidGlass.swift,LiquidGlassBackground,updateNSView,func,126,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；NSViewRepresentable 协议，SwiftUI 派发
-Core,Core/UI/LiquidGlass.swift,LiquidGlassBackground,syncWindowAttributes,func,149,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Core,Core/UI/LiquidGlass.swift,LiquidGlassBackground,syncWindowAttributes,func,149,KEEP,2026-11-28：updateNSView 在材质签名判断前调用；设置预览跳过，协调器仅在窗口身份或阴影选项变化时排主队列，沿 applyOfficialBackground 应用透明底并按需写 hasShadow，不为每次材质更新重复排队。
 Core,Core/UI/LiquidGlass.swift,LiquidGlassBackground,applyPreviewStyle,func,185,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；LiquidGlassBackground.makeNSView/updateNSView 的设置预览分支共用：按预览 colorScheme 设置 aqua/darkAqua，按草稿材质选择 hudWindow/windowBackground，并固定 withinWindow 混合
 Core,Core/UI/LiquidGlass.swift,GlassTintOverlayView,init,init,268,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；UnifiedGlassBackingView:256 / adoptGlassSurface:544
 Core,Core/UI/LiquidGlass.swift,GlassTintOverlayView,init,init,278,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；NSView required init，子类定义必需
@@ -294,7 +294,7 @@ Core,Core/UI/Support.swift,OCRTextObservation,init,init,77,KEEP,"2026-11-19：�
 Core,Core/UI/Support.swift,Font,scaledSystem,func,112,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；v260 全局字号缩放入口：.system(size:) × Personalization.fontScale，「界面字号」三项从此真正生效；Theme 字号统一走它
 Core,Core/UI/Support.swift,ThemeAppearance,init,init,123,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；ThemeAppearance.init 保存传入的 Personalization 与 isMidnight；AppearancePreviewBlock、PanelRootView、剪贴板、Toast、GlassSurface/GlassCard 共用其颜色和尺寸属性，预览传草稿、正式视图传应用值
 Core,Core/UI/Support.swift,Theme,dynamicSurface,func,203,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；cachedSurface:222 唯一调用点
-Core,Core/UI/Support.swift,Theme,keyValue,func,219,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Core,Core/UI/Support.swift,Theme,keyValue,func,219,KEEP,2026-11-28：window、sidebar frost、glassTint、frost、card、inset 与 stroke 的动态色缓存键共用；把连续 Double 格式化为两位小数以复用相邻滑条值，动态颜色生成与原外观取值保持原路径。
 Core,Core/UI/Support.swift,Theme,cachedSurface,func,223,KEEP,2026-11-19：已逐函数阅读完整实现并核对文件内调用、协议回调及已有入口记录；windowSurface:234 等 5 个表面令牌
 Core,Core/UI/Support.swift,Theme,cachedDynamicColor,func,242,KEEP,"带自定义 alpha 的动态色缓存：预合成结果的 alpha 由公式给出，不能再走「基色 + 常量 alpha」的 cachedSurface；按 (通透度,磨砂,midnight) 键复用同一个 Color 实例，面板每秒重算时不新建 NSColor 观察者"
 Core,Core/UI/Support.swift,Theme,composite,func,261,KEEP,纯色叠合：A=a1+a2(1-a1)、C=(C1·a1+C2·a2(1-a1))/A；两色都是纯色 + 常量 alpha，所以结果可缓存，运行期零计算
@@ -954,12 +954,12 @@ Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,send,func,7
 Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,seek,func,75,KEEP,2026-11-20：媒体进度条松手传秒数；命令24与秒数共用读取结果回调
 Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,request,func,79,KEEP,2026-11-20：系统 osascript 执行读取或指令，后台取管道内容，主线程只消费当前进程；暂停保留时间锚，原脚本仍每秒编码并传送封面
 Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,loadArtwork,func,127,KEEP,2026-11-20：曲目或封面变化取消旧任务；优先从 base64 构图，其次读文件或网络URL；仅未取消时发布，现任务完成后仍持有句柄
-Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,FeedbackDelegate,sharingService,func,14,KEEP,NSSharingServiceDelegate 的成功/失败回调分别触发隔空投送完成或失败触觉；用户取消不记失败
-Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,FeedbackDelegate,sharingService,func,18,KEEP,NSSharingServiceDelegate 的成功/失败回调分别触发隔空投送完成或失败触觉；用户取消不记失败
-Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,AirDropSendEngine,freshService,func,36,KEEP,只在发送入口读取缓存；缓存超过 300 秒即回到后台创建路径，避免主线程同步初始化 NSSharingService
-Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,AirDropSendEngine,warmUp,func,43,KEEP,剪贴板模块启动时在 utility 队列预热系统 AirDrop 服务，防止首次点击承担 AWDL 初始化等待
-Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,AirDropSendEngine,send,func,51,KEEP,截图与剪贴板通知的统一发送入口；空 URL 给提示，冷缓存转后台创建，主线程仅触发系统分享面板
-Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,AirDropSendEngine,beginSend,func,74,KEEP,分享服务就绪后激活 App 并延迟 0.12 秒调用 perform，让点击反馈先完成绘制并显示系统 AirDrop 面板
+Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,FeedbackDelegate,sharingService,func,15,KEEP,NSSharingServiceDelegate 的成功/失败回调分别触发隔空投送完成或失败触觉；用户取消不记失败
+Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,FeedbackDelegate,sharingService,func,19,KEEP,NSSharingServiceDelegate 的成功/失败回调分别触发隔空投送完成或失败触觉；用户取消不记失败
+Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,AirDropSendEngine,freshService,func,38,KEEP,2026-11-28：send 与专用准备队列共用；短锁只读取服务和300秒时效，初始化已移出缓存锁，未命中交 serviceQueue 准备
+Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,AirDropSendEngine,warmUp,func,45,KEEP,2026-11-28：剪贴板模块启动时在专用串行 utility 队列预热 AirDrop；构造服务期间不持界面共用锁，300秒缓存与原发送入口保留
+Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,AirDropSendEngine,send,func,53,KEEP,2026-11-28：截图与剪贴板通知共用；空 URL 提示，短锁取现成服务，未命中交串行队列准备并回主线程发起；初始化不持缓存锁，系统发送交互与实际时延待实测
+Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,AirDropSendEngine,beginSend,func,76,KEEP,2026-11-28：服务就绪后主线程激活 App，120ms后设置原反馈代理并 perform；Lite 成功沿 airDropCompleted 触感，用户取消不记失败，不接回已移除的中转教程入口
 Capture,Features/Capture/Annotation/AnnotationCompositor.swift,Annotation,init,init,128,KEEP,2026-11-19：编辑器笔画/文本/撤销恢复与历史快照多处构造；保留原ID、工具、像素坐标及样式和辅助参数，不另归一化
 Capture,Features/Capture/Annotation/AnnotationCompositor.swift,AnnotationCompositor,composite,func,174,KEEP,2026-11-19：EditorCanvas导出/复制调用；无标注原样返回，建同尺寸context绘底图并翻左上坐标，再缓存各强度马赛克/模糊层绘制
 Capture,Features/Capture/Annotation/AnnotationCompositor.swift,AnnotationCompositor,roundedCorners,func,226,KEEP,2026-11-19：Editor导出按圆角设置调用；半径限短边一半并透明裁切，context创建或makeImage失败保留原图
@@ -2788,7 +2788,7 @@ Monitor,Features/Monitor/BatteryEnergy.swift,BatteryEnergySampler,wattsText,func
 Monitor,Features/Monitor/DiskVolumes.swift,DiskVolumeStore,init,init,57,KEEP,私有 init，shared:50 调用；MonitorDetailView.swift:40 引用
 Monitor,Features/Monitor/DiskVolumes.swift,DiskVolumeStore,deinit,deinit,73,KEEP,对称移除 init:66-69 注册的 3 个 NSWorkspace 观察者
 Monitor,Features/Monitor/DiskVolumes.swift,DiskVolumeStore,refresh,func,84,KEEP,init:58 首刷 + 挂载/卸载/改名通知回调:67
-Monitor,Features/Monitor/DiskVolumes.swift,DiskVolumeStore,scanVolumes,func,95,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Monitor,Features/Monitor/DiskVolumes.swift,DiskVolumeStore,scanVolumes,func,95,KEEP,2026-11-28：refresh 在专用串行 utility 队列调用；一次枚举非隐藏挂载卷并读取容量与类型属性，排除内部普通卷及无有效容量条目，按本地化卷名排序；仅变化结果回主线程发布，不新增轮询。
 Monitor,Features/Monitor/Memory/MemoryBreakdown.swift,MemoryBreakdownReader,read,func,47,KEEP,MemoryOptimizer.swift:101、109 两次采样
 Monitor,Features/Monitor/Memory/MemoryBreakdown.swift,MemoryBreakdownReader,readSwapUsed,func,75,KEEP,read():70 调用；与 MonitorReader:283 重复，保留本处
 Monitor,Features/Monitor/Memory/MemoryBreakdown.swift,MemoryBreakdownReader,readPressureLevel,func,82,KEEP,read():71 调用
@@ -2815,22 +2815,21 @@ Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,freezeIdle,f
 Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,thawAll,func,125,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
 Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,thaw,func,137,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
 Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,thawOrphans,func,153,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
-Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,resume,func,178,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
+Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,resume,func,178,KEEP,2026-11-28：thaw、thawAll 及退出恢复共用；直接按 identity 三态对 same、unknown 发 SIGCONT，different 跳过，附带 pid 存活时恢复。旧 isSameProcess 包装无调用已删除。
 Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,visibleWindowPIDs,func,203,KEEP,用 CGWindowListCopyWindowInfo 取「屏幕上有窗口」的 pid 集合：有可见窗口的 App 一律不冻（冻住等于当面把窗口卡死；QQ/微信/浏览器靠这条躲过）
 Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,collectCandidates,func,223,KEEP,后台线程收集候选：只用 proc_* 接口（不碰 NSWorkspace.runningApplications——后台取会返回空），按主进程/helper .app 路径层级归组，排除前台、最近使用、受保护、有可见窗口
 Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,isProtected,func,294,KEEP,保护名单：系统壳、终端、IDE、虚拟机、会议与音视频、com.sxyq.* 自家，以及宿主 App（它是菜单栏应用、无可见窗口，「屏幕上有窗口」那条拦不住）
 Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,cpuSeconds,func,336,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
 Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,pidAlive,func,344,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
 Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,startTime,func,348,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
-Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,identity,func,358,KEEP,由 isSameProcess 在解冻路径调用；先判 PID 存活，再以 rusage 的启动时刻区分 same/different，无法读取启动时刻返回 unknown，而 isSameProcess 将 unknown 视为可唤醒，避免冻结记录被永久跳过 SIGCONT
-Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,isSameProcess,func,364,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
-Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,startExpiry,func,370,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
-Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,stopExpiry,func,384,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
-Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,startObservingActivation,func,391,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
-Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,startWatchdog,func,415,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
-Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,stopWatchdog,func,440,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
-Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,writePidFile,func,461,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
-Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,clearPidFile,func,471,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
+Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,identity,func,358,KEEP,2026-11-28：resume 直接读取三态；先判 PID 存活，再按 rusage 启动时刻区分 same/different，不可读返回 unknown；same 与 unknown 发 SIGCONT，旧布尔包装无调用已删除
+Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,startExpiry,func,366,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
+Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,stopExpiry,func,380,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
+Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,startObservingActivation,func,387,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
+Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,startWatchdog,func,411,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
+Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,stopWatchdog,func,436,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
+Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,writePidFile,func,457,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
+Monitor,Features/Monitor/Memory/ProcessFreezer.swift,ProcessFreezer,clearPidFile,func,467,KEEP,v259 新增：第二档暂停闲置应用（SIGSTOP），四路恢复
 Monitor,Features/Monitor/Memory/ProcessMemoryInspector.swift,ProcessMemoryInspector,topConsumers,func,30,KEEP,MemoryOptimizer.swift:101、109
 Monitor,Features/Monitor/Memory/ProcessMemoryInspector.swift,ProcessMemoryInspector,resourceUsage,func,70,KEEP,topConsumers:34
 Monitor,Features/Monitor/Memory/ProcessMemoryInspector.swift,ProcessMemoryInspector,applicationBundlePath,func,81,KEEP,topConsumers:36
@@ -2945,7 +2944,7 @@ Monitor,Features/Monitor/Storage/DiskIndex.swift,DiskIndexScanner,scan,func,441,
 Monitor,Features/Monitor/Storage/DiskIndex.swift,DiskIndexScanner,physicalSize,func,488,KEEP,2026-11-20：walk对普通文件与DT_UNKNOWN分支统一取st_blocks×512，零分配返回0；本地扫描根不把稀疏文件逻辑长度记成磁盘占用
 Monitor,Features/Monitor/Storage/DiskIndex.swift,DiskIndexScanner,retainFile,func,497,KEEP,2026-11-20：walk对普通文件调用，原100MB门槛和60项最大候选保持降序，只保留本层大文件用于可见树
 Monitor,Features/Monitor/Storage/DiskIndex.swift,DiskIndexScanner,walk,func,511,KEEP,2026-11-20：scan唯一根入口后递归，opendir/readdir/lstat不跟随链接；按原排除路径深度和节点数收尾，最大60项外目录以分类小计折叠，每万项main队列发进度
-Monitor,Features/Monitor/Storage/DiskIndex.swift,DiskIndexStore,currentState,func,705,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Monitor,Features/Monitor/Storage/DiskIndex.swift,DiskIndexStore,currentState,func,705,KEEP,2026-11-28：trash 的磁盘串行队列调用；在同一 NSLock 内取得 mirroredSnapshot 与 mirroredRevision，两者由 snapshot.didSet 一起更新，后台裁树不再 main.sync；主线程发布仍按读取的 revision 判断是否过期。
 Monitor,Features/Monitor/Storage/DiskIndex.swift,DiskIndexStore,cacheURL,func,712,KEEP,2026-11-20：两范围读写和清缓存共用，以scope.rawValue组成原index文件名；实际内容为二进制plist并保留旧JSON读取
 Monitor,Features/Monitor/Storage/DiskIndex.swift,DiskIndexStore,init,init,717,KEEP,2026-11-20：shared构造唯一DiskIndexStore，原缓存路径、串行queue及发布属性由该实例持有，窗口出现才加载
 Monitor,Features/Monitor/Storage/DiskIndex.swift,DiskIndexStore,loadIfNeeded,func,723,KEEP,2026-11-20：存储窗口首次出现才读取清理记录，随后同串行队列读取范围缓存；loaded避免切换范围反复读旧记录覆盖新删除记录，不自动扫描
@@ -2982,13 +2981,13 @@ Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,SwipeView,refreshHit
 Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,SwipeView,resetGesture,func,221,KEEP,2026-11-23：手势开始/ended/enabled 关闭时清空累计与轴锁定，保证一次触控只导航一级
 Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,SwipeView,installSwipeMonitor,func,227,KEEP,2026-11-20：只处理同一可见窗口精确非惯性滚动，按手势起点命中地图并固定归属；横向达42pt且超过纵向1.2倍后只导航一次，闭包弱持有视图
 Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,SwipeView,deinit,deinit,289,KEEP,2026-11-20：视图释放移除尚存NSEvent monitor，与移窗移除共同结束事件生命周期
-Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,HeaderHeightKey,reduce,func,301,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,HeaderHeightKey,reduce,func,301,KEEP,2026-11-28：HeaderHeightMeter 通过原生 PreferenceKey 报告顶部操作带高度，reduce 合并最大值；根视图仅接受大于1且变化超过0.5pt的读数，供整窗曲面过渡与两列顶部偏移共用。
 Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,StorageManagerRootView,refreshDiskSpace,func,379,KEEP,2026-11-20：出现、应用激活和indexRevision变化时读取可用空间、完全磁盘访问状态及数据卷f_bfree已用量，展示复用保存值
 Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,StorageManagerRootView,statusLine,func,406,KEEP,2026-11-20：header消费快照范围、扫描日期、节点数与字节，截断时列maxNodes上限；本地日期格式沿StorageFormat
 Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,StorageManagerRootView,openFullDiskAccessSettings,func,436,KEEP,2026-11-20：页头与存储设置去授权按钮共用固定系统设置URL，通过NSWorkspace打开完全磁盘访问页面
 Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,StorageManagerRootView,handleIndexRevisionChange,func,442,KEEP,2026-11-23：索引换代后的状态收拢（刷新磁盘容量/导航节点重锚/所选过滤/详情刷新/挂起下钻），从 body 的 onChange 回调抽出为独立函数（打断 ViewBuilder 修饰链的类型检查超时）；行为与原回调一致
-Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,StorageManagerRootView,surfaceBackdrop,func,464,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,StorageManagerRootView,bodyColumns,func,476,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,StorageManagerRootView,surfaceBackdrop,func,464,KEEP,2026-11-28：根 GeometryReader 每轮传入唯一 StorageBodyLayout；同一 geometry 绘制3%主色底衬和1pt强调色描边，背景与描边均禁命中，前景操作带与原图块交互保持原路径。
+Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,StorageManagerRootView,bodyColumns,func,476,KEEP,2026-11-28：根视图把同轮布局和可用高度传入；左侧候选控件与清单使用 listWidth，右侧地图使用 mapWidth，两列高度减去实测 headerHeight，并统一向下偏移该高度，保留原玻璃卡与列间距。
 Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,StorageManagerRootView,miniStat,func,649,KEEP,2026-11-21：v268 顶部第一层并排小指标（标签10pt+等宽数值13pt），替代原 headline 两行说明；header 第一行三处调用
 Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,StorageManagerRootView,toolbarButton,func,660,KEEP,2026-11-20：mapControls的扫描、工作记录和设置按钮共用样式，图标标题及action由调用方提供
 Monitor,Features/Monitor/Storage/StorageManagerWindow.swift,StorageManagerRootView,leftPane,func,762,KEEP,2026-11-20：根布局沿地图轮廓采样，LazyVStack只建可见候选行，按画布坐标计算行宽；点击只改变selectedPaths
@@ -3010,7 +3009,7 @@ Monitor,Features/Monitor/Storage/StorageTreemap.swift,DiskLayoutStore,layout,fun
 Monitor,Features/Monitor/Storage/StorageTreemap.swift,DiskLayoutStore,startLayout,func,227,KEEP,2026-11-26：只运行一个布局请求；完成后启动最新待算请求，过时尺寸的计算结果不发布
 Monitor,Features/Monitor/Storage/StorageTreemap.swift,DiskLayoutStore,storeLayout,func,249,KEEP,2026-11-26：将完成布局写入有界缓存并发布 generation；同 node 的最近结果供计算期间过渡显示
 Monitor,Features/Monitor/Storage/StorageTreemap.swift,TilePressStyle,makeBody,func,344,KEEP,2026-11-21：v267 按压反馈——ButtonStyle 把 isPressed 经 onChange 透传给 onPress，外观保持 plain；调用点 tileView 按钮:308
-Monitor,Features/Monitor/Storage/StorageTreemap.swift,StorageMapShape,blob,func,382,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Monitor,Features/Monitor/Storage/StorageTreemap.swift,StorageMapShape,blob,func,382,KEEP,2026-11-28：StorageMapShape.rawPath 的唯一完整轮廓来源；按整窗画布、图块列、顶边及过渡高度生成闭合贝塞尔路径，小于等于60pt画布返回空路径；消费方沿原路径缓存裁切与映射，保留有机顶边、左侧微鼓和底弧。
 Monitor,Features/Monitor/Storage/StorageTreemap.swift,StorageMapShape,path,func,437,KEEP,StorageManagerRootView.rightPane 以 StorageMapShape 裁剪整栏，左缘曲线从左下连续接到上缘内收点
 Monitor,Features/Monitor/Storage/StorageTreemap.swift,StorageMapShape,rawPath,func,443,KEEP,路径真实构造（缓存未命中时）：轮廓 ∩ 图块画布后线性映射；CGPath 布尔运算只在这里发生，不再每个悬停事件做一次
 Monitor,Features/Monitor/Storage/StorageTreemap.swift,StorageShapeCache,path,func,478,KEEP,StorageMapShape 画液面外轮廓（v274：顶边抬到按钮下方，左上近垂直下落到搜索卡左侧再扫向左边缘）；StorageTileShape 用 top 裁掉搜索条上方的浅色光条，深色图块仍从搜索条下方开始
@@ -3112,7 +3111,7 @@ Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPerformanceContent
 Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,init,init,71,KEEP,同名重载错挂：init(selection:pageMode:fixedWidth:) 是 :25 在用；init(module:) 已删
 Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,init,init,152,KEEP,MonitorDetailView 保存选择/页模式/宽度；MonitorDetailContent 接收采样、历史、Stats、额外指标和卷列表及可选真实控制器，固定预览使用独立选择与静态数据
 Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,ensureSelection,func,197,KEEP,模块显隐改变后在仍可见的模块中保留当前选择；设置侧栏指定的单模块详情不改成另一模块。
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,modulePicker,func,262,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,modulePicker,func,262,KEEP,2026-11-28：监测详情非 pageMode 且宽度不足600pt时调用；消费 body 当轮 availableModules 结果，以6pt间距 FlowHStack 换行排列原 moduleButton，选择、键盘导航及可访问性仍由该按钮统一处理。
 Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,moduleButton,func,270,KEEP,整行切换统一模块，悬停不切换；分别绘制悬停、选中与键盘焦点，方向键定位相邻模块。
 Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,currentValue,func,300,KEEP,模块列表读取正式当前采样，预览读取固定场景；无 GPU、电池或整机功耗时显示对应状态。
 Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,availableModules,func,321,KEEP,预览返回全部 MonitorModuleID；真实页按模块偏好、温度开关、电池可用性和GPU数据决定分类，并保留当前选中项
@@ -3489,7 +3488,7 @@ Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,PreviewImageView,lo
 Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,PreviewFileView,isDocumentPath,func,971,KEEP,调用方 :1015
 Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,PreviewFileView,fileInfo,func,978,KEEP,按showsName和showsPath控制文件名及路径显示，路径使用model.displayPath或真实路径并交ClipboardManager复制；usesWindowChrome传入showsQuickLook控制快速查看按钮，打开、Finder和压缩仍作用真实文件，设置预览仅反馈
 Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,PreviewFileView,isArchivePath,func,1031,KEEP,调用方 :995、:1036、:1044
-Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,PreviewFileView,isMediaBlocked,func,1058,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,PreviewFileView,isMediaBlocked,func,1058,KEEP,2026-11-28：PreviewFileView.body 决定是否进入单文件内联区时调用；仅视频扩展名且视频预览关闭时返回 true，音频继续原试听分支，fileContent 内的视频分支再次按同一 videoEnabled 设置选择播放器。
 Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,PreviewFileView,fileContent,func,1063,KEEP,文件夹与归档共用FileContainerPreview；完整文本按Markdown、JSON、代码或纯文本复用正式组件，读取失败显示原因，图片共用长图滚动，其余文档交独立DocumentInlinePreview
 Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,PreviewFileThumbnailLoader,decode,func,1150,KEEP,PreviewFileThumb.load异步调用；图片复用带64MiB缓存预算的PreviewImageLoader，PDF和QL仍沿原缩略路径
 Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,PreviewFileThumbnailLoader,renderPDF,func,1167,KEEP,decode的PDF分支后台渲染首面2倍尺寸，结果写入32MiB像素成本上限的共享缩略缓存
@@ -3521,14 +3520,14 @@ Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorControll
 Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,makeWindow,func,66,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；首次open建720×520可缩放原生编辑窗，统一officialChrome，装AVPlayerLayer预览、两条裁剪滑杆和播放/静音/导出/Finder按钮
 Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,makeLabel,func,141,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；编辑窗入出点与区间提示共用11pt等宽数字NSTextField并按指定坐标放置
 Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,makeButton,func,148,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；编辑窗播放、导出和Finder按钮共用圆角NSButton，target=self接对应Selector
-Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,windowWillClose,func,159,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,windowWillClose,func,159,KEEP,2026-11-28：编辑窗口设置 self 为 NSWindowDelegate 后由 AppKit 关窗回调；暂停原 AVPlayer，再以当前入点滑条或0秒定位，避免隐藏窗口继续播放音轨，素材与导出状态仍保留。
 Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,trimChanged,func,167,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；两条滑杆动作使入点不超过出点减0.1秒，更新标签并把播放器seek到入点
 Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,updateLabels,func,177,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；open及trimChanged把当前两条滑杆值格式为入点/出点一位小数秒，复用现有标签
 Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,togglePlay,func,184,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；播放按钮按AVPlayer.rate暂停或播放，当前时间在所选区间外时先seek入点；没有另设时间轴
 Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,revealInFinder,func,197,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；编辑窗Finder按钮按当前AVURLAsset.url定位录制原文件
 Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,exportMovie,func,202,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；导出按钮读取入出点，用NSSavePanel选择-trimmed.mp4目标，确认后把CMTimeRange及静音勾选传performExport
 Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,performExport,func,220,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；最高质量AVAssetExportSession导出选中区间到目标旁临时mp4，静音时各音轨音量置0；成功才替换/移动目标并定位Finder，失败显示原因，末尾清临时输出
-Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,makeExportSession,func,288,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Recording,Features/Recording/RecordingEditorWindow.swift,RecordingEditorController,makeExportSession,func,288,KEEP,2026-11-28：exportMovie 的异步导出准备调用；CheckedContinuation 把 HighestQuality 的同步会话构造投递 userInitiated 队列，主 Actor 取得可空结果后继续设置输出、时间范围与静音混音，创建失败沿原提示返回。
 Recording,Features/Recording/RecordingHUD.swift,RecordingHUDController,init,init,19,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；HUD控制器与区域选择器都私有构造供shared，分别持有唯一控制条和本次截图覆盖窗数组
 Recording,Features/Recording/RecordingHUD.swift,RecordingHUDController,show,func,21,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；录制开始复用或首次makePanel的控制条orderFrontRegardless，再refresh真实录制状态
 Recording,Features/Recording/RecordingHUD.swift,RecordingHUDController,hide,func,28,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；ScreenRecorder.stop将已持有控制条orderOut，下一次录制继续复用
@@ -3682,8 +3681,8 @@ Settings,Features/Settings/Panes/PersonalizationPreview.swift,SegmentDropDelegat
 Settings,Features/Settings/Panes/PersonalizationPreview.swift,SegmentDropDelegate,dropUpdated,func,24,KEEP,2026-11-23：随类型自 Features/Settings/Panes/PersonalizationSettingsPane.swift 拆出迁入（职责拆分，纯搬家，行为不变）
 Settings,Features/Settings/Panes/PersonalizationPreview.swift,SegmentDropDelegate,performDrop,func,28,KEEP,2026-11-23：随类型自 Features/Settings/Panes/PersonalizationSettingsPane.swift 拆出迁入（职责拆分，纯搬家，行为不变）
 Settings,Features/Settings/Panes/PersonalizationPreview.swift,AppearancePreviewVisibilityKey,reduce,func,142,KEEP,2026-11-23：随类型自 Features/Settings/Panes/PersonalizationSettingsPane.swift 拆出迁入（职责拆分，纯搬家，行为不变）
-Settings,Features/Settings/Panes/PersonalizationPreview.swift,AppearancePreviewWallpaper,load,func,153,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Settings,Features/Settings/Panes/PersonalizationPreview.swift,AppearancePreviewBlock,loadWallpaper,func,362,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Settings,Features/Settings/Panes/PersonalizationPreview.swift,AppearancePreviewWallpaper,load,func,153,KEEP,2026-11-28：AppearancePreviewBlock.loadWallpaper 调用；主线程取当前屏幕壁纸 URL，锁内命中单项图像缓存即返回，未命中时后台 ImageIO 生成最长边1024缩略图，更新同一缓存后回主队列回调，可空结果沿原语义。
+Settings,Features/Settings/Panes/PersonalizationPreview.swift,AppearancePreviewBlock,loadWallpaper,func,362,KEEP,2026-11-28：预览 onAppear 与 needsWallpaper 变为 true 时调用；异步壁纸返回后再次判断当前需求才写 wallpaper，需求关闭的 onChange 清空图像，原预览背景、开合及通知演示任务继续沿现有实现。
 Settings,Features/Settings/Panes/PersonalizationPreview.swift,Coordinator,init,init,468,KEEP,2026-11-23：随类型自 Features/Settings/Panes/PersonalizationSettingsPane.swift 拆出迁入（职责拆分，纯搬家，行为不变）
 Settings,Features/Settings/Panes/PersonalizationPreview.swift,Coordinator,press,func,469,KEEP,2026-11-23：随类型自 Features/Settings/Panes/PersonalizationSettingsPane.swift 拆出迁入（职责拆分，纯搬家，行为不变）
 Settings,Features/Settings/Panes/PersonalizationPreview.swift,PreviewWindowChrome,makeCoordinator,func,472,KEEP,2026-11-23：随类型自 Features/Settings/Panes/PersonalizationSettingsPane.swift 拆出迁入（职责拆分，纯搬家，行为不变）
@@ -3997,8 +3996,8 @@ Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,preloadIfCache
 Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,rebuild,func,94,KEEP,2026-11-20：重建重试按钮及深链build=1调用，已有构建则返回，unmap后删除该索引文件并异步build；业务状态由原state发布
 Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,search,func,109,KEEP,2026-11-27：FileSearchSource及诊断深链消费，锁内取映射并递增scanCount后锁外扫描，endScan释放退役映射；strnlen只读剩余映射且末尾无NUL时停止；短查询ASCII子序列和长查询strcasestr保持；命中后惰性解码并按得分与深度及路径排序保留limit条
 Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,loadFromDisk,func,231,KEEP,2026-11-20：preload和ensureReady及构建完成调用，读24字节头并验证magic及count/length正数，未读版本字段；锁内替换mmap和长度，pool直接偏移headerSize，磁盘时间局部构造后发布ready，不另存条数和日期副本
-Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,releaseLocked,func,279,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,endScan,func,288,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,releaseLocked,func,279,KEEP,2026-11-28：loadFromDisk 替换映射与 unmap 清理时在 stateLock 内调用；有活动 search 就把旧地址和长度加入 retiringMaps，无活动搜索才立即 munmap，避免释放仍被无锁扫描读取的字节池。
+Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,endScan,func,288,KEEP,2026-11-28：search 成功取得映射快照且递增 scanCount 后以 defer 配对调用；锁内减计数，最后一个搜索负责 munmap 全部退役映射并清空数组，取消与正常返回都走同一释放路径。
 Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,unmap,func,298,KEEP,2026-11-20：rebuild锁内munmap并清映射和池长；删除无消费者entryCount赋值，搜索继续使用同一锁，后续build才恢复映射
 Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,build,func,309,KEEP,2026-11-20：ensureReady及rebuild用原building合并任务；Data预留24字节头和200MiB容量，walk直接追加原池，每20000项发布；只替换24字节头后原子写盘，路径上限900MiB，删除完整out及Data转换副本；完成主线程mmap，日志从扫描开始计时
 Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,roots,func,380,KEEP,2026-11-20：build每轮调用，列用户主目录所有点开头目录及Library、Applications、opt、usr/local，并逐项确认目录；不把整个根目录加入
@@ -4032,13 +4031,13 @@ Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,searchU
 Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,ensureWebView,func,373,KEEP,fetchResults:314 调用；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,fetchResults,func,392,KEEP,本文件:1511/1519 调用；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,performFetch,func,413,KEEP,搜索页抓取体（原 fetchResults 主体）：按引擎 URL 加载→8s 超时→渲染余量→JS 提取；外层 fetchResults 以任务链串行化后，单槽位 continuation 竞争消失，本体语义不变
-Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,waitForNavigation,func,449,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,resolveNavigation,func,467,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,waitForNavigation,func,449,KEEP,2026-11-28：performFetch 在唯一 WKWebView 上加载搜索 URL；为续体保存递增编号、导航身份与8秒超时项，超时只结束同编号等待者并 stopLoading；完成、失败及新请求顶替各自清空并恢复同一等待槽。
+Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,resolveNavigation,func,467,KEEP,2026-11-28：WKNavigationDelegate 的完成、导航失败和 provisional 失败共用；已记录导航时必须同一实例才接受回调，随后清空等待槽、取消超时并恢复续体，performFetch 另按 finished、任务取消与请求代次筛选。
 Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,resolveURL,func,500,KEEP,fetchResults:342 调用；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,webView,func,520,KEEP,nonisolated WKNavigationDelegate：didFinish / didFail 两个重载都回 MainActor resume navContinuation，等待导航时不会卡死或泄漏；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,webView,func,526,KEEP,nonisolated WKNavigationDelegate：didFinish / didFail 两个重载都回 MainActor resume navContinuation，等待导航时不会卡死或泄漏；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,webView,func,533,KEEP,nonisolated WKNavigationDelegate：didFinish / didFail 两个重载都回 MainActor resume navContinuation，等待导航时不会卡死或泄漏
-Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,webViewWebContentProcessDidTerminate,func,542,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Toolbox,Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,webViewWebContentProcessDidTerminate,func,542,KEEP,2026-11-28：WebContent 进程退出的原生代理回调；切回主 Actor 后取当前等待者，清槽、取消超时并以 failed 恢复续体，避免进程已退出仍等待导航8秒；没有等待者时直接结束。
 Toolbox,Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,init,init,677,KEEP,ToolboxModule.swift:16 经 PanelSectionRegistry.build 构造；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,init,init,684,KEEP,正式 SearchSectionView.init 观察共享服务；草稿重载观察 SearchDisplayDraft.service 并注入三项分类绑定，预览与正式路径复用同一视图；2026-11-19人工复核：保留，源码与调用/系统入口已核阅
 Toolbox,Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,init,init,691,KEEP,正式 SearchSectionView.init 观察共享服务；草稿重载观察 SearchDisplayDraft.service 并注入三项分类绑定，预览与正式路径复用同一视图
