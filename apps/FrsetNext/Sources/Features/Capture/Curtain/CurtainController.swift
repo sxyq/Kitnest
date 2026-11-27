@@ -113,7 +113,6 @@ public final class ImageCurtainController: NSObject {
     public func show() {
         guard forceEnabled || CurtainPref.enabled else { return }
         guard !items.isEmpty else { return }
-        rebuild(animate: false)
         showPanel()
     }
 
@@ -148,7 +147,6 @@ public final class ImageCurtainController: NSObject {
             // 残留的 liveCardWidth 会带到下一次 attach，导致帘子排版与设置页显示不一致。
             liveCardWidth = nil
         } else {
-            rebuild(animate: false)
             showPanel()
         }
     }
