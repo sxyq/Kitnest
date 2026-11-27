@@ -58,6 +58,7 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 
 ### 仍准确（保留）
 
+- 归档 Mini 的保存并切换必须读取 `saveDraft` 完成回调的 Bool；临时写入及归档更新失败会返回 false，仅 true 才走 `openUnprotected`。主工作区的保存、放弃和取消语义保留，成功与失败切换待独占时段实测。
 - `MonitorSampler.scheduleNext` 同时由主线程偏好/可见性变化与采样队列续排调用；取消当前 `pendingWork` 与登记新项必须在同一临界区，锁外提交延时任务。分开持锁会让交错调用共同取消同一旧项并留下两项有效任务；快速改频的运行行为待独占时段实测。
 - 标注编辑器仅在「仅文本马赛克」启用时预热 Vision；关闭该功能时不要仅为预热加载文本模型。岛材质关闭 `probe.islandMaterial` 时跳过诊断位置采样，遮罩、采样几何和动画照常更新。
 - `MosaicTextOnly` 仅缓存最近一张图；`AnnotationCanvasView` 释放时按 `CGImage` 身份清缓存，避免截图长期驻留；取色器结束时取消 SCK 等待，取消后不启动抓屏回退。

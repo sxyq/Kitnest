@@ -352,7 +352,9 @@ public final class ArchiveMiniWindowController: NSWindowController, NSWindowDele
         switch alert.runModal() {
         case .alertFirstButtonReturn:
             // 保存完成后切（失败时主窗已有错误提示，Mini 不强开）
-            main.saveForMiniSwitch { _ in openUnprotected(url) }
+            main.saveForMiniSwitch { saved in
+                if saved { openUnprotected(url) }
+            }
             return false
         case .alertSecondButtonReturn:
             main.discardForMiniSwitch()
