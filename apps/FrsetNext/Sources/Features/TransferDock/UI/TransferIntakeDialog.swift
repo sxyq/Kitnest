@@ -11,6 +11,15 @@ enum TransferIntakeChoice {
 struct TransferIntakeRequest: Identifiable {
     let id = UUID()
     let urls: [URL]
+    let totalBytes: Int64
+
+    init(urls: [URL]) {
+        self.urls = urls
+        totalBytes = urls.reduce(0) { sum, url in
+            let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
+            return sum + size
+        }
+    }
 }
 
 extension Notification.Name {
@@ -37,16 +46,9 @@ struct TransferIntakeDialog: View {
     @Stored private var appeared = false
     @Stored private var hovering: TransferIntakeChoice?
 
-    private var totalBytes: Int64 {
-        request.urls.reduce(0) { sum, url in
-            let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
-            return sum + size
-        }
-    }
-
     private var summary: String {
         let n = request.urls.count
-        let size = ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file)
+        let size = ByteCountFormatter.string(fromByteCount: request.totalBytes, countStyle: .file)
         if n == 1 { return "\(request.urls[0].lastPathComponent) · \(size)" }
         return "\(n) 个文件 · \(size)"
     }

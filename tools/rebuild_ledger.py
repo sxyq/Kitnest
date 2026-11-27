@@ -3481,5 +3481,10 @@ EVIDENCE.update({
         "LocalTransferStore.init 在 load 与 pruneMissing 后调用；串行后台遍历索引外目录，仅删除没有常规文件的空壳目录，保留含真实用户文件的目录",
 })
 
+EVIDENCE.update({
+    ("Features/TransferDock/UI/TransferIntakeDialog.swift", "init"):
+        "PanelRootView.onReceive 创建请求；按 URL 读取文件大小一次并存入 totalBytes，summary 重绘直接复用",
+})
+
 if __name__ == "__main__":
     sys.exit(main())

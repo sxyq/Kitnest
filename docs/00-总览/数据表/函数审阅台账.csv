@@ -4571,7 +4571,8 @@ TransferDock,Features/TransferDock/UI/TransferDockView.swift,LocalCardRowView,fu
 TransferDock,Features/TransferDock/UI/TransferDockView.swift,TransferRowStyle,iconName,func,1700,KEEP,2026-11-20：云端及本地行按小写扩展名选择原图标，未知类型保留普通文档。
 TransferDock,Features/TransferDock/UI/TransferDockView.swift,TransferRowStyle,fileTint,func,1713,KEEP,2026-11-20：本地行按既有扩展名分类提供原主题颜色，未知类型仍用indigo。
 TransferDock,Features/TransferDock/UI/TransferDockView.swift,TransferRowStyle,miniButton,func,1729,KEEP,2026-11-20：云端下载/删除和本地Finder/移除四处共用图标尺寸、帮助及动作闭包。
-TransferDock,Features/TransferDock/UI/TransferIntakeDialog.swift,TransferIntakeDialog,card,func,99,KEEP,2026-11-20：PanelRootView转入sheet构造云端和本地两卡；点击直接onConfirm进入既有登录或上传及暂存路径；悬停改hovering导致body重算，summary的totalBytes每次同步读全部文件元信息待优化
+TransferDock,Features/TransferDock/UI/TransferIntakeDialog.swift,TransferIntakeRequest,init,init,16,KEEP,PanelRootView.onReceive 创建请求；按 URL 读取文件大小一次并存入 totalBytes，summary 重绘直接复用
+TransferDock,Features/TransferDock/UI/TransferIntakeDialog.swift,TransferIntakeDialog,card,func,101,KEEP,2026-11-27：PanelRootView转入sheet构造云端和本地两卡；点击与动效保持原路径；悬停仅更新选择样式，文件大小在请求建立时读取一次并复用
 MemoryHelper,MemoryHelper/main.swift,-,fail,func,24,KEEP,独立可执行入口；:113/122/128/139/144/184 调用
 MemoryHelper,MemoryHelper/main.swift,-,runTool,func,35,KEEP,optimizeMemory:70 调用 purge
 MemoryHelper,MemoryHelper/main.swift,SimulatedMemoryPressure,set,func,70,KEEP,optimizeMemory:64 触发与 :66 defer 复位
