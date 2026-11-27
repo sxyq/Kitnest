@@ -201,11 +201,6 @@ public final class MonitorSampler: ObservableObject {
     }
 
     private func scheduleNext(interval: Double) {
-        lock.lock()
-        let existing = pendingWork
-        lock.unlock()
-        existing?.cancel()
-
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
             guard MonitorPreferences.isEnabled else { return }
@@ -218,7 +213,9 @@ public final class MonitorSampler: ObservableObject {
             let interval = self.uiActive ? base : max(base, 5.0)
             self.scheduleNext(interval: interval)
         }
+        // 偏好变化在主线程重排，采样队列也会续排；取消与替换必须在同一临界区。
         lock.lock()
+        pendingWork?.cancel()
         pendingWork = work
         lock.unlock()
         // leeway 给系统省电空间

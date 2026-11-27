@@ -2855,7 +2855,7 @@ Monitor,Features/Monitor/Sampling/MonitorReader.swift,MonitorReader,rate,func,41
 Monitor,Features/Monitor/Sampling/MonitorReader.swift,MonitorReader,clamp,func,421,KEEP,2026-11-20：CPU、内存压力和电池利用率使用共同的0至1范围，避免非有限值进入显示
 Monitor,Features/Monitor/Sampling/MonitorReader.swift,MonitorReader,uint64Value,func,426,KEEP,2026-11-20：从 IOKit Statistics 中读取读写累计字节，并桥接 NSNumber 或 UInt64；缺值为零
 Monitor,Features/Monitor/Sampling/MonitorSampler.swift,History,init,init,36,KEEP,2026-11-20：为空时发布初始历史，构建两份快照缓存及清空历史后的空快照；图表按字段读取
-Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,updateVisibility,func,72,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,updateVisibility,func,72,KEEP,四个可见性入口共用visibilityLock比较并更新对应标志，变化才应用偏好及补采；采样队列经uiActive在同一把锁下读取四标志，主面板与独立窗各自保留可见状态
 Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,setIslandActive,func,87,KEEP,2026-11-20：IslandContent 仅正式监测组件可见时更新此位，离开关闭；变化后重排定时并在进入时立即请求一帧
 Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,setPanelActive,func,93,KEEP,2026-11-20：MonitorPopoutWindow 显示标记可见，面板收起和关闭清除此位；不改变主面板状态
 Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,setHomePanelActive,func,103,KEEP,2026-11-20：PanelController 的性能页与主面板退出分别设置进入和离开，不改变监测独立窗状态
@@ -2866,9 +2866,9 @@ Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,start,func
 Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,stop,func,159,KEEP,2026-11-20：总开关关闭时取消并清除排队任务，暂停 C 层连通性与进程统计，并在主队列更新运行状态
 Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,refresh,func,173,KEEP,2026-11-20：启动和四种正式界面进入时调用；在采样队列读已保存总开关，开启时才直接采样一帧
 Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,applyPreferences,func,183,KEEP,2026-11-20：偏好变化与可见性变化共用；更新温度条件，总开关关闭时停止，否则按可见状态选择设定间隔或至少5秒
-Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,scheduleNext,func,203,KEEP,2026-11-20：取消旧定时任务，在采样队列延时执行；执行前读取总开关，采样后按当前界面可见性安排下一帧
-Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,sampleOnce,func,228,KEEP,2026-11-20：优先使用有效 C 快照，补深层指标及时间轴；轮换同一组历史缓冲，在 MonitorExtra 的锁内合并峰值，主队列发布当前值与历史
-Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,resetHistory,func,374,KEEP,2026-11-20：监测设置的清空按钮调用，锁内重置环形缓冲与两份快照，重置补充指标后发布空历史
+Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,scheduleNext,func,203,KEEP,applyPreferences在主线程调用且定时任务在采样队列续排；同一临界区取消当前pendingWork并登记新任务，锁外延时提交，避免交错重排共同取消同一旧任务后留下两项有效任务；保留总开关及可见性分档
+Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,sampleOnce,func,225,KEEP,2026-11-20：优先使用有效 C 快照，补深层指标及时间轴；轮换同一组历史缓冲，在 MonitorExtra 的锁内合并峰值，主队列发布当前值与历史
+Monitor,Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,resetHistory,func,371,KEEP,2026-11-20：监测设置的清空按钮调用，锁内重置环形缓冲与两份快照，重置补充指标后发布空历史
 Monitor,Features/Monitor/Sampling/NetworkFlowTracker.swift,NetworkFlowTracker,init,init,75,KEEP,2026-11-20：shared 唯一构造，从空应用及网卡历史开始；启动由 MonitorModule 决定
 Monitor,Features/Monitor/Sampling/NetworkFlowTracker.swift,NetworkFlowTracker,applyKeepAlivePreference,func,91,KEEP,2026-11-20：MonitorModule 启动和 MonitorSampler 原偏好观察者共用；两个开关均开启时首采并启用 5 秒定时器，任一关闭时取消
 Monitor,Features/Monitor/Sampling/NetworkFlowTracker.swift,NetworkFlowTracker,backgroundTick,func,108,KEEP,2026-11-21：首拍及5秒定时器派发到既有采样队列；启用时读nettop并累计；菜单栏快照有效时复用网速，停用时直接读取网卡差分，避免继续累计旧速率
