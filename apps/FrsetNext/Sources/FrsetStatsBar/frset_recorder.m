@@ -929,10 +929,18 @@ void FSScreenRecCloseSettings(void) {
     static NSInteger sAudioSeen = 0, sMicSeen = 0;
     if (type == SCStreamOutputTypeAudio) sAudioSeen++;
     if (type == SCStreamOutputTypeMicrophone) sMicSeen++;
-    if ((sAudioSeen + sMicSeen) % 200 == 1)
-        FSBarLog(@"[录屏] 音频样本：系统 %ld / 麦克 %ld（session=%d sysIn=%d micIn=%d）",
-                 (long)sAudioSeen, (long)sMicSeen, (int)self.sessionStarted,
-                 (int)(self.sysIn != nil), (int)(self.micIn != nil));
+    if ((sAudioSeen + sMicSeen) % 200 == 1) {
+        NSInteger audioSeen = sAudioSeen;
+        NSInteger micSeen = sMicSeen;
+        BOOL sessionStarted = self.sessionStarted;
+        BOOL hasSysInput = self.sysIn != nil;
+        BOOL hasMicInput = self.micIn != nil;
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+            FSBarLog(@"[录屏] 音频样本：系统 %ld / 麦克 %ld（session=%d sysIn=%d micIn=%d）",
+                     (long)audioSeen, (long)micSeen, (int)sessionStarted,
+                     (int)hasSysInput, (int)hasMicInput);
+        });
+    }
     if (!self.sessionStarted) {
         if (type == SCStreamOutputTypeAudio && !_pendingSys) {
             CFRetain(sb); _pendingSys = sb;
