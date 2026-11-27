@@ -113,7 +113,7 @@ struct StatisticsChartsView: View {
     private static let hoverDelay: TimeInterval = 0.4
 
     // 原有查询结果与视图状态。
-    @Stored private var totalInteractions: Int = 0            // __totalCounts 聚合
+    @Stored private var totalInteractions: Int = 0            // 全部事件计数总和
     @Stored private var activeDaysCount: Int = 0              // __activeDaysCount
     @Stored private var storedItemsCount: Int = 0             // __storedItemsCount
     @Stored private var todayCountsMap: [String: Int] = [:]   // __todayCounts
@@ -265,7 +265,7 @@ struct StatisticsChartsView: View {
         DispatchQueue.global(qos: .userInitiated).async {
             // v128（流畅度）：后台查询块整体进 autoreleasepool——5 条 SQL 查询会产生大量
             // 临时 NSNumber/NSString，池不排空会拖到 runloop 回收，堆峰值偏高。
-            let result = autoreleasepool { () -> (totals: [String: Int], todayCounts: [String: Int],
+            let result = autoreleasepool { () -> (totalInteractions: Int, todayCounts: [String: Int],
                                                  activeDays: Int, heatTotals: [(String, Int)],
                                                  breakdowns: [(day: String, event: String, count: Int)],
                                                  stored: Int64) in
@@ -275,7 +275,7 @@ struct StatisticsChartsView: View {
                 let calendar = Calendar.current
                 let todayStart = calendar.startOfDay(for: Date())
 
-                let totals = mgr.totalCounts()                                    // Q1
+                let totalInteractions = mgr.totalInteractions()                   // Q1
                 let todayCounts = mgr.todayCounts(day: today, events: dailyEvents) // Q2
                 let activeDays = mgr.activeDaysCount(events: events)              // Q3
                 // 与矩阵同一周日对齐区间，复用 Q4。
@@ -290,11 +290,11 @@ struct StatisticsChartsView: View {
                 let breakdowns = mgr.dailyBreakdowns(since: since30, events: events)  // Q5
                 let stored = (try? DatabaseManager.shared.clipboard.scalarInt(
                     "SELECT COUNT(*) FROM clipboard_items")) ?? 0
-                return (totals, todayCounts, activeDays, heatTotals, breakdowns, stored)
+                return (totalInteractions, todayCounts, activeDays, heatTotals, breakdowns, stored)
             }
 
             DispatchQueue.main.async {
-                totalInteractions = result.totals.values.reduce(0, +)
+                totalInteractions = result.totalInteractions
                 todayCountsMap = result.todayCounts
                 activeDaysCount = result.activeDays
                 activityTotals = Dictionary(uniqueKeysWithValues: result.heatTotals)

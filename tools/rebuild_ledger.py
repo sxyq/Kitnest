@@ -45,6 +45,9 @@ RENAMES = {
 
 # 新增函数的证据（逐个读过源码后写；键 = (file, name)）
 EVIDENCE = {
+    ("Storage/Database.swift", "totalInteractions"):
+        "2026-11-27：StatisticsChartsView.loadData 的总交互卡调用；数据库直接 SUM 非负事件计数并在串行队列返回单值，"
+        "替代按事件 GROUP BY、构造字典后再在视图层累加；空表由 COALESCE 返回 0。",
     ("Models/SearchEngine.swift", "encodeQuery"):
         "2026-11-26 二轮 medium：搜索关键词编码的公共入口，按 RFC 3986 unreserved 编码（等价 encodeURIComponent），"
         "供模板 searchURL 与网页结果抓取共用；此前两条路径各自用 .urlQueryAllowed，& = + 不转义会拼出额外参数。",
