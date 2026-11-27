@@ -64,6 +64,7 @@ final class SettingsEditingSession: ObservableObject {
     }
 
     private var entries: [String: Entry] = [:]
+    private var cachedDirtyIDs: Set<String>?
     private var factories: [String: () -> Void] = [:]
     @Published private(set) var allDefaultsPrepared = false
     @Published private(set) var generation = 0
@@ -108,13 +109,20 @@ final class SettingsEditingSession: ObservableObject {
                             scopedSave: draft.save(in:), scopedDiscard: draft.discard(in:), scopedDefaults: draft.restoreDefaults(in:), save: draft.save,
                             discard: draft.discard, restoreDefaults: draft.restoreDefaults,
                             observation: draft.objectWillChange.sink { [weak self] _ in
+                                self?.cachedDirtyIDs = nil
                                 self?.objectWillChange.send()
                             })
+        cachedDirtyIDs = nil
         register(id: id, makeDraft: makeDraft)
         return draft
     }
 
-    var dirtyIDs: Set<String> { Set(entries.filter { $0.value.isDirty() }.map(\.key)) }
+    var dirtyIDs: Set<String> {
+        if let cachedDirtyIDs { return cachedDirtyIDs }
+        let ids = Set(entries.filter { $0.value.isDirty() }.map(\.key))
+        cachedDirtyIDs = ids
+        return ids
+    }
 
     func isDirty(page: SettingsPage) -> Bool {
         if let scope = page.editingScope {
@@ -155,6 +163,7 @@ final class SettingsEditingSession: ObservableObject {
 
     func end() {
         entries.removeAll()
+        cachedDirtyIDs = nil
         allDefaultsPrepared = false
         generation &+= 1
     }
