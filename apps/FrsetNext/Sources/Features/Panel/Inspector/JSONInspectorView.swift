@@ -242,9 +242,15 @@ final class JSONDocument: ObservableObject {
             if count > Self.maxNodes { truncated = true; return }
             switch value {
             case let dict as [String: Any]:
-                for v in dict.values { walk(v) }
+                for v in dict.values {
+                    walk(v)
+                    if truncated { break }
+                }
             case let array as [Any]:
-                for v in array { walk(v) }
+                for v in array {
+                    walk(v)
+                    if truncated { break }
+                }
             default:
                 break
             }
@@ -1319,6 +1325,7 @@ private struct JSONLazyInspector: View {
             let parsed = await Task.detached(priority: .userInitiated) {
                 JSONDocument(text: text)
             }.value
+            guard !Task.isCancelled else { return }
             document = parsed
             failed = (parsed == nil)
         }
