@@ -87,6 +87,7 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 - `ImageCurtainController.saveAs` 对新目标直接 `FileManager.copyItem`，避免主线程 `Data(contentsOf:)` 内存往返；已有目标继续 `Data+atomic` 覆盖以保持 Save Panel 替换语义。真实 687661/1813153/44175492 字节：Data+atomic 中位 0.281/1.105/13.752ms，直接复制 0.077/0.069/0.133ms；文件保存面板交互仍待实测。
 - `FSRecEngine.stream` 的视频、系统音与麦克风样本共用串行采集队列；每200个音频样本的诊断行原先同步调用 `FSBarLog`（查文件属性、打开、追加、关闭），现捕获计数/状态后投递 utility 队列，日志内容与频率不变。`FSScreenRecBeginFromSettings` 是一次性入口，不归类为持续热点；录屏窗口交互仍待授权时段实测。
 - **统计页数据加载（2026-11-27）**：`StatisticsChartsView.loadData` 在后台一次装载 Q1–Q5 与剪贴板条目数，再回主线程发布数据；总交互卡只消费一个总数，旧 `totalCounts` 全表按事件 `GROUP BY` 后构造字典并在视图层再求和。现改为数据库直接 `SUM` 非负计数并由 `COALESCE` 处理空表。当前本机库 414 行/44 天，旧、新结果均为 12921；SQLite 查询计划由全表扫描加临时分组树变为单纯全表扫描。其余日期过滤、热力矩阵、近30天分解和剪贴板计数保持原范围；窗口启动耗时与内存尚未单独测量。
+- **归档流式行解析（2026-11-27）**：`ListOutputStreamer.decode` 直接用已切分的 `ArraySlice<UInt8>` 解码，继续 UTF-8 优先、isoLatin1 回退，去掉每个 `-slt` 输出行临时 `Array`；全归档 CPU 与峰值内存变化待同版本负载实测。
 
 ### 已实测结论（2026-11-24 授权时段，v292 同版本）
 
