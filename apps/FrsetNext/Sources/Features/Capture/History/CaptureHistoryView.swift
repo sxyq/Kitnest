@@ -126,7 +126,7 @@ struct CaptureHistoryView: View {
         .onChange(of: vm.items.map(\.id)) { _ in trimThumbCache() }
     }
 
-    /// 缓存一张缩略图；超过上限先清掉不在当前列表的 key，仍超则按插入顺序淘汰
+    /// 缓存一张缩略图；超过上限先清掉不在当前列表的 key，再裁至容量上限。
     private func cacheThumbnail(_ image: NSImage, for id: String) {
         thumbCache[id] = image
         guard thumbCache.count > Self.thumbCacheLimit else { return }

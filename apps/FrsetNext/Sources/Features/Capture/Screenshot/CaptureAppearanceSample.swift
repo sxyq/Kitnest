@@ -72,7 +72,7 @@ struct CaptureWatermarkPreview: View {
         }
     }
 
-    /// 用半尺寸底图合成：预览最大只显示 480pt，没必要按 960×540 全幅算水印
+    /// 示意底图宽度限制为 640 像素后再合成，复用正式水印绘制。
     private static func render(_ configuration: Watermark.Configuration) -> NSImage? {
         guard let source = CaptureAppearanceSample.image
             .cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
