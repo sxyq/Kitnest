@@ -685,8 +685,8 @@ Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuExt
 Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuOpenExternal,func,124,KEEP,2026-11-18：菜单selector入口；首个选中条目交model.openExternally；外部应用仍消费提取文件
 Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuAddHere,func,129,KEEP,2026-11-18：目录菜单selector入口；model.pickAndAddFiles按当前选中目录定位
 Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuDelete,func,133,KEEP,2026-11-18：菜单selector入口；交model.deleteSelected沿现有快照与删除路径
-Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuCopyPath,func,138,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuRevealSource,func,144,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuCopyPath,func,138,KEEP,buildMenu的拷贝路径项经selector调用；转发给当前浏览模型copyEntryPathsToPasteboard，复用多选包内路径逐行复制入口
+Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuRevealSource,func,144,KEEP,buildMenu的源文件项经selector调用；转发给当前浏览模型revealSourceInFinder，揭示压缩包本身而不解压包内条目
 Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,buildMenu,func,149,KEEP,2026-11-18：表格与磁贴右键共用；目录增加进入及添加项；其余动作注册到同一载体
 Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,make,func,172,KEEP,2026-11-18：buildMenu调用；构造NSMenuItem并设置target为当前动作载体
 Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveTileInteractionView,init,init,190,KEEP,2026-11-18：Representable实际以frame零矩形构造；类已有自定义coder初始化，保留实际指定初始化入口
@@ -718,19 +718,19 @@ Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,tab
 Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryRowView,init,init,247,KEEP,2026-11-18：viewFor创建未有可复用行时调用；建立图标文本与布局约束后交update填内容；复用行不再重建控件
 Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryRowView,update,func,305,KEEP,2026-11-18：归档表格viewFor复用行和行初始化共用；更新图标锁路径标记名称大小与压缩率，保留既有控件和约束
 Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryRowView,init,init,315,KEEP,2026-11-18：程序化NSView required coder签名；当前表格不从nib加载
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,init,init,40,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,acquire,func,42,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,release,func,54,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,init,init,40,KEEP,ArchiveEntryThumbnail唯一静态实例传入limit=3；仅保存最大活动提取数，锁与等待闭包队列由实例持有
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,acquire,func,42,KEEP,load在utility队列缓存未命中后调用；锁内增加活动数或追加等待闭包，锁外开始提取，排队不占阻塞线程
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,release,func,54,KEEP,缓存命中和提取失败及渲染完成各归还一次；有等待者时锁外同步转交且活动数不变，否则递减活动数；渲染结果先写缓存再转交
 Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,canRender,func,83,KEEP,2026-11-18：磁贴load与悬停schedule共用类型判定；只为已支持图片视频文本Office及PDF发起提取
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,load,func,90,KEEP,2026-11-18：磁贴onAppear调用；缓存命中直接返回；最多三个提取；成功后utility队列render；完成清完整提取根并缓存图片回主线程
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,render,func,135,KEEP,2026-11-18：load在utility队列调用；autoreleasepool内按图片PDF视频文本Office分派；异步类型沿其完成回调收尾
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,downsample,func,170,KEEP,2026-11-18：BrowserWindow图片正文读取Data后调用；ImageIO按最长边降采样并应用EXIF方向
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,imageThumbnail,func,184,KEEP,2026-11-18：render图片分支；URL输入ImageIO生成目标长边缩略图并应用EXIF方向
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,pdfFirstPage,func,195,KEEP,2026-11-18：render的PDF分支；只读第一页mediaBox按长边缩放到位图；图形状态保存及恢复
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,videoFirstFrame,func,218,KEEP,2026-11-18：render视频分支；AVAssetImageGenerator应用方向与最大尺寸；异步取得0.5秒帧
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,textPreview,func,232,KEEP,2026-11-18：render文本分支；FileHandle只读8192字节并关闭；UTF8前缀取1200字符绘制等宽首屏；移除全文String读取
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,qlThumbnail,func,263,KEEP,2026-11-18：render的Office分支；系统QL与六秒超时共用锁内finished状态；只交付一次使load释放提取配额
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,cacheKey,func,293,KEEP,2026-11-18：load读写缓存共用；原包mtime保留六位小数并含包内路径大小及目标尺寸；不再按整数秒复用旧图
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,load,func,90,KEEP,磁贴onAppear调用；utility队列查归档mtime缓存键并以3个名额限并发，渲染完成清临时根并先写有界图片缓存，再同步转交名额供下一等待请求复用，最后主线程发布；失败仍释放名额
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,render,func,136,KEEP,2026-11-18：load在utility队列调用；autoreleasepool内按图片PDF视频文本Office分派；异步类型沿其完成回调收尾
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,downsample,func,171,KEEP,2026-11-18：BrowserWindow图片正文读取Data后调用；ImageIO按最长边降采样并应用EXIF方向
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,imageThumbnail,func,185,KEEP,2026-11-18：render图片分支；URL输入ImageIO生成目标长边缩略图并应用EXIF方向
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,pdfFirstPage,func,196,KEEP,2026-11-18：render的PDF分支；只读第一页mediaBox按长边缩放到位图；图形状态保存及恢复
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,videoFirstFrame,func,219,KEEP,2026-11-18：render视频分支；AVAssetImageGenerator应用方向与最大尺寸；异步取得0.5秒帧
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,textPreview,func,233,KEEP,2026-11-18：render文本分支；FileHandle只读8192字节并关闭；UTF8前缀取1200字符绘制等宽首屏；移除全文String读取
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,qlThumbnail,func,264,KEEP,2026-11-18：render的Office分支；系统QL与六秒超时共用锁内finished状态；只交付一次使load释放提取配额
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,cacheKey,func,294,KEEP,2026-11-18：load读写缓存共用；原包mtime保留六位小数并含包内路径大小及目标尺寸；不再按整数秒复用旧图
 Archive,Features/Archive/Table/ArchiveFileBox.swift,ArchiveFileBoxModel,add,func,90,KEEP,FileBox:122/436 拖入与粘贴添加
 Archive,Features/Archive/Table/ArchiveFileBox.swift,ArchiveFileBoxModel,addFromPasteboard,func,105,KEEP,FileBox:191「+」从剪贴板添加
 Archive,Features/Archive/Table/ArchiveFileBox.swift,ArchiveFileBoxModel,remove,func,117,KEEP,FileBox:237 行内「移出」
@@ -888,9 +888,9 @@ Archive,Features/Archive/UI/ArchivePeekView.swift,FileContainerPreviewBrowser,cl
 Archive,Features/Archive/UI/ArchivePeekView.swift,ArchiveEntryTile,loadThumbnail,func,453,KEEP,2026-11-17：归档浏览图标onAppear调用；仅thumb未加载且archivePath有效和可渲染格式请求ArchiveEntryThumbnail.load；原回调写入同一Stored缩略图
 Archive,Features/Archive/UI/ArchivePeekView.swift,ArchiveFileIcon,icon,func,483,KEEP,2026-11-18：容器列表与表格磁贴拖出及文件盒共用；按文件名和目录标记返回缓存类型图标；移除文件盒重复图标函数
 Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressPanel,init,init,24,KEEP,CreateSheet:192、Progress:257 构造
-Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressPanel,waitingSummary,func,89,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressPanel,groupSection,func,99,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/UI/ArchiveProgressPanel.swift,TaskGroups,init,init,145,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressPanel,waitingSummary,func,89,KEEP,独立进度面板body向等待分组传入；去掉常显首行后按余项是否全为extract生成等待解压或等待处理文本，0或1项不生成摘要
+Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressPanel,groupSection,func,99,KEEP,独立面板body供运行和等待及失败三组共用；组非空才访问首行，折叠仅保留首行和摘要，展开绘制其余任务，按钮沿原Theme.Motion.fast更新本地折叠集合
+Archive,Features/Archive/UI/ArchiveProgressPanel.swift,TaskGroups,init,init,145,KEEP,独立进度面板body每轮调用一次；单次顺序遍历任务按五态分入运行和等待及失败及完成数组，done与cancelled同组并保留各组原队列顺序
 Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressWindowController,applyKeepOnTop,func,305,KEEP,2026-11-22：v273 ArcZip settings.progress.keep_on_top 对齐——按偏好设 level(.floating/.normal)，init:247/show:216 与 UserDefaults 观察者调用，变化记日志
 Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressWindowController,show,func,317,KEEP,2026-11-18：菜单及深链及HUD共用唯一任务窗；新开与前置后立即refresh协调HUD显隐
 Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressWindowController,toggle,func,333,KEEP,2026-11-18：BrowserWindow按钮切换；隐藏任务窗后立即refresh恢复HUD；显示复用show

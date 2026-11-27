@@ -116,12 +116,13 @@ enum ArchiveEntryThumbnail {
                     DispatchQueue.global(qos: .utility).async {
                         render(url: tmp, size: size) { image in
                             try? FileManager.default.removeItem(at: ArchiveCore.extractionDirectory(containing: tmp))
-                            gate.release()
                             // v128（内存优化）：按像素字节记账，配合 totalCostLimit 控制缓存驻留
                             if let image {
                                 cache.setObject(image, forKey: key,
                                                 cost: Int(image.size.width * image.size.height * 4))
                             }
+                            // release 会同步唤起等待者，先发布缓存供其复用。
+                            gate.release()
                             DispatchQueue.main.async { completion(image) }
                         }
                     }
