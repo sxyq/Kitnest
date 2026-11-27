@@ -263,7 +263,7 @@ objc,apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,method,in
 objc,apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,method,start,718,106
 objc,apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,method,releasePending,826,4
 objc,apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,method,dealloc,830,1
-objc,apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,method,stream,832,121
+objc,apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,method,stream,832,129
 objc,apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,method,stop,954,48
 objc,apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,method,finishWithError,1003,5
 objc,apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,method,stream,1008,4
