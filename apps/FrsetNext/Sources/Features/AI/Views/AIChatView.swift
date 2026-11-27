@@ -87,6 +87,7 @@ public final class AIChatViewModel: ObservableObject {
     @Published public var selectedModel: String = AISettings.selectedModel
 
     private var session: LLMChatSession?
+    private var sessionLoadPending = false
     private var streamTask: Task<Void, Never>?
 
     public init() {
@@ -103,12 +104,21 @@ public final class AIChatViewModel: ObservableObject {
     public func onAppear() {
         provider = AISettings.providerKind
         selectedModel = AISettings.selectedModel
-        guard session == nil else { return }
+        guard session == nil, !sessionLoadPending else { return }
         // 打开时接管最近一次会话，方便接着聊
-        if let latest = LLMSessionStore.shared.listSessions(limit: 1).first,
-           let loaded = LLMSessionStore.shared.loadSession(id: latest.id) {
-            session = loaded
-            messages = loaded.messages
+        sessionLoadPending = true
+        let store = LLMSessionStore.shared
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let loaded = store.listSessions(limit: 1).first.flatMap {
+                store.loadSession(id: $0.id)
+            }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.sessionLoadPending = false
+                guard self.session == nil, let loaded else { return }
+                self.session = loaded
+                self.messages = loaded.messages
+            }
         }
         // 未配置凭证时不自动拉模型列表：否则每次打开都会弹出「尚未配置 API Key」的错误横幅。
         // 用户仍可在顶部模型菜单里手动点「刷新模型列表」。
