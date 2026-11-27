@@ -45,6 +45,24 @@ RENAMES = {
 
 # 新增函数的证据（逐个读过源码后写；键 = (file, name)）
 EVIDENCE = {
+    ("Features/CodePreview/CodePreviewView.swift", "makeCoordinator"):
+        "2026-11-27：正式代码预览的 WindowThemeSync 创建独立协调器，弱持有宿主窗口；"
+        "updateNSView 首次保存原外观、不透明度与底色，供移出视图树时还原，设置演示跳过该宿主。",
+    ("Features/CodePreview/CodePreviewView.swift", "dismantleNSView"):
+        "2026-11-27：代码预览移出视图树时在主队列恢复协调器保存的窗口 appearance、isOpaque 和 backgroundColor，"
+        "随后清空 saved；没有窗口或原始状态时直接结束，不让代码主题继续覆盖其他预览的玻璃底。",
+    ("Features/CodePreview/CodePreviewView.swift", "language"):
+        "2026-11-27：resolvedLanguage 把语言选项、文件名和完整正文作为数组传入；相同输入复用单项结果，"
+        "变化才自动识别或返回指定语言，不再为比较键拼接整份正文。",
+    ("Features/CodePreview/CodePreviewView.swift", "statistics"):
+        "2026-11-27：状态栏按完整正文复用一次 CodeHighlighter.statistics 结果；未计算的 key 为 nil，"
+        "首次空正文也执行原统计并得到1行0字符，正文变化才重新逐字符统计。",
+    ("Features/Toolbox/Tools/MediaTools.swift", "pruneOutputs"):
+        "2026-11-27：单图工具与批量压缩共用 compress，在写新产物前调用；只选 toolbox 内名称含-压缩-的普通文件，"
+        "按修改时间保留最近19份后写入第20份，读取或删除失败沿原忽略语义，不处理其他名称和子目录。",
+    ("Features/Toolbox/Tools/ToolConverters.swift", "makeInputFormatter"):
+        "2026-11-27：日期转时间戳按9种格式依次尝试，每次创建当前 pattern、zh_CN 与当前时区的局部 DateFormatter，"
+        "首次成功即返回换算结果；工具注册的日期方向和自动识别日期输入共用此路径。",
     ("Storage/Database.swift", "totalInteractions"):
         "2026-11-27：StatisticsChartsView.loadData 的总交互卡调用；数据库直接 SUM 非负事件计数并在串行队列返回单值，"
         "替代按事件 GROUP BY、构造字典后再在视图层累加；空表由 COALESCE 返回 0。",
