@@ -6821,7 +6821,7 @@ Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,lock,let,CONFIRM,R
 Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,buffers,var,CONFIRM,REVIEWED_OK,,Buffers 结构（各 60 容量环形缓冲 + 有限键 temperatures 字典），sampleOnce 与 resetHistory 均持 NSLock 访问，有界,切片 L49,Monitor-a
 Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,scratchA,var,CONFIRM,REVIEWED_OK,,History 双缓冲之一：持锁 swap 后原地回填，避免每帧重建数组，锁保护,切片 L51,Monitor-a
 Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,scratchB,var,CONFIRM,REVIEWED_OK,,History 双缓冲之二，同上锁保护,切片 L52,Monitor-a
-Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,pendingWork,var,CONFIRM,REVIEWED_OK,,DispatchWorkItem? scheduleNext 先 cancel 旧项再换新，NSLock 保护，无堆积,切片 L53,Monitor-a
+Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,pendingWork,var,NEW_ISSUE,FIXED,LOW,主线程偏好与可见性变化同后台续排共用此引用；取消当前项与替换引用已合入同一临界区，避免交错调用留下两项有效任务，延时提交仍在锁外。,MonitorSampler.scheduleNext与applyPreferences完整实现及两处调用链；快速改频待实机验证,Monitor-a
 Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,observers,var,CONFIRM,REVIEWED_OK,,[NSObjectProtocol] init 注册、deinit 逐一移除，单例恒 1 个,切片 L54,Monitor-a
 Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,panelActive,var,NEW_ISSUE,FIXED,LOW,NEW_ISSUE：主线程写（setPanelActive），但 sampleOnce/scheduleNext 在 samplingQueue 后台读（经 uiActive），无同步——data race。影响仅为降频门控错一帧（低危），建议 atomic/锁或在采样队列缓存可见性；【2026-11-26 已修】`panelActive` 及 setter 改走 `visibilityLock`（MonitorSampler.swift:65/72-79/94），读侧统一经 `uiActive`。,切片 L60；写方 setPanelActive 主线程，读方 sampleOnce 采样队列,Monitor-a
 Features/Monitor/Sampling/MonitorSampler.swift,MonitorSampler,homePanelActive,var,NEW_ISSUE,FIXED,LOW,同 panelActive 模式：主线程写、采样队列无同步读（同一 NEW_ISSUE 的并列字段）；【2026-11-26 已修】`homePanelActive` 同上（:104）。,切片 L61,Monitor-a
