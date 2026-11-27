@@ -620,15 +620,12 @@ public final class StatisticsManager {
 
     // MARK: 查询（Q1-Q8，照 spec 17 §5 映射；所有查询对 count<=0 归零）
 
-    /// Q1 全量按事件总计 → __totalCounts
-    public func totalCounts() -> [String: Int] {
+    /// Q1 全部事件的交互总量 → 统计页总览
+    public func totalInteractions() -> Int {
         queue.sync {
-            guard let rows = try? db.query(
-                "SELECT event_name, SUM(CASE WHEN count > 0 THEN count ELSE 0 END) AS total " +
-                "FROM usage_daily_metrics GROUP BY event_name") else { return [:] }
-            var out: [String: Int] = [:]
-            for r in rows { if let n = r.string("event_name") { out[n] = Int(r.int("total")) } }
-            return out
+            Int((try? db.scalarInt(
+                "SELECT COALESCE(SUM(CASE WHEN count > 0 THEN count ELSE 0 END), 0) " +
+                "FROM usage_daily_metrics")) ?? 0)
         }
     }
 
