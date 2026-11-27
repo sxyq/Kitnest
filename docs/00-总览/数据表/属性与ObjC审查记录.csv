@@ -434,19 +434,20 @@ Core/UI/PreviewMediaViews.swift,PreviewMediaSupport,videoMuted,var,CONFIRM,REVIE
 Core/UI/PreviewMediaViews.swift,PreviewMediaSupport,audioAutoplay,var,CONFIRM,REVIEWED_OK,,计算属性读 UserDefaults，同上低频,Core/UI/PreviewMediaViews.swift:57,UI
 Core/UI/PreviewMediaViews.swift,PreviewMediaVideoPlayerView,url,let,CONFIRM,REVIEWED_OK,,let 注入，无副作用,Core/UI/PreviewMediaViews.swift:67,UI
 Core/UI/PreviewMediaViews.swift,PreviewMediaVideoPlayerView,muted,let,CONFIRM,REVIEWED_OK,,let 注入，无副作用,Core/UI/PreviewMediaViews.swift:68,UI
-Core/UI/PreviewMediaViews.swift,PreviewMediaVideoPlayerView,player,var,CONFIRM,REVIEWED_OK,,@Stored；prepare 建 AVAudioPlayer，teardown stop+置 nil,Core/UI/PreviewMediaViews.swift:70,UI
+Core/UI/PreviewMediaViews.swift,PreviewMediaVideoPlayerView,player,var,CONFIRM,REVIEWED_OK,,State-backed AVPlayer；onAppear 建立并播放；onDisappear 暂停并释放,Core/UI/PreviewMediaViews.swift:70,UI
 Core/UI/PreviewMediaViews.swift,PreviewMediaVideoPlayerView,isMuted,var,CONFIRM,REVIEWED_OK,,@Stored Bool，随播放器生命周期,Core/UI/PreviewMediaViews.swift:71,UI
-Core/UI/PreviewMediaViews.swift,PreviewMediaVideoPlayerView,isPlaying,var,CONFIRM,REVIEWED_OK,,@Stored Bool，随试听生命周期,Core/UI/PreviewMediaViews.swift:72,UI
-Core/UI/PreviewMediaViews.swift,PreviewMediaVideoPlayerView,body,var,CONFIRM,REVIEWED_OK,,View body：按钮+进度条，进度刷新由 0.1s timer 驱动且仅在播放期存在,Core/UI/PreviewMediaViews.swift:79,UI
-Core/UI/PreviewMediaViews.swift,PlayerLayerView,player,let,CONFIRM,REVIEWED_OK,,@Stored；prepare 建 AVAudioPlayer，teardown stop+置 nil,Core/UI/PreviewMediaViews.swift:142,UI
+Core/UI/PreviewMediaViews.swift,PreviewMediaVideoPlayerView,isPlaying,var,CONFIRM,REVIEWED_OK,,State-backed Bool；随视频按钮与窗口生命周期更新,Core/UI/PreviewMediaViews.swift:72,UI
+Core/UI/PreviewMediaViews.swift,PreviewMediaVideoPlayerView,body,var,CONFIRM,REVIEWED_OK,,视频画面与播放静音按钮；onAppear 自动播放,Core/UI/PreviewMediaViews.swift:79,UI
+Core/UI/PreviewMediaViews.swift,PlayerLayerView,player,let,CONFIRM,REVIEWED_OK,,只读 AVPlayer 输入；makeNSView 与 updateNSView 传递到宿主,Core/UI/PreviewMediaViews.swift:142,UI
 Core/UI/PreviewMediaViews.swift,LayerHostView,playerLayer,let,CONFIRM,REVIEWED_OK,,let AVPlayerLayer，init 直接作 layer，无副作用,Core/UI/PreviewMediaViews.swift:157,UI
-Core/UI/PreviewMediaViews.swift,LayerHostView,player,var,CONFIRM,REVIEWED_OK,,@Stored；prepare 建 AVAudioPlayer，teardown stop+置 nil,Core/UI/PreviewMediaViews.swift:159,UI
+Core/UI/PreviewMediaViews.swift,LayerHostView,player,var,CONFIRM,REVIEWED_OK,,didSet 更新 AVPlayerLayer.player；由 PlayerLayerView 注入,Core/UI/PreviewMediaViews.swift:159,UI
 Core/UI/PreviewMediaViews.swift,PreviewMediaAudioPlayerView,url,let,CONFIRM,REVIEWED_OK,,let 注入，无副作用,Core/UI/PreviewMediaViews.swift:181,UI
 Core/UI/PreviewMediaViews.swift,PreviewMediaAudioPlayerView,autoplay,let,CONFIRM,REVIEWED_OK,,let 注入，无副作用,Core/UI/PreviewMediaViews.swift:182,UI
 Core/UI/PreviewMediaViews.swift,PreviewMediaAudioPlayerView,player,var,CONFIRM,REVIEWED_OK,,@Stored；prepare 建 AVAudioPlayer，teardown stop+置 nil,Core/UI/PreviewMediaViews.swift:184,UI
 Core/UI/PreviewMediaViews.swift,PreviewMediaAudioPlayerView,isPlaying,var,CONFIRM,REVIEWED_OK,,@Stored Bool，随试听生命周期,Core/UI/PreviewMediaViews.swift:185,UI
 Core/UI/PreviewMediaViews.swift,PreviewMediaAudioPlayerView,progress,var,CONFIRM,REVIEWED_OK,,@Stored Double 0…1，仅试听期间更新,Core/UI/PreviewMediaViews.swift:186,UI
 Core/UI/PreviewMediaViews.swift,PreviewMediaAudioPlayerView,timer,var,CONFIRM,REVIEWED_OK,,@Stored Timer 0.1s 进度刷新；teardown/暂停即 invalidate，悬浮层关闭即停，无常驻,Core/UI/PreviewMediaViews.swift:187,UI
+Core/UI/PreviewMediaViews.swift,PreviewMediaAudioPlayerView,prepareTask,var,CONFIRM,REVIEWED_OK,,持有异步播放器装载任务；teardown 取消并清空，避免视图消失后发布结果,Core/UI/PreviewMediaViews.swift:188,UI
 Core/UI/PreviewMediaViews.swift,PreviewMediaAudioPlayerView,body,var,CONFIRM,REVIEWED_OK,,View body：按钮+进度条，进度刷新由 0.1s timer 驱动且仅在播放期存在,Core/UI/PreviewMediaViews.swift:194,UI
 Core/UI/RoundCloseButton.swift,-,roundCloseButtonKey,var,CONFIRM,REVIEWED_OK,,objc associated object key，清理历史自绘按钮用,Core/UI/RoundCloseButton.swift:17,UI
 Core/UI/Support.swift,Log,isVerbose,var,CONFIRM,REVIEWED_OK,,static var 调试开关，默认 false，仅 gate debug 日志,Core/UI/Support.swift:10,UI
