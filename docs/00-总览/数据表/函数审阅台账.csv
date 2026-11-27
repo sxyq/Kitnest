@@ -1314,8 +1314,8 @@ Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryVM,conti
 Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryVM,copy,func,72,KEEP,2026-11-19：单元格复制菜单调用；读原图转CGImage，复用ScreenshotManager剪贴板链，失败给Toast
 Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryVM,revealInFinder,func,81,KEEP,2026-11-19：单元格Finder菜单调用；存在时激活Finder选中文件，不存在只提示
 Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryView,init,init,100,KEEP,2026-11-19：HistoryWindowController装配NSHostingView调用；默认构造CaptureHistoryVM并以ObservedObject注入
-Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryView,cacheThumbnail,func,130,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryView,trimThumbCache,func,140,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryView,cacheThumbnail,func,130,KEEP,单元格240像素缩略图异步完成后由主Actor回调；按id存图，超120张先移除不在当前列表的项，再逐个删除字典首键至上限，缓存不承诺插入或访问顺序
+Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryView,trimThumbCache,func,140,KEEP,历史列表id变化及缓存超限时调用；以当前vm.items构造有效id集合，再遍历键快照移除失效图片引用，避免边遍历字典视图边删除，不重新解码图片
 Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryView,cell,func,203,KEEP,2026-11-19：body对items逐项调用；展示缓存缩略、模式/尺寸/时间/OCR，并接双击继续标注及右键操作
 Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryView,modeTitle,func,261,KEEP,2026-11-19：cell展示模式调用；优先CaptureMode枚举标题，未知空值回截图或原始标签
 Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryThumbnail,loadThumbnail,func,292,KEEP,CaptureHistoryThumbnail.task调用；后台ImageIO读取并生成最长边240像素图像，任务完成且未取消时在原单元格状态中显示，缺图沿占位图呈现
@@ -1738,8 +1738,8 @@ Capture,Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearan
 Capture,Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearanceDraft,discard,func,70,KEEP,2026-11-19：设置取消调用；恢复saved并清空未提交比例输入，不改持久值
 Capture,Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearanceDraft,restoreDefaults,func,76,KEEP,2026-11-19：设置恢复默认调用；仅重置草稿Values及比例输入，持久偏好待保存
 Capture,Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearanceDraft,addRatio,func,83,KEEP,2026-11-19：CaptureExtraSettings添加及save提交未完成比例调用；已存在项只改选中项，否则加草稿自定义比例并清空输入
-Capture,Features/Capture/Screenshot/CaptureAppearanceSample.swift,CaptureWatermarkPreview,render,func,76,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Capture,Features/Capture/Screenshot/CaptureAppearanceSample.swift,CaptureWatermarkPreview,downscaled,func,84,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Capture,Features/Capture/Screenshot/CaptureAppearanceSample.swift,CaptureWatermarkPreview,render,func,76,KEEP,截图设置页传入水印草稿，task按configuration防抖100ms且未取消后调用；固定示意底图限宽640像素，再复用Watermark.applied生成本地预览，正式截图输出不走此降采样
+Capture,Features/Capture/Screenshot/CaptureAppearanceSample.swift,CaptureWatermarkPreview,downscaled,func,84,KEEP,render独占调用；仅超过最大宽度时等比计算取整高度，以RGBA画布和high插值生成缩小图，未超宽直接复用原CGImage；失败由render沿用原底图
 Capture,Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,init,init,23,KEEP,2026-11-19：预置表与设置草稿共用构造；模型保存id/name/builtin并将宽高下限夹到1
 Capture,Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,parse,func,49,KEEP,2026-11-19：CaptureAppearanceDraft输入及设置按钮资格判定调用；支持六种分隔符并将正整数比例约简
 Capture,Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,gcd,func,64,KEEP,2026-11-19：parse的欧几里得约简；与CaptureRatioStore.greatestCommonDivisor重复同一算法
@@ -2482,7 +2482,7 @@ CodePreview,Features/CodePreview/CodeTheme.swift,CodeTheme,func,func,35,KEEP,202
 CodePreview,Features/CodePreview/CodeTheme.swift,CodeTheme,color,func,37,KEEP,2026-11-20：着色时将词法类别映射为当前主题的明确颜色
 CodePreview,Features/CodePreview/CodeTheme.swift,CodeThemeCatalog,theme,func,68,KEEP,2026-11-20：预览与工具箱按保存ID取得主题，缺项沿原oneDark
 CodePreview,Features/CodePreview/CodeTheme.swift,NSColor,init,init,324,KEEP,2026-11-20：十四套静态主题的短或完整十六进制设定经此构造sRGB颜色
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetImageCache,image,func,19,KEEP,待补证据：新增函数，尚未逐个读源码填写
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetImageCache,image,func,19,KEEP,DesktopPetView.petContent的自定义图片分支调用；每次取文件mtime，锁内以路径及mtime复用唯一NSImage，键变化才重读并替换旧引用；读取失败返回nil交内置矢量形象，动画参数仍由petContent消费
 FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,petContent,func,79,KEEP,海豚单帧内容：自定义 PNG 优先、否则内置矢量；静态模式与拖动中传 t=0 不跑时钟
 FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,dolphinBody,func,106,KEEP,矢量海豚合成（尾鳍/背鳍/身体/腹部/胸鳍/眼睛/嘴线），支持眨眼状态
 FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinBodyShape,path,func,214,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
