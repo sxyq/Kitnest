@@ -187,7 +187,7 @@ public struct CaptureSectionView: View {
             Button("复制到剪贴板") { manager.apply(.clipboard, to: item.url) }
             Button("识别图中文字") { manager.apply(.ocr, to: item.url) }
             Button("标注编辑") { manager.annotate(url: item.url) }
-            Button("钉在屏幕上") { manager.apply(.pin, to: item.url) }
+            Button("钉在屏幕上") { manager.pin(url: item.url) }
             Button("在访达中显示") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
         }
         .help(item.createdAt.relativeText)
