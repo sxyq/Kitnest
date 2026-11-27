@@ -666,9 +666,8 @@ public enum ArchiveCore {
         }
 
         private func decode(_ bytes: ArraySlice<UInt8>) -> String {
-            let arr = Array(bytes)
-            return String(bytes: arr, encoding: .utf8)
-                ?? String(bytes: arr, encoding: .isoLatin1)
+            return String(bytes: bytes, encoding: .utf8)
+                ?? String(bytes: bytes, encoding: .isoLatin1)
                 ?? ""
         }
 
