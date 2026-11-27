@@ -3598,5 +3598,46 @@ EVIDENCE.update({
         "标注画布释放时调用 MosaicTextOnly.clearCache(for:)，释放全局最近图缓存；正在运行的 Vision 任务完成后因图像身份标记已清除而不再驻留该图",
 })
 
+EVIDENCE.update({
+    ("Features/Capture/Curtain/CurtainController.swift", "trimToMaxCards"):
+        "insert与偏好变化调用；按当前maxCards保留最新items前缀，先移除被裁条目的缩略图，仅从帘上移除而不删除图片文件",
+    ("Features/Capture/Curtain/CurtainController.swift", "extendAutoHide"):
+        "CurtainRevealController.tick在鼠标停留热区或图帘时每秒调用；仅窗口可见时重排原自动收起任务，沿用displayDuration及零时长不自动收起语义",
+    ("Features/Capture/Curtain/CurtainWindow.swift", "syncSwayVisibility"):
+        "卡片接入窗口及遮挡、最小化、恢复、关闭通知调用；同时满足isVisible与occlusionState.visible才启动原图层微摆，其余情况移除微摆动画",
+    ("Features/Capture/Curtain/CurtainWindow.swift", "deinit"):
+        "CurtainCardView释放时逐个注销自身持有的四类窗口通知token，配合换窗前清理与弱引用通知闭包，不让已销毁卡片累积观察者",
+    ("Features/Capture/Curtain/CurtainWindow.swift", "cancelScrollResizeEnd"):
+        "CurtainCardView与CurtainCanvasView各自取消并清空350ms滚轮收尾项；新鼠标手势、重新计时及脱离窗口时调用，避免旧onResizeEnd在新拖动中重建视图",
+    ("Features/Capture/OCR/PPOCROCREmote.swift", "store"):
+        "recognize的stdout与stderr后台读取各写入独立PipeResult；NSLock保护Data赋值，完成后才发对应信号量通知等待方",
+    ("Features/Capture/OCR/PPOCROCREmote.swift", "load"):
+        "recognize等待管道读取及子进程退出后取出输出或错误文本；锁内返回该槽位的Data值，与各管道后台store配对",
+    ("Features/Capture/OCR/ScreenshotOCRWindow.swift", "deinit"):
+        "ScreenshotOCRResultWindow释放时注销init为结果文本选区变化登记的selectionObserver，通知闭包弱持有窗口，避免多次OCR结果窗累积观察者",
+    ("Features/Capture/Pin/PinChrome.swift", "pinScreen"):
+        "PinBubblePanel.show与菜单面板呈现用锚点矩形中点选择屏幕；优先包含中点的NSScreen.frame，随后主屏及首屏，气泡和菜单按所得可见域夹紧",
+    ("Features/Capture/Pin/PinWindow.swift", "screen"):
+        "PinnedScreenshotWindow.init按传入origin选择初窗屏幕；先取包含该点的屏幕，屏外点取中心距离最近屏幕，再用同屏visibleFrame算尺寸及夹紧位置",
+    ("Features/Capture/Screenshot/ScreenshotManager.swift", "scheduleStagingCleanup"):
+        "stagePNG成功写入后调用；stagingCleanupScheduled合并在途任务，utility队列运行私有暂存清理和日志，主队列清空标志以允许下一次写入后再次调度",
+    ("Features/Capture/Screenshot/ScreenshotManager.swift", "pruneStagingDirectory"):
+        "启动清理与截图暂存清理共用；仅枚举非隐藏PNG条目并按修改时间倒序，保留最新200个，其后超过3天或排位达到400才删除，返回成功删除数",
+    ("Features/Capture/Screenshot/ScreenshotManager.swift", "pixelSize"):
+        "commitToSaveDirectory生成目标文件名时读取暂存图的ImageIO属性，取像素宽高供命名模板使用；不创建整图CGImage，属性缺失返回zero",
+    ("Features/Capture/Screenshot/ScreenshotOverlay.swift", "noteFirstInput"):
+        "覆盖层mouseDown和mouseMoved调用；presentedAt有效且尚未记录时用单调时钟记录一次距建窗耗时，随后跳过；指标是输入到达而非合成呈现时间",
+    ("Features/Capture/Screenshot/ScreenshotOverlay.swift", "draw"):
+        "OverlayCanvas由AppKit按脏矩形绘制时弱引用转交ScreenshotOverlayView.drawCanvas；该透明子视图不接收命中事件，冻结帧与压暗仍由底层图层承载",
+    ("Features/Clipboard/Store/ClipboardManager.swift", "isLinkLike"):
+        "ClipboardFilterKind.matches的link分支调用；url类型直接接纳，其余按现有content的http://、https://或www.前缀判断，供示例与预览内存过滤使用",
+    ("Features/Clipboard/Store/ClipboardManager.swift", "reportInsertFailure"):
+        "捕获持久化串行队列在insert失败且该dedupeKey不存在时调用；沿队列更新时间戳，30秒内合并错误提示，再由主队列呈现保存失败Toast，落盘文件由上游保留",
+    ("Features/Clipboard/Store/TagStore.swift", "refreshSync"):
+        "refresh投递后台后调用；数据库递归锁内读取组、标签及关联，按组顺序和更新时间排列标签，独立映射锁替换关联表，再主线程发布groups与tags及可选变化通知",
+    ("Features/Clipboard/Store/TagStore.swift", "isUniqueConstraintViolation"):
+        "create写库失败时调用；从DatabaseError.message或localizedDescription识别UNIQUE constraint failed文本，仅该错误允许复用已有同名标签，其余错误沿原日志与主线程Toast上报",
+})
+
 if __name__ == "__main__":
     sys.exit(main())
