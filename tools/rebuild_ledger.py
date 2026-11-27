@@ -662,10 +662,6 @@ EVIDENCE.update({
         "文件物理占用 = st_blocks×512（APFS 透明压缩下 st_size 会虚高，/System 差 17GB）",
     ("Features/Monitor/Storage/DiskIndex.swift", "decodeSnapshot"):
         "缓存格式迁移：先按二进制 plist 解，失败回落旧 JSON，升级后老缓存仍能读",
-    ("Features/Monitor/Storage/DiskIndex.swift", "unloadForWindowClose"):
-        "存储窗口关闭时取消在途扫描并释放内存中的索引快照；磁盘缓存不删除，窗口重开由 loadIfNeeded 重新读取，避免单例在关窗后继续持有整棵树。",
-    ("Features/Monitor/Storage/StorageManagerWindow.swift", "windowWillClose"):
-        "存储管理窗口关闭回调；交给共享 DiskIndexStore 取消扫描并释放解码快照，保留磁盘缓存供下次打开读取。",
     ("Features/Monitor/Storage/StorageManagerWindow.swift", "statusLine"):
         "「已索引 X / 整盘已用 Y」+ 节点数 + 截断提示，把覆盖率摊开给用户看",
     ("Features/Monitor/Storage/StorageManagerWindow.swift", "openFullDiskAccessSettings"):
