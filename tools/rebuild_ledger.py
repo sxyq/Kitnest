@@ -45,6 +45,27 @@ RENAMES = {
 
 # 新增函数的证据（逐个读过源码后写；键 = (file, name)）
 EVIDENCE = {
+    ("Features/Capture/Annotation/AnnotationEditorWindow.swift", "breakCoalescing"):
+        "2026-11-27：换工具、新鼠标手势、文字或形状选中变化及离散形状样式变化时调用；"
+        "递增会话 token 并清除上次修改 token，使 record 仅合并同一会话、同一标注且间隔小于1.5秒的连续修改。",
+    ("Features/Capture/Annotation/AnnotationEditorWindow.swift", "trimOps"):
+        "2026-11-27：record 新增撤销项后调用；先从栈首裁至40项，再按原顺序移除超出8项的最旧 imageSnapshot，"
+        "保留其余编辑项与次序；合并末条修改时不新增项，因此不重复裁剪。",
+    ("Features/Capture/Annotation/MosaicTextOnly.swift", "prewarm"):
+        "2026-11-27：标注画布仅在文本马赛克启用时预热已解码底图；锁内按 CGImage 身份跳过已有结果或当前任务，"
+        "utility 队列识别后仅在仍持有该在途图像时发布；画布释放的 clearCache 使迟到预热结果失效。",
+    ("Features/Capture/Annotation/MosaicTextOnly.swift", "recognize"):
+        "2026-11-27：同步 textLineRects 与后台 prewarm 共用 Vision 识别；accurate 模式、关闭语言纠错、最小文字高度0.004，"
+        "把有效行框从左下归一化坐标换为左上像素坐标，识别失败记录警告并返回空数组。",
+    ("Features/Capture/Annotation/MosaicTextOnly.swift", "cachedRects"):
+        "2026-11-27：textLineRects 的首个查询；同一 NSLock 内比较强持有的 CGImage 身份并读取矩形数组，"
+        "其他图像返回 nil，已识别但无文字的空数组仍作为命中返回。",
+    ("Features/Capture/Annotation/MosaicTextOnly.swift", "store"):
+        "2026-11-27：textLineRects 同步识别后调用；在同一锁内替换唯一的图像强引用和行框数组，"
+        "不积累多张截图；后台预热使用其原有在途图像判断后写同一缓存，画布释放按身份清理。",
+    ("Features/Capture/Annotation/MosaicTextOnly.swift", "segmentIntersects"):
+        "2026-11-27：stroke 先把行框按笔刷半径扩张并判断采样点，未命中时逐段调用；"
+        "按四边裁剪线段参数区间，平行且位于框外或区间分离时返回 false，处理跨行笔触而不依赖中点采样。",
     ("Features/CodePreview/CodePreviewView.swift", "makeCoordinator"):
         "2026-11-27：正式代码预览的 WindowThemeSync 创建独立协调器，弱持有宿主窗口；"
         "updateNSView 首次保存原外观、不透明度与底色，供移出视图树时还原，设置演示跳过该宿主。",
