@@ -1405,11 +1405,6 @@ final class PinnedScreenshotContentView: PinImageView {
 
     // MARK: 动作
 
-    /// 带旋转/翻转的成图（复制 / 保存 / 送编辑都用它，不然钉的是转过的、拷出去还是原图）
-    func flattenedImage() -> CGImage {
-        Self.flattened(image, rotationQuarter: rotationQuarter, flipH: flipH, flipV: flipV)
-    }
-
     nonisolated private static func flattened(_ image: CGImage, rotationQuarter: Int,
                                               flipH: Bool, flipV: Bool) -> CGImage {
         guard rotationQuarter != 0 || flipH || flipV else { return image }
@@ -1435,7 +1430,17 @@ final class PinnedScreenshotContentView: PinImageView {
 
     @objc func annotateClicked() {
         hideChrome()
-        AnnotationEditorController.shared.open(image: flattenedImage())
+        let source = image
+        let rotation = rotationQuarter
+        let flipHorizontal = flipH
+        let flipVertical = flipV
+        Task { @MainActor in
+            let flat = await Task.detached(priority: .userInitiated) {
+                Self.flattened(source, rotationQuarter: rotation,
+                               flipH: flipHorizontal, flipV: flipVertical)
+            }.value
+            AnnotationEditorController.shared.open(image: flat)
+        }
     }
 
     @objc func copyClicked() {
