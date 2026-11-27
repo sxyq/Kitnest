@@ -92,7 +92,6 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 - **CPU 基线**（`proc_pid_rusage` 差分，20s 中位）：干净空闲 **0.3%**；岛展开态 0.3%；主面板 0.3%；剪贴板工作台 0.2%；十万条归档静置 0.2%；存储窗 2.4%；传输坞 0.3%；投屏页 0.4%；桌面精灵（静态）0.3%。
 - **内存基线**（footprint）：冷启动 90–128MB；主面板 141MB；存储窗落定 **229MB**（打开 1.4s 内 +121~170MB，磁盘索引 plist 解码；关窗后仍常驻 **~120MB**，`DiskIndexStore.shared.snapshot` 是单例）；剪贴板工作台 97MB；十万条归档峰值 **293MB** / 落定 190MB。
 - **存储关窗历史现场（v292）**：2026-11-24曾观察到20s+等待，302/577个样本在`Path.contains`。2026-11-27完整阅读当前路径与窗口调用链：地图悬停派发使用矩形，曲面路径按几何/矩形/top复用24项缓存，Voronoi由DiskLayoutStore后台计算；旧「每次命中重建整图」描述已过时。当前安装版关闭耗时待独占时段实测，窗口与快照驻留沿现有实现。
-- **存储索引关窗释放（2026-11-27）**：`StorageManagerWindowController.windowWillClose` 取消在途扫描并调用 `DiskIndexStore.unloadForWindowClose`，根视图离开窗口时清空导航/详情副本；缓存文件保留，重开沿 `loadIfNeeded` 后台读取。关窗 footprint、重开解码耗时和真实响应待同版本实机测量。
 - **文件索引是当前最大单点（已优化）**：144.7 万条 / 177MB 池。原实现每个命中都构造 `path` 串 + `URL` + `lastPathComponent`，短词 `deck`（47 万命中）实测 **19.0s**；改为「字节取 name → 先跑 name 模糊 → path 串惰性构造 → `.all` 不建 URL」+ `FuzzyMatcher` 纯 ASCII 字节快路径后：`deck` **683ms**、多词 `workbuddy skill` 395ms / `kitnest perf` 319ms，命中集不变（22 万例随机对拍 0 不一致、144.7 万条 name 取法与 URL 0 不一致）。改匹配语义（分词 `strcasestr`）会快到 173-204ms 但命中从 3371 掉到 161，**不能**未经产品确认就换。
 - `FuzzyMatcher.match` 的慢在 `Array<Character>`（每字符 16B）：127B 路径≈2KB/次。ASCII 快路径实测 **6.3-6.5×**（10 万条 91ms→14ms），非 ASCII 原样回退。
 - 搜索是 **250ms 防抖 + detached 任务**：detached 不继承取消，必须 `withTaskCancellationHandler` 显式 `job.cancel()`，`FileNameIndex.search` 里每 8192 条的 `Task.isCancelled` 才会生效。
