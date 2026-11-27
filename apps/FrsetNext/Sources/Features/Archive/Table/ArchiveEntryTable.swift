@@ -7,7 +7,7 @@ import AppKit
 // `pasteboardWriterForRow` 每行给一个承诺 —— 多选拖出 = N 个承诺 = N 个文件，是
 // AppKit 原生语义。顺带拿到原生 Shift 连选 / ⌘ 点选 / 方向键 / 双击（doubleAction）。
 //
-// 数据单向同步：updateNSView 里按「路径签名」比对 → reloadData / 回填选中；
+// 数据单向同步：updateNSView 接收当轮筛选结果，完整比对条目 → reloadData / 同步选中；
 // 表侧改选 → selectionDidChange 写回 model.selection（同值不循环）。
 
 final class ArchiveEntryTableView: NSTableView {
@@ -131,9 +131,9 @@ final class ArchiveEntryTableHost: NSView {
 
     func startHoverProbeIfNeeded() {
         guard !hoverProbeStarted, UserDefaults.standard.bool(forKey: "probe.archiveHover"),
-              let model, !model.visibleEntries.isEmpty else { return }
+              model != nil, !entries.isEmpty else { return }
         hoverProbeStarted = true
-        let rows = min(4, model.visibleEntries.count)
+        let rows = min(4, entries.count)
         Log.info("Archive", "probe.archiveHover：依次悬停 \(rows) 行")
         for i in 0..<rows {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0 + Double(i) * 2.2) { [weak self] in
@@ -154,13 +154,12 @@ final class ArchiveEntryTableHost: NSView {
     }
 
     /// 模型侧数据/选中变化 → 同步到表
-    func syncFromModel() {
+    func syncFromModel(visibleEntries list: [ArchiveEntry]) {
         guard let model else { return }
         // 保护标志要在 reloadData 之前置位：重载可能触发 selectionDidChange，
         // 不挡住会把「模型里的选中」误写成空
         applyingSelection = true
         defer { applyingSelection = false }
-        let list = model.visibleEntries
         if list != entries {
             entries = list
             // v258：列表内容换了，旧行的悬停预览已经没有意义

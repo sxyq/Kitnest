@@ -3686,6 +3686,10 @@ EVIDENCE.update({
         "refresh投递后台后调用；数据库递归锁内读取组、标签及关联，按组顺序和更新时间排列标签，独立映射锁替换关联表，再主线程发布groups与tags及可选变化通知",
     ("Features/Clipboard/Store/TagStore.swift", "isUniqueConstraintViolation"):
         "create写库失败时调用；从DatabaseError.message或localizedDescription识别UNIQUE constraint failed文本，仅该错误允许复用已有同名标签，其余错误沿原日志与主线程Toast上报",
+    ("Features/Archive/UI/ArchiveBrowserWindow.swift", "columnBrowser"):
+        "browserPane 传入本轮 visibleEntries；搜索时把同一结果交给列表表格，未搜索时沿用原分栏路径与列视图",
+    ("Features/Archive/UI/ArchiveBrowserWindow.swift", "iconGrid"):
+        "browserPane 传入本轮 visibleEntries；LazyVGrid 使用该列表并保留原选中样式与条目交互",
 })
 
 if __name__ == "__main__":

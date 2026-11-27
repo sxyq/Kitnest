@@ -2050,7 +2050,7 @@ Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserModel,editable,var,
 Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserModel,undoStack,let,CONFIRM,REVIEWED_OK,无,不可变存储字段，init/构造时赋值后只读，无副作用,Features/Archive/UI/ArchiveBrowserWindow.swift:71,Archive-b
 Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserModel,selectionAnchor,var,CONFIRM,REVIEWED_OK,无,⇧ 连选锚点路径，纯标记,Features/Archive/UI/ArchiveBrowserWindow.swift:73,Archive-b
 Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserModel,sourceStamp,var,CONFIRM,REVIEWED_OK,无,源包指纹（mtime+size），写前比对防静默覆盖外部修改（v256 保护）,Features/Archive/UI/ArchiveBrowserWindow.swift:78,Archive-b
-Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserModel,visibleEntries,var,CONFIRM,REVIEWED_OK,无,计算属性：空搜索走惰性 childIndex O(1) 查表（v288/v292 修三遍全表）；搜索分支单次遍历合并辅助过滤+匹配，O(n) 每次键入可接受,Features/Archive/UI/ArchiveBrowserWindow.swift:141,Archive-b
+Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserModel,visibleEntries,var,CONFIRM,REVIEWED_OK,无,空搜索走惰性 childIndex O(1) 查表；搜索分支合并辅助过滤与匹配为 O(n)，browserPane 每轮计算一次并共享给空态/表格/图标视图，消除列表非空时的重复全表扫描；键入延迟待实测,Features/Archive/UI/ArchiveBrowserWindow.swift:141,Archive-b
 Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserModel,childIndex,var,CONFIRM,REVIEWED_OK,无,parent→子项惰性索引（v288 性能修复）：O(N+路径段) 构建一次、列内 O(1) 查表；entries/showAuxiliary 变化经代际失效重建,Features/Archive/UI/ArchiveBrowserWindow.swift:176,Archive-b
 Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserModel,childIndexGeneration,var,CONFIRM,REVIEWED_OK,无,索引代际计数，重载/开关辅助文件时递增，查表前惰性重建,Features/Archive/UI/ArchiveBrowserWindow.swift:178,Archive-b
 Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserModel,builtChildIndexGeneration,var,CONFIRM,REVIEWED_OK,无,已构建版本号，命中即跳过重建，幂等,Features/Archive/UI/ArchiveBrowserWindow.swift:220,Archive-b
@@ -2075,8 +2075,6 @@ Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserView,statusSummary,
 Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserView,browserPane,var,CONFIRM,REVIEWED_OK,无,计算 View 片段，按 viewMode 三档切换列表/图标/分栏,Features/Archive/UI/ArchiveBrowserWindow.swift:1423,Archive-b
 Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserView,entryHeader,var,CONFIRM,REVIEWED_OK,无,计算 View 片段，列头文字,Features/Archive/UI/ArchiveBrowserWindow.swift:1444,Archive-b
 Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserView,emptyState,var,CONFIRM,REVIEWED_OK,无,计算 View 片段，空态卡 + 渐进索引提示,Features/Archive/UI/ArchiveBrowserWindow.swift:1458,Archive-b
-Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserView,columnBrowser,var,CONFIRM,REVIEWED_OK,无,计算 View 片段，横向 ScrollView 按列轨迹渲染 ArchiveColumnView,Features/Archive/UI/ArchiveBrowserWindow.swift:1492,Archive-b
-Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserView,iconGrid,var,CONFIRM,REVIEWED_OK,无,计算 View 片段，LazyVGrid 磁贴 + onHover 悬停预览，懒加载不一次性出图,Features/Archive/UI/ArchiveBrowserWindow.swift:1516,Archive-b
 Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveBrowserView,previewPane,var,CONFIRM,REVIEWED_OK,无,计算 View 片段，按 previewKind 分支渲染文本/图/PDF/HTML/Office,Features/Archive/UI/ArchiveBrowserWindow.swift:1553,Archive-b
 Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveColumnView,model,var,CONFIRM,REVIEWED_OK,无,@ObservedObject 浏览模型,Features/Archive/UI/ArchiveBrowserWindow.swift:1643,Archive-b
 Features/Archive/UI/ArchiveBrowserWindow.swift,ArchiveColumnView,dirPath,let,CONFIRM,REVIEWED_OK,无,let 列目录路径（列身份）,Features/Archive/UI/ArchiveBrowserWindow.swift:1644,Archive-b
