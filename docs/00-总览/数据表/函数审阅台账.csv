@@ -343,7 +343,7 @@ AI,Features/AI/Services/AnthropicService.swift,AnthropicService,parseModelIDs,fu
 AI,Features/AI/Services/AnthropicService.swift,AnthropicService,readableError,func,103,KEEP,2026-11-20：公共HTTP错误处理和字节流代理调用；尝试JSON字典后交LLMJSON.errorMessage，解析不成返回nil由已有原文提示处理
 AI,Features/AI/Services/AnthropicService.swift,AnthropicService,isTerminalLine,func,111,KEEP,2026-11-20：默认send在parseStreamLine前判定；按JSON type等于message_stop结束，不依赖空格风格，正常结束时公共流任务取消连接
 AI,Features/AI/Services/AnthropicService.swift,AnthropicService,normalizedBase,func,122,KEEP,2026-11-20：请求及模型发现共用；剥地址两端斜杠及尾部v1，之后调用方各拼唯一v1/messages或v1/models
-AI,Features/AI/Services/CredentialStore.swift,CredentialStore,init,init,51,KEEP,2026-11-20：shared正式存储构造；默认应用数据目录的凭据与主密钥两个URL，可传独立URL；立即load解密已有凭据入内存，不输出值
+AI,Features/AI/Services/CredentialStore.swift,CredentialStore,init,init,51,KEEP,2026-11-28：仅解析默认应用数据目录并保存凭据与主密钥 URL；构造时不读盘或解密。CredentialStore.shared 首次解密由 AIModule 的后台预热触发。
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,credential,func,61,KEEP,2026-11-20：公共requireCredential、门面状态及候选连接读取；锁内按厂商rawValue查cache，不在每次请求重新读盘或派生密钥
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,setCredential,func,67,KEEP,2026-11-20：协调器调用，锁内复制缓存并剥空白，空值删除，调用共用persist更新磁盘及缓存
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,removeCredential,func,77,KEEP,2026-11-20：LLMCredentialStoring删除实现复用setCredential(nil)；保留统一持久化及lastWriteError语义，当前正式协调器删除同样直接提交nil
