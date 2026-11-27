@@ -308,7 +308,15 @@ public struct AISummaryView: View {
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.tertiaryText)
                     } else {
-                        MarkdownText(model.outputText)
+                        // 流式期间只显示纯文本；结束后再解析一次完整 Markdown，
+                        // 避免每个增量都重新解析不断增长的全文。
+                        Group {
+                            if model.isRunning {
+                                Text(model.outputText)
+                            } else {
+                                MarkdownText(model.outputText)
+                            }
+                        }
                             .font(.system(size: 13))
                     }
                 }
