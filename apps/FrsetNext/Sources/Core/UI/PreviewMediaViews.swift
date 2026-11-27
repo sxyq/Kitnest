@@ -185,6 +185,7 @@ public struct PreviewMediaAudioPlayerView: View {
     @Stored private var isPlaying = false
     @Stored private var progress: Double = 0
     @Stored private var timer: Timer?
+    @Stored private var prepareTask: Task<Void, Never>?
 
     public init(url: URL, autoplay: Bool) {
         self.url = url
@@ -230,19 +231,31 @@ public struct PreviewMediaAudioPlayerView: View {
     }
 
     private func prepare() {
-        let p = try? AVAudioPlayer(contentsOf: url)
-        p?.prepareToPlay()
-        p?.volume = 1.0
-        player = p
-        if autoplay {
-            p?.play()
+        isPlaying = autoplay
+        let url = url
+        prepareTask = Task { @MainActor in
+            let prepared = await Task.detached(priority: .userInitiated) { () -> AVAudioPlayer? in
+                guard let player = try? AVAudioPlayer(contentsOf: url) else { return nil }
+                player.prepareToPlay()
+                player.volume = 1.0
+                return player
+            }.value
+            guard !Task.isCancelled else { prepared?.stop(); return }
+            prepareTask = nil
+            player = prepared
+            guard isPlaying else { return }
+            guard let prepared else { isPlaying = false; return }
+            prepared.play()
             isPlaying = true
             startTimer()
         }
     }
 
     private func togglePlay() {
-        guard let player else { return }
+        guard let player else {
+            if prepareTask != nil { isPlaying.toggle() }
+            return
+        }
         if isPlaying {
             player.pause()
         } else {
@@ -268,6 +281,8 @@ public struct PreviewMediaAudioPlayerView: View {
     }
 
     private func teardown() {
+        prepareTask?.cancel()
+        prepareTask = nil
         timer?.invalidate()
         timer = nil
         player?.stop()
