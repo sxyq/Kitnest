@@ -599,15 +599,15 @@ Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveCore,passwordArg,func,485
 Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveCore,list,func,494,KEEP,2026-11-17：归档模型和Peek及Mini与解压路径审核调用；7zz l输出在后台解析；单文件流按源名补Path；按辅助文件开关过滤后回主线程
 Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveCore,parseListOutput,func,523,KEEP,2026-11-17：list唯一调用；按空行分块取Key = Value字段构造ArchiveEntry；补单流路径并识别加密软硬链接；最后按路径本地排序
 Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveCore,readEntry,func,553,KEEP,2026-11-17：loadPreview文本与图片分支调用；按条目大小限制8MB或128MB后通过现有7zz e -so读取内存数据；返回执行错误及正文供UTF8或图片解码
-Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveCore,makeEntry,func,574,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,init,init,618,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveCore,makeEntry,func,574,KEEP,完整解析与 ListOutputStreamer 共用的字段映射；从 7zz -slt 键值块构造 ArchiveEntry，统一路径、目录、大小、日期、加密、链接和安全标记。
+Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,init,init,618,KEEP,保存单文件流条目缺少 Path 字段时使用的归档名；只初始化不可变解析上下文。
 Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,emitNewEntriesIfDue,func,622,KEEP,listStreaming 每 150ms 调用；锁内只截取上次发布后的新增条目，并按解析顺序投递到串行队列，避免大归档反复复制和筛选完整条目数组
-Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,feed,func,636,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,finish,func,656,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,decode,func,668,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,consume,func,674,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,flush,func,684,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveCore,listStreaming,func,696,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,feed,func,636,KEEP,readabilityHandler 分块输入；锁内追加原始字节，只在完整换行处解码并消费，超过4MB已读前缀时裁掉已消费字节；返回新建条目数供150ms发射判断。
+Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,finish,func,656,KEEP,进程流结束时在同一状态锁内解析无尾换行残片、刷新最后字段块并返回全量条目；与关闭handler后的尾读配对。
+Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,decode,func,668,KEEP,直接从完整行 ArraySlice 解码；先尝试 UTF-8，再用 isoLatin1 保留任意剩余字节，不再为每行复制中间字节数组。
+Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,consume,func,674,KEEP,空行结束当前7zz字段块并触发flush；其余行按首个 ` = ` 拆分，修剪键名后存入当前块字典。
+Archive,Features/Archive/Core/ArchiveCore.swift,ListOutputStreamer,flush,func,684,KEEP,调用共用 makeEntry 映射当前字段块并追加有效条目，随后清空字段字典开始下一块。
+Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveCore,listStreaming,func,696,KEEP,后台启动单个7zz列表进程，以字节缓冲解析stdout并按150ms投递新增条目；stdout尾读后finish补全最终列表，deliveryQueue保证预览批次先于completion；ArchiveBrowserModel.reload负责代次过滤与界面状态。
 Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveCore,extract,func,815,KEEP,2026-11-17：App深链和浏览器Finder及拖出等解压入口；入唯一任务队列后list全条目；单项拒绝越界路径；整包只提取安全清单并报告跳过数量；取消回调沿原结果返回
 Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveCore,performExtract,func,884,KEEP,2026-11-17：extract和临时预览及加密共用7zz x实现；支持跳过已存在和辅助文件模式；安全路径清单写临时include文件后在进程结束删除；路径不安全时不退回整包
 Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveCore,extractEntryToTemp,func,936,KEEP,2026-11-17：归档正文缩略图悬停外部打开及撤销快照调用；拒绝越界路径后独立建立frset-archive目录；成功返回包内落地URL；失败及未找到文件清理目录并传递清理错误
