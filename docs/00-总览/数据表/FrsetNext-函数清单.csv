@@ -1446,15 +1446,15 @@ AI,Features/AI/Views/AISummaryView.swift,AISummaryViewModel,func,copyResult,publ
 AI,Features/AI/Views/AISummaryView.swift,AISummaryViewModel,func,saveToClipboard,public func saveToClipboard() async,163,13,4,AI,docs/20-源码实现/Features/AI/模块说明.md,,REVIEWED_OK,70030300,结果回写剪贴板条目：经 AIEventBus/ToolboxEventBus 出站（注释说明契约：AI 模块不直接引用剪贴板模块），失败置错误提示。模块解耦实现正确。保留,保留,—,—
 AI,Features/AI/Views/AISummaryView.swift,AISummaryViewModel,func,validatedInput,private func validatedInput() -> String?,180,8,2,AI,docs/20-源码实现/Features/AI/模块说明.md,,REVIEWED_OK,70030300,输入校验：trim 后空置错误返回 nil。简单守卫。保留,保留,—,—
 AI,Features/AI/Views/AISummaryView.swift,AISummaryViewModel,func,start,"private func start(messages: [LLMMessage], tool: ToolDescriptor? = nil, input: String = """")",189,33,10,AI,docs/20-源码实现/Features/AI/模块说明.md,,REVIEWED_OK,70030300,启动执行（33 行）：先 stop 旧任务→清状态→起 Task；tool 分支走 ToolRegistry 并按默认动作复制/存档（代数+Task.isCancelled 双守卫防陈旧回写）；否则 perform。逻辑正确。保留,保留,—,—
-AI,Features/AI/Views/AISummaryView.swift,AISummaryViewModel,func,perform,"private func perform(messages: [LLMMessage], model: String, request: Int) async",223,29,9,AI,docs/20-源码实现/Features/AI/模块说明.md,,NEEDS_MEASUREMENT,70030300,流式消费循环：每块 MainActor.run 更新 outputText（@Published）→结果区 MarkdownText 对整段累计文本重解析，长输出累计成本 O(n²)。与 AIChatViewModel.performStream 同款模式，建议同场实测。待测,待测,—,每 chunk 全量 Markdown 重解析（O(n²)）+ 每 chunk 一次 MainActor 跳转
+AI,Features/AI/Views/AISummaryView.swift,AISummaryViewModel,func,perform,"private func perform(messages: [LLMMessage], model: String, request: Int) async",223,29,9,AI,docs/20-源码实现/Features/AI/模块说明.md,,FIXED,20261127,流式期间只显示纯文本，完成后由 MarkdownText 解析完整结果一次；增量仍逐次发布，最终 Markdown 保持原样。,已优化,安装版长回复交互待实测,—
 AI,Features/AI/Views/AISummaryView.swift,AISummaryView,var,model,,257,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
 AI,Features/AI/Views/AISummaryView.swift,AISummaryView,init,init,"public init(inputText: String = """")",259,3,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,REVIEWED_OK,70030300,StateObject 包装构造器：外部传入初始输入文本。保留,保留,—,—
 AI,Features/AI/Views/AISummaryView.swift,AISummaryView,init,init,init(model: AISummaryViewModel),263,3,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,REVIEWED_OK,70030300,注入式构造器：接受外部 ViewModel（如工具模式复用）。保留,保留,—,—
 AI,Features/AI/Views/AISummaryView.swift,AISummaryView,var,body,,267,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
-AI,Features/AI/Views/AISummaryView.swift,AISummaryView,var,activeLabel,,332,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
-AI,Features/AI/Views/AISummaryView.swift,AISummaryView,var,actionsRow,,337,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
-AI,Features/AI/Views/AISummaryView.swift,AISummaryView,var,customToolsRow,,364,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
-AI,Features/AI/Views/AISummaryView.swift,AISummaryView,var,resultBar,,391,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
+AI,Features/AI/Views/AISummaryView.swift,AISummaryView,var,activeLabel,,340,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
+AI,Features/AI/Views/AISummaryView.swift,AISummaryView,var,actionsRow,,345,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
+AI,Features/AI/Views/AISummaryView.swift,AISummaryView,var,customToolsRow,,372,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
+AI,Features/AI/Views/AISummaryView.swift,AISummaryView,var,resultBar,,399,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
 Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveEntry,let,path,,13,0,1,ARCHIVE,docs/20-源码实现/Features/Archive/模块说明.md,,NOT_REVIEWED,,,,,
 Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveEntry,let,name,,14,0,1,ARCHIVE,docs/20-源码实现/Features/Archive/模块说明.md,,NOT_REVIEWED,,,,,
 Archive,Features/Archive/Core/ArchiveCore.swift,ArchiveEntry,let,size,,15,0,1,ARCHIVE,docs/20-源码实现/Features/Archive/模块说明.md,,NOT_REVIEWED,,,,,
