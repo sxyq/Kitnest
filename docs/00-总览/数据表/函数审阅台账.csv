@@ -348,8 +348,8 @@ AI,Features/AI/Services/CredentialStore.swift,CredentialStore,credential,func,61
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,setCredential,func,67,KEEP,2026-11-20：协调器调用，锁内复制缓存并剥空白，空值删除，调用共用persist更新磁盘及缓存
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,removeCredential,func,77,KEEP,2026-11-20：LLMCredentialStoring删除实现复用setCredential(nil)；保留统一持久化及lastWriteError语义，当前正式协调器删除同样直接提交nil
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,clear,func,81,KEEP,2026-11-20：存储协议的清空实现在锁内提交空字典，写入失败沿同一错误出口保留原缓存，真实设置按厂商删除走setCredential
-AI,Features/AI/Services/CredentialStore.swift,CredentialStore,ensureLoadedLocked,func,89,KEEP,待补证据：新增函数，尚未逐个读源码填写
-AI,Features/AI/Services/CredentialStore.swift,CredentialStore,loadLocked,func,94,KEEP,待补证据：新增函数，尚未逐个读源码填写
+AI,Features/AI/Services/CredentialStore.swift,CredentialStore,ensureLoadedLocked,func,89,KEEP,credential与setCredential持同一NSLock后调用；仅cache为nil时进入loadLocked，空字典表示已装载而不会再次解密，AIModule启动在后台预读
+AI,Features/AI/Services/CredentialStore.swift,CredentialStore,loadLocked,func,94,KEEP,由锁内懒加载入口调用；文件不存在置空缓存，存在则读取加密包并沿decryptEnvelope恢复；读取或解密失败记原日志并置空缓存，不覆盖原凭证文件
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,persist,func,109,KEEP,2026-11-20：setCredential及clear共用，沿原格式加密并提交writeProtected，成功后替换缓存并清旧错误，失败时保留缓存且发布实际原因
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,writeProtected,func,121,KEEP,2026-11-20：密钥文件和凭据共用，在同卷系统临时目录写入并设0600后rename替换，始终释放本次临时目录，权限或替换错误向上返回
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,masterSecret,func,144,KEEP,2026-11-20：derivedKey调用，按路径在同一锁内查询和初始化进程缓存，同路径的首次读或生成只发生一次
@@ -685,8 +685,8 @@ Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuExt
 Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuOpenExternal,func,124,KEEP,2026-11-18：菜单selector入口；首个选中条目交model.openExternally；外部应用仍消费提取文件
 Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuAddHere,func,129,KEEP,2026-11-18：目录菜单selector入口；model.pickAndAddFiles按当前选中目录定位
 Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuDelete,func,133,KEEP,2026-11-18：菜单selector入口；交model.deleteSelected沿现有快照与删除路径
-Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuCopyPath,func,138,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuRevealSource,func,144,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuCopyPath,func,138,KEEP,buildMenu的拷贝路径项经selector调用；转发给当前浏览模型copyEntryPathsToPasteboard，复用多选包内路径逐行复制入口
+Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,menuRevealSource,func,144,KEEP,buildMenu的源文件项经selector调用；转发给当前浏览模型revealSourceInFinder，揭示压缩包本身而不解压包内条目
 Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,buildMenu,func,149,KEEP,2026-11-18：表格与磁贴右键共用；目录增加进入及添加项；其余动作注册到同一载体
 Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveMenuActions,make,func,172,KEEP,2026-11-18：buildMenu调用；构造NSMenuItem并设置target为当前动作载体
 Archive,Features/Archive/Table/ArchiveEntryDrag.swift,ArchiveTileInteractionView,init,init,190,KEEP,2026-11-18：Representable实际以frame零矩形构造；类已有自定义coder初始化，保留实际指定初始化入口
@@ -718,19 +718,19 @@ Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryTableHost,tab
 Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryRowView,init,init,247,KEEP,2026-11-18：viewFor创建未有可复用行时调用；建立图标文本与布局约束后交update填内容；复用行不再重建控件
 Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryRowView,update,func,305,KEEP,2026-11-18：归档表格viewFor复用行和行初始化共用；更新图标锁路径标记名称大小与压缩率，保留既有控件和约束
 Archive,Features/Archive/Table/ArchiveEntryTable.swift,ArchiveEntryRowView,init,init,315,KEEP,2026-11-18：程序化NSView required coder签名；当前表格不从nib加载
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,init,init,40,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,acquire,func,42,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,release,func,54,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,init,init,40,KEEP,ArchiveEntryThumbnail唯一静态实例传入limit=3；仅保存最大活动提取数，锁与等待闭包队列由实例持有
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,acquire,func,42,KEEP,load在utility队列缓存未命中后调用；锁内增加活动数或追加等待闭包，锁外开始提取，排队不占阻塞线程
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,AsyncGate,release,func,54,KEEP,缓存命中和提取失败及渲染完成各归还一次；有等待者时锁外同步转交且活动数不变，否则递减活动数；渲染结果先写缓存再转交
 Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,canRender,func,83,KEEP,2026-11-18：磁贴load与悬停schedule共用类型判定；只为已支持图片视频文本Office及PDF发起提取
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,load,func,90,KEEP,2026-11-18：磁贴onAppear调用；缓存命中直接返回；最多三个提取；成功后utility队列render；完成清完整提取根并缓存图片回主线程
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,render,func,135,KEEP,2026-11-18：load在utility队列调用；autoreleasepool内按图片PDF视频文本Office分派；异步类型沿其完成回调收尾
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,downsample,func,170,KEEP,2026-11-18：BrowserWindow图片正文读取Data后调用；ImageIO按最长边降采样并应用EXIF方向
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,imageThumbnail,func,184,KEEP,2026-11-18：render图片分支；URL输入ImageIO生成目标长边缩略图并应用EXIF方向
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,pdfFirstPage,func,195,KEEP,2026-11-18：render的PDF分支；只读第一页mediaBox按长边缩放到位图；图形状态保存及恢复
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,videoFirstFrame,func,218,KEEP,2026-11-18：render视频分支；AVAssetImageGenerator应用方向与最大尺寸；异步取得0.5秒帧
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,textPreview,func,232,KEEP,2026-11-18：render文本分支；FileHandle只读8192字节并关闭；UTF8前缀取1200字符绘制等宽首屏；移除全文String读取
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,qlThumbnail,func,263,KEEP,2026-11-18：render的Office分支；系统QL与六秒超时共用锁内finished状态；只交付一次使load释放提取配额
-Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,cacheKey,func,293,KEEP,2026-11-18：load读写缓存共用；原包mtime保留六位小数并含包内路径大小及目标尺寸；不再按整数秒复用旧图
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,load,func,90,KEEP,磁贴onAppear调用；utility队列查归档mtime缓存键并以3个名额限并发，渲染完成清临时根并先写有界图片缓存，再同步转交名额供下一等待请求复用，最后主线程发布；失败仍释放名额
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,render,func,136,KEEP,2026-11-18：load在utility队列调用；autoreleasepool内按图片PDF视频文本Office分派；异步类型沿其完成回调收尾
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,downsample,func,171,KEEP,2026-11-18：BrowserWindow图片正文读取Data后调用；ImageIO按最长边降采样并应用EXIF方向
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,imageThumbnail,func,185,KEEP,2026-11-18：render图片分支；URL输入ImageIO生成目标长边缩略图并应用EXIF方向
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,pdfFirstPage,func,196,KEEP,2026-11-18：render的PDF分支；只读第一页mediaBox按长边缩放到位图；图形状态保存及恢复
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,videoFirstFrame,func,219,KEEP,2026-11-18：render视频分支；AVAssetImageGenerator应用方向与最大尺寸；异步取得0.5秒帧
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,textPreview,func,233,KEEP,2026-11-18：render文本分支；FileHandle只读8192字节并关闭；UTF8前缀取1200字符绘制等宽首屏；移除全文String读取
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,qlThumbnail,func,264,KEEP,2026-11-18：render的Office分支；系统QL与六秒超时共用锁内finished状态；只交付一次使load释放提取配额
+Archive,Features/Archive/Table/ArchiveEntryThumbnail.swift,ArchiveEntryThumbnail,cacheKey,func,294,KEEP,2026-11-18：load读写缓存共用；原包mtime保留六位小数并含包内路径大小及目标尺寸；不再按整数秒复用旧图
 Archive,Features/Archive/Table/ArchiveFileBox.swift,ArchiveFileBoxModel,add,func,90,KEEP,FileBox:122/436 拖入与粘贴添加
 Archive,Features/Archive/Table/ArchiveFileBox.swift,ArchiveFileBoxModel,addFromPasteboard,func,105,KEEP,FileBox:191「+」从剪贴板添加
 Archive,Features/Archive/Table/ArchiveFileBox.swift,ArchiveFileBoxModel,remove,func,117,KEEP,FileBox:237 行内「移出」
@@ -888,9 +888,9 @@ Archive,Features/Archive/UI/ArchivePeekView.swift,FileContainerPreviewBrowser,cl
 Archive,Features/Archive/UI/ArchivePeekView.swift,ArchiveEntryTile,loadThumbnail,func,453,KEEP,2026-11-17：归档浏览图标onAppear调用；仅thumb未加载且archivePath有效和可渲染格式请求ArchiveEntryThumbnail.load；原回调写入同一Stored缩略图
 Archive,Features/Archive/UI/ArchivePeekView.swift,ArchiveFileIcon,icon,func,483,KEEP,2026-11-18：容器列表与表格磁贴拖出及文件盒共用；按文件名和目录标记返回缓存类型图标；移除文件盒重复图标函数
 Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressPanel,init,init,24,KEEP,CreateSheet:192、Progress:257 构造
-Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressPanel,waitingSummary,func,89,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressPanel,groupSection,func,99,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Archive,Features/Archive/UI/ArchiveProgressPanel.swift,TaskGroups,init,init,145,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressPanel,waitingSummary,func,89,KEEP,独立进度面板body向等待分组传入；去掉常显首行后按余项是否全为extract生成等待解压或等待处理文本，0或1项不生成摘要
+Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressPanel,groupSection,func,99,KEEP,独立面板body供运行和等待及失败三组共用；组非空才访问首行，折叠仅保留首行和摘要，展开绘制其余任务，按钮沿原Theme.Motion.fast更新本地折叠集合
+Archive,Features/Archive/UI/ArchiveProgressPanel.swift,TaskGroups,init,init,145,KEEP,独立进度面板body每轮调用一次；单次顺序遍历任务按五态分入运行和等待及失败及完成数组，done与cancelled同组并保留各组原队列顺序
 Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressWindowController,applyKeepOnTop,func,305,KEEP,2026-11-22：v273 ArcZip settings.progress.keep_on_top 对齐——按偏好设 level(.floating/.normal)，init:247/show:216 与 UserDefaults 观察者调用，变化记日志
 Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressWindowController,show,func,317,KEEP,2026-11-18：菜单及深链及HUD共用唯一任务窗；新开与前置后立即refresh协调HUD显隐
 Archive,Features/Archive/UI/ArchiveProgressPanel.swift,ArchiveProgressWindowController,toggle,func,333,KEEP,2026-11-18：BrowserWindow按钮切换；隐藏任务窗后立即refresh恢复HUD；显示复用show
@@ -3298,28 +3298,28 @@ Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONNodeModel,init,init,5
 Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONNodeModel,ensureChildren,func,98,KEEP,2026-11-17：搜索表格和toggle共用唯一子级构造入口；builtChildren首次生成后复用，传递真实depth供子级判断层数
 Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONNodeModel,toggle,func,106,KEEP,2026-11-17：文档初始化与树形行调用；复用ensureChildren后只切换isExpanded，删除重复构造代码
 Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONNodeModel,makeChildren,func,112,KEEP,2026-11-17：ensureChildren唯一调用；对象排序而数组保留序号；转义括号路径避免含点键与嵌套路径重名，真实depth逐级递增
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONDocument,init,init,159,KEEP,2026-11-17：文本入口调用；JSONL错误总数独立累计，行号仍最多50项；保留原文首尾空白与真实行号；无消费者totalNodeCount字段已删除
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONDocument,prettyText,func,174,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONDocument,init,init,192,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONInspectorView,init,init,278,KEEP,2026-11-17：正式预览与归档文本入口调用；解析文本后委托文档初始化器；当前仍会在父视图重新构造时解析，文档生命周期待性能处理
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONInspectorView,init,init,291,KEEP,2026-11-20：文本初始化器与落盘长文的已解析文档共用；只在根子节点未建立时展开，已折叠的根保持原状态；前20个数组元素全为对象时默认表格
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONInspectorView,banner,func,366,KEEP,2026-11-17：body按超量标志提示节点数超过2万，原值仍保留并按需展开，移除仅解析前2万的错误文案
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONInspectorView,refreshMatches,func,476,KEEP,2026-11-27：onAppear及搜索变化调用，mode切回树形时重建；仅树形消费命中集合，非树形不再递归。真实1440条JSONL原首次42.30–49.09ms、热态7.41–8.73ms；切回后170命中及472路径相同。
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONInspectorView,collectMatches,func,494,KEEP,2026-11-17：refreshMatches启动并递归调用；按key和preview匹配，命中集合保留祖先使树形展开到结果；共享budget用尽即停止访问下一分支
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,-,displayValue,func,523,KEEP,2026-11-17：表格显示行和卡片字段只去预览首尾引号；表格详情改在点击时从对应原始节点读取fullValue，复制仍消费同一详情值
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONCardsView,card,func,576,KEEP,2026-11-17：卡片body的ForEach逐记录调用；复用ensureChildren并以displayValue显示字段；标量无孩子时卡片只剩编号，待质量批次补实际值
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableState,rows,func,780,KEEP,JSONTableView.body调用；同一JSONDocument与列键直接返回已构造行，文档或列键变化时重建，缓存不发布界面状态
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableState,discardRows,func,788,KEEP,JSONInspectorView切离表格模式调用；释放缓存行、文档引用和列键，不触发表格或其他视图更新
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,makeColumns,func,830,KEEP,2026-11-17：JSONTableView.body每轮调用一次；沿原表型和前500条字段集合生成列序与宽度，同一列结果传给行构造筛选排序表头和单元格
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,makeAllRows,func,871,KEEP,2026-11-27：body经state.rows按文档身份与列键复用，三种表型和50000行上限保持；真实1440行5列，列准备3.64–6.58ms，其后首次构造7.98–8.59ms；更大负载及呈现待测。
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,makeRowValues,func,896,KEEP,2026-11-27：body消费缓存行，原搜索→多列AND→数值/本地化字符串排序和500行分页保持；真实1440行5列按type排序2.46–2.63ms；大表搜索与窗口输入待测。
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,distinctValues,func,936,KEEP,2026-11-17：filterPopover调用；使用body传入的未筛选行及列查找指定单元格；按出现顺序取最多60个不同值后排序，不再触发整表构造
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,tapHeader,func,950,KEEP,2026-11-17：表头排序按钮调用；再次点同列只翻转升降序，否则切换列并恢复升序；仍由同一JSONTableState发布刷新
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,toggleFilterValue,func,959,KEEP,2026-11-17：筛选Toggle的Binding setter调用；切换指定列值集合且空集合移除列条件；不修改原JSON数据
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,isFiltered,func,965,KEEP,2026-11-17：筛选Toggle的Binding getter调用；只读取对应列已选值，复用原state.columnFilters
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,header,func,1133,KEEP,2026-11-17：JSONTableView.body把本轮列与未筛选行传入表头；排序与筛选仍写同一JSONTableState；弹层沿参数取得选项而不重建整表
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,isColumnFiltered,func,1186,KEEP,2026-11-17：表头图标与清除按钮消费；判断指定列筛选集合是否非空，不遍历整表
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,filterPopover,func,1190,KEEP,2026-11-17：header的popover闭包传入同轮列和未筛选行；选项复用distinctValues，切换及清空写原状态而不重新读取文档
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONDocument,init,init,159,KEEP,JSONInspectorView文本入口先借用静态placeholder；仅建立null根和1行计数及空错误列表，不解析原文，真实文档由JSONLazyInspector后台任务替换
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONDocument,prettyText,func,174,KEEP,JSONRawView的pretty读取；每份文档首次格式化后缓存，JSONL原行及格式化失败均保留原文，普通JSON成功时排序键并缩进；后续视图求值复用同一结果
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONDocument,init,init,192,KEEP,JSONLazyInspector按文本异步调用；先整份JSON再逐行JSONL容错，坏行总数与最多50个行号分别保存并保留原文；计数超过20000后逐层退出字典及数组循环，仅标记超量，原对象和懒构建范围保持
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONInspectorView,init,init,284,KEEP,2026-11-17：正式预览与归档文本入口调用；解析文本后委托文档初始化器；当前仍会在父视图重新构造时解析，文档生命周期待性能处理
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONInspectorView,init,init,297,KEEP,2026-11-20：文本初始化器与落盘长文的已解析文档共用；只在根子节点未建立时展开，已折叠的根保持原状态；前20个数组元素全为对象时默认表格
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONInspectorView,banner,func,372,KEEP,2026-11-17：body按超量标志提示节点数超过2万，原值仍保留并按需展开，移除仅解析前2万的错误文案
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONInspectorView,refreshMatches,func,482,KEEP,2026-11-27：onAppear及搜索变化调用，mode切回树形时重建；仅树形消费命中集合，非树形不再递归。真实1440条JSONL原首次42.30–49.09ms、热态7.41–8.73ms；切回后170命中及472路径相同。
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONInspectorView,collectMatches,func,500,KEEP,2026-11-17：refreshMatches启动并递归调用；按key和preview匹配，命中集合保留祖先使树形展开到结果；共享budget用尽即停止访问下一分支
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,-,displayValue,func,529,KEEP,2026-11-17：表格显示行和卡片字段只去预览首尾引号；表格详情改在点击时从对应原始节点读取fullValue，复制仍消费同一详情值
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONCardsView,card,func,582,KEEP,2026-11-17：卡片body的ForEach逐记录调用；复用ensureChildren并以displayValue显示字段；标量无孩子时卡片只剩编号，待质量批次补实际值
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableState,rows,func,786,KEEP,JSONTableView.body调用；同一JSONDocument与列键直接返回已构造行，文档或列键变化时重建，缓存不发布界面状态
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableState,discardRows,func,794,KEEP,JSONInspectorView切离表格模式调用；释放缓存行、文档引用和列键，不触发表格或其他视图更新
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,makeColumns,func,836,KEEP,2026-11-17：JSONTableView.body每轮调用一次；沿原表型和前500条字段集合生成列序与宽度，同一列结果传给行构造筛选排序表头和单元格
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,makeAllRows,func,877,KEEP,2026-11-27：body经state.rows按文档身份与列键复用，三种表型和50000行上限保持；真实1440行5列，列准备3.64–6.58ms，其后首次构造7.98–8.59ms；更大负载及呈现待测。
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,makeRowValues,func,902,KEEP,2026-11-27：body消费缓存行，原搜索→多列AND→数值/本地化字符串排序和500行分页保持；真实1440行5列按type排序2.46–2.63ms；大表搜索与窗口输入待测。
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,distinctValues,func,942,KEEP,2026-11-17：filterPopover调用；使用body传入的未筛选行及列查找指定单元格；按出现顺序取最多60个不同值后排序，不再触发整表构造
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,tapHeader,func,956,KEEP,2026-11-17：表头排序按钮调用；再次点同列只翻转升降序，否则切换列并恢复升序；仍由同一JSONTableState发布刷新
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,toggleFilterValue,func,965,KEEP,2026-11-17：筛选Toggle的Binding setter调用；切换指定列值集合且空集合移除列条件；不修改原JSON数据
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,isFiltered,func,971,KEEP,2026-11-17：筛选Toggle的Binding getter调用；只读取对应列已选值，复用原state.columnFilters
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,header,func,1139,KEEP,2026-11-17：JSONTableView.body把本轮列与未筛选行传入表头；排序与筛选仍写同一JSONTableState；弹层沿参数取得选项而不重建整表
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,isColumnFiltered,func,1192,KEEP,2026-11-17：表头图标与清除按钮消费；判断指定列筛选集合是否非空，不遍历整表
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,filterPopover,func,1196,KEEP,2026-11-17：header的popover闭包传入同轮列和未筛选行；选项复用distinctValues，切换及清空写原状态而不重新读取文档
 Panel,Features/Panel/Presentation/FloatingPanel.swift,FloatingPanel,init,init,12,KEEP,PanelController.swift:47 创建面板窗口
 Panel,Features/Panel/Presentation/FloatingPanel.swift,FloatingPanel,init,init,82,KEEP,NSWindow/NSCoding 必需 init（编译器强制）；fatalError 防 nib
 Panel,Features/Panel/Presentation/FloatingPanel.swift,FloatingPanel,applyPersonalizedMaterial,func,116,KEEP,PanelController.swift:87 个性化变更时重套材质
@@ -3507,12 +3507,12 @@ Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,OCRTextTidy,shouldM
 Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,OCRTextTidy,merge,func,1403,KEEP,调用方 :1341（tidy 循环内）
 Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,OCRTextTidy,squeezeSpaces,func,1411,KEEP,调用方 :1349（tidy 收尾）
 Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,FileIconResolver,icon,func,1451,KEEP,调用方 :1213；FileHoverPreview.swift:69、:104
-Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,clearCaches,func,46,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,clearCaches,func,46,KEEP,ScreenRecorder.stop在停止帧流并等待pipeline.finish后调用；分别持键帽锁和点击锁移除缓存键及位图引用，下次正式录制或设置预览按原状态重新生成
 Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,keyOverlay,func,59,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；按传入 RecordedKey 绘制最多四个键帽并按时间淡出；预览可传 reduceTransparency=true 将键帽底从 0.82 改为不透明
 Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,clickOverlay,func,132,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；按传入 progress 和左右键在 160×160 画布绘制中心点及两圈扩散环；降低透明度时使用不透明填色和环线
-Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,drawClickOverlay,func,154,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,drawClickOverlay,func,154,KEEP,clickOverlay缓存未命中后调用；在160倍pixelScale的小画布按已量化progress绘制中心点与两圈扩散环，左右键颜色及降低透明度分支沿原参数生成CGImage
 Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,composite,func,189,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；ScreenRecorder 正式视频帧与 RecordingAppearancePreview 共用 CIImage 合成：按位置/比例叠摄像头、按区域原点及 pixelScale 定位点击环，最后把最多四键键帽条居中置于底部
-Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,clickLayer,func,226,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,clickLayer,func,226,KEEP,正式与设置预览共用的composite调用；先按区域坐标取得存活点击环并剔除越界，单环直接平移，多环联合面积至多200万像素才合并位图，超出仍逐环CI合成
 Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,cameraRect,func,295,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；摄像头合成按视频宽度2%留边，画中画宽占10…35%、高为宽×4/3，按四角返回左上原点像素矩形
 Recording,Features/Recording/RecordingConfig.swift,RecordingOptions,init,init,56,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；2026-11-19复读：默认构造供.current、RecordingAppearancePreview及录制器本地options值使用；已删除ScreenRecorder无读取的currentOptions属性后仍有实际构造入口
 Recording,Features/Recording/RecordingConfig.swift,RecordingOptions,current,func,132,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；整屏、区域及模块入口读取现有fps/音源/光标/摄像头/键鼠叠加/排除应用偏好，附传入region和displayID组装本次RecordingOptions
@@ -4011,9 +4011,9 @@ Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,appendF64,func
 Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatch,init,init,23,KEEP,2026-11-20：match短查询和超过32字符连续查询两处分支构造，保存score及升序命中位置，供命令文件排序和文本高亮
 Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,match,func,42,KEEP,2026-11-20：命令面板斜杠工具文件索引和搜索标题调用；小写贪心取最早位置直接交rate，删除同下界反向firstIndex无效遍历；超过32字符仍连续匹配
 Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,asciiMatch,func,57,KEEP,纯 ASCII 时按 UTF-8 字节做同一套子序列判定：1 字节=1 字符=1 字素簇，下标与评分与原 Array<Character> 版本逐项一致（22 万例随机对拍 0 不一致）；含非 ASCII 返回 notApplicable 走原实现
-Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,asciiLower,func,86,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,asciiFirstRange,func,88,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,rateASCII,func,108,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,asciiLower,func,86,KEEP,asciiMatch与asciiFirstRange共用；仅将65至90的ASCII大写字节加32，其余字节原样返回，非ASCII输入由上游转unicodeMatch
+Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,asciiFirstRange,func,88,KEEP,asciiMatch在ASCII查询超过32字节时调用；起点不超过haystack减needle长度并逐字节忽略ASCII大小写，返回首个连续匹配范围，与长查询既有语义一致
+Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,rateASCII,func,108,KEEP,asciiMatch完成短查询子序列后调用；沿原字节计算16分基础及连续和词首及驼峰和靠前奖励，并扣除上限8分的间隔；常量与Character评分分支对应而不另建字素数组
 Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,unicodeMatch,func,133,KEEP,原 match 实现原样保留为慢路径（非 ASCII / 混合文本唯一入口），避免快路径改变中文、组合字素簇的评分与高亮下标
 Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,isMatch,func,174,KEEP,2026-11-20：工具综合字段和剪贴板正文调用；lowercase后迭代子序列，不创建得分和位置；超过32字符仍子序列而match要求连续，保留既有差异
 Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,rate,func,188,KEEP,2026-11-20：仅match短查询调用，基础16分每字符，连续段奖励、词边界14和驼峰10、靠前加分及最多8分间隔扣分，消费原始字符保留大小写边界
