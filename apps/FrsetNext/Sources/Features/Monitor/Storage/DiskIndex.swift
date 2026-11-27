@@ -754,22 +754,24 @@ final class DiskIndexStore: ObservableObject {
     /// 二进制 plist 小一半、解码快 3 倍。旧缓存是 JSON，先试 plist 再回落 JSON，
     /// 升级后第一次打开仍能读出来（只是慢一次）。
     private static func decodeSnapshot(_ data: Data, recomputeCategories: Bool = true) -> DiskIndexSnapshot? {
-        struct Header: Decodable { let schema: Int? }
-        let schema = (try? PropertyListDecoder().decode(Header.self, from: data))?.schema
-            ?? (try? JSONDecoder().decode(Header.self, from: data))?.schema
-        // 先读版本，过期的大树不再生成上百万个 Swift 节点。
-        guard schema == nil || schema == DiskIndexScanner.schemaVersion else {
-            Log.info("DiskIndex", "旧版索引缓存（schema=\(schema.map(String.init) ?? "无")），已作废，请重新扫描")
-            return nil
+        struct CachedSnapshot: Decodable {
+            let snapshot: DiskIndexSnapshot?
+
+            init(from decoder: Decoder) throws {
+                struct Header: Decodable { let schema: Int? }
+                let schema = try Header(from: decoder).schema
+                // 共用已解析的容器；过期缓存仍在构造节点前结束。
+                guard schema == nil || schema == DiskIndexScanner.schemaVersion else {
+                    Log.info("DiskIndex", "旧版索引缓存（schema=\(schema.map(String.init) ?? "无")），已作废，请重新扫描")
+                    snapshot = nil
+                    return
+                }
+                snapshot = try DiskIndexSnapshot(from: decoder)
+            }
         }
-        var snap: DiskIndexSnapshot
-        if let s = try? PropertyListDecoder().decode(DiskIndexSnapshot.self, from: data) {
-            snap = s
-        } else if let s = try? JSONDecoder().decode(DiskIndexSnapshot.self, from: data) {
-            snap = s
-        } else {
-            return nil
-        }
+        let cached = (try? PropertyListDecoder().decode(CachedSnapshot.self, from: data))
+            ?? (try? JSONDecoder().decode(CachedSnapshot.self, from: data))
+        guard var snap = cached?.snapshot else { return nil }
         // 早期 schema=6 尚未保存逐路径字节，仍需按旧规则汇总或提示重扫。
         if recomputeCategories,
            snap.dataCategories.isEmpty || snap.dataCategories.contains(where: { $0.pathBytes == nil }) {

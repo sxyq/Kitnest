@@ -65,6 +65,7 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 - `GlassSurface/GlassTintOverlayView` 在 `6aafe4eb` 已合并底衬+霜感为单层；**不得重复要求合并**。
 - `tools/func_table.py` 的 `doc_path` 为路径最长前缀映射，0 条未映射 ≠ 文档内容正确；重载只有 file#owner#name 粒度。
 - 外置 exFAT 工作树的 Swift 类型编译需排除 `._*` 边车文件；沿用 `check.sh` 的 `-j 2` 与 `nice -n 10`。存储布局仅运行一个后台请求并保留最新待算请求，节点回退缓存按 node ID 淘汰，不能拿布局复合键删除节点缓存。
+- 存储缓存解码（2026-11-27）：`decodeSnapshot` 由同一 `Decoder` 先读 schema 再恢复完整快照，移除独立版本探测对整份二进制 plist 的重复解析；Monitor 全量类型编译通过，缓存重开、关窗响应与运行时耗时/footprint 尚待实机复测。
 - 存储缓存的早期和现行格式都可能是 schema=6。复用分类汇总应依据非空 `dataCategories` 及每类 `pathBytes` 的存在；缺明细或空分类仍调用原整树汇总，不能仅凭版本跳过旧缓存处理。
 - 清理孤儿目录时，递归删除必须以全部层级的内容为依据；只读第一层会漏掉嵌套用户文件。沿原后台队列使用原生递归枚举，遇到文件或读取失败保留目录，不跟随符号链接。
 - 文件名索引按剩余映射长度使用 `strnlen` 定位终止符；`min(offset + strlen(...), length)` 无法约束 `strlen` 自身的读取。保持 main 与 Lite 共用相同实现。
