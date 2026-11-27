@@ -48,6 +48,10 @@ public final class StorageManagerWindowController: NSWindowController, NSWindowD
 
     required init?(coder: NSCoder) { fatalError() }
 
+    public func windowWillClose(_ notification: Notification) {
+        DiskIndexStore.shared.unloadForWindowClose()
+    }
+
     public func show(autoScan: Bool = false, drill: String? = nil, openAgent: Bool = false) {
         guard let window else {
             Log.warn("Storage", "show：window 尚未创建，深链无效")
@@ -522,6 +526,13 @@ struct StorageManagerRootView: View {
         .onAppear {
             refreshDiskSpace()
             store.loadIfNeeded()
+        }
+        .onDisappear {
+            directoryHistory = [[]]
+            historyIndex = 0
+            selectedPaths.removeAll()
+            detailNode = nil
+            pendingDrill = nil
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             refreshDiskSpace()
