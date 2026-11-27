@@ -45,6 +45,9 @@ RENAMES = {
 
 # 新增函数的证据（逐个读过源码后写；键 = (file, name)）
 EVIDENCE = {
+    ("Storage/Database.swift", "totalInteractions"):
+        "2026-11-27：StatisticsChartsView.loadData 的总交互卡调用；数据库直接 SUM 非负事件计数并在串行队列返回单值，"
+        "替代按事件 GROUP BY、构造字典后再在视图层累加；空表由 COALESCE 返回 0。",
     ("Features/TransferDock/UI/TransferDockView.swift", "removeStagingIfEmpty"):
         "2026-11-26 二轮 low：手机拉取的暂存目录清理抽成独立函数——只搬空（忽略 .DS_Store）才 removeItem，"
         "有残留就保留并记 warn，避免删除未搬走的用户文件；调用点在 pullFromPhone 收尾。",
