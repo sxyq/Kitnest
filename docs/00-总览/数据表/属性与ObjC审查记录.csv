@@ -4889,7 +4889,7 @@ apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,init,method,CO
 apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,start,method,CONFIRM,REVIEWED_OK,,106 行：SCShareableContent 异步选屏；区域钳到显示面；音频按 13/15 系统版本开；addStreamOutput 失败路径 finishWithError；weak 防 delegate 环,frset_recorder.m:718,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,releasePending,method,CONFIRM,REVIEWED_OK,,手动 CFRetain 的早到音频帧配对 CFRelease,frset_recorder.m:826,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,dealloc,method,CONFIRM,REVIEWED_OK,,releasePending 兜底,frset_recorder.m:830,objc
-apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,stream,method,CONFIRM,REVIEWED_OK,,121 行：串行队列消费；ValidValue 帧过滤；首帧建轨（码率估算钳 2M..40M）+ 双 AAC 轨防 -12737；早到音频补写后 releasePending；append 失败仅日志不崩,frset_recorder.m:832,objc
+apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,stream,method,CONFIRM,REVIEWED_OK,63fc4cbd,129 行：串行队列消费；ValidValue 帧过滤；首帧建轨（码率估算钳 2M..40M）+ 双 AAC 轨防 -12737；早到音频补写后 releasePending；append 失败仅日志不崩；每200个音频样本将计数与状态快照投递到 utility 队列写入日志，避免采集回调同步执行 FSBarLog 文件 I/O,frset_recorder.m:832,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,stop,method,CONFIRM,REVIEWED_OK,,stopCapture 回调内 markAsFinished×3 + finishWriting；GIF 转换放全局队列，mov 转完即删；weak 全程防悬挂,frset_recorder.m:954,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,finishWithError,method,CONFIRM,REVIEWED_OK,,主线程回调 onFinished,frset_recorder.m:1003,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m,FSRecEngine,stream,method,CONFIRM,REVIEWED_OK,,didStopWithError → finishWithError,frset_recorder.m:1008,objc

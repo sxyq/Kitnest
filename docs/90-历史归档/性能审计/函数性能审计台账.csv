@@ -2408,7 +2408,7 @@ F1689,objc,FrsetStatsBar/frset_recorder.m,,FSScreenRecDebugPanelView,1021,1021,1
 F1690,objc,FrsetStatsBar/frset_recorder.m,,FSScreenRecDebugBarView,1022,1022,1,0,,,,Y,,,NSView *FSScreenRecDebugBarView(void) { return g_barWin.contentView; },manual,keep,none,排障探针（环境变量/自检触发）
 F1691,objc,FrsetStatsBar/frset_recorder.m,,FSScreenRecCloseDone,1121,1124,4,5,,,,,,static,static void FSScreenRecCloseDone(void) {,static,normal,low,静态判定：热点=无
 F1692,objc,FrsetStatsBar/frset_recorder.m,,FSRecShowDonePanel,1127,1158,32,4,,,,,mainThread,static,"static void FSRecShowDonePanel(NSString *path, NSError *err) {",static,normal,low,静态判定：热点=mainThread
-F1693,objc,FrsetStatsBar/frset_recorder.m,,FSScreenRecBeginFromSettings,1160,1202,43,3,,,,,,,void FSScreenRecBeginFromSettings(void) {,manual,hotspot,high,开始录制入口（转 FSRecEngine.start）
+F1693,objc,FrsetStatsBar/frset_recorder.m,,FSScreenRecBeginFromSettings,1161,1203,43,3,,,,,,,void FSScreenRecBeginFromSettings(void) {,manual,normal,low,单次用户触发；仅检查麦克风权限并异步调用 FSRecEngine.start，无帧循环。持续 CPU 与 I/O 成本归 FSRecEngine.stream。
 F1695,objc,FrsetStatsBar/frset_recorder.m,,FSScreenRecStop,1203,1232,30,2,,,Y,,fileIO,,void FSScreenRecStop(void) {,manual,normal,low,停止收尾
 F1696,objc,FrsetStatsBar/frset_recorder.m,,FSScreenRecIsRunning,1233,1233,1,2,,,,,,,BOOL FSScreenRecIsRunning(void) { return g_engine != nil; },static,normal,low,静态判定：热点=无
 F1697,c,FrsetStatsBar/frset_runcat_frames.c,,frset_runcat_frame,1797,1802,6,1,,,,,,,"const unsigned char *frset_runcat_frame(int idx, int whiteVariant, unsigned int *outLen) {",static,normal,low,静态判定：热点=无
