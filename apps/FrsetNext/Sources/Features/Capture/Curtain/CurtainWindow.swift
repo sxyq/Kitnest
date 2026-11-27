@@ -128,6 +128,9 @@ struct CurtainRopeGeometry {
 /// - 右键 → 菜单（复制 / 保存到… / 在 Finder 中显示 / 钉在屏幕上 / 移除）
 final class CurtainCardView: NSView {
 
+    private static let pasteboardQueue = DispatchQueue(
+        label: "com.sxyq.frsetnext.curtain-pasteboard", qos: .userInitiated)
+
     let item: CurtainItem
     /// 卡片本体尺寸（不含夹子）。v263 起可变——⌘ 拖动缩放时原地更新，不重建视图。
     private(set) var cardSize: CGSize
@@ -619,22 +622,29 @@ final class CurtainCardView: NSView {
     /// 复制 = 同时给 PNG 和文件 URL，粘贴到聊天窗口是图片，粘到 Finder 是文件
     private func copyToPasteboard() {
         if let onCopy { onCopy(item); return }
-        let data: Data
-        do { data = try Data(contentsOf: item.fileURL) }
-        catch {
-            Toast.show("复制失败：\(error.localizedDescription)", icon: "exclamationmark.triangle", isWarning: true)
-            return
+        let fileURL = item.fileURL
+        Self.pasteboardQueue.async {
+            let result = Result { try Data(contentsOf: fileURL) }
+            DispatchQueue.main.async {
+                let data: Data
+                switch result {
+                case .success(let value): data = value
+                case .failure(let error):
+                    Toast.show("复制失败：\(error.localizedDescription)", icon: "exclamationmark.triangle", isWarning: true)
+                    return
+                }
+                let contents = NSPasteboardItem()
+                contents.setData(data, forType: .png)
+                contents.setString(fileURL.absoluteString, forType: .fileURL)
+                let pb = NSPasteboard.general
+                pb.clearContents()
+                guard pb.writeObjects([contents]) else {
+                    Toast.show("复制失败：未能写入剪贴板", icon: "exclamationmark.triangle", isWarning: true)
+                    return
+                }
+                Toast.show("已拷贝到剪贴板", icon: "doc.on.doc")
+            }
         }
-        let contents = NSPasteboardItem()
-        contents.setData(data, forType: .png)
-        contents.setString(item.fileURL.absoluteString, forType: .fileURL)
-        let pb = NSPasteboard.general
-        pb.clearContents()
-        guard pb.writeObjects([contents]) else {
-            Toast.show("复制失败：未能写入剪贴板", icon: "exclamationmark.triangle", isWarning: true)
-            return
-        }
-        Toast.show("已拷贝到剪贴板", icon: "doc.on.doc")
     }
 
     private func beginDrag(with event: NSEvent) {
