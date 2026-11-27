@@ -1645,67 +1645,67 @@ Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotScaleHUD,update,fun
 Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotScaleHUD,hitTest,func,602,KEEP,NSView 覆写，恒返回 nil 让 HUD 穿透
 Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotScaleHUD,draw,func,605,KEEP,NSView 覆写，绘制百分比
 Capture,Features/Capture/Pin/PinWindow.swift,PinMagnet,snapped,func,625,KEEP,正式钉图与内嵌 PinPreviewScene 共用纯坐标计算：距可见区域或其他钉图的边缘小于 8pt 时吸附，返回新的窗口原点
-Capture,Features/Capture/Pin/PinWindow.swift,PinImageView,init,init,656,KEEP,PinAppearance.init建立单图外观值；PinImageView.init接收图像/尺寸/外观并一次取样描边色，正式PinnedScreenshotContentView继承它并挂控制条和鼠标追踪，预览使用同一图像基类
-Capture,Features/Capture/Pin/PinWindow.swift,PinImageView,init,init,663,KEEP,PinAppearance.init建立单图外观值；PinImageView.init接收图像/尺寸/外观并一次取样描边色，正式PinnedScreenshotContentView继承它并挂控制条和鼠标追踪，预览使用同一图像基类
-Capture,Features/Capture/Pin/PinWindow.swift,PinImageView,draw,func,674,KEEP,PinImageView 同时承载正式钉图和预览：按圆角裁剪、四分之一圈旋转、水平/垂直翻转及不透明度绘制图像，描边向内缩半线宽避免边缘裁掉
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,init,init,752,KEEP,PinAppearance.init建立单图外观值；PinImageView.init接收图像/尺寸/外观并一次取样描边色，正式PinnedScreenshotContentView继承它并挂控制条和鼠标追踪，预览使用同一图像基类
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,init,init,794,KEEP,PinAppearance.init建立单图外观值；PinImageView.init接收图像/尺寸/外观并一次取样描边色，正式PinnedScreenshotContentView继承它并挂控制条和鼠标追踪，预览使用同一图像基类
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,acceptsFirstMouse,func,797,KEEP,NSView 覆写，首击接收派发
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,layout,func,817,KEEP,NSView 覆写，布局派发
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,layoutChrome,func,829,KEEP,"PinWindow.swift:704,735 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,showChrome,func,846,KEEP,":891,894,920,1027 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,hideChrome,func,865,KEEP,":779,902,1302,1307 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,scheduleChromeHide,func,885,KEEP,":747,773,982 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,repositionHUD,func,911,KEEP,":705,794 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,showHUD,func,917,KEEP,":880,883,1026,1071 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,makeCursor,func,932,KEEP,:805-806 静态属性初始化调用
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,updateCursor,func,945,KEEP,PinWindow.swift:893 调用
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,hitZone,func,955,KEEP,":822,913 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,keyDown,func,976,KEEP,NSView 覆写，键盘事件派发
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,mouseEntered,func,1015,KEEP,NSView 覆写，进入即显示控制条
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,mouseMoved,func,1016,KEEP,NSView 覆写，moved 事件派发
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,mouseExited,func,1020,KEEP,NSView 覆写，离开收控制条
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,mouseDown,func,1034,KEEP,NSView 覆写，拖动/双击复位
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,beginWindowDrag,func,1056,KEEP,":604 闭包, :912 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,mouseDragged,func,1062,KEEP,NSView 覆写，拖动事件派发
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,continueWindowDrag,func,1067,KEEP,":605 闭包, :925 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,mouseUp,func,1117,KEEP,NSView 覆写，结束拖动
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,magnetSnapped,func,1125,KEEP,PinWindow.swift:942 调用
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,scrollWheel,func,1133,KEEP,NSView 覆写，滚轮缩放派发
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,magnify,func,1134,KEEP,NSView 覆写，捏合缩放派发
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,zoomCore,func,1136,KEEP,":1009,1010 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,applyZoom,func,1154,KEEP,":879,882,1025 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,setScale,func,1174,KEEP,":603,877,909,1196 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,rotate,func,1200,KEEP,"PinWindow.swift:1198,1200 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,showBubble,func,1220,KEEP,":610,621,1269,1273 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,anchorInScreen,func,1230,KEEP,PinWindow.swift:1115 调用
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,showMoreMenuFromToolbar,func,1235,KEEP,":602 闭包, :875 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,rightMouseDown,func,1242,KEEP,NSView 覆写，右键弹更多菜单
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,menuEntries,func,1250,KEEP,":1114,1122 调用"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,handleMenuPick,func,1317,KEEP,PinWindow.swift:628 menuPanel.onPick
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,resetOrientation,func,1372,KEEP,PinWindow.swift:1208 调用
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,probe,func,1390,KEEP,:1470 调用 ← probeLast ← 深链
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,flattened,func,1408,KEEP,flattenedImage和复制任务共用；只读传入图像与旋转翻转快照，生成最终像素图，复制任务可在后台执行
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,annotateClicked,func,1431,KEEP,:600 闭包 + :867 键位
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,copyClicked,func,1446,KEEP,:601 闭包 + :872 键位
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,closeClicked,func,1463,KEEP,":616 闭包, :856 Esc, :1224 菜单"
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotWindow,init,init,1475,KEEP,PinAppearance.init建立单图外观值；PinImageView.init接收图像/尺寸/外观并一次取样描边色，正式PinnedScreenshotContentView继承它并挂控制条和鼠标追踪，预览使用同一图像基类
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotWindow,screen,func,1513,KEEP,PinnedScreenshotWindow.init按传入origin选择初窗屏幕；先取包含该点的屏幕，屏外点取中心距离最近屏幕，再用同屏visibleFrame算尺寸及夹紧位置
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotWindow,initialSize,func,1522,KEEP,PinWindow.swift:1330 调用
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotWindow,becomeKey,func,1535,KEEP,NSWindow 覆写，成为 key 时派发
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotWindow,constrainFrameRect,func,1541,KEEP,NSWindow 覆写（仅调 super，无附加逻辑）
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,init,init,1560,KEEP,PinAppearance.init建立单图外观值；PinImageView.init接收图像/尺寸/外观并一次取样描边色，正式PinnedScreenshotContentView继承它并挂控制条和鼠标追踪，预览使用同一图像基类
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,deinit,deinit,1587,KEEP,运行时析构钩子（单例常驻实际不触发）
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,show,func,1598,KEEP,CaptureActionChain:90 等 4 处调用
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,closeAll,func,1616,KEEP,:1404 Esc 监视器 + CommandPalette:98
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,hideAll,func,1622,KEEP,PinWindow.swift:1221 更多菜单调用
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,showAll,func,1627,KEEP,PinWindow.swift:1219 调用
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,repinLast,func,1634,KEEP,AppBootstrap重新钉住快捷键复用lastImage及正式show；没有上一张图时返回false供上层提示
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,otherFrames,func,1640,KEEP,PinWindow.swift:996 吸附调用
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,probeLast,func,1645,KEEP,FrsetNextApp.swift:321 深链 kitnest://pin?probe
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,closeActive,func,1651,KEEP,PinWindow.swift:1407 Delete 监视器调用
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,windowDidBecomeKey,func,1658,KEEP,PinWindow.swift:1377 becomeKey 调用
-Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,windowDidClose,func,1663,KEEP,NotificationCenter selector :1431 注册
+Capture,Features/Capture/Pin/PinWindow.swift,PinImageView,init,init,656,KEEP,PinAppearance.init建立单图外观值；PinImageView.init保存图像/尺寸/外观，自动描边色惰性取样且仅在首次绘制自动描边时执行；正式PinnedScreenshotContentView继承它并挂控制条和鼠标追踪，预览使用同一图像基类
+Capture,Features/Capture/Pin/PinWindow.swift,PinImageView,init,init,662,KEEP,PinAppearance.init建立单图外观值；PinImageView.init保存图像/尺寸/外观，自动描边色惰性取样且仅在首次绘制自动描边时执行；正式PinnedScreenshotContentView继承它并挂控制条和鼠标追踪，预览使用同一图像基类
+Capture,Features/Capture/Pin/PinWindow.swift,PinImageView,draw,func,673,KEEP,PinImageView 同时承载正式钉图和预览：按圆角裁剪、四分之一圈旋转、水平/垂直翻转及不透明度绘制图像，描边向内缩半线宽避免边缘裁掉
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,init,init,751,KEEP,PinImageView 初始化保存图像与外观；自动描边色仅在首次绘制自动描边时惰性采样；正式视图再附加控制条与鼠标追踪，预览复用同一图像基类
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,init,init,793,KEEP,PinImageView 初始化保存图像与外观；自动描边色仅在首次绘制自动描边时惰性采样；正式视图再附加控制条与鼠标追踪，预览复用同一图像基类
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,acceptsFirstMouse,func,796,KEEP,NSView 覆写，首击接收派发
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,layout,func,816,KEEP,NSView 覆写，布局派发
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,layoutChrome,func,828,KEEP,"PinWindow.swift:704,735 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,showChrome,func,845,KEEP,":891,894,920,1027 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,hideChrome,func,864,KEEP,":779,902,1302,1307 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,scheduleChromeHide,func,884,KEEP,":747,773,982 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,repositionHUD,func,910,KEEP,":705,794 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,showHUD,func,916,KEEP,":880,883,1026,1071 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,makeCursor,func,931,KEEP,:805-806 静态属性初始化调用
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,updateCursor,func,944,KEEP,PinWindow.swift:893 调用
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,hitZone,func,954,KEEP,":822,913 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,keyDown,func,975,KEEP,NSView 覆写，键盘事件派发
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,mouseEntered,func,1014,KEEP,NSView 覆写，进入即显示控制条
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,mouseMoved,func,1015,KEEP,NSView 覆写，moved 事件派发
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,mouseExited,func,1019,KEEP,NSView 覆写，离开收控制条
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,mouseDown,func,1033,KEEP,NSView 覆写，拖动/双击复位
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,beginWindowDrag,func,1055,KEEP,":604 闭包, :912 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,mouseDragged,func,1061,KEEP,NSView 覆写，拖动事件派发
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,continueWindowDrag,func,1066,KEEP,":605 闭包, :925 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,mouseUp,func,1116,KEEP,NSView 覆写，结束拖动
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,magnetSnapped,func,1124,KEEP,PinWindow.swift:942 调用
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,scrollWheel,func,1132,KEEP,NSView 覆写，滚轮缩放派发
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,magnify,func,1133,KEEP,NSView 覆写，捏合缩放派发
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,zoomCore,func,1135,KEEP,":1009,1010 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,applyZoom,func,1153,KEEP,":879,882,1025 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,setScale,func,1173,KEEP,":603,877,909,1196 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,rotate,func,1199,KEEP,"PinWindow.swift:1198,1200 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,showBubble,func,1219,KEEP,":610,621,1269,1273 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,anchorInScreen,func,1229,KEEP,PinWindow.swift:1115 调用
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,showMoreMenuFromToolbar,func,1234,KEEP,":602 闭包, :875 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,rightMouseDown,func,1241,KEEP,NSView 覆写，右键弹更多菜单
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,menuEntries,func,1249,KEEP,":1114,1122 调用"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,handleMenuPick,func,1316,KEEP,PinWindow.swift:628 menuPanel.onPick
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,resetOrientation,func,1371,KEEP,PinWindow.swift:1208 调用
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,probe,func,1389,KEEP,:1470 调用 ← probeLast ← 深链
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,flattened,func,1407,KEEP,flattenedImage和复制任务共用；只读传入图像与旋转翻转快照，生成最终像素图，复制任务可在后台执行
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,annotateClicked,func,1430,KEEP,:600 闭包 + :867 键位
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,copyClicked,func,1445,KEEP,:601 闭包 + :872 键位
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotContentView,closeClicked,func,1462,KEEP,":616 闭包, :856 Esc, :1224 菜单"
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotWindow,init,init,1474,KEEP,PinAppearance.init建立单图外观值；PinImageView.init接收图像/尺寸/外观并一次取样描边色，正式PinnedScreenshotContentView继承它并挂控制条和鼠标追踪，预览使用同一图像基类
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotWindow,screen,func,1512,KEEP,PinnedScreenshotWindow.init按传入origin选择初窗屏幕；先取包含该点的屏幕，屏外点取中心距离最近屏幕，再用同屏visibleFrame算尺寸及夹紧位置
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotWindow,initialSize,func,1521,KEEP,PinWindow.swift:1330 调用
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotWindow,becomeKey,func,1534,KEEP,NSWindow 覆写，成为 key 时派发
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotWindow,constrainFrameRect,func,1540,KEEP,NSWindow 覆写（仅调 super，无附加逻辑）
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,init,init,1559,KEEP,PinAppearance.init建立单图外观值；PinImageView.init接收图像/尺寸/外观并一次取样描边色，正式PinnedScreenshotContentView继承它并挂控制条和鼠标追踪，预览使用同一图像基类
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,deinit,deinit,1586,KEEP,运行时析构钩子（单例常驻实际不触发）
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,show,func,1597,KEEP,CaptureActionChain:90 等 4 处调用
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,closeAll,func,1615,KEEP,:1404 Esc 监视器 + CommandPalette:98
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,hideAll,func,1621,KEEP,PinWindow.swift:1221 更多菜单调用
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,showAll,func,1626,KEEP,PinWindow.swift:1219 调用
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,repinLast,func,1633,KEEP,AppBootstrap重新钉住快捷键复用lastImage及正式show；没有上一张图时返回false供上层提示
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,otherFrames,func,1639,KEEP,PinWindow.swift:996 吸附调用
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,probeLast,func,1644,KEEP,FrsetNextApp.swift:321 深链 kitnest://pin?probe
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,closeActive,func,1650,KEEP,PinWindow.swift:1407 Delete 监视器调用
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,windowDidBecomeKey,func,1657,KEEP,PinWindow.swift:1377 becomeKey 调用
+Capture,Features/Capture/Pin/PinWindow.swift,PinnedScreenshotManager,windowDidClose,func,1662,KEEP,NotificationCenter selector :1431 注册
 Capture,Features/Capture/Screenshot/CaptureActionChain.swift,CaptureActionTool,init,init,30,KEEP,2026-11-19：tools注册表构造每个动作项；保存id、标题、图标、可选⌘键及同步image/URL handler
 Capture,Features/Capture/Screenshot/CaptureActionChain.swift,CaptureActionGroup,init,init,47,KEEP,2026-11-19：groups定义构造六个主入口分组；保存primary动作ID与有序子项ID供工具条同源渲染
 Capture,Features/Capture/Screenshot/CaptureActionChain.swift,CaptureActionChain,pin,func,183,KEEP,2026-11-19：四个preset工具闭包调用；无效preset沿PinAppearance.preset回退current，打开钉图后提示实际外观名

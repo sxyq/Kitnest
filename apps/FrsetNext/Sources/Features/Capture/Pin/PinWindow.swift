@@ -651,12 +651,11 @@ class PinImageView: NSView {
     var rotationQuarter = 0
     var flipH = false
     var flipV = false
-    private let autoBorderColor: NSColor
+    private lazy var autoBorderColor = PinStyle.sampledBorderColor(for: image)
 
     init(image: CGImage, frame: NSRect, appearance: PinAppearance) {
         self.image = image
         pinAppearance = appearance
-        autoBorderColor = PinStyle.sampledBorderColor(for: image)
         super.init(frame: frame)
     }
 
