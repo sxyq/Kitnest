@@ -416,8 +416,13 @@ public final class FloatingClipDeskStore: ObservableObject {
         isLoading = true
         let work = DispatchWorkItem { [weak self] in
             guard let self, self.isCurrentQuery(generation) else { return }
-            let fetched = autoreleasepool { ClipboardRepository.shared.fetch(query) }
-            let total = append ? currentTotal : ClipboardRepository.shared.count(query)
+            var resolvedQuery = query
+            if !search.isEmpty {
+                resolvedQuery.precomputedOCRDedupeKeys = ClipboardOCRTextStorage.matchingDedupeKeys(query: search)
+            }
+            let fetched = autoreleasepool { ClipboardRepository.shared.fetch(resolvedQuery) }
+            let total = append ? currentTotal
+                : ClipboardRepository.shared.count(resolvedQuery)
             DispatchQueue.main.async {
                 guard self.isCurrentQuery(generation) else { return }
                 // 查询期间用户又改了条件：丢弃这次结果，避免列表和分类/搜索不一致
