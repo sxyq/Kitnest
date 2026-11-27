@@ -50,6 +50,7 @@ public final class ScreenshotManager: ObservableObject {
         c.totalCostLimit = 20 * 1024 * 1024
         return c
     }()
+    private let pinImageDecodeQueue = DispatchQueue(label: "com.sxyq.frsetnext.capture.pin-decode", qos: .userInitiated)
     /// 直接动作（热键直连：captureAndOCR/Pin/Copy）；toolbar = 框选后弹动作工具条
     private enum PendingFlow {
         case direct(CaptureDefaultAction)
@@ -1045,6 +1046,10 @@ public final class ScreenshotManager: ObservableObject {
 
     /// 对最近截图文件执行动作
     public func apply(_ action: CaptureDefaultAction, to url: URL) {
+        if action == .pin {
+            pin(url: url)
+            return
+        }
         guard let image = ImageProcessor.cgImage(from: url) else { return }
         apply(action, to: image, url: url)
     }
@@ -1417,8 +1422,12 @@ public final class ScreenshotManager: ObservableObject {
 
     /// 把一张图钉到屏幕上
     public func pin(url: URL) {
-        guard let image = ImageProcessor.cgImage(from: url) else { return }
-        PinnedScreenshotManager.shared.show(image: image)
+        self.pinImageDecodeQueue.async {
+            guard let image = ImageProcessor.cgImage(from: url) else { return }
+            DispatchQueue.main.async {
+                PinnedScreenshotManager.shared.show(image: image)
+            }
+        }
     }
 
     // MARK: 长截图（被动式滚轮采捕，spec 15）

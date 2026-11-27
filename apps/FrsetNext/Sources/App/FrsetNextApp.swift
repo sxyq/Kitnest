@@ -508,9 +508,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 // （本机 CGEvent 鼠标移动权限不稳定时靠它做确定性验收）
                 let file = comps?.queryItems?.first(where: { $0.name == "file" })?.value
                 let probe = comps?.queryItems?.first(where: { $0.name == "probe" })?.value
-                if let file, let img = ImageProcessor.cgImage(from: URL(fileURLWithPath: file)) {
-                    PinnedScreenshotManager.shared.show(image: img)
-                    Log.info("App", "钉图排障：\(img.width)×\(img.height) probe=\(probe ?? "-")")
+                if let file {
+                    ScreenshotManager.shared.pin(url: URL(fileURLWithPath: file))
+                    Log.info("App", "钉图排障：file=\(file) probe=\(probe ?? "-")")
                     if let probe {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                             PinnedScreenshotManager.shared.probeLast(probe)

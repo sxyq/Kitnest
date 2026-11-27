@@ -389,9 +389,7 @@ public final class ImageCurtainController: NSObject {
     }
 
     private static func pin(_ item: CurtainItem) {
-        guard let src = CGImageSourceCreateWithURL(item.fileURL as CFURL, nil),
-              let image = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return }
-        _ = PinnedScreenshotManager.shared.show(image: image)
+        ScreenshotManager.shared.pin(url: item.fileURL)
     }
 
     // MARK: - 排障自检
