@@ -348,8 +348,8 @@ AI,Features/AI/Services/CredentialStore.swift,CredentialStore,credential,func,61
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,setCredential,func,67,KEEP,2026-11-20：协调器调用，锁内复制缓存并剥空白，空值删除，调用共用persist更新磁盘及缓存
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,removeCredential,func,77,KEEP,2026-11-20：LLMCredentialStoring删除实现复用setCredential(nil)；保留统一持久化及lastWriteError语义，当前正式协调器删除同样直接提交nil
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,clear,func,81,KEEP,2026-11-20：存储协议的清空实现在锁内提交空字典，写入失败沿同一错误出口保留原缓存，真实设置按厂商删除走setCredential
-AI,Features/AI/Services/CredentialStore.swift,CredentialStore,ensureLoadedLocked,func,89,KEEP,待补证据：新增函数，尚未逐个读源码填写
-AI,Features/AI/Services/CredentialStore.swift,CredentialStore,loadLocked,func,94,KEEP,待补证据：新增函数，尚未逐个读源码填写
+AI,Features/AI/Services/CredentialStore.swift,CredentialStore,ensureLoadedLocked,func,89,KEEP,credential与setCredential持同一NSLock后调用；仅cache为nil时进入loadLocked，空字典表示已装载而不会再次解密，AIModule启动在后台预读
+AI,Features/AI/Services/CredentialStore.swift,CredentialStore,loadLocked,func,94,KEEP,由锁内懒加载入口调用；文件不存在置空缓存，存在则读取加密包并沿decryptEnvelope恢复；读取或解密失败记原日志并置空缓存，不覆盖原凭证文件
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,persist,func,109,KEEP,2026-11-20：setCredential及clear共用，沿原格式加密并提交writeProtected，成功后替换缓存并清旧错误，失败时保留缓存且发布实际原因
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,writeProtected,func,121,KEEP,2026-11-20：密钥文件和凭据共用，在同卷系统临时目录写入并设0600后rename替换，始终释放本次临时目录，权限或替换错误向上返回
 AI,Features/AI/Services/CredentialStore.swift,CredentialStore,masterSecret,func,144,KEEP,2026-11-20：derivedKey调用，按路径在同一锁内查询和初始化进程缓存，同路径的首次读或生成只发生一次
@@ -3503,12 +3503,12 @@ Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,OCRTextTidy,shouldM
 Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,OCRTextTidy,merge,func,1403,KEEP,调用方 :1341（tidy 循环内）
 Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,OCRTextTidy,squeezeSpaces,func,1411,KEEP,调用方 :1349（tidy 收尾）
 Panel,Features/Panel/Preview/PreviewPopoverContentView.swift,FileIconResolver,icon,func,1451,KEEP,调用方 :1213；FileHoverPreview.swift:69、:104
-Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,clearCaches,func,46,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,clearCaches,func,46,KEEP,ScreenRecorder.stop在停止帧流并等待pipeline.finish后调用；分别持键帽锁和点击锁移除缓存键及位图引用，下次正式录制或设置预览按原状态重新生成
 Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,keyOverlay,func,59,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；按传入 RecordedKey 绘制最多四个键帽并按时间淡出；预览可传 reduceTransparency=true 将键帽底从 0.82 改为不透明
 Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,clickOverlay,func,132,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；按传入 progress 和左右键在 160×160 画布绘制中心点及两圈扩散环；降低透明度时使用不透明填色和环线
-Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,drawClickOverlay,func,154,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,drawClickOverlay,func,154,KEEP,clickOverlay缓存未命中后调用；在160倍pixelScale的小画布按已量化progress绘制中心点与两圈扩散环，左右键颜色及降低透明度分支沿原参数生成CGImage
 Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,composite,func,189,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；ScreenRecorder 正式视频帧与 RecordingAppearancePreview 共用 CIImage 合成：按位置/比例叠摄像头、按区域原点及 pixelScale 定位点击环，最后把最多四键键帽条居中置于底部
-Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,clickLayer,func,226,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,clickLayer,func,226,KEEP,正式与设置预览共用的composite调用；先按区域坐标取得存活点击环并剔除越界，单环直接平移，多环联合面积至多200万像素才合并位图，超出仍逐环CI合成
 Recording,Features/Recording/RecordingCompositor.swift,RecordingCompositor,cameraRect,func,295,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；摄像头合成按视频宽度2%留边，画中画宽占10…35%、高为宽×4/3，按四角返回左上原点像素矩形
 Recording,Features/Recording/RecordingConfig.swift,RecordingOptions,init,init,56,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；2026-11-19复读：默认构造供.current、RecordingAppearancePreview及录制器本地options值使用；已删除ScreenRecorder无读取的currentOptions属性后仍有实际构造入口
 Recording,Features/Recording/RecordingConfig.swift,RecordingOptions,current,func,132,KEEP,2026-11-19：已逐函数阅读完整实现并核对模块调用、SwiftUI/AppKit事件、ScreenCaptureKit/AVCapture回调及探针入口；整屏、区域及模块入口读取现有fps/音源/光标/摄像头/键鼠叠加/排除应用偏好，附传入region和displayID组装本次RecordingOptions
@@ -3940,11 +3940,11 @@ StatusBar,Features/StatusBar/StatusBarModule.swift,StatusBarModule,start,func,10
 StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,init,init,14,KEEP,在状态栏按钮上加透明覆盖层并注册 fileURL 拖放（按钮不可子类化）
 StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,init,init,21,KEEP,在状态栏按钮上加透明覆盖层并注册 fileURL 拖放（按钮不可子类化）
 StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,hitTest,func,28,KEEP,恒返回 nil：拖放靠 registerForDraggedTypes 派发，点击仍落到 NSStatusBarButton
-StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,mouseDown,func,32,KEEP,待补证据：新增函数，尚未逐个读源码填写
-StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,rightMouseDown,func,33,KEEP,待补证据：新增函数，尚未逐个读源码填写
-StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,mouseUp,func,34,KEEP,待补证据：新增函数，尚未逐个读源码填写
-StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,rightMouseUp,func,35,KEEP,待补证据：新增函数，尚未逐个读源码填写
-StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,forwardMouse,func,38,KEEP,待补证据：新增函数，尚未逐个读源码填写
+StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,mouseDown,func,32,KEEP,覆盖视图接收左键按下后转给forwardMouse；由StatusBarController安装的父NSStatusBarButton继续其原生点击跟踪
+StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,rightMouseDown,func,33,KEEP,覆盖视图接收右键按下后转给forwardMouse的rightMouseDown分支，与父按钮注册的右键抬起action配套
+StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,mouseUp,func,34,KEEP,覆盖视图接收左键抬起后转给forwardMouse的mouseUp分支，保留父按钮sendAction的leftMouseUp入口
+StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,rightMouseUp,func,35,KEEP,覆盖视图接收右键抬起后转给forwardMouse的rightMouseUp分支，右键菜单仍由原StatusBarController按钮action处理
+StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,forwardMouse,func,38,KEEP,四个鼠标覆盖方法共用；取得父按钮后按原NSEvent类型分派四种原生鼠标方法，覆盖视图自身继续承接文件拖放，不另行发送或重建action
 StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,draggingEntered,func,49,KEEP,有文件才给 .copy 并高亮
 StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,draggingUpdated,func,55,KEEP,拖动中维持 .copy
 StatusBar,Features/StatusBar/StatusItemDropProxy.swift,StatusItemDropProxy,draggingExited,func,59,KEEP,拖出取消高亮
@@ -4022,9 +4022,9 @@ Toolbox,Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,appendF64,func
 Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatch,init,init,23,KEEP,2026-11-20：match短查询和超过32字符连续查询两处分支构造，保存score及升序命中位置，供命令文件排序和文本高亮
 Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,match,func,42,KEEP,2026-11-20：命令面板斜杠工具文件索引和搜索标题调用；小写贪心取最早位置直接交rate，删除同下界反向firstIndex无效遍历；超过32字符仍连续匹配
 Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,asciiMatch,func,57,KEEP,纯 ASCII 时按 UTF-8 字节做同一套子序列判定：1 字节=1 字符=1 字素簇，下标与评分与原 Array<Character> 版本逐项一致（22 万例随机对拍 0 不一致）；含非 ASCII 返回 notApplicable 走原实现
-Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,asciiLower,func,86,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,asciiFirstRange,func,88,KEEP,待补证据：新增函数，尚未逐个读源码填写
-Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,rateASCII,func,108,KEEP,待补证据：新增函数，尚未逐个读源码填写
+Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,asciiLower,func,86,KEEP,asciiMatch与asciiFirstRange共用；仅将65至90的ASCII大写字节加32，其余字节原样返回，非ASCII输入由上游转unicodeMatch
+Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,asciiFirstRange,func,88,KEEP,asciiMatch在ASCII查询超过32字节时调用；起点不超过haystack减needle长度并逐字节忽略ASCII大小写，返回首个连续匹配范围，与长查询既有语义一致
+Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,rateASCII,func,108,KEEP,asciiMatch完成短查询子序列后调用；沿原字节计算16分基础及连续和词首及驼峰和靠前奖励，并扣除上限8分的间隔；常量与Character评分分支对应而不另建字素数组
 Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,unicodeMatch,func,133,KEEP,原 match 实现原样保留为慢路径（非 ASCII / 混合文本唯一入口），避免快路径改变中文、组合字素簇的评分与高亮下标
 Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,isMatch,func,174,KEEP,2026-11-20：工具综合字段和剪贴板正文调用；lowercase后迭代子序列，不创建得分和位置；超过32字符仍子序列而match要求连续，保留既有差异
 Toolbox,Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,rate,func,188,KEEP,2026-11-20：仅match短查询调用，基础16分每字符，连续段奖励、词边界14和驼峰10、靠前加分及最多8分间隔扣分，消费原始字符保留大小写边界

@@ -4,7 +4,7 @@ import AppKit
 //
 // 为什么用一层覆盖视图：NSStatusBarButton 本身不是 NSDraggingDestination，
 // 也不能子类化（系统创建）。所以在按钮上加一层透明的 NSView，专收文件拖放，
-// hitTest 返回 nil 保证点击仍然落到按钮上（开合面板不受影响）。
+// 命中自身承接拖放，鼠标事件再转发给底层按钮（开合面板不受影响）。
 
 final class StatusItemDropProxy: NSView {
 
