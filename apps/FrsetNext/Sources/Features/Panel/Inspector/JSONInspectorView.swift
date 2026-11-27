@@ -910,12 +910,16 @@ private struct JSONTableView: View {
         }
 
         // ② 每列勾选值（多列 AND）
-        let activeFilters = state.columnFilters.filter { !$0.value.isEmpty }
-        if !activeFilters.isEmpty, !columns.isEmpty {
+        let activeFilters: [(Int, Set<String>)] = columns.isEmpty ? [] :
+            state.columnFilters.compactMap { entry in
+                guard !entry.value.isEmpty,
+                      let index = columns.firstIndex(where: { $0.key == entry.key }) else { return nil }
+                return (index, entry.value)
+            }
+        if !activeFilters.isEmpty {
             rows = rows.filter { row in
-                for (key, values) in activeFilters {
-                    guard let colIndex = columns.firstIndex(where: { $0.key == key }),
-                          row.cells.count > colIndex else { continue }
+                for (colIndex, values) in activeFilters {
+                    guard row.cells.count > colIndex else { continue }
                     if !values.contains(row.cells[colIndex]) { return false }
                 }
                 return true

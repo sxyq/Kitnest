@@ -3317,13 +3317,13 @@ Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableState,discardRow
 Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,makeColumns,func,836,KEEP,2026-11-17：JSONTableView.body每轮调用一次；沿原表型和前500条字段集合生成列序与宽度，同一列结果传给行构造筛选排序表头和单元格
 Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,makeAllRows,func,877,KEEP,2026-11-27：body经state.rows按文档身份与列键复用，三种表型和50000行上限保持；真实1440行5列，列准备3.64–6.58ms，其后首次构造7.98–8.59ms；更大负载及呈现待测。
 Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,makeRowValues,func,902,KEEP,2026-11-27：body消费缓存行，原搜索→多列AND→数值/本地化字符串排序和500行分页保持；真实1440行5列按type排序2.46–2.63ms；大表搜索与窗口输入待测。
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,distinctValues,func,942,KEEP,2026-11-17：filterPopover调用；使用body传入的未筛选行及列查找指定单元格；按出现顺序取最多60个不同值后排序，不再触发整表构造
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,tapHeader,func,956,KEEP,2026-11-17：表头排序按钮调用；再次点同列只翻转升降序，否则切换列并恢复升序；仍由同一JSONTableState发布刷新
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,toggleFilterValue,func,965,KEEP,2026-11-17：筛选Toggle的Binding setter调用；切换指定列值集合且空集合移除列条件；不修改原JSON数据
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,isFiltered,func,971,KEEP,2026-11-17：筛选Toggle的Binding getter调用；只读取对应列已选值，复用原state.columnFilters
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,header,func,1139,KEEP,2026-11-17：JSONTableView.body把本轮列与未筛选行传入表头；排序与筛选仍写同一JSONTableState；弹层沿参数取得选项而不重建整表
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,isColumnFiltered,func,1192,KEEP,2026-11-17：表头图标与清除按钮消费；判断指定列筛选集合是否非空，不遍历整表
-Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,filterPopover,func,1196,KEEP,2026-11-17：header的popover闭包传入同轮列和未筛选行；选项复用distinctValues，切换及清空写原状态而不重新读取文档
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,distinctValues,func,946,KEEP,2026-11-17：filterPopover调用；使用body传入的未筛选行及列查找指定单元格；按出现顺序取最多60个不同值后排序，不再触发整表构造
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,tapHeader,func,960,KEEP,2026-11-17：表头排序按钮调用；再次点同列只翻转升降序，否则切换列并恢复升序；仍由同一JSONTableState发布刷新
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,toggleFilterValue,func,969,KEEP,2026-11-17：筛选Toggle的Binding setter调用；切换指定列值集合且空集合移除列条件；不修改原JSON数据
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,isFiltered,func,975,KEEP,2026-11-17：筛选Toggle的Binding getter调用；只读取对应列已选值，复用原state.columnFilters
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,header,func,1143,KEEP,2026-11-17：JSONTableView.body把本轮列与未筛选行传入表头；排序与筛选仍写同一JSONTableState；弹层沿参数取得选项而不重建整表
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,isColumnFiltered,func,1196,KEEP,2026-11-17：表头图标与清除按钮消费；判断指定列筛选集合是否非空，不遍历整表
+Panel,Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,filterPopover,func,1200,KEEP,2026-11-17：header的popover闭包传入同轮列和未筛选行；选项复用distinctValues，切换及清空写原状态而不重新读取文档
 Panel,Features/Panel/Presentation/FloatingPanel.swift,FloatingPanel,init,init,12,KEEP,PanelController.swift:47 创建面板窗口
 Panel,Features/Panel/Presentation/FloatingPanel.swift,FloatingPanel,init,init,82,KEEP,NSWindow/NSCoding 必需 init（编译器强制）；fatalError 防 nib
 Panel,Features/Panel/Presentation/FloatingPanel.swift,FloatingPanel,applyPersonalizedMaterial,func,116,KEEP,PanelController.swift:87 个性化变更时重套材质
