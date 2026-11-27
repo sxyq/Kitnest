@@ -62,6 +62,7 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 - `MonitorSampler.scheduleNext` 同时由主线程偏好/可见性变化与采样队列续排调用；取消当前 `pendingWork` 与登记新项必须在同一临界区，锁外提交延时任务。分开持锁会让交错调用共同取消同一旧项并留下两项有效任务；快速改频的运行行为待独占时段实测。
 - `ProcessFreezer.resume` 直接消费 `identity` 的 same/different/unknown 三态；unknown 保留原 SIGCONT 唤醒语义。无调用的旧布尔包装已删除，不能为精简再把无法读取启动时刻并入 different。
 - `AirDropSendEngine` 的服务创建共用专用串行队列，`NSSharingService` 初始化不持缓存锁；只把调用挪到后台而继续持有渲染路径共用的锁，仍会让 `isAvailable` 和 `freshService` 等待初始化。主线程激活、120ms后发起及5分钟缓存保留，完整发送交互待实测。
+- `SettingsEditingSession.dirtyIDs` 原先在各 `navRow` 调用的 `isDirty(page:)` 中逐次全量求集合；草稿变化本来就发 `objectWillChange`，可缓存集合并于该通知、首次建草稿和 `end()` 失效，避免同轮逐行重扫。父级订阅仍会更新设置树，实际输入与滑条响应仍待实机量测。
 - 标注编辑器仅在「仅文本马赛克」启用时预热 Vision；关闭该功能时不要仅为预热加载文本模型。岛材质关闭 `probe.islandMaterial` 时跳过诊断位置采样，遮罩、采样几何和动画照常更新。
 - `MosaicTextOnly` 仅缓存最近一张图；`AnnotationCanvasView` 释放时按 `CGImage` 身份清缓存，避免截图长期驻留；取色器结束时取消 SCK 等待，取消后不启动抓屏回退。
 
