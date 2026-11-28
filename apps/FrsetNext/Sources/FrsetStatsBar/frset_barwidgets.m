@@ -741,6 +741,7 @@ static int g_mainIconCatLastFrame = -1;
 - (instancetype)initWithModule:(NSString *)m form:(NSString *)f;
 - (void)refreshWithSnap:(const FSSnap *)s;
 - (CGFloat)preferredWidth;
+- (CGFloat)uncachedPreferredWidth;
 - (CGFloat)speedValueWidth:(uint64_t)bytes;
 - (double)primaryValue;                     // 当前主值（归一化 0..1 或原值）
 @end
@@ -752,6 +753,10 @@ static NSMutableDictionary<NSString *, FSBarWidgetView *> *g_views = nil;   // "
     double _hist[130];      // line_chart 历史
     double _histIn[130];    // network_chart 下行历史
     double _histOut[130];   // network_chart 上行历史
+    CGFloat _cachedPreferredWidth;
+    CGFloat _cachedPreferredWidthHeight;
+    int _cachedPreferredWidthConfigGen;
+    BOOL _hasCachedPreferredWidth;
 }
 
 - (instancetype)initWithModule:(NSString *)m form:(NSString *)f {
@@ -767,10 +772,17 @@ static NSMutableDictionary<NSString *, FSBarWidgetView *> *g_views = nil;   // "
 - (BOOL)isFlipped { return YES; }
 - (NSView *)hitTest:(NSPoint)p { return nil; }   // 点击穿透到状态栏按钮
 
+- (void)setConfiguration:(NSDictionary *)configuration {
+    _configuration = [configuration copy];
+    _hasCachedPreferredWidth = NO;
+}
+
 // ---- 数据刷新（按模块间隔由管理器调用） ----
 - (void)refreshWithSnap:(const FSSnap *)s {
     self.snap = *s;
     _lastUpdate = CFAbsoluteTimeGetCurrent();
+    // FSBarSystemTick 以 0.5s 复检布局；数值未刷新时沿用同一宽度，配置/高度变化仍由键失效。
+    _hasCachedPreferredWidth = NO;
     if ([_form isEqualToString:@"line_chart"]) {
         double v = [self primaryValue];
         if (isfinite(v)) {
@@ -846,6 +858,21 @@ static NSMutableDictionary<NSString *, FSBarWidgetView *> *g_views = nil;   // "
 }
 
 - (CGFloat)preferredWidth {
+    // 合并布局和独立挂载都每 0.5s 进入这里；只在快照、配置代数或高度变化后重测文字。
+    CGFloat height = self.bounds.size.height;
+    if (_hasCachedPreferredWidth && _cachedPreferredWidthConfigGen == g_cfgGen &&
+        _cachedPreferredWidthHeight == height) {
+        return _cachedPreferredWidth;
+    }
+    CGFloat width = [self uncachedPreferredWidth];
+    _cachedPreferredWidth = width;
+    _cachedPreferredWidthHeight = height;
+    _cachedPreferredWidthConfigGen = g_cfgGen;
+    _hasCachedPreferredWidth = YES;
+    return width;
+}
+
+- (CGFloat)uncachedPreferredWidth {
     if ([_module isEqualToString:@"Power"]) {
         CGFloat width = 0;
         CGFloat gap = FSBarConfigurationSpacing(_configuration ?: g_cfg);
