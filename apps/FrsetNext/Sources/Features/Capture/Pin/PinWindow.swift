@@ -880,13 +880,22 @@ final class PinnedScreenshotContentView: PinImageView {
         })
     }
 
-    /// 静止 N 秒后隐藏；鼠标停在控制条上时续命。N = 0 表示不自动收起。
+    /// 静止 N 秒后隐藏；鼠标停在控制条上时续命。复用计时器并更新触发时间，N = 0 表示不自动收起。
     private func scheduleChromeHide() {
-        chromeHideTimer?.invalidate()
         let interval = pinAppearance.chromeAutoHide
-        guard interval > 0 else { return }
-        let timer = Timer(timeInterval: interval, repeats: false) { [weak self] _ in
+        guard interval > 0 else {
+            chromeHideTimer?.invalidate()
+            chromeHideTimer = nil
+            return
+        }
+        let fireDate = Date(timeIntervalSinceNow: interval)
+        if let chromeHideTimer {
+            chromeHideTimer.fireDate = fireDate
+            return
+        }
+        let timer = Timer(fire: fireDate, interval: 0, repeats: false) { [weak self] _ in
             guard let self else { return }
+            self.chromeHideTimer = nil
             if self.toolbarHovered { self.scheduleChromeHide(); return }
             // 2026-11-25（函数审查 NEEDS_FIX 落实）：NSEvent.mouseLocation 是**屏幕坐标**，
             // convert(_:from: nil) 会把它当 window base 坐标解释，contains 恒不命中——
