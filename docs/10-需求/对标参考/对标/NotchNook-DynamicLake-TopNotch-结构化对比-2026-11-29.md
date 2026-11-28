@@ -7,9 +7,9 @@
 | 项目 | 官方入口 | 公开版本/日期 | 访问日期 | 证据类型 |
 |---|---|---|---|---|
 | NotchNook Classic | [官网](https://lo.cafe/notchnook/) · [官方更新记录](https://getnotchnook.com/whats-new) | 1.6.21（build 91），2026-11-27；macOS 14.6+，Apple silicon 与 Intel | 2026-11-29 | 官方产品页、官方更新记录 |
-| NotchNook Pro | [官网](https://lo.cafe/notchnook/) · [Pro 更新记录](https://lo.cafe/changelog/) | 2.0.12（build 2081），2026-11-25；Apple silicon | 2026-11-29 | 官方产品页、官方更新记录 |
-| DynamicLake | [官方更新记录](https://www.dynamiclake.com/changelog) | 2.2.2，2026-11（未列具体日）；2.0 公告标注 2026-10-23；当前最低 macOS 未列 | 2026-11-29 | 官方更新记录、官方公告 |
-| TopNotch | [官网](https://topnotch.app/) | 页面未公布 App 版本与发布日期；要求 macOS 11.0+ | 2026-11-29 | 官方产品页 |
+| NotchNook Pro | [官网](https://lo.cafe/notchnook/) · [Pro 更新记录](https://lo.cafe/changelog/) | 2.0.12（build 2081），2026-11-25；macOS 14.6+，Apple silicon | 2026-11-29 | 官方产品页、官方更新记录 |
+| DynamicLake | [官网](https://www.dynamiclake.com/) · [官方更新记录](https://www.dynamiclake.com/changelog) | 2.2.2，2026-11（未列具体日）；官网首页列 macOS 14+、Apple silicon 与 Intel；2.0 公告日期为 2026-10-23，兼容字段为 macOS 14.1+ | 2026-11-29 | 官方产品页、官方更新记录、官方公告 |
+| TopNotch | [官网](https://topnotch.app/) · [官方更新记录](https://topnotch.app/changes) · [官方更新订阅](https://updates.topnotch.app/appcast.xml) | 更新订阅最高版本为 1.3.2，发布时间为 2023-06-25 19:21:40 +0200；`sparkle:version` 与 `shortVersionString` 均为 1.3.2；macOS 11.0+ | 2026-11-29 | 官方产品页、官方更新记录、Sparkle 更新订阅 |
 
 ## 2. 能力与形态
 
@@ -20,8 +20,10 @@
 | 通知/实时状态 | Pro 列出 Live Activities | 官方列出通知、实时活动及富媒体通知 | 非主功能 | Kitnest Island 承载媒体、监测与工具入口 |
 | 文件/拖放 | Tray、剪贴板历史、AirDrop、文件转换 | DynaClip 文件托盘；Pro 插件可扩展 | 非主功能 | Kitnest TransferDock 提供 AirDrop、通用互传与投屏 |
 | 日历/工具 | 日历会议入口、笔记、待办、计时器、AI agents | 插件、剪贴板、计时器、天气等 | 非主功能 | Kitnest 有 Calendar、AI、Toolbox 等独立模块 |
-| 多屏/兼容性 | macOS 14.6+；Pro 为 Apple silicon，Classic 支持 Intel；官网称有/无刘海及外接屏可用 | 2.0 公告称支持多显示器；所读更新页未列当前最低 macOS | macOS 11+；官网称支持多显示器与 Spaces | Kitnest 保留多屏定位与无刘海适配；安装版观察待授权 |
-| 交互与动画 | 官网产品图展示刘海工作区；完整操作序列未公开 | 2.0 公告列 Full Lake、Glance、Live Activity、Sneak Peek 及插件入口；动画时长未公开 | 官网图示遮罩、圆角和动态壁纸；逐步操作未公开 | Kitnest 的弹簧曲线、延迟收起、切页和拖动可由源码核对 |
+| 多屏/兼容性 | macOS 14.6+；Pro 为 Apple silicon，Classic 支持 Intel；官网称有/无刘海及外接屏可用 | 官网首页列 macOS 14+、Intel 与 Apple silicon；2.0 公告列 macOS 14.1+、多显示器 | macOS 11+；官网称支持多显示器与 Spaces | Kitnest 保留多屏定位与无刘海适配；安装版观察待授权 |
+| 交互与动画 | 官方 Pro 演示可见媒体/歌词、文本面板、底部工具条及收回窄条 | 官方嵌入片段可见音乐卡片的进度和材质变化；2.0 公告另列 Full Lake、Glance、Live Activity、Sneak Peek | 官网图示遮罩、圆角和动态壁纸 | Kitnest 的弹簧曲线、延迟收起、切页和拖动可由源码核对 |
+
+Kitnest 对照列描述完整版 main/性能分支；Lite 保留其已移除中转与投屏的功能边界。
 
 ## 3. 证据边界
 
@@ -29,19 +31,25 @@
 
 - NotchNook：官网区分 Pro/Classic；Classic 最新记录为 1.6.21 build 91（2026-11-27），缩小安装包并加入 Pro 交互演示；Pro 最新记录为 2.0.12 build 2081（2026-11-25）。Pro 2.0.10 记载双显示器选择可能引发高 CPU 与内存增长，2.0.7 记载修复显示器热插拔后残留刘海副本及降低 Pulse 部件的 CPU/内存，2.0.12 记载代理运行时额外 CPU 已降低。均为厂商发布说明，未给量化幅度或独立复测。
 - DynamicLake：官网更新记录最新为 2.2.2（2026-11）；2.0 公告列多屏、插件、富媒体通知及四种内容呈现形式。2026-10-08 官方更新说明记载降低实时天气动画 CPU 使用量，未公布幅度或测量条件。
-- TopNotch：遮挡刘海、圆角、动态壁纸、多显示器/Spaces 适配方向；兼容字段为 macOS 11+。
+- TopNotch：遮挡刘海、圆角、动态壁纸、多显示器/Spaces 适配方向；官方更新订阅最高版本为 1.3.2，发布日期为 2023-06-25，最低 macOS 为 11.0。官方 1.3.2 记录修复 macOS 14 壁纸支持。
 
 ### 演示资料
 
-- NotchNook 官方产品页含产品图与版本功能介绍；官网更新页未列可核验的操作视频。公开视频候选：[The Verge 介绍](https://www.youtube.com/watch?v=PNvOX3yPOMI)、[第三方早期演示](https://www.youtube.com/watch?v=Uk_v4EYwt6w)。本轮仅核对标题与页面元数据，未逐帧观看。
-- DynamicLake：[官方 2.0 公告](https://www.dynamiclake.com/blog/dynamiclake-2.0---dynamic-island-for-mac)记录版本功能；[公开视频条目](https://www.youtube.com/watch?v=S_18DQFhoME)标题为产品介绍。本轮未核验频道归属及逐帧操作。
+- 2026-11-29 从两款产品官网 HTML 定位内嵌 MP4，各均匀抽取 9 帧并阅读。片段未标注 App 版本，证据类型记录为「官方演示抽帧」。
+
+| 产品 / 官方媒体来源 | 文件时长 / 分辨率 | 抽帧可见内容 |
+|---|---|---|
+| NotchNook Pro：[官网嵌入片段](https://lo.cafe/assets/products/notchnook-pro-20261104-sm.mp4) | 27.467s / 960×432 | 黑色面板贴屏幕顶边居中；媒体页左侧为封面和控制，右侧显示歌词；下方有图标工具条，随后出现文本面板并收回窄条 |
+| DynamicLake：[官网嵌入片段](https://framerusercontent.com/assets/9G61mR6YT5UrfWKAPeqtjuJ4X9w.mp4) | 3.000s / 1040×672 | 同一音乐卡片内有封面、曲名、进度、上一首/播放暂停/下一首及设备入口；片段展示进度位置及背景透明度变化 |
+
+- NotchNook 第三方候选：[The Verge 介绍](https://www.youtube.com/watch?v=PNvOX3yPOMI)、[早期演示](https://www.youtube.com/watch?v=Uk_v4EYwt6w)；仅有页面元数据记录。
+- DynamicLake：[官方 2.0 公告](https://www.dynamiclake.com/blog/dynamiclake-2.0---dynamic-island-for-mac)记录功能；[第三方视频候选](https://www.youtube.com/watch?v=S_18DQFhoME)的频道归属及内容仍待阅读。
 - TopNotch 官方页提供产品图与能力说明，未发现官方演示视频；[第三方合集](https://www.youtube.com/watch?v=Wdl3UmSWZWs)提及 TopNotch，本轮未逐帧观看。
 
 ### 尚未取得
 
-- DynamicLake 2.2.2 的具体发布日期、TopNotch 当前版本号，以及三款产品安装版构建号与本地运行结果。
+- DynamicLake 2.2.2 的具体发布日期，以及三款产品安装版构建信息与本地运行结果。
 - 三款产品的逐步操作、动画时长、帧率、内存曲线、CPU 曲线及资源释放行为。
-- 官方公开视频的逐帧观察记录；本轮未把网页媒体缩略图当作视频实测。
 
 ## 4. 两类性能关注点的归属
 
@@ -58,7 +66,7 @@ Kitnest 的本地源码证据如下：
 | 关注点 | 当前证据 | 结论 |
 |---|---|---|
 | 持续动画资源读取 | `Features/FloatingBall/DesktopPetView.swift`：旧路径每 0.3 秒以 `NSImage(contentsOfFile:)` 读取自定义 PNG；当前已改为 path+mtime 缓存，动画仍由 `TimelineView` 约 3 fps 驱动 | Kitnest 自有已修复项，不是竞品问题证据 |
-| 专辑封面重复处理 | `Features/Audio/NowPlayingController.swift`：`refresh()` 普通读取不带封面；`send(_:)` 仅上一首/下一首带封面；`seek(to:)` 不带封面；换曲或封面缺失时才重新读取 | 当前分流符合“普通轮询与控制不重复编码，换曲读取新封面” |
+| 专辑封面重复处理 | `Features/Audio/NowPlayingController.swift`：封面已加载或 URL 任务在途时 `refresh()` 只取元数据；`send(_:)` 的上一首 5 / 下一首 4 带图，播放/暂停及 `seek(to:)` 不主动带图；每次响应识别曲目和地址变化，缺图时重读 | 同曲且同地址才沿用旧 data；换曲与地址变化补读新封面 |
 | 封面 URL 生命周期 | `loadArtwork(_:)` 取消旧任务，按代际清理句柄，支持文件 URL/网络 URL，失败后允许同曲目再次尝试 | 源码证据已具备；真实播放器切换仍需独占交互时段 |
 
 ## 5. 对 Kitnest 的可执行结论
@@ -78,5 +86,7 @@ Kitnest 的本地源码证据如下：
 - DynamicLake 2.0 官方公告：<https://www.dynamiclake.com/blog/dynamiclake-2.0---dynamic-island-for-mac>（访问日期：2026-11-29）
 - DynamicLake 2026-10 更新说明：<https://www.dynamiclake.com/blog/a-fresh-look-at-dynamiclake-new-dynaglance-dynaclip-and-more>（访问日期：2026-11-29）
 - TopNotch 官方产品页：<https://topnotch.app/>（访问日期：2026-11-29）
-- 视频候选条目见 §3，仅记录页面信息，未视为交互观察
+- TopNotch 官方更新记录：<https://topnotch.app/changes>（访问日期：2026-11-29）
+- TopNotch 官方 Sparkle 更新订阅：<https://updates.topnotch.app/appcast.xml>（访问日期：2026-11-29；版本与发布日期读取 XML 字段）
+- 两段官网内嵌视频及第三方候选见 §3，分别标注抽帧观察和页面元数据
 - Kitnest 本地源码：`apps/FrsetNext/Sources/Features/Audio/NowPlayingController.swift`、`apps/FrsetNext/Sources/Features/FloatingBall/DesktopPetView.swift`

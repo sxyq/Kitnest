@@ -50,6 +50,7 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 - `IslandController.openedExplicitly` 点击保护已拆分（v286 `d4b67051`）；`endInteraction` 语义已修。
 - `children(in:of:)` 每列全扫已改 parent→children 索引（v288 `e8136ff2`）；`visibleEntries` 空搜索白算全量辅助过滤已修（v292 `28b79c86`）。
 - `DesktopPetView` 每帧 `NSImage(contentsOfFile:)` 已改 path+mtime 绑定缓存（v288 `e8136ff2`）。
+- `NowPlayingController` 已按需读取封面（main `fce41158` / 性能分支 `d0f1e06a`）：已有封面或 URL 任务在途时，普通轮询、播放/暂停与 seek 不编码图片；上一首 5、下一首 4 带图，每次响应仍比较曲目及地址。仅同曲同地址复用旧 data，保留 URL 回退、失败重读、取消与代际语义。可见期每秒 osascript 的 CPU、能耗及延迟仍待实测。
 - AGENTS.md / frset-release / frset-verify 的强制重启口径已修（`c0ba36d5`）；零打扰为默认。
 - 岛展开选区读取已异步（v292 `fb415594`）：捕获前台上下文 + 后台 AX + 0.25s IPC 超时 + 代次丢弃；命令面板/划词仍同步。不要再要求"展开时同步读选区"。
 - 截图流式取消已修（v292 `7e65f000`）：Task 取消/epoch 过期后不再 addTask 后续屏幕；后续屏幕改 orderFront 不再抢 key。

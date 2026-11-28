@@ -2340,7 +2340,7 @@ EVIDENCE.update({
     ("Features/Audio/NowPlayingController.swift", "refresh"):
         "首次可见及1秒timer在无飞行进程时request(read)；封面已加载或URL读取任务在途时只取元数据，缺图且无任务时重取内嵌封面",
     ("Features/Audio/NowPlayingController.swift", "send"):
-        "媒体命令整数转action；上一首4、下一首5读取新曲封面，播放/暂停只读元数据；返回快照仍检查曲目与封面地址变化",
+        "媒体命令整数转action；上一首5、下一首4读取新曲封面，播放/暂停只读元数据；返回快照仍检查曲目与封面地址变化",
     ("Features/Audio/NowPlayingController.swift", "seek"):
         "媒体进度松手以MediaRemote命令24及seconds定位，不主动编码封面；返回快照发现曲目或封面地址变化时再读取封面",
     ("Features/Audio/NowPlayingController.swift", "request"):
