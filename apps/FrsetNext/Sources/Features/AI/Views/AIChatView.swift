@@ -434,6 +434,10 @@ public struct AIChatView: View {
                 }
                 .buttonStyle(.borderless)
                 .disabled(model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                // v293：让 ⌘↩ 真正发送。TextEditor 不支持 onSubmit，窗口层也没有兜底，
+                // 故直接在该 Button 上挂快捷键——SwiftUI 会把它注册进窗口的 key equivalent 链，
+                // 焦点在 TextEditor 里时依然优先命中（IslandPanel.performKeyEquivalent 不拦 ⌘↩）。
+                .keyboardShortcut(.return, modifiers: .command)
                 .help("发送（⌘↩）")
             }
         }

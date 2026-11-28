@@ -43,13 +43,21 @@ struct DesktopPetView: View {
     /// 本工程 @State 宏不可用（SwiftUIMacros 插件缺失），按项目约定用 @Stored 兼容层。
     @Stored private var isHovered = false
 
+    /// 系统「减弱动态效果」。SwiftUI 环境值会在设置变更时自动刷新，无需额外观察者。
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     /// 独立动画时钟频率：约 3 fps，低功耗
     private static let clockInterval: TimeInterval = 0.3
 
     var body: some View {
         Group {
             // v287：静态模式 / 拖动中不跑动画时钟——角色静止时零重绘开销。
-            if appearance.motionMode == .staticMode || isDragging {
+            // 减弱动态：直接复用下面这条既有的静态单帧路径（与 staticMode 同款）。
+            // 选它而不是「把 minimumInterval 拉长」：降频仍然在持续重绘，眨眼还会
+            // 变成长时间冻结的怪姿势；静态单帧则让常驻 3.3fps 重绘彻底归零，且这是
+            // 已上线验证过的分支。精灵本身照常显示——手势挂在父视图与本视图上，
+            // 拖拽/单击/双击/右键菜单全部不受影响。
+            if appearance.motionMode == .staticMode || isDragging || reduceMotion {
                 petContent(t: 0)
             } else {
                 TimelineView(.animation(minimumInterval: Self.clockInterval)) { context in
@@ -58,9 +66,13 @@ struct DesktopPetView: View {
             }
         }
         // 悬停：一次性弹簧过渡（抬头 / 轻摇尾），不持续追踪
-        .scaleEffect(isHovered ? 1.04 : 1.0)
-        .rotationEffect(.degrees(isHovered ? -2.5 : 0), anchor: .bottom)
-        .animation(.spring(response: 0.35, dampingFraction: 0.72), value: isHovered)
+        // 减弱动态：不缩放、不旋转，只保留悬停气泡这类静态高亮；口径对齐岛
+        // （IslandSurface：scaleEffect 关闭、hover 底色保留，过渡降到 0.12 级短时值）。
+        .scaleEffect(reduceMotion ? 1 : (isHovered ? 1.04 : 1.0))
+        .rotationEffect(.degrees(reduceMotion ? 0 : (isHovered ? -2.5 : 0)), anchor: .bottom)
+        .animation(reduceMotion ? .easeOut(duration: 0.12)
+                                : .spring(response: 0.35, dampingFraction: 0.72),
+                   value: isHovered)
         .onHover { isHovered = $0 }
         .onTapGesture(count: 2) { onDoubleTap() }
         .onTapGesture(count: 1) { onTap() }

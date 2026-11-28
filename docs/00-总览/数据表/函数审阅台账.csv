@@ -534,8 +534,8 @@ AI,Features/AI/Views/AIChatView.swift,AIChatViewModel,finishPartial,func,252,KEE
 AI,Features/AI/Views/AIChatView.swift,AIChatView,init,init,273,KEEP,AIChatView.init；AISectionView:414 构造
 AI,Features/AI/Views/AIChatView.swift,AIChatView,lastAnchor,func,384,KEEP,onChange 滚动定位 L321
 AI,Features/AI/Views/AIChatView.swift,AIChatView,errorBanner,func,388,KEEP,body L227 错误横幅
-AI,Features/AI/Views/AIChatView.swift,AISectionView,init,init,452,KEEP,AISectionView.init；AIModule.start L24 注册面板
-AI,Features/AI/Views/AIChatView.swift,AISectionState,init,init,479,KEEP,AISectionState.init；@StateObject 持有页签状态
+AI,Features/AI/Views/AIChatView.swift,AISectionView,init,init,456,KEEP,AISectionView.init；AIModule.start L24 注册面板
+AI,Features/AI/Views/AIChatView.swift,AISectionState,init,init,483,KEEP,AISectionState.init；@StateObject 持有页签状态
 AI,Features/AI/Views/AICredentialJournal.swift,AICredentialJournalEntry,init,init,28,KEEP,2026-11-20：日志record构造值记录，默认生成UUID和当前时间，保存厂商动作及可选凭据摘要；编码不持有原始密钥
 AI,Features/AI/Views/AICredentialJournal.swift,AICredentialJournalStore,init,init,50,KEEP,2026-11-20：共享协调器默认使用shared，初始化只保存日志URL且不读文件；可注入URL供既有调用使用
 AI,Features/AI/Views/AICredentialJournal.swift,AICredentialJournalStore,record,func,55,KEEP,2026-11-20：commit成功后保存删除共用唯一record执行体；已有日志只读一次，未满500条追加，满额同一raw解码后保留最新500条；读取失败沿原catch报告
@@ -952,10 +952,10 @@ Audio,Features/Audio/AudioMixer.swift,AudioMixerController,refreshPlayingApps,fu
 Audio,Features/Audio/AudioMixer.swift,AudioMixerPane,init,init,371,KEEP,2026-11-20：AppBootstrap 注册音频设置页的构建闭包使用无参初始化；视图出现和离开分别启停本页采样
 Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,setVisible,func,47,KEEP,2026-11-20：收起入口与展开媒体卡按UUID共用可见性；首次读取并每秒刷新，最后移除计时、进程和封面任务，保留过渡曲目
 Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,refresh,func,67,KEEP,2026-11-20：定时器与首次可见调用，只有没有执行中的 osascript 时才开始一次读取
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,send,func,71,KEEP,2026-11-20：媒体卡按钮及刘海快捷动作把系统命令转字符串送 request；是否成功由系统回调决定
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,seek,func,75,KEEP,2026-11-20：媒体进度条松手传秒数；命令24与秒数共用读取结果回调
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,request,func,79,KEEP,2026-11-20：系统 osascript 执行读取或指令，后台取管道内容，主线程只消费当前进程；暂停保留时间锚，原脚本仍每秒编码并传送封面
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,loadArtwork,func,127,KEEP,2026-11-20：曲目或封面变化取消旧任务；优先从 base64 构图，其次读文件或网络URL；仅未取消时发布，现任务完成后仍持有句柄
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,send,func,73,KEEP,2026-11-20：媒体卡按钮及刘海快捷动作把系统命令转字符串送 request；是否成功由系统回调决定
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,seek,func,77,KEEP,2026-11-20：媒体进度条松手传秒数；命令24与秒数共用读取结果回调
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,request,func,81,KEEP,2026-11-20：系统 osascript 执行读取或指令，后台取管道内容，主线程只消费当前进程；暂停保留时间锚，原脚本仍每秒编码并传送封面
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,loadArtwork,func,147,KEEP,2026-11-20：曲目或封面变化取消旧任务；优先从 base64 构图，其次读文件或网络URL；仅未取消时发布，现任务完成后仍持有句柄
 Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,FeedbackDelegate,sharingService,func,15,KEEP,NSSharingServiceDelegate 的成功/失败回调分别触发隔空投送完成或失败触觉；用户取消不记失败
 Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,FeedbackDelegate,sharingService,func,19,KEEP,NSSharingServiceDelegate 的成功/失败回调分别触发隔空投送完成或失败触觉；用户取消不记失败
 Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,AirDropSendEngine,freshService,func,38,KEEP,2026-11-28：send 与专用准备队列共用；短锁只读取服务和300秒时效，初始化已移出缓存锁，未命中交 serviceQueue 准备
@@ -2498,14 +2498,14 @@ CodePreview,Features/CodePreview/CodeTheme.swift,CodeTheme,color,func,37,KEEP,20
 CodePreview,Features/CodePreview/CodeTheme.swift,CodeThemeCatalog,theme,func,68,KEEP,2026-11-20：预览与工具箱按保存ID取得主题，缺项沿原oneDark
 CodePreview,Features/CodePreview/CodeTheme.swift,NSColor,init,init,324,KEEP,2026-11-20：十四套静态主题的短或完整十六进制设定经此构造sRGB颜色
 FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetImageCache,image,func,19,KEEP,DesktopPetView.petContent的自定义图片分支调用；每次取文件mtime，锁内以路径及mtime复用唯一NSImage，键变化才重读并替换旧引用；读取失败返回nil交内置矢量形象，动画参数仍由petContent消费
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,petContent,func,79,KEEP,海豚单帧内容：自定义 PNG 优先、否则内置矢量；静态模式与拖动中传 t=0 不跑时钟
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,dolphinBody,func,106,KEEP,矢量海豚合成（尾鳍/背鳍/身体/腹部/胸鳍/眼睛/嘴线），支持眨眼状态
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinBodyShape,path,func,214,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinDorsalFinShape,path,func,238,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinPectoralFinShape,path,func,253,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinTailShape,path,func,268,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinBellyShape,path,func,289,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinMouthShape,path,func,308,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,petContent,func,91,KEEP,海豚单帧内容：自定义 PNG 优先、否则内置矢量；静态模式与拖动中传 t=0 不跑时钟
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,dolphinBody,func,118,KEEP,矢量海豚合成（尾鳍/背鳍/身体/腹部/胸鳍/眼睛/嘴线），支持眨眼状态
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinBodyShape,path,func,226,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinDorsalFinShape,path,func,250,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinPectoralFinShape,path,func,265,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinTailShape,path,func,280,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinBellyShape,path,func,301,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinMouthShape,path,func,320,KEEP,海豚各部件 Shape 的路径定义；尾/背/胸鳍/腹/嘴分别成形，保证纯代码绘制零图片资源
 FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallSettings,columns,func,61,KEEP,按小窗宽度、组件尺寸、启用数量与列数设置计算实际网格列数
 FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallSettings,pageCapacity,func,64,KEEP,扣除小窗头尾控件高度后计算每页可容纳的组件数
 FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallSettings,pageCount,func,67,KEEP,按启用组件数和当前容量计算自然分页数量
@@ -2535,16 +2535,16 @@ FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallCont
 FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,run,func,352,KEEP,把组件路由到现有业务窗口或共用内容窗，刘海关闭时仍可用；截图结束恢复球体
 FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,openModule,func,372,KEEP,复用一个可缩放内容窗承载原业务视图，初始640×520且最小360×280
 FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,move,func,396,KEEP,在同一个悬浮面板上动画调整窗口位置与大小
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,savePosition,func,400,KEEP,使用稳定显示器身份保存相对可见区域的位置，并记录最近使用屏幕
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,clampToConnectedScreen,func,410,KEEP,显示器配置变化时将现存面板约束到当前连接屏幕可见范围
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,screenAtPointer,func,422,KEEP,读取鼠标所在显示器作为新面板的放置屏幕
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,screenFor,func,423,KEEP,选择与窗口重叠面积最大的连接显示器
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,screenKey,func,429,KEEP,复用IslandDisplay的稳定显示器身份作为位置与页面偏好键
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,legacyScreenKey,func,438,KEEP,读取旧NSScreenNumber数字键，以继续使用已有球体位置
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,clampedOrigin,func,441,KEEP,按指定显示器可见区域限制面板原点，避免窗口移出屏幕
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallPanel,init,init,563,KEEP,控制器单例持有复用状态；面板采用无边框非激活样式，避免建立第二主面板
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,CGFloat,clamped,func,571,KEEP,读取用户尺寸偏好并限制在设置界面公布的范围内，未设置时使用指定默认值
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,ConditionalGlassPlate,body,func,581,KEEP,ConditionalGlassPlate：普通球/展开面板走玻璃，海豚本体不套玻璃（保持清晰不整图模糊）
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,savePosition,func,404,KEEP,使用稳定显示器身份保存相对可见区域的位置，并记录最近使用屏幕
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,clampToConnectedScreen,func,414,KEEP,显示器配置变化时将现存面板约束到当前连接屏幕可见范围
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,screenAtPointer,func,426,KEEP,读取鼠标所在显示器作为新面板的放置屏幕
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,screenFor,func,427,KEEP,选择与窗口重叠面积最大的连接显示器
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,screenKey,func,433,KEEP,复用IslandDisplay的稳定显示器身份作为位置与页面偏好键
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,legacyScreenKey,func,442,KEEP,读取旧NSScreenNumber数字键，以继续使用已有球体位置
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,clampedOrigin,func,445,KEEP,按指定显示器可见区域限制面板原点，避免窗口移出屏幕
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallPanel,init,init,567,KEEP,控制器单例持有复用状态；面板采用无边框非激活样式，避免建立第二主面板
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,CGFloat,clamped,func,575,KEEP,读取用户尺寸偏好并限制在设置界面公布的范围内，未设置时使用指定默认值
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,ConditionalGlassPlate,body,func,585,KEEP,ConditionalGlassPlate：普通球/展开面板走玻璃，海豚本体不套玻璃（保持清晰不整图模糊）
 Haptics,Features/Haptics/HapticConfiguration.swift,HapticIntensity,atLeast,func,46,KEEP,2026-11-23：HapticPattern.steps L… 调用；按强度阶梯取不低于下限的档位，失败事件要求不低于「中」
 Haptics,Features/Haptics/HapticConfiguration.swift,HapticConfiguration,init,init,68,KEEP,2026-11-23：默认配置（enabled=true、强度=中、6 个默认关闭场景），设置页恢复默认与 load() 兜底使用
 Haptics,Features/Haptics/HapticConfiguration.swift,HapticConfiguration,isEnabled,func,70,KEEP,2026-11-23：HapticService.perform L… 调用；总开关 + 强度 + 场景开关三重判断，关闭其一即不发
@@ -2685,17 +2685,17 @@ Island,Features/Island/IslandController.swift,IslandEntryView,mouseDown,func,110
 Island,Features/Island/IslandController.swift,IslandEntryView,hitTest,func,1101,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；菜单栏搜索短条的图标和文字共用入口点击区域，事件交回同一控制器迁移原工作台
 Island,Features/Island/IslandController.swift,IslandEntryView,accessibilityPerformPress,func,1102,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；菜单栏轻量入口通过辅助功能按下动作调用同一activate回调
 Island,Features/Island/IslandController.swift,IslandEntryView,draw,func,1103,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；其他屏幕仅绘制黑色入口和短标记，不挂载完整SwiftUI正文
-Island,Features/Island/IslandController.swift,IslandPanel,performKeyEquivalent,func,1118,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；IslandPanel接Esc收回、Cmd+O展开、Option左右翻页及Cmd数字选所有页面并展开，其余交AppKit
+Island,Features/Island/IslandController.swift,IslandPanel,performKeyEquivalent,func,1130,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；IslandPanel接Esc收回、Cmd+O展开、Option左右翻页及Cmd数字选所有页面并展开，其余交AppKit
 Island,Features/Island/IslandDisplay.swift,IslandDisplay,entrySize,func,17,KEEP,2026-11-20：主线草稿入口尺寸属性与entryFrame共用；真实刘海读左右安全区间距和顶部安全高度，普通屏沿配置宽度及28pt高度
 Island,Features/Island/IslandDisplay.swift,IslandDisplay,entryFrame,func,24,KEEP,2026-11-20：主线草稿入口刷新与鼠标命中共用；真实刘海按安全区居中，普通屏按左中右位置及配置宽度定位，沿逻辑点和frame负坐标计算
 Island,Features/Island/IslandDisplay.swift,IslandDisplay,init,init,40,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；由NSScreen读取显示ID并转换系统UUID，镜像屏统一采用源屏的稳定身份和几何
 Island,Features/Island/IslandDisplay.swift,IslandDisplay,sourceID,func,51,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；用CGDisplayMirrorsDisplay归一镜像源，独立屏保留自身系统显示ID
 Island,Features/Island/IslandDisplay.swift,IslandDisplay,enabled,func,61,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；按自动刘海优先、全部、主屏或指定UUID筛选；指定目标全离线临时主屏而不覆写偏好
 Island,Features/Island/IslandFeatureContent.swift,IslandFeatureContent,compact,func,51,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；首页格尺寸决定录屏紧凑组件、截图/OCR正式CaptureModule按钮或详情页入口，较大格显示功能摘要
-Island,Features/Island/IslandFeatureContent.swift,IslandAIChatPreview,submit,func,120,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；AI设置预览发送固定场景消息与反馈，不初始化真实会话服务或请求网络
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,start,func,200,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；下载页按钮及回车先识别网盘分享交CloudLinkActions.resolve，否则完整http/https URL交现有直接下载器，预览只反馈
-Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,chooseImage,func,419,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；OCR页图片入口收回后用NSOpenPanel选图，后台读取Data交现有manager.recognize(inline:true)，失败给路径读取原因，结束重开刘海
-Island,Features/Island/IslandFeatureContent.swift,IslandArchiveContent,choose,func,455,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；归档页收回后选择文件，创建模式可多选目录并交ArchiveCreateWindowController，打开模式交ArchiveBrowserWindowController，取消重新open
+Island,Features/Island/IslandFeatureContent.swift,IslandAIChatPreview,submit,func,131,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；AI设置预览发送固定场景消息与反馈，不初始化真实会话服务或请求网络
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,start,func,211,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；下载页按钮及回车先识别网盘分享交CloudLinkActions.resolve，否则完整http/https URL交现有直接下载器，预览只反馈
+Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,chooseImage,func,430,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；OCR页图片入口收回后用NSOpenPanel选图，后台读取Data交现有manager.recognize(inline:true)，失败给路径读取原因，结束重开刘海
+Island,Features/Island/IslandFeatureContent.swift,IslandArchiveContent,choose,func,466,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；归档页收回后选择文件，创建模式可多选目录并交ArchiveCreateWindowController，打开模式交ArchiveBrowserWindowController，取消重新open
 Island,Features/Island/IslandFileDrag.swift,IslandFileDragSource,makeNSView,func,19,KEEP,2026-11-23：随类型自 Features/Island/IslandContent.swift 拆出迁入（职责拆分，纯搬家，行为不变）
 Island,Features/Island/IslandFileDrag.swift,IslandFileDragSource,updateNSView,func,24,KEEP,2026-11-23：随类型自 Features/Island/IslandContent.swift 拆出迁入（职责拆分，纯搬家，行为不变）
 Island,Features/Island/IslandFileDrag.swift,IslandFileDragView,viewDidMoveToWindow,func,50,KEEP,2026-11-23：随类型自 Features/Island/IslandContent.swift 拆出迁入（职责拆分，纯搬家，行为不变）
@@ -2730,8 +2730,7 @@ Island,Features/Island/IslandSettings.swift,IslandConfiguration,color,func,267,K
 Island,Features/Island/IslandSettings.swift,IslandConfiguration,color,func,270,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；widget与metric两个重载分别读取配置十六进制颜色，没有有效颜色用各自枚举色，正式与设置预览共用
 Island,Features/Island/IslandSettings.swift,IslandConfiguration,load,func,273,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；正式controller和设置草稿解码island.configuration，新组件补到已有widgetOrder尾部，失败日志后使用默认配置
 Island,Features/Island/IslandSettings.swift,IslandConfiguration,persist,func,287,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；正式IslandController.apply把当前Codable配置编码存入唯一island.configuration键，编码错误传回设置保存
-Island,Features/Island/IslandSettings.swift,IslandMetric,format,func,456,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；图表、指标卡和统计共用单位格式，百分比/KB/s取0小数，GiB/W取1小数并带unit
-Island,Features/Island/IslandSettings.swift,Array,islandMove,func,462,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；设置顺序按钮、键盘和指标拖放从既有数组移除item后插到目标索引，不创建第二份排序状态
+Island,Features/Island/IslandSettings.swift,Array,islandMove,func,434,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；设置顺序按钮、键盘和指标拖放从既有数组移除item后插到目标索引，不创建第二份排序状态
 Island,Features/Island/IslandSurface.swift,IslandMorph,body,func,178,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；IslandMorph以同一size/progress补间驱动圆角、材质遮罩、内容透明度和命中；IslandGlow按共享鼠标位置只在卡片内绘制径向背景及边框亮光
 Island,Features/Island/IslandSurface.swift,IslandOutline,path,func,254,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；IslandOutline在连续圆角矩形顶端补矩形，使可见上沿贴顶，材质mask与controller命中轮廓共用
 Island,Features/Island/IslandSurface.swift,IslandMaterialHost,makeNSView,func,288,KEEP,2026-11-19：已逐函数阅读完整实现并核对控制器调用、SwiftUI/AppKit事件、通知及系统资源入口；IslandMaterial用当前solid创建唯一原生材质视图，不在每帧重建玻璃
@@ -3111,30 +3110,35 @@ Monitor,Features/Monitor/Views/MonitorCharts.swift,Segment,init,init,550,KEEP,20
 Monitor,Features/Monitor/Views/MonitorCharts.swift,MonitorStackedBar,init,init,560,KEEP,2026-11-21：BatteryPanel及MonitorDetailView内存磁盘卷信息消费；按非负总量归一化各段宽度，保留原高度和间隙
 Monitor,Features/Monitor/Views/MonitorCharts.swift,MonitorRow,init,init,608,KEEP,2026-11-21：MonitorDetailView及保留的Stats进程表消费；左侧标签右侧等宽数值，沿原单行缩放与语义色
 Monitor,Features/Monitor/Views/MonitorCharts.swift,MonitorSectionTitle,init,init,634,KEEP,2026-11-21：MonitorDetailView各区标题与BatteryPanel及PortOccupancySection消费；居中文字两侧细线，不能随旧页面一并删除
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailSelection,init,init,10,KEEP,MonitorCenterView.swift:19 与 DetailView:49 构造
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPerformanceContent,init,init,40,KEEP,PanelRootView.swift:693、PopoutRootView:54 构造
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,init,init,71,KEEP,同名重载错挂：init(selection:pageMode:fixedWidth:) 是 :25 在用；init(module:) 已删
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,init,init,152,KEEP,MonitorDetailView 保存选择/页模式/宽度；MonitorDetailContent 接收采样、历史、Stats、额外指标和卷列表及可选真实控制器，固定预览使用独立选择与静态数据
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,ensureSelection,func,197,KEEP,模块显隐改变后在仍可见的模块中保留当前选择；设置侧栏指定的单模块详情不改成另一模块。
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,modulePicker,func,262,KEEP,2026-11-28：监测详情非 pageMode 且宽度不足600pt时调用；消费 body 当轮 availableModules 结果，以6pt间距 FlowHStack 换行排列原 moduleButton，选择、键盘导航及可访问性仍由该按钮统一处理。
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,moduleButton,func,270,KEEP,整行切换统一模块，悬停不切换；分别绘制悬停、选中与键盘焦点，方向键定位相邻模块。
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,currentValue,func,300,KEEP,模块列表读取正式当前采样，预览读取固定场景；无 GPU、电池或整机功耗时显示对应状态。
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,availableModules,func,321,KEEP,预览返回全部 MonitorModuleID；真实页按模块偏好、温度开关、电池可用性和GPU数据决定分类，并保留当前选中项
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,powerGrid,func,420,KEEP,功耗页六项芯片读数按两列或三列排布，ViewThatFits 随窗口宽度选择；共享 powerMetric，不重采样
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,powerMetric,func,436,KEEP,功耗页系统/适配器、芯片及原始传感器共用标签与瓦数排版，沿用网络页 18pt 数字层级并保持缺读数状态
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,chipStrip,func,537,KEEP,正式页显示实际CPU品牌、核数、热压力及系统版本，设置预览使用Apple M3/8核/macOS15.0固定值，P/E核数量取传入Stats
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,uptimeText,func,572,KEEP,正式CPU页从 ProcessInfo.systemUptime 格式化天/小时/分钟，设置预览显示固定2天4小时，不读取运行时启动时长
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,loadCell,func,581,KEEP,CPU平均负载的1/5/15分钟值复用紧凑标题和等宽数值显示，调用方传 extra.loadAverages
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,primaryTemperature,func,592,KEEP,先从传入 sample.temperatures 取CPU包温/二极管/邻近温度，再用同一 stats.sensors 构建CPU热区取得最热点
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,legendItem,func,660,KEEP,内存和网络图例共用6pt颜色圆点与次级文字，颜色由各数据系列传入
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,networkFlowNodes,func,674,KEEP,按传入十分钟窗口快照取limit个应用，余量与未归因字节归为其他/未采集；预览不读取应用图标，当前流量高于1024B/s标为活跃
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,flowCoverageText,func,730,KEEP,网络统计覆盖不足60秒显示已统计秒数，未满10分钟显示实际分钟，满窗显示最近10分钟
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,connCellColor,func,876,KEEP,连通性格子的整数状态1使用MonitorColors.battery、0使用MonitorColors.system，其余使用低透明底色，供真实与固定连通性网格共用
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,externalVolumeCard,func,995,KEEP,传入 DiskVolume 直接显示名称、类型/只读标记、已用/空闲容量条和总容量，固定预览不查询卷目录
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,sensorCategorySection,func,1146,KEEP,按传入类别筛选并降序显示，温度<110、电压<300、电流<100；温度最多6行，其余3行，温度条用20…110°C标尺
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,temperatureDetailSection,func,1183,KEEP,筛选0…110°C温度并降序，折叠组最多展示30颗传感器，展开态由本地 showsAllTemperatures 持有
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,sensorBarRow,func,1211,KEEP,温度和风扇共用168pt两行名称、68pt进度条和62pt数值列，保留完整名称help并用传入ratio绘宽
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,sensorValueText,func,1253,KEEP,将传入值按温度、电压、电流、功率及瓦时单位交给 MonitorFormat/StatsFormat 格式化，统一传感器行文案
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailSelection,init,init,11,KEEP,MonitorCenterView.swift:19 与 DetailView:49 构造
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPerformanceContent,init,init,41,KEEP,PanelRootView.swift:693、PopoutRootView:54 构造
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,init,init,72,KEEP,同名重载错挂：init(selection:pageMode:fixedWidth:) 是 :25 在用；init(module:) 已删
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,init,init,153,KEEP,MonitorDetailView 保存选择/页模式/宽度；MonitorDetailContent 接收采样、历史、Stats、额外指标和卷列表及可选真实控制器，固定预览使用独立选择与静态数据
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,ensureSelection,func,198,KEEP,模块显隐改变后在仍可见的模块中保留当前选择；设置侧栏指定的单模块详情不改成另一模块。
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,modulePicker,func,286,KEEP,2026-11-28：监测详情非 pageMode 且宽度不足600pt时调用；消费 body 当轮 availableModules 结果，以6pt间距 FlowHStack 换行排列原 moduleButton，选择、键盘导航及可访问性仍由该按钮统一处理。
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,moduleButton,func,307,KEEP,整行切换统一模块，悬停不切换；分别绘制悬停、选中与键盘焦点，方向键定位相邻模块。
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,currentValue,func,352,KEEP,模块列表读取正式当前采样，预览读取固定场景；无 GPU、电池或整机功耗时显示对应状态。
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,availableModules,func,373,KEEP,预览返回全部 MonitorModuleID；真实页按模块偏好、温度开关、电池可用性和GPU数据决定分类，并保留当前选中项
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,powerGrid,func,472,KEEP,功耗页六项芯片读数按两列或三列排布，ViewThatFits 随窗口宽度选择；共享 powerMetric，不重采样
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,powerMetric,func,488,KEEP,功耗页系统/适配器、芯片及原始传感器共用标签与瓦数排版，沿用网络页 18pt 数字层级并保持缺读数状态
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,chipStrip,func,589,KEEP,正式页显示实际CPU品牌、核数、热压力及系统版本，设置预览使用Apple M3/8核/macOS15.0固定值，P/E核数量取传入Stats
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,uptimeText,func,624,KEEP,正式CPU页从 ProcessInfo.systemUptime 格式化天/小时/分钟，设置预览显示固定2天4小时，不读取运行时启动时长
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,loadCell,func,633,KEEP,CPU平均负载的1/5/15分钟值复用紧凑标题和等宽数值显示，调用方传 extra.loadAverages
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,primaryTemperature,func,644,KEEP,先从传入 sample.temperatures 取CPU包温/二极管/邻近温度，再用同一 stats.sensors 构建CPU热区取得最热点
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,legendItem,func,712,KEEP,内存和网络图例共用6pt颜色圆点与次级文字，颜色由各数据系列传入
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,networkFlowNodes,func,726,KEEP,按传入十分钟窗口快照取limit个应用，余量与未归因字节归为其他/未采集；预览不读取应用图标，当前流量高于1024B/s标为活跃
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,flowCoverageText,func,782,KEEP,网络统计覆盖不足60秒显示已统计秒数，未满10分钟显示实际分钟，满窗显示最近10分钟
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,connCellColor,func,928,KEEP,连通性格子的整数状态1使用MonitorColors.battery、0使用MonitorColors.system，其余使用低透明底色，供真实与固定连通性网格共用
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,externalVolumeCard,func,1047,KEEP,传入 DiskVolume 直接显示名称、类型/只读标记、已用/空闲容量条和总容量，固定预览不查询卷目录
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,sensorCategorySection,func,1198,KEEP,按传入类别筛选并降序显示，温度<110、电压<300、电流<100；温度最多6行，其余3行，温度条用20…110°C标尺
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,temperatureDetailSection,func,1235,KEEP,筛选0…110°C温度并降序，折叠组最多展示30颗传感器，展开态由本地 showsAllTemperatures 持有
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,sensorBarRow,func,1263,KEEP,温度和风扇共用168pt两行名称、68pt进度条和62pt数值列，保留完整名称help并用传入ratio绘宽
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,sensorValueText,func,1305,KEEP,将传入值按温度、电压、电流、功率及瓦时单位交给 MonitorFormat/StatsFormat 格式化，统一传感器行文案
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorScrollerAppearance,makeNSView,func,1406,KEEP,2026-11-29：MonitorDetailContent.detailColumn 将 MonitorScrollerAppearance 作为 detailBody 背景挂入滚动内容；makeNSView 创建仅用于配置祖先 NSScrollView 的 ScrollerProbeView，不承担内容显示。
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorScrollerAppearance,updateNSView,func,1407,KEEP,2026-11-29：SwiftUI 更新 representable 时调用 apply；该方法只在滚动视图已挂载后设置 overlay 样式、竖向滚动条与 small 控件尺寸，并以配置实例和目标值避免重复写入。
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,ScrollerProbeView,viewDidMoveToWindow,func,1416,KEEP,2026-11-29：ScrollerProbeView 加入或离开窗口时重置最多3次的挂载重试并调用 apply；super 实现先执行，重试投递主队列，不拦截滚动内容输入。
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,ScrollerProbeView,apply,func,1423,KEEP,2026-11-29：representable 更新和 viewDidMoveToWindow 共用幂等配置；未取得 enclosingScrollView 时最多异步重试3次，取得后启用 overlay 与竖向滚动条、设 small 尺寸，并仅对新 scroller 写 alphaValue=0.5。
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,ScrollerProbeView,hitTest,func,1444,KEEP,2026-11-29：ScrollerProbeView 是挂入 detailBody 的透明配置载体；hitTest 恒返回 nil，因此滚动正文中的按钮和手势仍由原视图接收。
 Monitor,Features/Monitor/Views/MonitorFlow.swift,MonitorFlowCard,thickness,func,59,KEEP,同文件:214 ribbonArea 调用
 Monitor,Features/Monitor/Views/MonitorFlow.swift,MonitorFlowCard,nodeIcon,func,152,KEEP,同文件:132、170 调用
 Monitor,Features/Monitor/Views/MonitorFlow.swift,MonitorFlowCard,branchTile,func,165,KEEP,同文件:92 body ForEach 调用
@@ -3161,9 +3165,9 @@ Monitor,Features/Monitor/Views/PortInspector.swift,PortInspector,stop,func,100,K
 Monitor,Features/Monitor/Views/PortInspector.swift,PortInspector,scan,func,109,KEEP,同文件:90/92 定时器、Section:185 手动刷新
 Monitor,Features/Monitor/Views/PortInspector.swift,PortInspector,runLsof,func,144,KEEP,同文件:119 scan 后台调用
 Monitor,Features/Monitor/Views/PortInspector.swift,PortInspector,parse,func,184,KEEP,同文件:175 runLsof 调用
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,chip,func,80,KEEP,同文件:65-67 summary 调用
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,row,func,102,KEEP,同文件:44 ForEach 调用
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,copy,func,202,KEEP,同文件:104 Button action 调用
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,chip,func,84,KEEP,同文件:65-67 summary 调用
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,row,func,106,KEEP,同文件:44 ForEach 调用
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,copy,func,215,KEEP,同文件:104 Button action 调用
 Monitor,Features/Monitor/Window/MonitorPopoutWindow.swift,MonitorPopoutWindowController,init,init,45,KEEP,同文件:74 shared 单例构造
 Monitor,Features/Monitor/Window/MonitorPopoutWindow.swift,MonitorPopoutWindowController,init,init,101,KEEP,同文件:89 self.init(window: nil) 调用
 Monitor,Features/Monitor/Window/MonitorPopoutWindow.swift,MonitorPopoutWindowController,init,init,105,KEEP,NSCoder 协议要求 required init
@@ -3366,17 +3370,18 @@ Panel,Features/Panel/Presentation/PanelPreviewPresenterAdapter.swift,PanelPrevie
 Panel,Features/Panel/Presentation/PanelPreviewPresenterAdapter.swift,PanelPreviewPresenterAdapter,cancelKeyboardPreview,func,51,KEEP,协议方法；ClipboardTableHostView:635
 Panel,Features/Panel/Presentation/PanelPreviewPresenterAdapter.swift,PanelPreviewPresenterAdapter,prepareForPanelAppear,func,56,KEEP,协议方法；ClipboardSectionView:36
 Panel,Features/Panel/Presentation/PanelPreviewPresenterAdapter.swift,PanelPreviewPresenterAdapter,notifyItemRemoved,func,61,KEEP,协议方法；ClipboardSectionView:96、ClipboardTableHostView:1002
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,isSegmentOn,func,79,KEEP,enabledPages :62 过滤调用
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,normalizeSegmentSelection,func,94,KEEP,onAppear :229 与 5 处 onChange :144-152
-Panel,Features/Panel/Presentation/PanelRootView.swift,AnchorArrow,path,func,263,KEEP,Shape 协议要求（SwiftUI 绘制调用）
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,segmentHelp,func,385,KEEP,pageSegments :389 调用
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,selectPage,func,392,KEEP,segmentItem 动作 :370/:387 回调
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,segmentItem,func,400,KEEP,pageSegments :369/386 调用
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,runCapture,func,467,KEEP,captureAction 四个菜单项 :481-485
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,closeBottomSearch,func,604,KEEP,onSubmit :536 与收起按钮 :538
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,toolbarIcon,func,615,KEEP,bottomToolbar :551/587/593 调用
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,captureButton,func,623,KEEP,toolbar :281 取色按钮
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,cachedBackgroundImage,func,724,KEEP,body 背景 :159 调用
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,isSegmentOn,func,86,KEEP,enabledPages :62 过滤调用
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,normalizeSegmentSelection,func,101,KEEP,onAppear :229 与 5 处 onChange :144-152
+Panel,Features/Panel/Presentation/PanelRootView.swift,AnchorArrow,path,func,280,KEEP,Shape 协议要求（SwiftUI 绘制调用）
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,segmentHelp,func,407,KEEP,pageSegments :389 调用
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,selectPage,func,414,KEEP,segmentItem 动作 :370/:387 回调
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,segmentItem,func,439,KEEP,pageSegments :369/386 调用
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,runCapture,func,512,KEEP,captureAction 四个菜单项 :481-485
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,closeBottomSearch,func,685,KEEP,onSubmit :536 与收起按钮 :538
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,expandBottomSearch,func,718,KEEP,2026-11-29：收起态底部放大镜调用本方法；设置 isSearchExpanded 后按 reduceMotion 选择立即或0.22秒后聚焦，胶囊尺寸动画由 bottomToolbar 对该状态的单一 animation 修饰符驱动。
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,toolbarIcon,func,731,KEEP,bottomToolbar :551/587/593 调用
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,captureButton,func,739,KEEP,toolbar :281 取色按钮
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,cachedBackgroundImage,func,840,KEEP,body 背景 :159 调用
 Panel,Features/Panel/Presentation/PanelSegments.swift,PanelSegments,migrateLegacyVisibility,func,21,KEEP,把旧showSystemStatus与panel.transferDock有效展示状态合并入分段键，移除重复展示键
 Panel,Features/Panel/Presentation/PanelSegments.swift,PanelSegments,title,func,32,KEEP,PanelRootView.swift:227/228/369/386
 Panel,Features/Panel/Presentation/PanelSegments.swift,PanelSegments,fullTitle,func,40,KEEP,PersonalizationSettingsPane.swift:148 勾选项标题
@@ -3384,8 +3389,8 @@ Panel,Features/Panel/Presentation/PanelSegments.swift,PanelSegments,decode,func,
 Panel,Features/Panel/Presentation/PanelSegments.swift,PanelSegments,encode,func,67,KEEP,order setter :86 写盘；PersonalizationSettingsPane:68
 Panel,Features/Panel/Presentation/PanelSegments.swift,GlobalEntries,isEnabled,func,96,KEEP,StatusBarMenuBuilder:53-55/91/105、StatsBarEngine:44/176
 Panel,Features/Panel/Presentation/PanelSegments.swift,GlobalEntries,setEnabled,func,100,KEEP,PersonalizationSettingsPane:110/115/120 Toggle 写入
-Panel,Features/Panel/Presentation/PanelToolbar.swift,PanelToolbarLayout,sizeThatFits,func,66,KEEP,2026-11-23：随类型自 Features/Panel/Presentation/PanelRootView.swift 拆出迁入（职责拆分，纯搬家，行为不变）
-Panel,Features/Panel/Presentation/PanelToolbar.swift,PanelToolbarLayout,placeSubviews,func,72,KEEP,2026-11-23：随类型自 Features/Panel/Presentation/PanelRootView.swift 拆出迁入（职责拆分，纯搬家，行为不变）
+Panel,Features/Panel/Presentation/PanelToolbar.swift,PanelToolbarLayout,sizeThatFits,func,68,KEEP,2026-11-23：随类型自 Features/Panel/Presentation/PanelRootView.swift 拆出迁入（职责拆分，纯搬家，行为不变）
+Panel,Features/Panel/Presentation/PanelToolbar.swift,PanelToolbarLayout,placeSubviews,func,74,KEEP,2026-11-23：随类型自 Features/Panel/Presentation/PanelRootView.swift 拆出迁入（职责拆分，纯搬家，行为不变）
 Panel,Features/Panel/Preview/DocumentInlinePreview.swift,WordDocumentRevision,init,init,44,KEEP,WordDocumentRevision按标准化文件路径、修改时间和大小构成修订标识；WordDocumentStore.Entry保存该修订及导入正文，供缓存判断是否仍对应同一文档
 Panel,Features/Panel/Preview/DocumentInlinePreview.swift,Entry,init,init,102,KEEP,WordDocumentRevision按标准化文件路径、修改时间和大小构成修订标识；WordDocumentStore.Entry保存该修订及导入正文，供缓存判断是否仍对应同一文档
 Panel,Features/Panel/Preview/DocumentInlinePreview.swift,WordDocumentStore,cached,func,115,KEEP,按文档URL读取最多8项的NSCache，只有修订标识一致才返回富文本正文及页面背景，供WordInlineContent和load复用

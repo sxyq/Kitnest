@@ -65,23 +65,25 @@ final class NowPlayingController: ObservableObject {
     }
 
     func refresh() {
-        if process == nil { request(action: "read") }
+        if process == nil {
+            request(action: "read", includeArtwork: artwork == nil && artworkTask == nil)
+        }
     }
 
     func send(_ command: Int) {
-        request(action: String(command))
+        request(action: String(command), includeArtwork: command == 4 || command == 5)
     }
 
     func seek(to seconds: Double) {
-        request(action: "24", seconds: seconds)
+        request(action: "24", seconds: seconds, includeArtwork: false)
     }
 
-    private func request(action: String, seconds: Double = 0) {
+    private func request(action: String, seconds: Double = 0, includeArtwork: Bool = true) {
         process?.terminate()
         let task = Process()
         let pipe = Pipe()
         task.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        task.arguments = ["-l", "JavaScript", "-e", Self.script, action, String(seconds)]
+        task.arguments = ["-l", "JavaScript", "-e", Self.script, action, String(seconds), includeArtwork ? "1" : "0"]
         task.standardOutput = pipe
         task.standardError = pipe
         process = task
@@ -101,8 +103,18 @@ final class NowPlayingController: ObservableObject {
                     var next = try JSONDecoder().decode(Snapshot.self, from: data)
                     // 暂停时不使用时间锚；系统每次读取生成的新时间不应重绘静止卡片。
                     if !next.isPlaying { next.timestamp = self.snapshot.timestamp }
-                    let changed = next.artworkData != self.snapshot.artworkData || next.artworkURL != self.snapshot.artworkURL ||
-                        next.title != self.snapshot.title || next.bundleID != self.snapshot.bundleID
+                    let oldArtworkURL = self.snapshot.artworkURL
+                    let artworkURLChanged = next.artworkURL != oldArtworkURL
+                    let trackChanged = next.title != self.snapshot.title || next.artist != self.snapshot.artist ||
+                        next.album != self.snapshot.album || next.source != self.snapshot.source ||
+                        next.bundleID != self.snapshot.bundleID
+                    let receivedArtwork = next.artworkData != nil
+                    if !receivedArtwork && !trackChanged && next.artworkURL == oldArtworkURL {
+                        next.artworkData = self.snapshot.artworkData
+                    }
+                    let changed = receivedArtwork
+                        ? next.artworkData != self.snapshot.artworkData || artworkURLChanged || trackChanged
+                        : artworkURLChanged || trackChanged
                     let updated = next != self.snapshot
                     if updated { self.snapshot = next }
                     if updated || next.isPlaying { self.now = .now }
@@ -113,7 +125,15 @@ final class NowPlayingController: ObservableObject {
                         HapticService.shared.perform(.mediaPlayPause)
                     }
                     // 上次隐藏时若取消了尚未完成的封面读取，重新可见后继续读取同一封面。
-                    if changed || (self.artwork == nil && self.artworkTask == nil && next.artworkURL != nil) { self.loadArtwork(next) }
+                    if receivedArtwork {
+                        if changed || trackChanged || self.artwork == nil { self.loadArtwork(next) }
+                    } else if trackChanged || artworkURLChanged {
+                        self.artworkTask?.cancel()
+                        self.artwork = nil
+                        self.request(action: "read", includeArtwork: true)
+                    } else if includeArtwork && self.artwork == nil {
+                        self.loadArtwork(next)
+                    }
                 } catch {
                     self.artworkTask?.cancel()
                     self.snapshot = Snapshot()
@@ -163,6 +183,7 @@ final class NowPlayingController: ObservableObject {
     function present(value) { return value && !value.isNil(); }
     function text(value) { return present(value) ? ObjC.unwrap(value) : ''; }
     function run(args) {
+        const includeArtwork = args.length < 3 || args[2] !== '0';
         const framework = $.NSBundle.bundleWithPath('/System/Library/PrivateFrameworks/MediaRemote.framework');
         if (!framework.load) throw Error('MediaRemote 加载失败');
         const request = $.NSClassFromString('MRNowPlayingRequest');
@@ -183,8 +204,8 @@ final class NowPlayingController: ObservableObject {
         function number(key) { const v = value(key); return present(v) ? Number(ObjC.unwrap(v)) : null; }
         const calculated = present(metadata) && metadata.hasElapsedTime;
         const stamp = value('Timestamp');
-        let image = value('ArtworkData');
-        if (!present(image) && present(item) && present(item.artwork)) image = item.artwork.imageData;
+        let image = includeArtwork ? value('ArtworkData') : null;
+        if (includeArtwork && !present(image) && present(item) && present(item.artwork)) image = item.artwork.imageData;
         let url = present(metadata) ? metadata.artworkFileURL : null;
         if (!present(url) && present(metadata)) url = metadata.artworkURL;
         const bundle = present(client) ? text(client.parentApplicationBundleIdentifier) || text(client.bundleIdentifier) : '';
@@ -196,7 +217,7 @@ final class NowPlayingController: ObservableObject {
             duration: number('Duration'),
             elapsed: calculated ? Number(metadata.calculatedPlaybackPosition) : number('ElapsedTime'), rate: number('PlaybackRate'),
             timestamp: !calculated && present(stamp) ? Number(stamp.timeIntervalSince1970) : $.NSDate.date.timeIntervalSince1970,
-            artworkData: present(image) ? text(image.base64EncodedStringWithOptions(0)) : null,
+            artworkData: includeArtwork && present(image) ? text(image.base64EncodedStringWithOptions(0)) : null,
             artworkURL: present(url) ? (url.isKindOfClass($.NSURL) ? text(url.absoluteString) : text(url)) : null,
             commandAccepted: accepted
         });

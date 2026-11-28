@@ -1335,13 +1335,13 @@ AI,Features/AI/Views/AIChatView.swift,AIChatView,var,messageList,,341,0,1,AI,doc
 AI,Features/AI/Views/AIChatView.swift,AIChatView,func,lastAnchor,private func lastAnchor() -> String,384,3,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,REVIEWED_OK,70030300,取滚动锚点：末条消息 id 或 streaming。简单读取。保留,保留,—,—
 AI,Features/AI/Views/AIChatView.swift,AIChatView,func,errorBanner,private func errorBanner(_ text: String) -> some View,388,15,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,REVIEWED_OK,70030300,错误横幅视图构造：图标+文案+关闭按钮。简单视图。保留,保留,—,—
 AI,Features/AI/Views/AIChatView.swift,AIChatView,var,composer,,406,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
-AI,Features/AI/Views/AIChatView.swift,AISectionView,var,state,,450,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
-AI,Features/AI/Views/AIChatView.swift,AISectionView,init,init,public init(),452,1,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,REVIEWED_OK,70030300,空构造器。保留,保留,—,—
-AI,Features/AI/Views/AIChatView.swift,AISectionView,var,body,,454,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
-AI,Features/AI/Views/AIChatView.swift,AISectionState,var,tab,,478,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
-AI,Features/AI/Views/AIChatView.swift,AISectionState,init,init,public init(),479,1,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,REVIEWED_OK,70030300,空构造器（tab 状态在 State 属性默认值）。保留,保留,—,—
-AI,Features/AI/Views/AIChatView.swift,AISectionTab,var,id,,484,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
-AI,Features/AI/Views/AIChatView.swift,AISectionTab,var,title,,485,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
+AI,Features/AI/Views/AIChatView.swift,AISectionView,var,state,,454,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
+AI,Features/AI/Views/AIChatView.swift,AISectionView,init,init,public init(),456,1,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,REVIEWED_OK,70030300,空构造器。保留,保留,—,—
+AI,Features/AI/Views/AIChatView.swift,AISectionView,var,body,,458,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
+AI,Features/AI/Views/AIChatView.swift,AISectionState,var,tab,,482,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
+AI,Features/AI/Views/AIChatView.swift,AISectionState,init,init,public init(),483,1,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,REVIEWED_OK,70030300,空构造器（tab 状态在 State 属性默认值）。保留,保留,—,—
+AI,Features/AI/Views/AIChatView.swift,AISectionTab,var,id,,488,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
+AI,Features/AI/Views/AIChatView.swift,AISectionTab,var,title,,489,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
 AI,Features/AI/Views/AICredentialJournal.swift,AICredentialJournalEntry,let,id,,20,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
 AI,Features/AI/Views/AICredentialJournal.swift,AICredentialJournalEntry,let,timestamp,,21,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
 AI,Features/AI/Views/AICredentialJournal.swift,AICredentialJournalEntry,let,provider,,23,0,1,AI,docs/20-源码实现/Features/AI/模块说明.md,,NOT_REVIEWED,,,,,
@@ -2385,12 +2385,12 @@ Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,var,artwork
 Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,var,artworkGeneration,,38,0,1,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,NOT_REVIEWED,,,,,
 Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,var,position,,40,0,1,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,NOT_REVIEWED,,,,,
 Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,func,setVisible,"func setVisible(_ visible: Bool, consumer: UUID)",47,19,6,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,REVIEWED_OK,70030300,消费者计数 + 1s timer 启停；最后一个消费者离开时 terminate 子进程、取消封面任务并置空，但保留当前曲目与封面供过渡正文使用（注释口径）。任务取消与资源释放链完整，保留。,保留,—,—
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,func,refresh,func refresh(),67,3,2,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,REVIEWED_OK,70030300,一行委托：process 为空才发起 read，避免与在飞请求重叠，保留。,保留,—,—
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,func,send,func send(_ command: Int),71,3,1,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,REVIEWED_OK,70030300,一行委托到 request(action:)，保留。,保留,—,—
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,func,seek,func seek(to seconds: Double),75,3,1,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,REVIEWED_OK,70030300,"一行委托到 request(action:""24"", seconds:)，保留。",保留,—,—
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,func,request,"private func request(action: String, seconds: Double = 0)",79,47,19,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,NEEDS_MEASUREMENT,70030300,每次经 /usr/bin/osascript -l JavaScript 新建子进程读/控 MediaRemote（源码注释：15.4 起读取要求 Apple 平台进程，故走系统 osascript）。媒体卡可见期间 1s timer 触发一次 read：fork+dyld+加载 MediaRemote 私有框架在 utility 队列执行，不占主线程，但整机 CPU/能耗随可见时长线性累积，且 readDataToEndOfFile+waitUntilExit 的实际耗时无实测数据。建议实测 1s 周期下子进程平均 CPU 占用，再决定是否放宽纯 read 周期或改进程常驻轮询。,待测,—,媒体可见期每秒 fork 一次 osascript 子进程（含 JXA 解释器与私有框架加载），累计能耗未量化
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,func,loadArtwork,private func loadArtwork(_ item: Snapshot),127,32,8,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,FIXED,20261126,封面加载：base64 直接解码为 NSImage（同步小图）；URL 时起 Task 读本地文件/网络，artworkTask 新请求先取消旧任务，取消后不误写 UI。管理完整，保留。；【二轮新问题·low】artworkTask 只在 setVisible(false)（59）和下次 loadArtwork 开头被替换，任务正常结束不清空（131-144 无 defer）；而 request 里的补读条件是 artwork == nil && artworkTask == nil（113）。同一曲目封面读取失败一次后，该条件永久为假、不再重试（changed 只比 URL/title/bundleID）。建议在任务体末尾置 artworkTask = nil。；【2026-11-26 已修】`loadArtwork` 增加代际号 `artworkGeneration`（38、131-132），任务体用 `defer` 在结束（成功/失败/取消）时按代际清 `artworkTask`（142）；失败一次后 `artwork == nil && artworkTask == nil` 可再次成立，同一曲目会重试封面。,保留,—,—
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,let,script,,161,0,1,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,NOT_REVIEWED,,,,,
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,func,refresh,func refresh(),67,5,3,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,FIXED,20261128+wt,process 为空才发起 read；封面已加载或URL任务在途时普通轮询只取元数据，缺图且无任务时带封面读取；曲目或封面地址变化会清旧图并补读，保留播放位置刷新与状态同步。,封面按需读取，进程周期待测,封面已加载后常规 read 不再重复编码和传输整张封面；媒体可见期每秒启动 osascript 的 CPU 与能耗待实测,常规 read 在封面已加载或任务在途时跳过整张封面；媒体可见期仍每秒启动 osascript，累计 CPU 与能耗待实测
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,func,send,func send(_ command: Int),73,3,2,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,REVIEWED_OK,70030300,上一首/下一首命令4/5带封面；播放/暂停不主动带图，响应发现曲目或封面地址变化时补读。,保留,—,—
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,func,seek,func seek(to seconds: Double),77,3,1,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,REVIEWED_OK,70030300,命令24与秒数共用读取回调，不主动编码封面；响应发现曲目或封面地址变化时补读。,保留,—,—
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,func,request,"private func request(action: String, seconds: Double = 0, includeArtwork: Bool = true)",81,65,32,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,FIXED,20261128+wt,保留 /usr/bin/osascript -l JavaScript 读取及控制 MediaRemote；includeArtwork 决定是否编码 ArtworkData，普通轮询、播放/暂停与seek不主动带图，上一首/下一首带图；每次响应仍读取封面URL，曲目或地址变化时补读；仅同曲且地址不变时沿用旧内嵌data。减少封面已加载后每秒的JXA输出、JSON解码与大字符串比较成本；CPU、能耗及时延待实测。,封面按需读取，进程周期待测,源码调用链确认封面已加载后的普通轮询跳过封面数据；媒体可见期每秒 osascript 的 CPU、能耗与交互时延待实测,封面已加载后的常规 read 跳过封面数据；媒体可见期仍每秒 fork/加载 osascript 与 MediaRemote，进程周期收益待实测
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,func,loadArtwork,private func loadArtwork(_ item: Snapshot),147,32,8,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,FIXED,20261126,封面加载：base64 直接解码为 NSImage（同步小图）；URL 时起 Task 读本地文件/网络，artworkTask 新请求先取消旧任务，取消后不误写 UI。管理完整，保留。；【二轮新问题·low】artworkTask 只在 setVisible(false)（59）和下次 loadArtwork 开头被替换，任务正常结束不清空（131-144 无 defer）；而 request 里的补读条件是 artwork == nil && artworkTask == nil（113）。同一曲目封面读取失败一次后，该条件永久为假、不再重试（changed 只比 URL/title/bundleID）。建议在任务体末尾置 artworkTask = nil。；【2026-11-26 已修】`loadArtwork` 增加代际号 `artworkGeneration`（38、131-132），任务体用 `defer` 在结束（成功/失败/取消）时按代际清 `artworkTask`（142）；失败一次后 `artwork == nil && artworkTask == nil` 可再次成立，同一曲目会重试封面。,保留,—,—
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,let,script,,181,0,1,AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,,NOT_REVIEWED,,,,,
 Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,Notification,let,frsetAirDropFiles,,4,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,
 Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,AirDropSendEngine,var,_service,,8,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,
 Capture,Features/Capture/AirDrop/AirDropSendEngine.swift,AirDropSendEngine,var,_stamp,,9,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,
@@ -5947,21 +5947,22 @@ FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,var,onOpe
 FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,var,onHide,,40,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
 FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,var,onQuit,,41,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
 FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,var,isHovered,,44,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,let,clockInterval,,47,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,var,body,,49,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,func,petContent,private func petContent(t: TimeInterval) -> some View,79,23,3,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,P2 桌面精灵 3.3fps（0.3s）动画时钟：静态实测 0.3% CPU / 93MB（与空闲基线同）；轻动/自定义 PNG 需人手交互，待实测,FIXED,20261126,单帧内容：sin 呼吸（±1.5%）/漂浮（±1pt）+ 眨眼判定，走 TimelineView(.animation(minimumInterval:0.3)) 约 3fps 限频；静态模式/拖动中不跑时钟零重绘（v287 注释）。自定义 PNG 走 PetImageCache。每帧几个三角函数，保留。；【二轮新问题·low】眨眼判定 t mod 5.5 < 0.12（85）与 3fps 采样（47 行 clockInterval=0.3）不匹配：0.12s 窗口只覆盖约 40% 的采样网格，六成左右的眨眼不会被渲染，表现为「偶尔才眨一次」。建议按帧计数（每 N 帧眨一次）或把窗口放大到 ≥ 时钟间隔。；【2026-11-26 已修】眨眼窗口 0.12s → `Self.clockInterval`(0.3s)（DesktopPetView.swift:88），与 3fps 采样网格对齐，任何一帧都能命中，不再六成眨眼丢失。,保留,源码注释口径（v287/v288）：3fps 限频 + 静态模式零重绘,—
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,func,dolphinBody,private func dolphinBody(isBlinking: Bool) -> some View,106,48,3,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,ZStack 7 个 Shape/子视图组合 + 悬停气泡条件分支；每帧（3fps）重建视图值为 SwiftUI 正常模式，无对象分配热点，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetEyeView,let,isBlinking,,159,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetEyeView,let,eyeColor,,160,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetEyeView,let,highlightColor,,161,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetEyeView,var,body,,163,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetBubbleView,var,body,,187,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinBodyShape,func,path,func path(in rect: CGRect) -> Path,214,20,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,身体主轮廓：5 段二次贝塞尔闭合曲线，纯几何计算，3fps 下开销可忽略，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinDorsalFinShape,func,path,func path(in rect: CGRect) -> Path,238,11,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,背鳍：3 段曲线三角，纯几何，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinPectoralFinShape,func,path,func path(in rect: CGRect) -> Path,253,11,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,胸鳍：3 段曲线，纯几何，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinTailShape,func,path,func path(in rect: CGRect) -> Path,268,17,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,尾鳍：5 段曲线双叶，纯几何，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinBellyShape,func,path,func path(in rect: CGRect) -> Path,289,15,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,腹部浅色区：5 段曲线闭合，纯几何，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinMouthShape,func,path,func path(in rect: CGRect) -> Path,308,8,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,嘴线：1 段曲线，纯几何，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,var,reduceMotion,,47,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,let,clockInterval,,50,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,var,body,,52,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,func,petContent,private func petContent(t: TimeInterval) -> some View,91,23,3,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,P2 桌面精灵 3.3fps（0.3s）动画时钟：静态实测 0.3% CPU / 93MB（与空闲基线同）；轻动/自定义 PNG 需人手交互，待实测,FIXED,20261126,单帧内容：sin 呼吸（±1.5%）/漂浮（±1pt）+ 眨眼判定，走 TimelineView(.animation(minimumInterval:0.3)) 约 3fps 限频；静态模式/拖动中不跑时钟零重绘（v287 注释）。自定义 PNG 走 PetImageCache。每帧几个三角函数，保留。；【二轮新问题·low】眨眼判定 t mod 5.5 < 0.12（85）与 3fps 采样（47 行 clockInterval=0.3）不匹配：0.12s 窗口只覆盖约 40% 的采样网格，六成左右的眨眼不会被渲染，表现为「偶尔才眨一次」。建议按帧计数（每 N 帧眨一次）或把窗口放大到 ≥ 时钟间隔。；【2026-11-26 已修】眨眼窗口 0.12s → `Self.clockInterval`(0.3s)（DesktopPetView.swift:88），与 3fps 采样网格对齐，任何一帧都能命中，不再六成眨眼丢失。,保留,源码注释口径（v287/v288）：3fps 限频 + 静态模式零重绘,—
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DesktopPetView,func,dolphinBody,private func dolphinBody(isBlinking: Bool) -> some View,118,48,3,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,ZStack 7 个 Shape/子视图组合 + 悬停气泡条件分支；每帧（3fps）重建视图值为 SwiftUI 正常模式，无对象分配热点，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetEyeView,let,isBlinking,,171,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetEyeView,let,eyeColor,,172,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetEyeView,let,highlightColor,,173,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetEyeView,var,body,,175,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,PetBubbleView,var,body,,199,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinBodyShape,func,path,func path(in rect: CGRect) -> Path,226,20,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,身体主轮廓：5 段二次贝塞尔闭合曲线，纯几何计算，3fps 下开销可忽略，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinDorsalFinShape,func,path,func path(in rect: CGRect) -> Path,250,11,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,背鳍：3 段曲线三角，纯几何，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinPectoralFinShape,func,path,func path(in rect: CGRect) -> Path,265,11,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,胸鳍：3 段曲线，纯几何，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinTailShape,func,path,func path(in rect: CGRect) -> Path,280,17,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,尾鳍：5 段曲线双叶，纯几何，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinBellyShape,func,path,func path(in rect: CGRect) -> Path,301,15,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,腹部浅色区：5 段曲线闭合，纯几何，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/DesktopPetView.swift,DolphinMouthShape,func,path,func path(in rect: CGRect) -> Path,320,8,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,嘴线：1 段曲线，纯几何，保留。,保留,—,—
 FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallSettings,let,enabledKey,,5,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
 FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallSettings,let,actionsKey,,6,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
 FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallSettings,let,orderKey,,7,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
@@ -6039,29 +6040,29 @@ FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallCont
 FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,windowWillClose,public func windowWillClose(_ notification: Notification),348,3,2,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,模块窗关闭时摘除 contentView（isReleasedWhenClosed=false 场景释放宿主视图避免悬挂）；两行，保留。,保留,—,—
 FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,run,func run(_ id: String),352,19,11,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,动作分发 switch：先收起，各模块单例 toggle/show 或转 IslandWidget；一行一委托，保留。,保留,—,—
 FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,openModule,private func openModule(_ widget: IslandWidget),372,23,2,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,模块窗复用：首次创建带官方外观（applyOfficialChrome，2026-11-23 注释）的 NSWindow，之后仅换 NSHostingView 内容并 setOfficialContent（v272 玻璃契约）。避免每次重建窗口，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,move,"private func move(_ panel: NSPanel, to frame: NSRect)",396,3,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,一行委托 setFrame(animate:true)；贴边/展开动画路径，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,savePosition,private func savePosition(),400,9,2,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,guard rememberPosition；写 positions 字典 + lastDisplayKey 两次 UserDefaults；落位时调用，低频，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,clampToConnectedScreen,private func clampToConnectedScreen(),410,11,3,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,FIXED,20261126,屏幕参数变化通知触发：重算 activeDisplayID、按记忆点复位 ballOrigin、applyConfiguration；仅屏变化时执行，保留。；【二轮新问题·low】415-416 直接把 positions[key] 当 2 元素数组取 point[0]/point[1]，没有 show() 174-176 那套 count >= 2 校验。默认值条目被写坏（半截写入/手改 plist）时这里越界崩；screen 变化通知一到就会触发。建议改成与 show() 相同的 flatMap 校验。；【2026-11-26 复核已修】point.count >= 2 校验已在（:416），与 show() 同口径,保留,—,—
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,screenAtPointer,private func screenAtPointer() -> NSScreen,422,1,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,遍历 NSScreen.screens 找鼠标所在屏，fallback NSScreen.main!（主屏必有，安全）；show 时调用，低频，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,screenFor,private func screenFor(_ rect: NSRect) -> NSScreen,423,6,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,取与目标矩形相交面积最大的屏（max 比较），fallback screenAtPointer；调用频率低，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,screenKey,private func screenKey(_ screen: NSScreen) -> String,429,9,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,FIXED,20261125,"IslandDisplay(screen:) 是可失败 init（IslandDisplay.swift:40-49：NSScreenNumber 缺失或 CGDisplayCreateUUIDFromDisplayID 返回 nil 两条路径），此处用 `!` 强解包。屏热插拔/驱动重置瞬间 UUID 创建可能失败，将直接 crash；调用点遍布 show/parkBall/clampToConnectedScreen/savePosition 等悬浮球定位与记忆链。建议改为 `IslandDisplay(screen: screen)?.id ?? legacyScreenKey(screen)`——legacyScreenKey 本就存在且用于旧数据兼容，兜底语义一致。（2026-11-25 已修：见 40-修改记录与提交说明；本条由主线复核后改判 FIXED）；【二轮指出修复不完整·medium】崩溃点已消除（432 行改成可选链），但回退值与稳定键混进同一个键空间：positions/pages/lastDisplayKey 都由 savePosition(403/407)、selectPage(222) 用 screenKey 写入，而 show() 是按「键」区分值语义——174-175 把稳定键当相对 visibleFrame 原点的偏移、176 把 legacy 数字键当绝对坐标。IslandDisplay(screen:) 返回 nil（NSScreenNumber 缺失 / 显示刚拔出）时 screenKey 给的是数字键，同一个 key 同时被两条读法命中，stable 先算（多加了 minX/minY）并因 `stable ?? legacy` 胜出：原点非 0 的副屏上球位会整体偏移一个屏原点；随后 savePosition 又把相对值写回该数字键，永久覆盖旧版写入的绝对坐标。注释里「两套键空间不混用」与实现不符。建议给回退键加命名前缀（legacy-<num>），或在 show() 里按「键是否来自 IslandDisplay」分支取值。；【2026-11-25 已修】已修：回退键改 ""legacy-<num>""，不再把相对坐标写进旧版绝对坐标的数字键",已修,—,低概率高后果：IslandDisplay init? 失败时强解包崩溃
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,legacyScreenKey,private func legacyScreenKey(_ screen: NSScreen) -> String,438,3,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,读 deviceDescription 的 NSScreenNumber 作旧版屏幕键，兜底 0；一行取值，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,clampedOrigin,"private func clampedOrigin(_ point: NSPoint, size: NSSize, screen: NSScreen) -> NSPoint",441,4,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,clamp 到屏幕 visibleFrame 内，纯算术，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallView,var,controller,,448,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallView,var,size,,449,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallView,var,actions,,450,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallView,var,columns,,451,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallView,var,body,,456,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallModuleView,let,widget,,543,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallModuleView,var,mediaConsumer,,544,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallModuleView,var,body,,546,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallPanel,init,init,init(contentRect: NSRect),563,3,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,转发 super init 指定 borderless+nonactivatingPanel；canBecomeKey/Main 由类属性覆盖，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallPanel,var,canBecomeKey,,566,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallPanel,var,canBecomeMain,,567,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,CGFloat,func,clamped,"func clamped(to range: ClosedRange<CGFloat>, fallback: CGFloat) -> CGFloat",571,3,2,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,CGFloat clamp：0 值回落默认值（UserDefaults 未设置键的语义），一行，保留。,保留,—,—
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,ConditionalGlassPlate,let,active,,578,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,ConditionalGlassPlate,let,radius,,579,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
-FloatingBall,Features/FloatingBall/FloatingBallController.swift,ConditionalGlassPlate,func,body,func body(content: Content) -> some View,581,7,2,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,条件套统一玻璃面 glassPlate 的 @ViewBuilder 二分支；海豚精灵实体不套玻璃（R2 不混玻璃实现注释口径），保留。,保留,—,—
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,move,"private func move(_ panel: NSPanel, to frame: NSRect)",396,7,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,一行委托 setFrame(animate:true)；贴边/展开动画路径，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,savePosition,private func savePosition(),404,9,2,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,guard rememberPosition；写 positions 字典 + lastDisplayKey 两次 UserDefaults；落位时调用，低频，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,clampToConnectedScreen,private func clampToConnectedScreen(),414,11,3,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,FIXED,20261126,屏幕参数变化通知触发：重算 activeDisplayID、按记忆点复位 ballOrigin、applyConfiguration；仅屏变化时执行，保留。；【二轮新问题·low】415-416 直接把 positions[key] 当 2 元素数组取 point[0]/point[1]，没有 show() 174-176 那套 count >= 2 校验。默认值条目被写坏（半截写入/手改 plist）时这里越界崩；screen 变化通知一到就会触发。建议改成与 show() 相同的 flatMap 校验。；【2026-11-26 复核已修】point.count >= 2 校验已在（:416），与 show() 同口径,保留,—,—
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,screenAtPointer,private func screenAtPointer() -> NSScreen,426,1,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,遍历 NSScreen.screens 找鼠标所在屏，fallback NSScreen.main!（主屏必有，安全）；show 时调用，低频，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,screenFor,private func screenFor(_ rect: NSRect) -> NSScreen,427,6,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,取与目标矩形相交面积最大的屏（max 比较），fallback screenAtPointer；调用频率低，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,screenKey,private func screenKey(_ screen: NSScreen) -> String,433,9,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,FIXED,20261125,"IslandDisplay(screen:) 是可失败 init（IslandDisplay.swift:40-49：NSScreenNumber 缺失或 CGDisplayCreateUUIDFromDisplayID 返回 nil 两条路径），此处用 `!` 强解包。屏热插拔/驱动重置瞬间 UUID 创建可能失败，将直接 crash；调用点遍布 show/parkBall/clampToConnectedScreen/savePosition 等悬浮球定位与记忆链。建议改为 `IslandDisplay(screen: screen)?.id ?? legacyScreenKey(screen)`——legacyScreenKey 本就存在且用于旧数据兼容，兜底语义一致。（2026-11-25 已修：见 40-修改记录与提交说明；本条由主线复核后改判 FIXED）；【二轮指出修复不完整·medium】崩溃点已消除（432 行改成可选链），但回退值与稳定键混进同一个键空间：positions/pages/lastDisplayKey 都由 savePosition(403/407)、selectPage(222) 用 screenKey 写入，而 show() 是按「键」区分值语义——174-175 把稳定键当相对 visibleFrame 原点的偏移、176 把 legacy 数字键当绝对坐标。IslandDisplay(screen:) 返回 nil（NSScreenNumber 缺失 / 显示刚拔出）时 screenKey 给的是数字键，同一个 key 同时被两条读法命中，stable 先算（多加了 minX/minY）并因 `stable ?? legacy` 胜出：原点非 0 的副屏上球位会整体偏移一个屏原点；随后 savePosition 又把相对值写回该数字键，永久覆盖旧版写入的绝对坐标。注释里「两套键空间不混用」与实现不符。建议给回退键加命名前缀（legacy-<num>），或在 show() 里按「键是否来自 IslandDisplay」分支取值。；【2026-11-25 已修】已修：回退键改 ""legacy-<num>""，不再把相对坐标写进旧版绝对坐标的数字键",已修,—,低概率高后果：IslandDisplay init? 失败时强解包崩溃
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,legacyScreenKey,private func legacyScreenKey(_ screen: NSScreen) -> String,442,3,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,读 deviceDescription 的 NSScreenNumber 作旧版屏幕键，兜底 0；一行取值，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallController,func,clampedOrigin,"private func clampedOrigin(_ point: NSPoint, size: NSSize, screen: NSScreen) -> NSPoint",445,4,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,clamp 到屏幕 visibleFrame 内，纯算术，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallView,var,controller,,452,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallView,var,size,,453,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallView,var,actions,,454,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallView,var,columns,,455,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallView,var,body,,460,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallModuleView,let,widget,,547,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallModuleView,var,mediaConsumer,,548,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallModuleView,var,body,,550,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallPanel,init,init,init(contentRect: NSRect),567,3,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,转发 super init 指定 borderless+nonactivatingPanel；canBecomeKey/Main 由类属性覆盖，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallPanel,var,canBecomeKey,,570,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,FloatingBallPanel,var,canBecomeMain,,571,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,CGFloat,func,clamped,"func clamped(to range: ClosedRange<CGFloat>, fallback: CGFloat) -> CGFloat",575,3,2,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,CGFloat clamp：0 值回落默认值（UserDefaults 未设置键的语义），一行，保留。,保留,—,—
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,ConditionalGlassPlate,let,active,,582,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,ConditionalGlassPlate,let,radius,,583,0,1,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,NOT_REVIEWED,,,,,
+FloatingBall,Features/FloatingBall/FloatingBallController.swift,ConditionalGlassPlate,func,body,func body(content: Content) -> some View,585,7,2,FLOATINGBALL,docs/20-源码实现/Features/FloatingBall/模块说明.md,,REVIEWED_OK,70030300,条件套统一玻璃面 glassPlate 的 @ViewBuilder 二分支；海豚精灵实体不套玻璃（R2 不混玻璃实现注释口径），保留。,保留,—,—
 Haptics,Features/Haptics/HapticConfiguration.swift,HapticIntensity,var,title,,6,0,1,HAPTICS,docs/20-源码实现/Features/Haptics/模块说明.md,,NOT_REVIEWED,,,,,
 Haptics,Features/Haptics/HapticConfiguration.swift,HapticIntensity,var,actuationID,,17,0,1,HAPTICS,docs/20-源码实现/Features/Haptics/模块说明.md,,NOT_REVIEWED,,,,,
 Haptics,Features/Haptics/HapticConfiguration.swift,HapticIntensity,var,pattern,,27,0,1,HAPTICS,docs/20-源码实现/Features/Haptics/模块说明.md,,NOT_REVIEWED,,,,,
@@ -6396,7 +6397,8 @@ Island,Features/Island/IslandController.swift,IslandEntryView,func,accessibility
 Island,Features/Island/IslandController.swift,IslandEntryView,func,draw,override func draw(_ dirtyRect: NSRect),1103,10,2,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,黑底圆角胶囊 + 白色小横条（刘海入口视觉，Theme.Radius.card 统一圆角注释）；dirtyRect 重绘时执行，绘制量极小，保留。,保留,—,—
 Island,Features/Island/IslandController.swift,IslandPanel,var,canBecomeKey,,1116,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
 Island,Features/Island/IslandController.swift,IslandPanel,var,canBecomeMain,,1117,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandController.swift,IslandPanel,func,performKeyEquivalent,override func performKeyEquivalent(with event: NSEvent) -> Bool,1118,27,10,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,Esc（详情页先回上一页再收起，v270）/Cmd+O/Opt+左右切指标或页/Cmd+数字切页，命中即 return true 防落入系统；快捷键分发路径，保留。,保留,—,—
+Island,Features/Island/IslandController.swift,IslandPanel,var,isTextInputFocused,,1123,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandController.swift,IslandPanel,func,performKeyEquivalent,override func performKeyEquivalent(with event: NSEvent) -> Bool,1130,35,11,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,Esc（详情页先回上一页再收起，v270）/Cmd+O/Opt+左右切指标或页/Cmd+数字切页，命中即 return true 防落入系统；快捷键分发路径，保留。,保留,—,—
 Island,Features/Island/IslandDisplay.swift,IslandDisplay,let,screen,,7,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
 Island,Features/Island/IslandDisplay.swift,IslandDisplay,let,id,,8,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
 Island,Features/Island/IslandDisplay.swift,IslandDisplay,let,displayID,,9,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
@@ -6422,66 +6424,66 @@ Island,Features/Island/IslandFeatureContent.swift,IslandFeatureContent,var,body,
 Island,Features/Island/IslandFeatureContent.swift,IslandFeatureContent,var,fullContent,,27,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
 Island,Features/Island/IslandFeatureContent.swift,IslandFeatureContent,func,compact,@ViewBuilder private func compact(_ size: IslandWidgetSize) -> some View,51,33,12,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,组件紧凑态分支：square 给全内容，其余按 page 给按钮组/摘要+入口；声明式，保留。,保留,—,—
 Island,Features/Island/IslandFeatureContent.swift,IslandFeatureContent,var,entryButton,,85,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandFeatureContent,var,summary,,89,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandAIChatPreview,var,controller,,102,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandAIChatPreview,var,input,,103,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandAIChatPreview,var,submitted,,104,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandAIChatPreview,var,body,,105,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandAIChatPreview,func,submit,private func submit(),120,1,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,两行：置 submitted + feedback 文案（纯预览不请求模型），保留。,保留,—,—
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,controller,,124,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,let,previewOnly,,125,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,size,,126,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,downloader,,127,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,input,,128,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,error,,129,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,let,previewItems,,130,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,items,,134,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,body,,136,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,inputControls,,153,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,taskList,,162,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,configurationButton,,191,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,func,start,private func start(),200,13,4,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,链接检测 → CloudLinkActions.resolve / 直链下载 / 错误文案三分支；表单提交路径，保留。,保留,—,—
-Island,Features/Island/IslandFeatureContent.swift,IslandCaptureContent,var,controller,,216,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandCaptureContent,let,previewOnly,,217,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandCaptureContent,var,body,,219,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandLiveCaptureContent,var,controller,,226,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandLiveCaptureContent,var,manager,,227,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandLiveCaptureContent,var,body,,228,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandCaptureControls,var,controller,,233,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandCaptureControls,let,previewOnly,,234,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandCaptureControls,var,manager,,235,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandCaptureControls,var,body,,237,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,controller,,288,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,let,previewOnly,,289,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,size,,290,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,recorder,,291,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,previewActive,,292,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,active,,293,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,compact,,294,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,body,,296,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,status,,317,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,actions,,322,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandOCRContent,var,controller,,360,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandOCRContent,let,previewOnly,,361,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandOCRContent,var,previewText,,362,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandOCRContent,var,body,,364,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandLiveOCRContent,var,controller,,371,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandLiveOCRContent,var,manager,,372,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandLiveOCRContent,var,body,,373,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,var,controller,,378,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,let,previewOnly,,379,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,var,text,,380,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,var,manager,,381,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,var,body,,383,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,func,chooseImage,private func chooseImage(),419,17,4,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,NSOpenPanel.runModal 模态选图（标准阻塞做法）→ 后台 Task.detached 读 Data → recognize(inline:true)；两条路径都 resumeAfterOutside。读图移后台，主线程仅模态面板，保留。,保留,—,—
-Island,Features/Island/IslandFeatureContent.swift,IslandArchiveContent,var,controller,,439,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandArchiveContent,let,previewOnly,,440,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandArchiveContent,var,body,,441,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandArchiveContent,func,choose,private func choose(create: Bool),455,11,6,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,runModal 后按 create 分发创建/浏览窗口；模态对话框标准用法，保留。,保留,—,—
-Island,Features/Island/IslandFeatureContent.swift,IslandMonitorFullContent,var,controller,,469,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandMonitorFullContent,let,previewOnly,,470,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandMonitorFullContent,var,body,,472,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandFeatureContent.swift,IslandMonitorFullContent,var,presentation,,478,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandFeatureContent,var,summary,,100,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandAIChatPreview,var,controller,,113,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandAIChatPreview,var,input,,114,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandAIChatPreview,var,submitted,,115,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandAIChatPreview,var,body,,116,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandAIChatPreview,func,submit,private func submit(),131,1,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,两行：置 submitted + feedback 文案（纯预览不请求模型），保留。,保留,—,—
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,controller,,135,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,let,previewOnly,,136,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,size,,137,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,downloader,,138,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,input,,139,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,error,,140,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,let,previewItems,,141,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,items,,145,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,body,,147,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,inputControls,,164,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,taskList,,173,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,var,configurationButton,,202,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandDownloadContent,func,start,private func start(),211,13,4,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,链接检测 → CloudLinkActions.resolve / 直链下载 / 错误文案三分支；表单提交路径，保留。,保留,—,—
+Island,Features/Island/IslandFeatureContent.swift,IslandCaptureContent,var,controller,,227,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandCaptureContent,let,previewOnly,,228,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandCaptureContent,var,body,,230,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandLiveCaptureContent,var,controller,,237,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandLiveCaptureContent,var,manager,,238,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandLiveCaptureContent,var,body,,239,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandCaptureControls,var,controller,,244,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandCaptureControls,let,previewOnly,,245,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandCaptureControls,var,manager,,246,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandCaptureControls,var,body,,248,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,controller,,299,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,let,previewOnly,,300,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,size,,301,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,recorder,,302,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,previewActive,,303,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,active,,304,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,compact,,305,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,body,,307,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,status,,328,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandRecordingContent,var,actions,,333,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandOCRContent,var,controller,,371,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandOCRContent,let,previewOnly,,372,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandOCRContent,var,previewText,,373,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandOCRContent,var,body,,375,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandLiveOCRContent,var,controller,,382,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandLiveOCRContent,var,manager,,383,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandLiveOCRContent,var,body,,384,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,var,controller,,389,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,let,previewOnly,,390,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,var,text,,391,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,var,manager,,392,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,var,body,,394,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandOCRControls,func,chooseImage,private func chooseImage(),430,17,4,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,NSOpenPanel.runModal 模态选图（标准阻塞做法）→ 后台 Task.detached 读 Data → recognize(inline:true)；两条路径都 resumeAfterOutside。读图移后台，主线程仅模态面板，保留。,保留,—,—
+Island,Features/Island/IslandFeatureContent.swift,IslandArchiveContent,var,controller,,450,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandArchiveContent,let,previewOnly,,451,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandArchiveContent,var,body,,452,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandArchiveContent,func,choose,private func choose(create: Bool),466,11,6,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,runModal 后按 create 分发创建/浏览窗口；模态对话框标准用法，保留。,保留,—,—
+Island,Features/Island/IslandFeatureContent.swift,IslandMonitorFullContent,var,controller,,480,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandMonitorFullContent,let,previewOnly,,481,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandMonitorFullContent,var,body,,483,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandFeatureContent.swift,IslandMonitorFullContent,var,presentation,,489,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
 Island,Features/Island/IslandFileDrag.swift,IslandFileDragSource,let,urls,,9,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
 Island,Features/Island/IslandFileDrag.swift,IslandFileDragSource,let,controller,,10,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
 Island,Features/Island/IslandFileDrag.swift,IslandFileDragSource,var,onDraggingChanged,,11,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
@@ -6742,28 +6744,24 @@ Island,Features/Island/IslandSettings.swift,IslandWidget,var,icon,,369,0,1,ISLAN
 Island,Features/Island/IslandSettings.swift,IslandWidget,var,color,,387,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
 Island,Features/Island/IslandSettings.swift,IslandMetric,var,id,,409,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
 Island,Features/Island/IslandSettings.swift,IslandMetric,var,title,,410,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandMetric,var,unit,,420,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandMetric,var,upperBound,,428,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandMetric,var,color,,436,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandMetric,var,values,,446,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandMetric,func,format,func format(_ value: Double) -> String,456,3,3,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,数值精度+单位拼接一行，保留。,保留,—,—
-Island,Features/Island/IslandSettings.swift,Array,func,islandMove,"mutating func islandMove(_ item: Element, to destination: Int)",462,5,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,firstIndex(of:)! 强解包——调用方（IslandSettingsPane.swift 排序按钮）全部先算 index 并以 disabled 门控边界，item 必在数组内，前提成立；三行移动逻辑，保留。,保留,—,—
-Island,Features/Island/IslandSettings.swift,IslandLayout,let,inset,,470,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandLayout,let,corner,,471,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandLayout,let,horizontalInset,,472,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandLayout,let,collapsedRadius,,473,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandLayout,let,cardRadius,,474,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandLayout,let,controlRadius,,475,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandLayout,let,cardFill,,478,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandLayout,let,cardStroke,,479,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandSample,let,id,,483,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandSample,let,title,,484,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandSample,let,icon,,485,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandSample,let,detail,,486,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandSample,let,body,,487,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandSample,var,children,,488,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandSample,let,clipboard,,489,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
-Island,Features/Island/IslandSettings.swift,IslandSample,let,files,,502,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandMetric,var,color,,420,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,Array,func,islandMove,"mutating func islandMove(_ item: Element, to destination: Int)",434,5,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,REVIEWED_OK,70030300,firstIndex(of:)! 强解包——调用方（IslandSettingsPane.swift 排序按钮）全部先算 index 并以 disabled 门控边界，item 必在数组内，前提成立；三行移动逻辑，保留。,保留,—,—
+Island,Features/Island/IslandSettings.swift,IslandLayout,let,inset,,442,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandLayout,let,corner,,443,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandLayout,let,horizontalInset,,444,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandLayout,let,collapsedRadius,,445,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandLayout,let,cardRadius,,446,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandLayout,let,controlRadius,,447,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandLayout,let,cardFill,,450,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandLayout,let,cardStroke,,451,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandSample,let,id,,455,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandSample,let,title,,456,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandSample,let,icon,,457,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandSample,let,detail,,458,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandSample,let,body,,459,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandSample,var,children,,460,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandSample,let,clipboard,,461,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
+Island,Features/Island/IslandSettings.swift,IslandSample,let,files,,474,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
 Island,Features/Island/IslandSurface.swift,IslandSurface,var,controller,,5,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
 Island,Features/Island/IslandSurface.swift,IslandSurface,var,reduceMotion,,6,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
 Island,Features/Island/IslandSurface.swift,IslandSurface,var,reduceTransparency,,7,0,1,ISLAND,docs/20-源码实现/Features/Island/模块说明.md,,NOT_REVIEWED,,,,,
@@ -8112,111 +8110,119 @@ Monitor,Features/Monitor/Views/MonitorCharts.swift,MonitorSectionTitle,let,title
 Monitor,Features/Monitor/Views/MonitorCharts.swift,MonitorSectionTitle,init,init,public init(_ title: String),634,3,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,存值构造。保留。,保留,—,—
 Monitor,Features/Monitor/Views/MonitorCharts.swift,MonitorSectionTitle,var,body,,638,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
 Monitor,Features/Monitor/Views/MonitorCharts.swift,MonitorSectionTitle,var,line,,650,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailSelection,var,module,,8,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailSelection,var,chartPins,,9,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailSelection,init,init,public init(_ module: MonitorModuleID = .cpu),10,1,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,选中态容器：module + chartPins（图表固定态跨重建恢复）。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,order,,14,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,colors,,15,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,interaction,,16,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,previewInterval,,17,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,previewEnabled,,18,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,previewTemperatures,,19,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,previewFlowTopN,,20,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentationKey,let,defaultValue,,23,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,EnvironmentValues,var,monitorPresentation,,26,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPerformanceContent,var,isSettingsPreview,,37,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPerformanceContent,let,topInset,,38,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPerformanceContent,init,init,public init(topInset: CGFloat = 0),40,1,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,正文容器入口：设置预览走固定值，正式走 Live；topInset 统一传参（v196 起两处都是 0）。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPerformanceContent,var,body,,41,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorPerformanceContent,var,presenter,,56,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorPerformanceContent,var,body,,57,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,isSettingsPreview,,63,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,presentation,,64,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,previewSelection,,65,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,let,selection,,66,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,let,settingsSelection,,67,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,let,pageMode,,68,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,let,fixedWidth,,69,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,init,init,"public init(selection: MonitorDetailSelection = MonitorCenterPresenter.shared.monitorSelection, settingsSelection: MonitorDetailSelection? = nil, pageMode: Bool = false, fixedWidth: CGFloat? = 292)",71,7,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,存 selection/settingsSelection/pageMode/fixedWidth；主面板与独立窗共用同一套实现（注释明确任何一侧单独改版式会造成「两套 UI」）。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,body,,78,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,previewSample,,89,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,previewStats,,94,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,previewHistory,,99,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,var,selection,,112,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,var,sampler,,113,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,var,memoryOptimizer,,114,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,var,volumeStore,,115,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,let,pageMode,,116,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,let,fixedWidth,,117,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,var,body,,119,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,isSettingsPreview,,129,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,reduceMotion,,130,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,colorScheme,,131,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,selection,,132,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,presentation,,133,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,sample,,134,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,history,,135,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,stats,,136,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,extra,,137,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,volumes,,138,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,liveSampler,,139,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,memoryOptimizer,,140,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,pageMode,,142,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,fixedWidth,,144,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,showsAllTemperatures,,146,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,hoveredModule,,147,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,thermalSensor,,148,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,diskPurgeableBytes,,149,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,focusedModule,,150,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,init,init,"init(selection: MonitorDetailSelection, sample: MonitorSample, history: MonitorSampler.History, stats: StatsSnapshot, extra: MonitorExtra.Snapshot, volumes: [DiskVolume], liveSampler: MonitorSampler? = nil, memoryOptimizer: MemoryOptimizer? = nil, pageMode: Bool, fixedWidth: CGFloat?)",152,9,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,12 参逐一赋值——面板正文的唯一装配点（预览/正式共用）。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,body,,162,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,ensureSelection,private func ensureSelection(),197,5,3,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,当前模块被关掉时落到第一个可用模块；onAppear + 模块列表变化时执行，量小。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,detailColumn,,203,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,detailBody,,211,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,sensorName,,248,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,modulePicker,private func modulePicker(_ modules: [MonitorModuleID]) -> some View,262,7,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,c7e2f9e0+wt,窄布局使用 FlowHStack 换行并复用 moduleButton，selection.module 的点击行为保持。,保留,本轮源码与调用方阅读,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,moduleButton,"private func moduleButton(_ module: MonitorModuleID, wide: Bool) -> some View",270,29,15,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,模块切换按钮：选中/悬停背景 + 焦点虚线框 + 键盘 onMoveCommand 移动；v82 修复 matchedGeometryEffect + background 组合在 macOS 下生成不可见拦截视图导致「其他模块点不动」的实测教训已写注释。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,currentValue,private func currentValue(_ module: MonitorModuleID) -> String,300,13,13,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,按模块取当前值文本（等待采样/监测关闭状态先行）。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,availableModules,private func availableModules() -> [MonitorModuleID],321,6,2,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,FIXED,20261126,可选模块过滤（v88：设置里关掉的模块从监测中心也过滤掉，当前选中保留避免选中态突然消失）。注：switch 里 sensors/battery/gpu 与 default 四个分支行为完全相同（都 append），属冗余分支不影响行为，下次改动可合并；8 项循环每 body 数次，成本可忽略。；【二轮新问题·low】availableModules() 每次调用都新建数组并逐模块读 UserDefaults（MonitorPreferences.isModuleEnabled），而它被 body 里的 `onChange(of: availableModules())` 求值一次、modulePicker/宽栏 ForEach 再各求值一次——每个 body（1–2s 一帧）至少 3 次以上。当前 8 个模块量级无所谓，但这是「渲染路径里做 I/O + 分配」的口子。建议提升为一次计算后传入或用 @State 缓存。；【2026-11-26 已修】body 里一次算出 `let modules = availableModules()`（MonitorDetailView.swift:165），空态判断 / 宽栏 ForEach / `modulePicker(modules)`（:185、:261 改成带参函数）/ `onChange(of: modules)`（:193）全部复用，每个 body ,保留,—,四个等价 switch 分支冗余（行为无差异）。
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,content,,331,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,powerPanel,,346,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,powerUsesBattery,,385,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,powerOverview,,387,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,powerFlow,,399,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,powerGrid,private func powerGrid(columns: Int) -> some View,420,15,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,6 项功耗 LazyVGrid（3/2 列自适应）。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,powerMetric,"private func powerMetric(_ title: String, watts: Double?, symbol: String, color: Color) -> some View",436,22,2,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,功耗格：名称 + 大数字 + 占芯片合计比例彩条（chipPowerWatts 无读数时只画底条）。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,cpuPanel,,461,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,chipStrip,private func chipStrip(_ stats: StatsSnapshot) -> some View,537,34,6,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,芯片规格 + 热压力一行：CPUHardware static 值复用，thermal 读 ProcessInfo 实时值（廉价）。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,uptimeText,private static func uptimeText() -> String,572,8,3,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,systemUptime 换天/时/分文案。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,loadCell,"private func loadCell(_ title: String, value: Double) -> some View",581,10,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,负载两行小格。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,primaryTemperature,private func primaryTemperature() -> Double?,592,13,4,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,CPU 温度：固定键名优先（CPU 包温/二极管/邻近）→ 任意一颗 → 热区 CPU 最热兜底（v183：避免温度采样空帧时顶部平白空出半环位）。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,memoryPanel,,608,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,legendItem,"private func legendItem(_ title: String, color: Color) -> some View",660,6,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,图例圆点+名称。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,networkFlowNodes,"private func networkFlowNodes(_ snapshot: NetworkFlowTracker.Snapshot, limit: Int) -> [MonitorFlowNode]",674,54,7,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,网络分流分支构造：Top N + 「其他/未采集」聚合，如实区分未归因流量（nettop 只采前 8 个进程、两次采样间退出的进程无法归属）；≤9 节点的构造+格式化，成本可忽略。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,flowCoverageText,private func flowCoverageText(_ coverage: TimeInterval) -> String,730,7,3,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,覆盖文案：不足 10 分钟如实写「已 X 秒/X 分钟」，不假装满窗。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,networkPanel,,740,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,connCellColor,private func connCellColor(_ value: Int) -> Color,876,7,3,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,连通性三色。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,diskPanel,,886,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,externalVolumeCard,private func externalVolumeCard(_ v: DiskVolume) -> some View,995,33,2,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,外置卷卡片：名称+类型标签（只读标注）+ 容量条 + 已用/可用/总量。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,storageEntryButton,,1037,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,sensorsPanel,,1067,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,sensorCategorySection,"private func sensorCategorySection(title: String, category: Int, unit: SensorUnit, items: [StatsSensorItem]) -> some View",1146,33,7,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,按类分节渲染：过滤 + 阈值裁剪（温度<110/电压<300/电流<100）+ 降序 + 限行（温度 6、其余 3）。每 tick 对 ~600 传感器跑 5 类 filter+sort，量级几千次比较、可接受；若将来掉帧可在采样层预分类。,保留,—,每 tick 对 ~600 传感器做 5 次 filter+sort；当前量级可接受，留观。
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,temperatureDetailSection,private func temperatureDetailSection(items: [StatsSensorItem]) -> some View,1183,20,4,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,温度明细折叠列表（前 30，排序降序）；同上每 tick filter+sort 一次 600 项。可接受。,保留,—,每 tick 对 ~600 温度传感器 filter+sort；可接受，留观。
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,sensorBarRow,"private func sensorBarRow(name: String, valueText: String, ratio: Double, color: Color) -> some View",1211,26,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,传感器行：名称两行 + 缩字兜底 + 68pt 定宽条 + 右对齐数值（v211 修名称被 92pt 截断的实测问题）；风扇行复用同一函数。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,batteryPanel,,1244,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,sensorValueText,"private func sensorValueText(_ value: Double, unit: SensorUnit) -> String",1253,9,6,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,按单位选官方格式。保留。,保留,—,—
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,gpuPanel,,1265,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,footer,,1291,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,StatsDualValue,let,left,,1337,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,StatsDualValue,let,right,,1338,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,StatsDualValue,var,body,,1340,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,var,sample,,1351,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,var,history,,1352,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,var,stats,,1353,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,var,extra,,1354,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,var,volumes,,1355,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,let,flow,,1357,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,let,fixed,,1368,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailSelection,var,module,,9,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailSelection,var,chartPins,,10,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailSelection,init,init,public init(_ module: MonitorModuleID = .cpu),11,1,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,选中态容器：module + chartPins（图表固定态跨重建恢复）。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,order,,15,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,colors,,16,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,interaction,,17,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,previewInterval,,18,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,previewEnabled,,19,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,previewTemperatures,,20,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentation,var,previewFlowTopN,,21,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPresentationKey,let,defaultValue,,24,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,EnvironmentValues,var,monitorPresentation,,27,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPerformanceContent,var,isSettingsPreview,,38,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPerformanceContent,let,topInset,,39,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPerformanceContent,init,init,public init(topInset: CGFloat = 0),41,1,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,正文容器入口：设置预览走固定值，正式走 Live；topInset 统一传参（v196 起两处都是 0）。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorPerformanceContent,var,body,,42,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorPerformanceContent,var,presenter,,57,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorPerformanceContent,var,body,,58,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,isSettingsPreview,,64,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,presentation,,65,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,previewSelection,,66,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,let,selection,,67,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,let,settingsSelection,,68,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,let,pageMode,,69,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,let,fixedWidth,,70,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,init,init,"public init(selection: MonitorDetailSelection = MonitorCenterPresenter.shared.monitorSelection, settingsSelection: MonitorDetailSelection? = nil, pageMode: Bool = false, fixedWidth: CGFloat? = 292)",72,7,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,存 selection/settingsSelection/pageMode/fixedWidth；主面板与独立窗共用同一套实现（注释明确任何一侧单独改版式会造成「两套 UI」）。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,body,,79,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,previewSample,,90,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,previewStats,,95,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailView,var,previewHistory,,100,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,var,selection,,113,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,var,sampler,,114,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,var,memoryOptimizer,,115,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,var,volumeStore,,116,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,let,pageMode,,117,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,let,fixedWidth,,118,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,LiveMonitorDetailView,var,body,,120,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,isSettingsPreview,,130,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,reduceMotion,,131,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,colorScheme,,132,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,selection,,133,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,presentation,,134,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,sample,,135,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,history,,136,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,stats,,137,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,extra,,138,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,volumes,,139,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,liveSampler,,140,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,memoryOptimizer,,141,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,pageMode,,143,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,let,fixedWidth,,145,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,showsAllTemperatures,,147,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,hoveredModule,,148,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,thermalSensor,,149,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,diskPurgeableBytes,,150,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,focusedModule,,151,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,init,init,"init(selection: MonitorDetailSelection, sample: MonitorSample, history: MonitorSampler.History, stats: StatsSnapshot, extra: MonitorExtra.Snapshot, volumes: [DiskVolume], liveSampler: MonitorSampler? = nil, memoryOptimizer: MemoryOptimizer? = nil, pageMode: Bool, fixedWidth: CGFloat?)",153,9,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,12 参逐一赋值——面板正文的唯一装配点（预览/正式共用）。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,body,,163,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,ensureSelection,private func ensureSelection(),198,5,3,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,当前模块被关掉时落到第一个可用模块；onAppear + 模块列表变化时执行，量小。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,detailColumn,,204,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,detailBody,,227,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,sensorName,,272,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,modulePicker,private func modulePicker(_ modules: [MonitorModuleID]) -> some View,286,7,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,c7e2f9e0+wt,窄布局使用 FlowHStack 换行并复用 moduleButton，selection.module 的点击行为保持。,保留,本轮源码与调用方阅读,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,monitorStateAnimation,,303,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,moduleButton,"private func moduleButton(_ module: MonitorModuleID, wide: Bool) -> some View",307,44,16,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,模块切换按钮：选中/悬停背景 + 焦点虚线框 + 键盘 onMoveCommand 移动；v82 修复 matchedGeometryEffect + background 组合在 macOS 下生成不可见拦截视图导致「其他模块点不动」的实测教训已写注释。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,currentValue,private func currentValue(_ module: MonitorModuleID) -> String,352,13,13,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,按模块取当前值文本（等待采样/监测关闭状态先行）。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,availableModules,private func availableModules() -> [MonitorModuleID],373,6,2,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,FIXED,20261126,可选模块过滤（v88：设置里关掉的模块从监测中心也过滤掉，当前选中保留避免选中态突然消失）。注：switch 里 sensors/battery/gpu 与 default 四个分支行为完全相同（都 append），属冗余分支不影响行为，下次改动可合并；8 项循环每 body 数次，成本可忽略。；【二轮新问题·low】availableModules() 每次调用都新建数组并逐模块读 UserDefaults（MonitorPreferences.isModuleEnabled），而它被 body 里的 `onChange(of: availableModules())` 求值一次、modulePicker/宽栏 ForEach 再各求值一次——每个 body（1–2s 一帧）至少 3 次以上。当前 8 个模块量级无所谓，但这是「渲染路径里做 I/O + 分配」的口子。建议提升为一次计算后传入或用 @State 缓存。；【2026-11-26 已修】body 里一次算出 `let modules = availableModules()`（MonitorDetailView.swift:165），空态判断 / 宽栏 ForEach / `modulePicker(modules)`（:185、:261 改成带参函数）/ `onChange(of: modules)`（:193）全部复用，每个 body ,保留,—,四个等价 switch 分支冗余（行为无差异）。
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,content,,383,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,powerPanel,,398,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,powerUsesBattery,,437,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,powerOverview,,439,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,powerFlow,,451,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,powerGrid,private func powerGrid(columns: Int) -> some View,472,15,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,6 项功耗 LazyVGrid（3/2 列自适应）。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,powerMetric,"private func powerMetric(_ title: String, watts: Double?, symbol: String, color: Color) -> some View",488,22,2,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,功耗格：名称 + 大数字 + 占芯片合计比例彩条（chipPowerWatts 无读数时只画底条）。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,cpuPanel,,513,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,chipStrip,private func chipStrip(_ stats: StatsSnapshot) -> some View,589,34,6,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,芯片规格 + 热压力一行：CPUHardware static 值复用，thermal 读 ProcessInfo 实时值（廉价）。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,uptimeText,private static func uptimeText() -> String,624,8,3,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,systemUptime 换天/时/分文案。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,loadCell,"private func loadCell(_ title: String, value: Double) -> some View",633,10,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,负载两行小格。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,primaryTemperature,private func primaryTemperature() -> Double?,644,13,4,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,CPU 温度：固定键名优先（CPU 包温/二极管/邻近）→ 任意一颗 → 热区 CPU 最热兜底（v183：避免温度采样空帧时顶部平白空出半环位）。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,memoryPanel,,660,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,legendItem,"private func legendItem(_ title: String, color: Color) -> some View",712,6,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,图例圆点+名称。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,networkFlowNodes,"private func networkFlowNodes(_ snapshot: NetworkFlowTracker.Snapshot, limit: Int) -> [MonitorFlowNode]",726,54,7,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,网络分流分支构造：Top N + 「其他/未采集」聚合，如实区分未归因流量（nettop 只采前 8 个进程、两次采样间退出的进程无法归属）；≤9 节点的构造+格式化，成本可忽略。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,flowCoverageText,private func flowCoverageText(_ coverage: TimeInterval) -> String,782,7,3,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,覆盖文案：不足 10 分钟如实写「已 X 秒/X 分钟」，不假装满窗。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,networkPanel,,792,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,connCellColor,private func connCellColor(_ value: Int) -> Color,928,7,3,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,连通性三色。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,diskPanel,,938,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,externalVolumeCard,private func externalVolumeCard(_ v: DiskVolume) -> some View,1047,33,2,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,外置卷卡片：名称+类型标签（只读标注）+ 容量条 + 已用/可用/总量。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,storageEntryButton,,1089,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,sensorsPanel,,1119,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,sensorCategorySection,"private func sensorCategorySection(title: String, category: Int, unit: SensorUnit, items: [StatsSensorItem]) -> some View",1198,33,7,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,按类分节渲染：过滤 + 阈值裁剪（温度<110/电压<300/电流<100）+ 降序 + 限行（温度 6、其余 3）。每 tick 对 ~600 传感器跑 5 类 filter+sort，量级几千次比较、可接受；若将来掉帧可在采样层预分类。,保留,—,每 tick 对 ~600 传感器做 5 次 filter+sort；当前量级可接受，留观。
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,temperatureDetailSection,private func temperatureDetailSection(items: [StatsSensorItem]) -> some View,1235,20,4,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,温度明细折叠列表（前 30，排序降序）；同上每 tick filter+sort 一次 600 项。可接受。,保留,—,每 tick 对 ~600 温度传感器 filter+sort；可接受，留观。
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,sensorBarRow,"private func sensorBarRow(name: String, valueText: String, ratio: Double, color: Color) -> some View",1263,26,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,传感器行：名称两行 + 缩字兜底 + 68pt 定宽条 + 右对齐数值（v211 修名称被 92pt 截断的实测问题）；风扇行复用同一函数。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,batteryPanel,,1296,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,func,sensorValueText,"private func sensorValueText(_ value: Double, unit: SensorUnit) -> String",1305,9,6,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,按单位选官方格式。保留。,保留,—,—
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,gpuPanel,,1317,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailContent,var,footer,,1343,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorScrollerAppearance,func,makeNSView,func makeNSView(context: Context) -> ScrollerProbeView,1406,1,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorScrollerAppearance,func,updateNSView,"func updateNSView(_ nsView: ScrollerProbeView, context: Context)",1407,1,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,ScrollerProbeView,var,configuredScroller,,1412,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,ScrollerProbeView,var,retriesLeft,,1414,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,ScrollerProbeView,func,viewDidMoveToWindow,override func viewDidMoveToWindow(),1416,5,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,ScrollerProbeView,func,apply,func apply(),1423,19,8,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,ScrollerProbeView,func,hitTest,override func hitTest(_ point: NSPoint) -> NSView?,1444,1,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,StatsDualValue,let,left,,1453,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,StatsDualValue,let,right,,1454,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,StatsDualValue,var,body,,1456,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,var,sample,,1467,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,var,history,,1468,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,var,stats,,1469,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,var,extra,,1470,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,var,volumes,,1471,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,let,flow,,1473,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/MonitorDetailView.swift,MonitorDetailPreviewValues,let,fixed,,1484,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
 Monitor,Features/Monitor/Views/MonitorFlow.swift,MonitorFlowNode,let,id,,22,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
 Monitor,Features/Monitor/Views/MonitorFlow.swift,MonitorFlowNode,let,title,,23,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
 Monitor,Features/Monitor/Views/MonitorFlow.swift,MonitorFlowNode,let,value,,24,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
@@ -8307,19 +8313,20 @@ Monitor,Features/Monitor/Views/PortInspector.swift,PortInspector,func,parse,stat
 Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,inspector,,14,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
 Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,showAll,,15,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
 Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,onlyExposed,,16,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,filtered,,18,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,visible,,21,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,tcpCount,,24,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,udpCount,,25,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,exposedCount,,26,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,body,,28,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,summary,,63,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,func,chip,"private func chip(_ text: String, color: Color, active: Bool = false, action: (() -> Void)? = nil) -> some View",80,19,4,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,徽标视图：可带按钮（「对外」当过滤器），active 态加深底色。保留。,保留,—,—
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,func,row,private func row(_ item: PortBinding) -> some View,102,47,5,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,"端口行：端口 verbatim（防整数被本地化成 59,615 截断 5 位端口）、协议徽标、进程名中间省略、地址右对齐 layoutPriority(1) 防挤压、对外圆点；点击复制 host:port。保留。",保留,—,—
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,emptyState,,152,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,footer,,166,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,refreshButton,,183,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
-Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,func,copy,private func copy(_ item: PortBinding),202,6,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,写剪贴板 + Toast；对外端口复制回环地址（不把 * 复制出去）。保留。,保留,—,—
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,reduceMotion,,20,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,filtered,,22,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,visible,,25,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,tcpCount,,28,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,udpCount,,29,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,exposedCount,,30,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,body,,32,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,summary,,67,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,func,chip,"private func chip(_ text: String, color: Color, active: Bool = false, action: (() -> Void)? = nil) -> some View",84,19,4,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,徽标视图：可带按钮（「对外」当过滤器），active 态加深底色。保留。,保留,—,—
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,func,row,private func row(_ item: PortBinding) -> some View,106,47,5,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,"端口行：端口 verbatim（防整数被本地化成 59,615 截断 5 位端口）、协议徽标、进程名中间省略、地址右对齐 layoutPriority(1) 防挤压、对外圆点；点击复制 host:port。保留。",保留,—,—
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,emptyState,,156,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,footer,,170,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,var,refreshButton,,187,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
+Monitor,Features/Monitor/Views/PortOccupancySection.swift,PortOccupancySection,func,copy,private func copy(_ item: PortBinding),215,6,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,REVIEWED_OK,70030300,写剪贴板 + Toast；对外端口复制回环地址（不把 * 复制出去）。保留。,保留,—,—
 Monitor,Features/Monitor/Window/MonitorPopoutWindow.swift,MonitorPopoutPanel,var,canBecomeKey,,19,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
 Monitor,Features/Monitor/Window/MonitorPopoutWindow.swift,PopoutRootView,var,body,,24,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
 Monitor,Features/Monitor/Window/MonitorPopoutWindow.swift,MonitorPopoutWindowController,let,shared,,31,0,1,MONITOR,docs/20-源码实现/Features/Monitor/模块说明.md,,NOT_REVIEWED,,,,,
@@ -8907,44 +8914,51 @@ Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,previewS
 Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,previewFeedback,,50,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
 Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,previewPinned,,51,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
 Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,bottomSearchFocused,,53,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,selectedClipboardItem,,55,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,segmentHome,,57,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,segmentMonitor,,58,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,featureCalendar,,62,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,segmentOrderRaw,,64,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,clipboard,,66,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,homeClipboardItems,,67,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,page,,71,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,enabledPages,,74,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,isSegmentOn,private func isSegmentOn(_ page: PanelCenterPage) -> Bool,79,6,3,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,FIXED,20261125,四个 @AppStorage 布尔 switch，body 高频求值路径但均为内存读，保留；【二轮新问题·medium】缺陷（设置无效）：isSegmentOn(.transfer) 只返回 segmentTransfer，未与功能总开关做 AND；而 95-97 的 v260 注释明确写「关掉『启用文件中转』或『常规→功能→文件中转』时，顶部的中转/投屏按钮一起消失」。本文件 69 行声明的 @AppStorage(Preferences.Keys.transferFeatureEnabled) transferFeatureEnabled 在全仓无任何读取方（grep 仅命中声明、PanelSegments 迁移读、TransferDockPreferences 别名），即用户在「设置→文件中转→启用文件中转」关掉后，顶部「中转」分段仍然显示、点进去仍进 TransferDockView。建议：`case .transfer: return segmentTransfer && transferFeatureEnabled`（投屏同理按产品口径），或删掉无效声明以免误导。；【2026-11-25 已修】已修：transfer 分段 AND 功能开关,保留,—,—
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,activePage,,87,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,normalizeSegmentSelection,private func normalizeSegmentSelection(),94,7,3,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,当前页被关掉时拉回第一个可用页；enabledPages 小数组操作，设置变化/出现时触发，保留,保留,—,—
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,midnightCardBackground,,103,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,usesMidnightTextColor,,104,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,midnightTextColor,,105,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,body,,107,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,bodyTextColor,,253,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,cardBackground,,257,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,AnchorArrow,func,path,func path(in rect: CGRect) -> Path,263,8,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,三角 Path 三点闭合，保留,保留,—,—
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,toolbar,,289,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,pageSegments,,373,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,segmentHelp,private func segmentHelp(_ page: PanelCenterPage) -> String,385,6,3,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,switch 返回分段帮助文案，保留,保留,—,—
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,selectPage,private func selectPage(_ page: PanelCenterPage),392,7,4,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,映射到 monitorPresenter 四个 select 方法，保留,保留,—,—
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,segmentItem,"private func segmentItem(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View",400,27,4,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,分段按钮视图（选中胶囊底、缩字兜底、焦点环统一关闭），保留,保留,—,—
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,captureAction,,437,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,runCapture,private func runCapture(_ action: @escaping () -> Void),467,4,2,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,先收面板（hide(completion:)）再执行截图/录屏动作，一行委托，保留,保留,—,—
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,bottomToolbar,,480,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,closeBottomSearch,private func closeBottomSearch(clear: Bool = true),604,10,3,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,收起底部搜索：失焦+按参清词+动画收起，保留,保留,—,—
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,toolbarIcon,"private func toolbarIcon(_ symbol: String, help: String, action: @escaping () -> Void) -> some View",615,6,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,ToolbarIconButton 包装，保留,保留,—,—
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,captureButton,"private func captureButton(_ symbol: String, title: String, mode: CaptureMode) -> some View",623,16,2,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,截图/取色按钮视图：点击 onDismiss+CaptureModule.capture，保留,保留,—,—
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,content,,643,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,homePage,,685,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,searchSection,,716,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,bgImageCache,,723,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,cachedBackgroundImage,private static func cachedBackgroundImage(path: String) -> NSImage?,724,6,2,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,背景图静态单槽缓存（v101）：路径不变直接命中避免每次 body 读盘解码；单槽即旧路径图自动释放，内存一张图，保留,保留,—,—
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,let,homeSectionInset,,732,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,calendarCard,,735,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,clipboardSection,,745,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,reduceMotion,,56,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,segmentPillNS,,60,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,selectedClipboardItem,,62,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,segmentHome,,64,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,segmentMonitor,,65,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,featureCalendar,,69,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,segmentOrderRaw,,71,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,clipboard,,73,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,homeClipboardItems,,74,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,page,,78,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,enabledPages,,81,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,isSegmentOn,private func isSegmentOn(_ page: PanelCenterPage) -> Bool,86,6,3,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,FIXED,20261125,四个 @AppStorage 布尔 switch，body 高频求值路径但均为内存读，保留；【二轮新问题·medium】缺陷（设置无效）：isSegmentOn(.transfer) 只返回 segmentTransfer，未与功能总开关做 AND；而 95-97 的 v260 注释明确写「关掉『启用文件中转』或『常规→功能→文件中转』时，顶部的中转/投屏按钮一起消失」。本文件 69 行声明的 @AppStorage(Preferences.Keys.transferFeatureEnabled) transferFeatureEnabled 在全仓无任何读取方（grep 仅命中声明、PanelSegments 迁移读、TransferDockPreferences 别名），即用户在「设置→文件中转→启用文件中转」关掉后，顶部「中转」分段仍然显示、点进去仍进 TransferDockView。建议：`case .transfer: return segmentTransfer && transferFeatureEnabled`（投屏同理按产品口径），或删掉无效声明以免误导。；【2026-11-25 已修】已修：transfer 分段 AND 功能开关,保留,—,—
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,activePage,,94,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,normalizeSegmentSelection,private func normalizeSegmentSelection(),101,7,3,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,当前页被关掉时拉回第一个可用页；enabledPages 小数组操作，设置变化/出现时触发，保留,保留,—,—
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,midnightCardBackground,,110,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,usesMidnightTextColor,,111,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,midnightTextColor,,112,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,body,,114,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,bodyTextColor,,270,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,cardBackground,,274,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,AnchorArrow,func,path,func path(in rect: CGRect) -> Path,280,8,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,三角 Path 三点闭合，保留,保留,—,—
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,toolbar,,306,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,pageSegments,,390,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,segmentHelp,private func segmentHelp(_ page: PanelCenterPage) -> String,407,6,3,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,switch 返回分段帮助文案，保留,保留,—,—
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,selectPage,private func selectPage(_ page: PanelCenterPage),414,16,6,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,映射到 monitorPresenter 四个 select 方法，保留,保留,—,—
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,segmentPillCurve,,437,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,segmentItem,"private func segmentItem(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View",439,33,4,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,分段按钮视图（选中胶囊底、缩字兜底、焦点环统一关闭），保留,保留,—,—
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,captureAction,,482,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,runCapture,private func runCapture(_ action: @escaping () -> Void),512,4,2,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,先收面板（hide(completion:)）再执行截图/录屏动作，一行委托，保留,保留,—,—
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,bottomToolbar,,525,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,closeBottomSearch,private func closeBottomSearch(clear: Bool = true),685,10,3,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,收起底部搜索：失焦+按参清词+动画收起，保留,保留,—,—
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,bottomSearchExpandCurve,,705,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,bottomSearchCollapseCurve,,709,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,bottomSearchCurve,,714,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,expandBottomSearch,private func expandBottomSearch(),718,12,2,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,toolbarIcon,"private func toolbarIcon(_ symbol: String, help: String, action: @escaping () -> Void) -> some View",731,6,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,ToolbarIconButton 包装，保留,保留,—,—
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,captureButton,"private func captureButton(_ symbol: String, title: String, mode: CaptureMode) -> some View",739,16,2,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,截图/取色按钮视图：点击 onDismiss+CaptureModule.capture，保留,保留,—,—
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,content,,759,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,homePage,,801,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,searchSection,,832,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,bgImageCache,,839,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,func,cachedBackgroundImage,private static func cachedBackgroundImage(path: String) -> NSImage?,840,6,2,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,背景图静态单槽缓存（v101）：路径不变直接命中避免每次 body 读盘解码；单槽即旧路径图自动释放，内存一张图，保留,保留,—,—
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,let,homeSectionInset,,848,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,calendarCard,,851,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelRootView.swift,PanelRootView,var,clipboardSection,,861,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
 Panel,Features/Panel/Presentation/PanelSegments.swift,PanelSegments,let,homeKey,,15,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
 Panel,Features/Panel/Presentation/PanelSegments.swift,PanelSegments,let,monitorKey,,16,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
 Panel,Features/Panel/Presentation/PanelSegments.swift,PanelSegments,let,orderKey,,18,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
@@ -8970,10 +8984,10 @@ Panel,Features/Panel/Presentation/PanelToolbar.swift,ToolbarIconButton,var,isAct
 Panel,Features/Panel/Presentation/PanelToolbar.swift,ToolbarIconButton,var,action,,16,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
 Panel,Features/Panel/Presentation/PanelToolbar.swift,ToolbarIconButton,var,hovering,,19,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
 Panel,Features/Panel/Presentation/PanelToolbar.swift,ToolbarIconButton,var,body,,21,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelToolbar.swift,PanelToolbarLayout,var,minGap,,62,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelToolbar.swift,PanelToolbarLayout,var,logBudget,,64,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
-Panel,Features/Panel/Presentation/PanelToolbar.swift,PanelToolbarLayout,func,sizeThatFits,"func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize",66,5,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,取子视图最大理想高度、宽度透传 proposal；Layout 协议标准实现，保留,保留,—,—
-Panel,Features/Panel/Presentation/PanelToolbar.swift,PanelToolbarLayout,func,placeSubviews,"func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ())",72,67,6,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,三段式布局：左右贴边、中间绝对居中（与分段宽度无关），装不下才按可用宽收紧提案；每次布局 3 次 sizeThatFits 测量，工具条级成本可忽略；排障日志有 8 次静态配额，保留,保留,—,—
+Panel,Features/Panel/Presentation/PanelToolbar.swift,PanelToolbarLayout,var,minGap,,64,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelToolbar.swift,PanelToolbarLayout,var,logBudget,,66,0,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,NOT_REVIEWED,,,,,
+Panel,Features/Panel/Presentation/PanelToolbar.swift,PanelToolbarLayout,func,sizeThatFits,"func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize",68,5,1,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,取子视图最大理想高度、宽度透传 proposal；Layout 协议标准实现，保留,保留,—,—
+Panel,Features/Panel/Presentation/PanelToolbar.swift,PanelToolbarLayout,func,placeSubviews,"func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ())",74,67,6,PANEL,docs/20-源码实现/Features/Panel/模块说明.md,,REVIEWED_OK,70030300,三段式布局：左右贴边、中间绝对居中（与分段宽度无关），装不下才按可用宽收紧提案；每次布局 3 次 sizeThatFits 测量，工具条级成本可忽略；排障日志有 8 次静态配额，保留,保留,—,—
 Panel,Features/Panel/Preview/DocumentInlinePreview.swift,DocumentInlinePreview,let,url,,9,0,1,PANEL-PREVIEW,docs/20-源码实现/Features/Panel/Preview/模块说明.md,,NOT_REVIEWED,,,,,
 Panel,Features/Panel/Preview/DocumentInlinePreview.swift,DocumentInlinePreview,let,supportedExtensions,,11,0,1,PANEL-PREVIEW,docs/20-源码实现/Features/Panel/Preview/模块说明.md,,NOT_REVIEWED,,,,,
 Panel,Features/Panel/Preview/DocumentInlinePreview.swift,DocumentInlinePreview,var,wordType,,18,0,1,PANEL-PREVIEW,docs/20-源码实现/Features/Panel/Preview/模块说明.md,,NOT_REVIEWED,,,,,

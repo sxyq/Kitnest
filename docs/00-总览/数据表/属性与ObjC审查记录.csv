@@ -1884,9 +1884,6 @@ Features/Island/IslandSettings.swift,IslandWidget,title,var,CONFIRM,REVIEWED_OK,
 Features/Island/IslandSettings.swift,IslandWidget,icon,var,CONFIRM,REVIEWED_OK,none,switch 图标映射，O(1),IslandSettings.swift:354,Island-b
 Features/Island/IslandSettings.swift,IslandMetric,id,var,CONFIRM,REVIEWED_OK,none,rawValue 即 id，O(1),IslandSettings.swift:398,Island-b
 Features/Island/IslandSettings.swift,IslandMetric,title,var,CONFIRM,REVIEWED_OK,none,switch 文案映射，O(1),IslandSettings.swift:399,Island-b
-Features/Island/IslandSettings.swift,IslandMetric,unit,var,CONFIRM,REVIEWED_OK,none,switch 单位映射，O(1),IslandSettings.swift:409,Island-b
-Features/Island/IslandSettings.swift,IslandMetric,upperBound,var,CONFIRM,REVIEWED_OK,none,switch 上限映射，O(1),IslandSettings.swift:417,Island-b
-Features/Island/IslandSettings.swift,IslandMetric,values,var,CONFIRM,REVIEWED_OK,none,静态字面量数组每次访问重新构造（24 元素），调用频次低，开销可忽略,IslandSettings.swift:435,Island-b
 Features/Island/IslandSettings.swift,IslandLayout,inset,let,CONFIRM,REVIEWED_OK,none,主题间距静态常量（Theme.Space.lg）,IslandSettings.swift:459,Island-b
 Features/Island/IslandSettings.swift,IslandLayout,corner,let,CONFIRM,REVIEWED_OK,none,静态常量 28,IslandSettings.swift:460,Island-b
 Features/Island/IslandSettings.swift,IslandLayout,horizontalInset,let,CONFIRM,REVIEWED_OK,none,静态常量，由 inset/corner 推导,IslandSettings.swift:461,Island-b
@@ -2373,7 +2370,7 @@ Features/Audio/NowPlayingController.swift,Snapshot,duration,var,CONFIRM,REVIEWED
 Features/Audio/NowPlayingController.swift,Snapshot,elapsed,var,CONFIRM,REVIEWED_OK,,Snapshot 可空值字段,Features/Audio/NowPlayingController.swift:20,Audio
 Features/Audio/NowPlayingController.swift,Snapshot,timestamp,var,CONFIRM,REVIEWED_OK,,Snapshot 可空时间锚；暂停时保留旧锚防静止重绘,Features/Audio/NowPlayingController.swift:21,Audio
 Features/Audio/NowPlayingController.swift,Snapshot,rate,var,CONFIRM,REVIEWED_OK,,Snapshot 可空倍速字段,Features/Audio/NowPlayingController.swift:22,Audio
-Features/Audio/NowPlayingController.swift,Snapshot,artworkData,var,CONFIRM,REVIEWED_OK,,Snapshot 可空 base64 载体，变更检测参与比较,Features/Audio/NowPlayingController.swift:23,Audio
+Features/Audio/NowPlayingController.swift,Snapshot,artworkData,var,CONFIRM,REVIEWED_OK,,可空 base64 载体；仅 includeArtwork 启用时编码；普通轮询/播放暂停/seek 不主动带图，上一首/下一首带图；曲目或封面URL改变时不沿用旧 data。,"NowPlayingController.swift:23,69-140,185-220",Audio
 Features/Audio/NowPlayingController.swift,Snapshot,artworkURL,var,CONFIRM,REVIEWED_OK,,Snapshot 可空 URL 载体,Features/Audio/NowPlayingController.swift:24,Audio
 Features/Audio/NowPlayingController.swift,Snapshot,commandAccepted,var,CONFIRM,REVIEWED_OK,,Snapshot 可空指令回执字段,Features/Audio/NowPlayingController.swift:25,Audio
 Features/Audio/NowPlayingController.swift,NowPlayingController,consumers,var,CONFIRM,REVIEWED_OK,,UUID 消费者集合，空即停 timer/终止子进程，引用计数式启停,Features/Audio/NowPlayingController.swift:32,Audio

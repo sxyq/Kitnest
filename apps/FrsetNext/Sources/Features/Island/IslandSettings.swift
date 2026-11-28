@@ -417,22 +417,6 @@ enum IslandMetric: String, CaseIterable, Codable, Identifiable {
         case .battery: return "电池"
         }
     }
-    var unit: String {
-        switch self {
-        case .cpu, .gpu, .battery: return "%"
-        case .memory: return "GB"
-        case .network: return "KB/s"
-        case .power: return "W"
-        }
-    }
-    var upperBound: Double {
-        switch self {
-        case .cpu, .gpu, .battery: return 100
-        case .memory: return 16
-        case .network: return 60
-        case .power: return 14
-        }
-    }
     var color: Color {
         switch self {
         case .cpu: return MonitorColors.user
@@ -443,19 +427,7 @@ enum IslandMetric: String, CaseIterable, Codable, Identifiable {
         case .battery: return MonitorColors.battery
         }
     }
-    var values: [Double] {
-        switch self {
-        case .cpu: return [8, 10, 9, 12, 18, 15, 11, 9, 8, 10, 16, 22, 17, 12, 11, 14, 19, 16, 11, 8, 9, 14, 16, 12]
-        case .gpu: return [2, 3, 3, 5, 8, 6, 4, 2, 3, 4, 5, 10, 14, 11, 7, 5, 4, 3, 6, 12, 15, 10, 7, 8]
-        case .memory: return [6.0, 6.0, 6.1, 6.1, 6.2, 6.3, 6.3, 6.2, 6.2, 6.3, 6.4, 6.4, 6.5, 6.6, 6.6, 6.5, 6.4, 6.4, 6.3, 6.3, 6.4, 6.5, 6.4, 6.4]
-        case .network: return [3, 8, 28, 40, 15, 6, 2, 4, 16, 52, 42, 14, 5, 2, 6, 18, 36, 24, 10, 4, 8, 25, 32, 18]
-        case .power: return [6.4, 6.7, 7.2, 8.4, 9.5, 8.8, 7.5, 6.8, 6.5, 7.2, 8.6, 10.2, 11.3, 9.6, 8.2, 7.8, 8.5, 9.4, 10.1, 9.2, 8.1, 8.4, 9.2, 8.6]
-        case .battery: return [85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 84, 84, 84, 84, 84, 84, 84, 84, 84]
-        }
-    }
-    func format(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(unit == "%" || unit == "KB/s" ? 0 : 1))) + " " + unit
-    }
+    // v293 删除：零引用的预览样例/上界/格式化(unit,format)，职责已迁至 Monitor 模块（见 kitnest-baseline.md §15.2）
 }
 
 extension Array where Element: Equatable {

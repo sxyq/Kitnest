@@ -45,6 +45,24 @@ RENAMES = {
 
 # 新增函数的证据（逐个读过源码后写；键 = (file, name)）
 EVIDENCE = {
+    ("Features/Monitor/Views/MonitorDetailView.swift", "makeNSView"):
+        "2026-11-29：MonitorDetailContent.detailColumn 将 MonitorScrollerAppearance 作为 detailBody 背景挂入滚动内容；"
+        "makeNSView 创建仅用于配置祖先 NSScrollView 的 ScrollerProbeView，不承担内容显示。",
+    ("Features/Monitor/Views/MonitorDetailView.swift", "updateNSView"):
+        "2026-11-29：SwiftUI 更新 representable 时调用 apply；该方法只在滚动视图已挂载后设置 overlay 样式、竖向滚动条与 small 控件尺寸，"
+        "并以配置实例和目标值避免重复写入。",
+    ("Features/Monitor/Views/MonitorDetailView.swift", "viewDidMoveToWindow"):
+        "2026-11-29：ScrollerProbeView 加入或离开窗口时重置最多3次的挂载重试并调用 apply；"
+        "super 实现先执行，重试投递主队列，不拦截滚动内容输入。",
+    ("Features/Monitor/Views/MonitorDetailView.swift", "apply"):
+        "2026-11-29：representable 更新和 viewDidMoveToWindow 共用幂等配置；未取得 enclosingScrollView 时最多异步重试3次，"
+        "取得后启用 overlay 与竖向滚动条、设 small 尺寸，并仅对新 scroller 写 alphaValue=0.5。",
+    ("Features/Monitor/Views/MonitorDetailView.swift", "hitTest"):
+        "2026-11-29：ScrollerProbeView 是挂入 detailBody 的透明配置载体；hitTest 恒返回 nil，"
+        "因此滚动正文中的按钮和手势仍由原视图接收。",
+    ("Features/Panel/Presentation/PanelRootView.swift", "expandBottomSearch"):
+        "2026-11-29：收起态底部放大镜调用本方法；设置 isSearchExpanded 后按 reduceMotion 选择立即或0.22秒后聚焦，"
+        "胶囊尺寸动画由 bottomToolbar 对该状态的单一 animation 修饰符驱动。",
     ("App/FrsetNextApp.swift", "heartbeatURL"):
         "2026-11-28：ownHeartbeatURL 与 heartbeatStale 共用按 pid 分开的 AppDirectories 心跳路径；"
         "写入自身记录、读取 holderPid 对应记录，避免无锁运行实例刷新另一实例的心跳时间。",
@@ -2318,17 +2336,17 @@ EVIDENCE.update({
     ("Features/Audio/AudioMixer.swift", "volumeProperties"):
         "音量读写和监听共用设备公开属性，依次选voll或VolumeScalar主音量，没有则读取首选左右声道并保留存在的声道属性",
     ("Features/Audio/NowPlayingController.swift", "setVisible"):
-        "正式媒体宿主按UUID登记消费者，首次可见立即刷新并每秒更新，最后离开停止timer、osascript及封面任务并清快照",
+        "媒体宿主按UUID登记消费者，首次可见立即刷新并每秒更新；最后离开停止timer、osascript和封面任务，保留曲目与封面供过渡内容使用",
     ("Features/Audio/NowPlayingController.swift", "refresh"):
-        "可见媒体timer仅在process为空时request(read)，复用同一系统正在播放读取路径",
+        "首次可见及1秒timer在无飞行进程时request(read)；封面已加载或URL读取任务在途时只取元数据，缺图且无任务时重取内嵌封面",
     ("Features/Audio/NowPlayingController.swift", "send"):
-        "媒体上一首/播放暂停/下一首把命令整数转为action交request，再读取系统返回的实际快照",
+        "媒体命令整数转action；上一首4、下一首5读取新曲封面，播放/暂停只读元数据；返回快照仍检查曲目与封面地址变化",
     ("Features/Audio/NowPlayingController.swift", "seek"):
-        "媒体进度松手把秒数用MediaRemote命令24及seconds交request",
+        "媒体进度松手以MediaRemote命令24及seconds定位，不主动编码封面；返回快照发现曲目或封面地址变化时再读取封面",
     ("Features/Audio/NowPlayingController.swift", "request"):
-        "同一osascript JXA脚本读取或控制MediaRemote，后台收stdout并在主线程仅接纳当前Process结果；解码快照、反馈commandAccepted，曲目或封面变化才loadArtwork",
+        "osascript JXA按includeArtwork决定是否编码封面，仍返回播放器封面URL；同曲且URL不变才沿用旧内嵌data，URL变化时清旧data并补读；常规轮询、播放/暂停与seek不主动带图，换曲命令带图；后台收stdout，主线程只接纳当前Process并更新快照、反馈与封面任务",
     ("Features/Audio/NowPlayingController.swift", "loadArtwork"):
-        "新快照先取消旧封面任务，优先解播放器base64图片，否则读取播放器提供的文件或网络URL；取消后不发布，失败给实际读取原因",
+        "封面变化时取消旧任务并清图；优先将播放器base64同步解码为NSImage，否则异步读取播放器URL；仅当前代际清任务句柄，取消不发布，URL读取失败时保留错误反馈且后续轮询可重试",
 })
 
 EVIDENCE.update({
@@ -2934,7 +2952,8 @@ def main() -> int:
         #      文件在旧 Shelf 路径下）。v263 之后源码早已没有 Shelf 前缀，对现在新增的
         #      台账行无条件 replace 会静默改写无关函数名（如未来出现的 MyShelfBar）。
         key = (_PATH_ALIASES.get(key[0], key[0]), key[1], key[2], key[3])
-        legacy_shelf = "Shelf" in key[3] or "Shelf" in key[0]
+        legacy_shelf = ((key[3] is not None and "Shelf" in key[3]) or
+                        (key[0] is not None and "Shelf" in key[0]))
         if legacy_shelf:
             key = (key[0], key[1], key[2],
                    key[3].replace("ScreenshotShelfController", "ImageCurtainController")

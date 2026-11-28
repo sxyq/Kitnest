@@ -83,7 +83,18 @@ struct IslandFeatureContent: View {
     }
 
     private var entryButton: some View {
-        Button("打开") { controller.selectPage(page) }.font(.system(size: 11)).buttonStyle(IslandButtonStyle())
+        // v293：「打开」必须与标题走同一条通路。`.ai` 等页不在 configuration.visiblePages 里，
+        // selectPage 会把请求打回首页（IslandController.selectPage），于是同一个入口
+        // 点标题能进 AI、点「打开」却回首页。这里对不可翻页的页直接设 page 并展开，
+        // 与 IslandContent.widget 的标题按钮一致；可翻页的页仍走 selectPage，保留翻页方向与记忆。
+        Button("打开") {
+            if controller.configuration.visiblePages.contains(page) {
+                controller.selectPage(page)
+            } else {
+                controller.page = page
+                if !preview { controller.expand(takeFocus: true, useOpeningPage: false) }
+            }
+        }.font(.system(size: 11)).buttonStyle(IslandButtonStyle())
     }
 
     private var summary: String {
