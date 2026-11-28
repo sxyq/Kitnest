@@ -2299,17 +2299,17 @@ EVIDENCE.update({
     ("Features/Audio/AudioMixer.swift", "volumeProperties"):
         "音量读写和监听共用设备公开属性，依次选voll或VolumeScalar主音量，没有则读取首选左右声道并保留存在的声道属性",
     ("Features/Audio/NowPlayingController.swift", "setVisible"):
-        "正式媒体宿主按UUID登记消费者，首次可见立即刷新并每秒更新，最后离开停止timer、osascript及封面任务并清快照",
+        "媒体宿主按UUID登记消费者，首次可见立即刷新并每秒更新；最后离开停止timer、osascript和封面任务，保留曲目与封面供过渡内容使用",
     ("Features/Audio/NowPlayingController.swift", "refresh"):
-        "可见媒体timer仅在process为空时request(read)，复用同一系统正在播放读取路径",
+        "首次可见及1秒timer在无飞行进程时request(read)；封面已加载或URL读取任务在途时只取元数据，缺图且无任务时重取内嵌封面",
     ("Features/Audio/NowPlayingController.swift", "send"):
-        "媒体上一首/播放暂停/下一首把命令整数转为action交request，再读取系统返回的实际快照",
+        "媒体命令整数转action；上一首4、下一首5读取新曲封面，播放/暂停只读元数据；返回快照仍检查曲目与封面地址变化",
     ("Features/Audio/NowPlayingController.swift", "seek"):
-        "媒体进度松手把秒数用MediaRemote命令24及seconds交request",
+        "媒体进度松手以MediaRemote命令24及seconds定位，不主动编码封面；返回快照发现曲目或封面地址变化时再读取封面",
     ("Features/Audio/NowPlayingController.swift", "request"):
-        "同一osascript JXA脚本读取或控制MediaRemote，后台收stdout并在主线程仅接纳当前Process结果；解码快照、反馈commandAccepted，曲目或封面变化才loadArtwork",
+        "osascript JXA按includeArtwork决定是否编码封面，仍返回播放器封面URL；同曲且URL不变才沿用旧内嵌data，URL变化时清旧data并补读；常规轮询、播放/暂停与seek不主动带图，换曲命令带图；后台收stdout，主线程只接纳当前Process并更新快照、反馈与封面任务",
     ("Features/Audio/NowPlayingController.swift", "loadArtwork"):
-        "新快照先取消旧封面任务，优先解播放器base64图片，否则读取播放器提供的文件或网络URL；取消后不发布，失败给实际读取原因",
+        "封面变化时取消旧任务并清图；优先将播放器base64同步解码为NSImage，否则异步读取播放器URL；仅当前代际清任务句柄，取消不发布，URL读取失败时保留错误反馈且后续轮询可重试",
 })
 
 EVIDENCE.update({

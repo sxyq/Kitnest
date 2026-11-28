@@ -951,11 +951,11 @@ Audio,Features/Audio/AudioMixer.swift,AudioMixerController,selectDefaultDevice,f
 Audio,Features/Audio/AudioMixer.swift,AudioMixerController,refreshPlayingApps,func,315,KEEP,2026-11-20：设置页首次出现及2秒计时调用；筛有声进程、读取 PID 和图标，只在 PID 序列变化时发布；旧图标按 PID 保留
 Audio,Features/Audio/AudioMixer.swift,AudioMixerPane,init,init,371,KEEP,2026-11-20：AppBootstrap 注册音频设置页的构建闭包使用无参初始化；视图出现和离开分别启停本页采样
 Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,setVisible,func,47,KEEP,2026-11-20：收起入口与展开媒体卡按UUID共用可见性；首次读取并每秒刷新，最后移除计时、进程和封面任务，保留过渡曲目
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,refresh,func,67,KEEP,2026-11-20：定时器与首次可见调用，只有没有执行中的 osascript 时才开始一次读取
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,send,func,71,KEEP,2026-11-20：媒体卡按钮及刘海快捷动作把系统命令转字符串送 request；是否成功由系统回调决定
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,seek,func,75,KEEP,2026-11-20：媒体进度条松手传秒数；命令24与秒数共用读取结果回调
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,request,func,79,KEEP,2026-11-20：系统 osascript 执行读取或指令，后台取管道内容，主线程只消费当前进程；暂停保留时间锚，原脚本仍每秒编码并传送封面
-Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,loadArtwork,func,127,KEEP,2026-11-20：曲目或封面变化取消旧任务；优先从 base64 构图，其次读文件或网络URL；仅未取消时发布，现任务完成后仍持有句柄
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,refresh,func,67,KEEP,2026-11-28：定时器与首次可见调用，只有没有执行中的 osascript 时才开始一次读取；封面已加载或URL任务在途时只取元数据，缺图且无任务时读取封面，曲目或地址变化补读
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,send,func,73,KEEP,2026-11-20：媒体命令转字符串送 request；上一首/下一首带封面，播放/暂停不主动带图，响应发现曲目或封面地址变化时补读
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,seek,func,77,KEEP,2026-11-20：媒体进度条松手传秒数；命令24不主动带图，响应发现曲目或封面地址变化时补读
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,request,func,81,KEEP,2026-11-28：系统 osascript 执行读取或指令，后台取管道内容，主线程只消费当前进程；普通轮询、播放/暂停和seek不主动编码封面，换曲命令带图；每次响应仍比较曲目与封面地址，仅同曲且地址不变时沿用旧内嵌data
+Audio,Features/Audio/NowPlayingController.swift,NowPlayingController,loadArtwork,func,147,KEEP,2026-11-28：曲目或封面变化取消旧任务；优先从 base64 构图，其次读文件或网络 URL；任务结束按代际清句柄并按取消状态发布
 Capture,Features/Capture/Annotation/AnnotationCompositor.swift,Annotation,init,init,128,KEEP,2026-11-19：编辑器笔画/文本/撤销恢复与历史快照多处构造；保留原ID、工具、像素坐标及样式和辅助参数，不另归一化
 Capture,Features/Capture/Annotation/AnnotationCompositor.swift,AnnotationCompositor,composite,func,174,KEEP,2026-11-19：EditorCanvas导出/复制调用；无标注原样返回，建同尺寸context绘底图并翻左上坐标，再缓存各强度马赛克/模糊层绘制
 Capture,Features/Capture/Annotation/AnnotationCompositor.swift,AnnotationCompositor,roundedCorners,func,226,KEEP,2026-11-19：Editor导出按圆角设置调用；半径限短边一半并透明裁切，context创建或makeImage失败保留原图

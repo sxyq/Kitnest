@@ -2373,7 +2373,7 @@ Features/Audio/NowPlayingController.swift,Snapshot,duration,var,CONFIRM,REVIEWED
 Features/Audio/NowPlayingController.swift,Snapshot,elapsed,var,CONFIRM,REVIEWED_OK,,Snapshot 可空值字段,Features/Audio/NowPlayingController.swift:20,Audio
 Features/Audio/NowPlayingController.swift,Snapshot,timestamp,var,CONFIRM,REVIEWED_OK,,Snapshot 可空时间锚；暂停时保留旧锚防静止重绘,Features/Audio/NowPlayingController.swift:21,Audio
 Features/Audio/NowPlayingController.swift,Snapshot,rate,var,CONFIRM,REVIEWED_OK,,Snapshot 可空倍速字段,Features/Audio/NowPlayingController.swift:22,Audio
-Features/Audio/NowPlayingController.swift,Snapshot,artworkData,var,CONFIRM,REVIEWED_OK,,Snapshot 可空 base64 载体，变更检测参与比较,Features/Audio/NowPlayingController.swift:23,Audio
+Features/Audio/NowPlayingController.swift,Snapshot,artworkData,var,CONFIRM,REVIEWED_OK,,可空 base64 载体；仅 includeArtwork 启用时编码；普通轮询/播放暂停/seek 不主动带图，上一首/下一首带图；曲目或封面URL改变时不沿用旧 data。,"NowPlayingController.swift:23,69-140,185-220",Audio
 Features/Audio/NowPlayingController.swift,Snapshot,artworkURL,var,CONFIRM,REVIEWED_OK,,Snapshot 可空 URL 载体,Features/Audio/NowPlayingController.swift:24,Audio
 Features/Audio/NowPlayingController.swift,Snapshot,commandAccepted,var,CONFIRM,REVIEWED_OK,,Snapshot 可空指令回执字段,Features/Audio/NowPlayingController.swift:25,Audio
 Features/Audio/NowPlayingController.swift,NowPlayingController,consumers,var,CONFIRM,REVIEWED_OK,,UUID 消费者集合，空即停 timer/终止子进程，引用计数式启停,Features/Audio/NowPlayingController.swift:32,Audio
