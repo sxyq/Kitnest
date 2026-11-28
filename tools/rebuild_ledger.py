@@ -45,6 +45,24 @@ RENAMES = {
 
 # 新增函数的证据（逐个读过源码后写；键 = (file, name)）
 EVIDENCE = {
+    ("Features/Monitor/Views/MonitorDetailView.swift", "makeNSView"):
+        "2026-11-29：MonitorDetailContent.detailColumn 将 MonitorScrollerAppearance 作为 detailBody 背景挂入滚动内容；"
+        "makeNSView 创建仅用于配置祖先 NSScrollView 的 ScrollerProbeView，不承担内容显示。",
+    ("Features/Monitor/Views/MonitorDetailView.swift", "updateNSView"):
+        "2026-11-29：SwiftUI 更新 representable 时调用 apply；该方法只在滚动视图已挂载后设置 overlay 样式、竖向滚动条与 small 控件尺寸，"
+        "并以配置实例和目标值避免重复写入。",
+    ("Features/Monitor/Views/MonitorDetailView.swift", "viewDidMoveToWindow"):
+        "2026-11-29：ScrollerProbeView 加入或离开窗口时重置最多3次的挂载重试并调用 apply；"
+        "super 实现先执行，重试投递主队列，不拦截滚动内容输入。",
+    ("Features/Monitor/Views/MonitorDetailView.swift", "apply"):
+        "2026-11-29：representable 更新和 viewDidMoveToWindow 共用幂等配置；未取得 enclosingScrollView 时最多异步重试3次，"
+        "取得后启用 overlay 与竖向滚动条、设 small 尺寸，并仅对新 scroller 写 alphaValue=0.5。",
+    ("Features/Monitor/Views/MonitorDetailView.swift", "hitTest"):
+        "2026-11-29：ScrollerProbeView 是挂入 detailBody 的透明配置载体；hitTest 恒返回 nil，"
+        "因此滚动正文中的按钮和手势仍由原视图接收。",
+    ("Features/Panel/Presentation/PanelRootView.swift", "expandBottomSearch"):
+        "2026-11-29：收起态底部放大镜调用本方法；设置 isSearchExpanded 后按 reduceMotion 选择立即或0.22秒后聚焦，"
+        "胶囊尺寸动画由 bottomToolbar 对该状态的单一 animation 修饰符驱动。",
     ("App/FrsetNextApp.swift", "heartbeatURL"):
         "2026-11-28：ownHeartbeatURL 与 heartbeatStale 共用按 pid 分开的 AppDirectories 心跳路径；"
         "写入自身记录、读取 holderPid 对应记录，避免无锁运行实例刷新另一实例的心跳时间。",

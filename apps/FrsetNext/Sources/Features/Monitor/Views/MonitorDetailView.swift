@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// 各模块详情面板（Stats 信息架构 × Frset 视觉），宽度控制在 300pt 内以适应 popover。
@@ -202,7 +203,22 @@ private struct MonitorDetailContent: View {
 
     private var detailColumn: some View {
         VStack(spacing: 10) {
-            ScrollView(.vertical, showsIndicators: true) { detailBody }.islandGlowClip()
+            ScrollView(.vertical, showsIndicators: true) {
+                // v293：右侧留 12pt 给滚动条，配合下面的负 padding 把滚动条往右推。
+                // 净效果——正文右边界像素位置不变（内容 +12pt 留白，容器也 +12pt 外扩），
+                // 滚动条右缘从距窗口右界约 24pt 收到约 12pt（正好贴到 MonitorDetailContent
+                // 内层 padding(12) 的边缘，不越到窗口物理边缘、也不会被窗口圆角裁到）。
+                // 只在此处包 padding，不动 detailBody 本体：它在 pageMode 下还有第二个消费点
+                // （:174，无 ScrollView），改本体会让那一支一起变窄。
+                detailBody
+                    .padding(.trailing, 12)
+                    .background(MonitorScrollerAppearance())
+            }
+            .padding(.trailing, -12)
+            // 注意：islandGlowClip 在负 padding 之后，记录的裁剪 bounds 会比原来宽 12pt。
+            // 监测窗未启用 islandGlowScene（辉光只在岛内挂载），当前无视觉影响；
+            // 若日后把本视图复用到启用辉光的场景，需重新核对裁剪区是否越界。
+            .islandGlowClip()
             Divider().opacity(0.5)
             footer
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -242,6 +258,14 @@ private struct MonitorDetailContent: View {
                               selection: selection, interaction: presentation.interaction)
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // 详情内容按模块分发：切模块 = 换视图身份（插入式），换上去的那块没有
+                // 可插值的前一帧，所以原来整块硬切。这里只补「透明度交叉淡化」——
+                // 显式给内容一个随模块变化的 id（让替换成为可被 transition 观察到的
+                // 换实例），过渡只有 .opacity。**不碰 frame / offset / scale**：本视图
+                // 尾部挂着 islandGlowClip()，任何位移都会让辉光锚点逐帧重解。
+                .id(selection.module)
+                .transition(.opacity)
+                .animation(monitorStateAnimation, value: selection.module)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -267,8 +291,29 @@ private struct MonitorDetailContent: View {
         }
     }
 
+    /// 模块选中 / hover / 详情内容切换共用的唯一一条曲线。
+    ///
+    /// 为什么三处同档：这四处变化的可见量都只是「色值 / 不透明度」，没有位移、没有尺寸，
+    /// 同一次点击里会同时发生（底色切换 + 内容换页），用两条不同曲线会让两者错拍。
+    /// 取 `Theme.Motion.fast`（0.16 easeOut）而不是 `springSnappy`：弹簧对 alpha 的过冲
+    /// 会被 clamp 在 1，白付 0.06s 时长；也不用 `tap`（0.12），因为它是留给「按下去」的
+    /// 即时反馈，这里选中的是「状态已落定」，略长一点才不会比随后换上的内容更抢。
+    /// 减弱动态：按 StorageTreemap 的保形退化——不抹掉淡变（淡变不属于位移），只换成
+    /// 临界阻尼 0.12s 直跟，去掉任何弹性尾巴。
+    private var monitorStateAnimation: Animation {
+        reduceMotion ? .spring(response: 0.12, dampingFraction: 1) : Theme.Motion.fast
+    }
+
     private func moduleButton(_ module: MonitorModuleID, wide: Bool) -> some View {
         let selected = selection.module == module
+        let hovered = hoveredModule == module
+        // 选中底 / hover 底原来是 `cond ? Theme.State.x : .clear` 的三元色：颜色只在
+        // 条件翻转时直接跳到目标值，没有可插值的起止状态，切换永远是瞬时的（插入式视图
+        // 的变体）。现在两层底都常驻在层级里，只改不透明度——起止同色相，插值只走 alpha，
+        // 也不会经过 `Color.clear`（黑 0 透明）插值到强调色时的灰过渡。
+        // 层级仍按改前的「选中优先」取值：选中时 hover 层压到 0，视觉结果与原来逐点一致。
+        let selectionOpacity: Double = selected ? 1 : 0
+        let hoverOpacity: Double = hovered && !selected ? 1 : 0
         return Button { selection.module = module } label: {
             VStack(alignment: .leading, spacing: 5) {
                 Label(module.displayName, systemImage: module.systemImage)
@@ -276,12 +321,19 @@ private struct MonitorDetailContent: View {
                 if wide { Text(currentValue(module)).font(.system(size: Theme.TextSize.caption).monospacedDigit()).foregroundStyle(.secondary) }
             }.frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
                 .padding(.horizontal, 10).padding(.vertical, wide ? 10 : 7)
-                .background(selected ? Theme.State.selected(isDark: colorScheme == .dark)
-                            : hoveredModule == module ? Theme.State.hover : .clear,
-                            in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+                .background {
+                    RoundedRectangle(cornerRadius: Theme.Radius.control)
+                        .fill(Theme.State.hover.opacity(hoverOpacity))
+                }
+                .background {
+                    RoundedRectangle(cornerRadius: Theme.Radius.control)
+                        .fill(Theme.State.selected(isDark: colorScheme == .dark).opacity(selectionOpacity))
+                }
                 .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(
-                    focusedModule == module ? Theme.accent : selected ? Theme.accent.opacity(0.4) : .clear,
+                    focusedModule == module ? Theme.accent : Theme.accent.opacity(selected ? 0.4 : 0),
                     style: StrokeStyle(lineWidth: 1, dash: focusedModule == module ? [3, 2] : [])))
+                .animation(monitorStateAnimation, value: selected)
+                .animation(monitorStateAnimation, value: hovered)
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).focusable().focused($focusedModule, equals: module)
             .modifier(IslandGlowTarget(radius: Theme.Radius.control))
@@ -1326,6 +1378,70 @@ private struct MonitorDetailContent: View {
             .disabled(isSettingsPreview)
         }
     }
+}
+
+// MARK: - 详情列滚动条外观（v253）
+//
+// 用户（2026-11-28）：「右侧竖向滚动条太遮挡一个效果了，需要再往右边边界更走一点，
+// 同时让它更不明显，但是需要有这个效果。」
+//
+// 症结在 scroller **样式**：SwiftUI 的 ScrollView 底层是 NSScrollView，`showsIndicators`
+// 只决定「有没有」，样式跟随系统偏好「显示滚动条：自动/滚动时/始终」——
+//   · 自动 / 滚动时 → .overlay（浮层细条，浮在内容上、不占内容宽度）
+//   · 始终        → .legacy（约 15pt 凹槽轨道，**真实挤压内容宽度**，还带一层轨道底色）
+// legacy 同时解释「挡效果」（轨道把辉光/曲线压住）与「离右缘一截」（旋钮居中在轨道里，
+// 右侧留 3~4pt 边距），且它挤压的 15pt 会让整个正文少一截宽度。
+//
+// 修法：强制 .overlay + 旋钮更细（controlSize = .small）+ 静态压暗（alphaValue）。
+// 不碰 showsIndicators（滚动提示必须保留，用户明确要「有这个效果」），
+// 也不碰 hasHorizontalScroller（本处无横向滚动）。
+//
+// 实现位置说明：SwiftUI 在 macOS 上把 ScrollView 直接映射成 NSScrollView，
+// 只有挂在**滚动内容内部**的 NSView 才能用 `enclosingScrollView` 拿到它；
+// 挂在 ScrollView 外层（.background/.overlay）拿到的是外层容器，改不到 scroller。
+// 因此以 `.background` 形式挂在 detailBody 上（同 PointingHandCursor 的做法），
+// 并 hitTest 恒 nil —— 绝不参与命中测试，不挡正文里的按钮/展开区。
+private struct MonitorScrollerAppearance: NSViewRepresentable {
+
+    func makeNSView(context: Context) -> ScrollerProbeView { ScrollerProbeView() }
+    func updateNSView(_ nsView: ScrollerProbeView, context: Context) { nsView.apply() }
+}
+
+private final class ScrollerProbeView: NSView {
+    /// 已经配置过的 scroller 实例（AppKit 重建 scroller 时才重新压暗）
+    private weak var configuredScroller: NSScroller?
+    /// 挂载时序兜底重试次数（ScrollView 先建、内容后挂，正常一次就拿到）
+    private var retriesLeft = 3
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        retriesLeft = 3
+        apply()
+    }
+
+    /// 幂等：每帧采样刷新都会调 updateNSView，只在值真的不同时才写
+    func apply() {
+        guard let scrollView = enclosingScrollView else {
+            guard retriesLeft > 0 else { return }
+            retriesLeft -= 1
+            DispatchQueue.main.async { [weak self] in self?.apply() }
+            return
+        }
+        if scrollView.scrollerStyle != .overlay { scrollView.scrollerStyle = .overlay }
+        if !scrollView.hasVerticalScroller { scrollView.hasVerticalScroller = true }
+        guard let scroller = scrollView.verticalScroller else { return }
+        if scroller.controlSize != .small { scroller.controlSize = .small }
+        // 静态压暗：overlay scroller 滚动时会由 AppKit 自行恢复明显度（淡入动画直接改
+        // 旋钮透明度），所以这里只在「换了 scroller 实例」时写一次，避免逐帧抢动画。
+        // 若被系统重置，退化为「只有 overlay + small」——仍不遮挡内容，只是不那么淡。
+        if configuredScroller !== scroller {
+            scroller.alphaValue = 0.5
+            configuredScroller = scroller
+        }
+    }
+
+    /// 纯配置载体，不参与命中（同 CursorRegionNSView：绝不挡点击/手势）
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
 // MARK: - 深数据共享组件（进程排行行 / 双值列）

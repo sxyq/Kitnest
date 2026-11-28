@@ -14,6 +14,10 @@ struct PortOccupancySection: View {
     @ObservedObject private var inspector = PortInspector.shared
     @Stored private var showAll = false
     @Stored private var onlyExposed = false
+    /// 减弱动态：刷新图标的无限旋转属于空间位移，直接停掉；但「停掉」不等于静止——
+    /// 旋转在这里是「正在检测」的语义指示，静下来会被读成卡死/没反应。语义改由下面的
+    /// 低频不透明度呼吸承载（同一根 isScanning 布尔驱动，不额外引入状态）。
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var filtered: [PortBinding] {
         onlyExposed ? inspector.bindings.filter(\.isExposed) : inspector.bindings
@@ -187,9 +191,18 @@ struct PortOccupancySection: View {
             Image(systemName: "arrow.clockwise")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.secondary)
-                .rotationEffect(.degrees(inspector.isScanning ? 360 : 0))
+                // 常态：整圈旋转（0.9s 线性，原地循环）。减弱动态：角度锁 0，不做任何位移。
+                .rotationEffect(.degrees(inspector.isScanning && !reduceMotion ? 360 : 0))
+                // 减弱动态的替代语义：alpha 在 1 ↔ 0.55 之间呼吸（单程 0.7s，全周期 1.4s）。
+                // 不复用「位移」表达，也没有第二根状态：还是 isScanning 这一根布尔，只是
+                // 循环动画从「角度 0→360」换成「alpha 1→0.55 并自动折返」。
+                // 幅度不压到 0.3 以下（太淡会时隐时现像在闪）；周期刻意慢于旋转的 0.9s——
+                // 快于 1s 会被读成「闪烁」，而不是「进行中」。
+                .opacity(inspector.isScanning && reduceMotion ? 0.55 : 1)
                 .animation(inspector.isScanning
-                           ? Theme.Motion.loop.repeatForever(autoreverses: false)
+                           ? (reduceMotion
+                              ? .easeInOut(duration: 0.7).repeatForever(autoreverses: true)
+                              : Theme.Motion.loop.repeatForever(autoreverses: false))
                            : .default,
                            value: inspector.isScanning)
         }
