@@ -4723,7 +4723,7 @@ apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,-,FSBarModuleString,func
 apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,-,FSBarModuleIsRatio,func,CONFIRM,REVIEWED_OK,,四模块判定纯函数,frset_barwidgets.m:656,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,-,FSBarTextCenter,func,CONFIRM,REVIEWED_OK,,floor 到整数 pt 防半像素发虚（v28）,frset_barwidgets.m:665,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,-,FSBarTextRect,func,CONFIRM,REVIEWED_OK,,v129 段落样式按对齐三实例缓存，消 tick 路径双份小对象 churn,frset_barwidgets.m:670,objc
-apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,-,FSBarNumberWidth,func,CONFIRM,REVIEWED_OK,,等宽数字实测宽度 + ceil,frset_barwidgets.m:691,objc
+apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,-,FSBarNumberWidth,func,CONFIRM,REVIEWED_OK,,由部件宽度缓存减少重复进入；等宽数字仍按原实测宽度 + ceil,frset_barwidgets.m:691,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,-,NS_ENUM,func,CONFIRM,REVIEWED_OK,,FSRunCatImageVariant 枚举定义被解析器记为函数；纯静态声明,frset_barwidgets.m:707,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,primaryValue,method,CONFIRM,REVIEWED_OK,,@interface 方法声明（解析器把声明块计入行数）；无实现风险,frset_barwidgets.m:745,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,initWithModule,method,CONFIRM,REVIEWED_OK,,copy 模块/形态名，_lastUpdate 清零,frset_barwidgets.m:757,objc
@@ -4738,7 +4738,9 @@ apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,powerTex
 apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,powerVisualWidth,method,CONFIRM,REVIEWED_OK,,icon 17 / line_chart 按 historyCount 分档,frset_barwidgets.m:828,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,labelWidth,method,CONFIRM,REVIEWED_OK,,常量 6（Stats 同款）,frset_barwidgets.m:837,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,speedValueWidth,method,CONFIRM,REVIEWED_OK,,按 units/oneRow 配置实测宽度,frset_barwidgets.m:841,objc
-apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,preferredWidth,method,CONFIRM,REVIEWED_OK,,81 行分形态宽度表，纯计算无分配大对象；功耗行按实测文本宽求最大,frset_barwidgets.m:848,objc
+apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,preferredWidth,method,CONFIRM,REVIEWED_OK,,缓存快照/配置代数/高度不变的宽度；未命中沿原 16 类形态宽度表与功耗文本最大值,frset_barwidgets.m:860,objc
+apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,uncachedPreferredWidth,method,CONFIRM,REVIEWED_OK,,缓存失效时按原 16 类形态计算宽度，保留文字测量与配置语义,frset_barwidgets.m:875,objc
+apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,setConfiguration,method,CONFIRM,REVIEWED_OK,,预览字典复制后清除宽度缓存，设置拖动使用新配置重新测量,frset_barwidgets.m:775,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,drawLabelColumn,method,CONFIRM,REVIEWED_OK,,3 字母竖排绘制，等分高度,frset_barwidgets.m:931,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,labelChars,method,CONFIRM,REVIEWED_OK,,title.prefix(3).uppercased().reversed()，dispatch_once 标题表,frset_barwidgets.m:943,objc
 apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m,FSBarWidgetView,moduleLabel,method,CONFIRM,REVIEWED_OK,,Sensors/Disk 特化标签，其余查静态映射,frset_barwidgets.m:962,objc
