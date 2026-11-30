@@ -34,7 +34,9 @@ struct ToolbarIconButton: View {
         .buttonStyle(SpringyIconButtonStyle())
         .focusable(false)
         .onHover { hovering = $0 }
-        .animation(.easeOut(duration: 0.12), value: hovering)
+        // 悬停底色的淡入淡出：字面量 .easeOut(duration: 0.12) 与 Theme.Motion.tap 逐位相同，
+        // 收编成 token（纯改名，行为零变化）。
+        .animation(Theme.Motion.tap, value: hovering)
         .help(help)
         .accessibilityLabel(help)
     }

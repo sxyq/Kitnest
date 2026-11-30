@@ -1115,8 +1115,28 @@ private final class IslandEntryView: NSView {
 final class IslandPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    /// v293：Esc 三段式的输入态判定——当前第一响应者是否在文本输入里。
+    /// SwiftUI `TextEditor` 底层是 `NSTextView`；`TextField` 编辑时由窗口 field editor 承接键盘，
+    /// 它同样是 `NSTextView`（`isFieldEditor == true`），所以两种都覆盖。
+    /// 只读本窗口的 `firstResponder`，不新增全局状态。
+    private var isTextInputFocused: Bool {
+        guard let target = firstResponder else { return false }
+        if let textView = target as? NSTextView { return textView.isEditable || textView.isFieldEditor }
+        if let textField = target as? NSTextField { return textField.isEditable }
+        return false
+    }
+
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if event.keyCode == 53, event.type == .keyDown {
+            // v293：Esc 三段式，输入态不吞。
+            // ① 文本输入中 → 只退出输入焦点（不收岛、不丢已上屏内容；未上屏的组合文本
+            //    随焦点退出按 AppKit 默认结束）；② 非输入态的详情页 → 回上一页；
+            // ③ 非输入态的非详情页 → 收起。
+            if isTextInputFocused {
+                makeFirstResponder(nil)
+                return true
+            }
             // v270：详情页 Esc 先回上一页，再按一次才收起。
             if IslandController.shared.isInDetailPage { IslandController.shared.goBack() }
             else { IslandController.shared.collapse() }

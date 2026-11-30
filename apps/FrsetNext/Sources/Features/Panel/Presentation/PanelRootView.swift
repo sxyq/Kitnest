@@ -54,6 +54,13 @@ struct PanelRootView: View {
     @Stored private var transferTabTargeted = false
     /// 底部搜索框焦点
     @FocusState private var bottomSearchFocused: Bool
+    /// 「减弱动态效果」（系统辅助功能）：底部搜索的展开/收起动画要跟着降级为瞬切，
+    /// 全仓同一口径（见 CaptureActionToolbarView 的 `withAnimation(reduceMotion ? nil : …)`）。
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// 顶部页签选中胶囊的形变命名空间（2026-11-28）：让胶囊在两个分段之间连续滑动。
+    /// 安全性判据只看**被匹配双方由谁直接摆放**——这里是 `pageSegments` 的 `HStack`，
+    /// 不是自定义 `Layout`，因此不会生成点击拦截层（详见 `segmentItem` 上方的说明）。
+    @Namespace private var segmentPillNS
     /// 剪贴板列表当前选中项（编辑/上传按钮按选中态启用，2026-10-18）
     @Stored private var selectedClipboardItem: ClipboardItem?
     // v177（用户：设置里自定义顶部页面的展现，关掉的不占内存）；v181 增加可拖拽顺序
@@ -184,7 +191,17 @@ struct PanelRootView: View {
         // v260：功能总开关 / 常规页勾选变化也要立刻收掉当前页，否则停留在已隐藏的分段上
         // v181：顺序变了 → 当前页还在就保持不动，只是重排（关掉当前页的老逻辑走上面）
         .onChange(of: segmentOrderRaw) { _ in normalizeSegmentSelection() }
-        .onExitCommand { onDismiss() }             // Esc 关闭面板
+        // Esc 分两级（2026-11-28）：底部搜索展开时先收搜索、面板留在原地，
+        // 再按一次才收面板。用户正在输入却整个面板消失是明显的误伤。
+        // 这里仍只有**一个** onExitCommand，所以不存在「TextField 自己收一次 +
+        // 根节点再收一次面板」的双触发；也不涉及 Island 的三段式逻辑（另一模块）。
+        .onExitCommand {
+            if isSearchExpanded {
+                closeBottomSearch(clear: false)
+            } else {
+                onDismiss()
+            }
+        }
         .overlay(alignment: .bottom) {
             if isSettingsPreview, !previewFeedback.isEmpty {
                 Text(previewFeedback).font(.system(size: 11)).foregroundStyle(.secondary)
@@ -485,6 +502,11 @@ struct PanelRootView: View {
             }
         }
         .padding(2)
+        // 兜底锚点（不是主机制）：`page` 落在外部的 @Published 单例
+        // （MonitorCenterPresenter）上，`withAnimation` 的事务是否随 objectWillChange
+        // 传到这次渲染没有静态保证。Island 的同款胶囊正是靠这一行隐式动画跑通的
+        // （IslandSurface.swift:160）——两处同曲线，命中任意一条即可，同时命中不叠加。
+        .animation(reduceMotion ? nil : segmentPillCurve, value: activePage)
     }
 
     private func segmentHelp(_ page: PanelCenterPage) -> String {
@@ -497,14 +519,30 @@ struct PanelRootView: View {
     }
 
     private func selectPage(_ page: PanelCenterPage) {
-        if isSettingsPreview { previewPage = page; return }
-        switch page {
-        case .home:        monitorPresenter.selectHome()
-        case .performance: monitorPresenter.selectPerformance()
-        case .transfer:    monitorPresenter.selectTransferDock()
-        case .cast:        monitorPresenter.selectCast()
+        // 2026-11-28：切页必须发生在带动画的事务里，否则页签胶囊的 matchedGeometryEffect
+        // 没有可插值的两端、直接瞬移。事务包在**切换点**（这里），预览态分支也要包
+        // （它走 previewPage，不经过 presenter）。
+        if isSettingsPreview {
+            withAnimation(reduceMotion ? nil : segmentPillCurve) { previewPage = page }
+            return
+        }
+        withAnimation(reduceMotion ? nil : segmentPillCurve) {
+            switch page {
+            case .home:        monitorPresenter.selectHome()
+            case .performance: monitorPresenter.selectPerformance()
+            case .transfer:    monitorPresenter.selectTransferDock()
+            case .cast:        monitorPresenter.selectCast()
+            }
         }
     }
+
+    /// 页签胶囊的滑动曲线：`Theme.Motion.springSnappy`（0.22 / 0.85）。
+    ///
+    /// 与 `Theme.Motion.page`（easeOut 0.22）二选一时取前者：胶囊是在两个**槽位**之间
+    /// 移动的实体，弹簧尾部那一点点回弹让「到位」有重量感；easeOut 的位移末端是硬停，
+    /// 长距离（主页 ↔ 投屏）看着像被截断。0.85 阻尼的回弹幅度只有几个百分点，
+    /// 不会真的压到相邻分段的文字上。
+    private var segmentPillCurve: Animation { Theme.Motion.springSnappy }
 
     /// 文件拖到「文件中转」分段：进本地中转 + 切到中转页 + 轻提示
     private func dropToLocalTransfer(_ providers: [NSItemProvider]) -> Bool {
@@ -530,7 +568,13 @@ struct PanelRootView: View {
             LocalTransferStore.shared.add(urls: urls) { count in
                 if count > 0 {
                     // 分段未启用时仅提示，不切换页面。
-                    if enabledPages.contains(.transfer) { monitorPresenter.selectTransferDock() }
+                    // 同 selectPage：这也是一个切页点（拖入文件 → 跳中转页），它不走
+                    // selectPage，漏包事务就会从旧分段瞬移。
+                    if enabledPages.contains(.transfer) {
+                        withAnimation(reduceMotion ? nil : segmentPillCurve) {
+                            monitorPresenter.selectTransferDock()
+                        }
+                    }
                 }
                 if let error = LocalTransferStore.shared.lastError {
                     Toast.show(error, icon: "exclamationmark.triangle", isWarning: true)
@@ -542,6 +586,20 @@ struct PanelRootView: View {
         return true
     }
 
+    // 页签选中胶囊为什么用 matchedGeometryEffect、又为什么在这里是安全的：
+    //
+    // 判据只看 **`matchedGeometryEffect` 的直接兄弟容器**是不是自定义 `Layout`。
+    // 祖先里出现自定义 `Layout` **不构成风险**——本处 `pageSegments` 是 `HStack`(:477)，
+    // `PanelToolbarLayout`（PanelToolbar.swift:62）摆放的是整条顶栏三块，胶囊的匹配发生在
+    // `HStack` 内部的兄弟 `segmentItem` 之间，不跨那个边界。同构于已在生产运行的
+    // `IslandSurface.swift:146-155`（普通 HStack + Button 的 background 内匹配）。
+    // 真正的坏例是 `MonitorDetailView.swift:273-277`：那里兄弟项由 `FlowHStack`
+    // **直接摆放**，才会生成不可见拦截层（v82：未选中按钮点不动）。
+    //
+    // 真机验收：展开四段后逐个点非当前分段，尤其点到胶囊正在滑动的那一瞬间。
+    // `check.sh` 与 UI 一致性对命中测试回归不可见。
+    // 若真出现点不动：第一处理是把胶囊从 `.background {}` 挪成 `ZStack` 兄弟层
+    // （不动任何数值），第二处理才是退回「片内常驻 + 交叉淡」。
     private func segmentItem(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             // v84：字号 12→11、内边距 12/4→9/3（面板 360pt 宽时与左右图标组共存，
@@ -558,8 +616,14 @@ struct PanelRootView: View {
                 .padding(.vertical, 3)
                 .background {
                     if selected {
+                        // 2026-11-28：同一条「胶囊」在两个分段之间插值滑动（旧版 `if selected`
+                        // 只有插入/移除、没有可插值的两端，所以整块瞬移）。
+                        // 必须留在 `HStack` 直接摆放的兄弟之间——换成自定义 `Layout`
+                        // （如 `FlowHStack`）直接摆放就会生成点击拦截层，判据与坏例见
+                        // `segmentItem` 上方的说明。
                         Capsule(style: .continuous)
                             .fill(theme.accent.opacity(0.16))
+                            .matchedGeometryEffect(id: "segmentPill", in: segmentPillNS)
                     }
                 }
                 .contentShape(Capsule(style: .continuous))
@@ -624,16 +688,41 @@ struct PanelRootView: View {
 
     private var bottomToolbar: some View {
         HStack(spacing: 5) {
+            // 放大镜**常驻**（2026-11-28 第三版结构）：一个视图、一个身份，不参与 if/else。
+            //
+            // 前两版是「收起态按钮 / 展开态装饰图标」两个互斥分支，靠 matchedGeometryEffect
+            // 把两副身份缝成一个连续动作；代价是两套插值（容器 frame 一条、geometry 一条）
+            // 并行赛跑，速率不完全一致就出现「放大镜比输入槽慢半拍」，而且 geometry 匹配在
+            // 「被匹配双方由自定义 Layout 直接摆放」时还会生成不可见拦截层
+            // （MonitorDetailView v82 记录过；本处是普通 HStack，不属于那类）。
+            // 常驻之后两个问题一起消失：图标从不消失，展开时随 HStack 左缘连续移动，
+            // 输入槽在它右侧插入，宽度只由外层一条 `.animation(_:value:)` 驱动。
+            //
+            // 展开态点击它 = 把焦点抢回输入框（用户从列表点回来时不用再找输入框）。
+            toolbarIcon("magnifyingglass", help: isSearchExpanded ? "聚焦搜索" : "搜索") {
+                if isSearchExpanded { bottomSearchFocused = true }
+                else { expandBottomSearch() }
+            }
+
             if isSearchExpanded {
                 // 展开态：胶囊内直接搜索剪贴板（用户需求：底部要有搜索框，而不只是图标）
                 HStack(spacing: 5) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.scaledSystem(size: 11, scale: personalization.fontScale))
-                        .foregroundStyle(.secondary)
                     TextField("搜索剪贴板", text: isSettingsPreview ? $previewSearch : $clipboard.searchText)
                         .textFieldStyle(.plain)
                         .font(.scaledSystem(size: 12, scale: personalization.fontScale))
-                        .frame(width: 168)
+                        // 144 + 左右各 6 的内边距 = 156 的槽宽：与旧版 168 的裸输入框相比
+                        // 让出来的 12pt 给了槽内边距，胶囊展开总宽 208 与改前 207.5 持平
+                        // （面板最窄 360pt 时不至于顶出面板）。
+                        .frame(width: 144)
+                        // 输入槽（2026-11-28）：此前裸 TextField 直接摆在胶囊里，和左右图标
+                        // 视觉重量不匹配。insetFill 是「内嵌区」令牌（比 cardFill 更淡，跟随
+                        // 通透度滑块），只加一层极轻填充 + 控件档圆角，不描边、不加重阴影。
+                        .padding(.horizontal, Theme.Space.sm)
+                        .padding(.vertical, Theme.Space.xs)
+                        .background(
+                            RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
+                                .fill(theme.insetFill)
+                        )
                         .focused($bottomSearchFocused)
                         .onSubmit { closeBottomSearch() }
                     Button {
@@ -648,14 +737,10 @@ struct PanelRootView: View {
                     .buttonStyle(.plain)
                     .help("收起搜索")
                 }
-                .transition(.opacity.combined(with: .move(edge: .leading)))
-            } else {
-                toolbarIcon("magnifyingglass", help: "搜索") {
-                    withAnimation(PanelMotion.animation(Theme.Motion.spring)) {
-                        isSearchExpanded = true
-                    }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { bottomSearchFocused = true }
-                }
+                // 只做淡入淡出：`.move` 会与 HStack 的重排叠加成「先滑一下又停住」。
+                // 胶囊宽度的平滑变化不靠 transition，靠外层 `.animation(_:value:)` 把
+                // 「插入子视图 → 重排 → fixedSize 宽度变化」压在同一条动画事务里。
+                .transition(.opacity)
             }
 
             Menu {
@@ -716,6 +801,10 @@ struct PanelRootView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
+        // 2026-11-28：内容裁到「当前」胶囊边界。展开时输入槽是在胶囊变宽的同一事务里
+        // 插进来的，未裁切的那几帧里它会露到胶囊外（看起来像「闪一下」）；跟着帧走的
+        // 裁切把露出的部分压住，等宽度长到位再显形。
+        .clipShape(Capsule(style: .continuous))
         // v271：玻璃改用统一配方 GlassSurface（与主面板/悬浮剪贴板同一套：）
         // 通透度底衬 + 磨砂霜感，四个玻璃滑块直接生效）。面板窗口本身已有
         // 毛玻璃 → includesBlur=false 不叠第二层。
@@ -744,6 +833,17 @@ struct PanelRootView: View {
                 .allowsHitTesting(false)
         )
         .fixedSize()
+        // 2026-11-28：展开/收起动画的锚点。
+        //
+        // 为什么用 `.animation(_:value:)` 而不只靠 withAnimation：`isSearchExpanded` 落在
+        // `@Stored`（底层是 @StateObject + @Published，见 Core/Runtime/StateCompat.swift），
+        // withAnimation 的事务不保证跟着 objectWillChange 一路传到这次内容更新；
+        // 以状态值做锚点可以确保「插入输入槽 → HStack 重排 → fixedSize 宽度插值」
+        // 一定在同一段动画里，胶囊不会先跳宽再补动画。
+        //
+        // 曲线按**目标态**取（body 此时已按新值求值）：展开 0.28/0.86，收起 0.24/0.90。
+        // 「减弱动态效果」开时传 nil → 瞬切（不做「为动而动」的动画）。
+        .animation(reduceMotion ? nil : bottomSearchCurve, value: isSearchExpanded)
     }
 
     private func closeBottomSearch(clear: Bool = true) {
@@ -752,9 +852,44 @@ struct PanelRootView: View {
             if isSettingsPreview { previewSearch = "" }
             else { clipboard.searchText = "" }
         }
-        withAnimation(PanelMotion.animation(Theme.Motion.spring)) {
-            isSearchExpanded = false
-        }
+        // 同 expandBottomSearch：只改状态，动画由 bottomToolbar 的
+        // `.animation(_:value:)` 一条链承担（展开/收起两条曲线都在那里按目标态取）。
+        isSearchExpanded = false
+    }
+
+    /// 展开曲线：沿用 `Theme.Motion.spring`（response 0.28 / dampingFraction 0.86），
+    /// 与工具条其它弹簧同一口气。
+    ///
+    /// 这里**显式**给动画，不走 `PanelMotion.animation(_:)`：那条闸门
+    /// （Core/Motion/PanelMotion.swift，默认 `contentAnimationsDisabled == true`）
+    /// 是为了让面板开合的 GenieWarp 神灯独占过渡——神灯预渲染的末帧与交接真窗帧不一致，
+    /// 内容侧再叠 SwiftUI 动效就会「打架」。而搜索展开是**用户主动点击、且发生在面板
+    /// 已经稳定显示之后**，与神灯不在同一时段，因此局部放行是安全的；
+    /// 不动 `contentAnimationsDisabled` 默认值，否则会把全量内容动效一起抬闸。
+    private var bottomSearchExpandCurve: Animation { Theme.Motion.spring }
+
+    /// 收起曲线：比展开略快、略稳（0.24 / 0.90）。
+    /// 收起时胶囊在缩小，沿用 0.86 的阻尼会在行程末端回弹一下（「缩回去又弹出来」）。
+    private var bottomSearchCollapseCurve: Animation {
+        .spring(response: 0.24, dampingFraction: 0.9)
+    }
+
+    /// 给 `.animation(_:value:)` 用：以**目标态**选曲线（展开用 spring、收起用 0.24/0.90）
+    private var bottomSearchCurve: Animation {
+        isSearchExpanded ? bottomSearchExpandCurve : bottomSearchCollapseCurve
+    }
+
+    private func expandBottomSearch() {
+        // 只改状态，不包 withAnimation：动画的唯一真相是 bottomToolbar 末尾那条
+        // `.animation(reduceMotion ? nil : bottomSearchCurve, value: isSearchExpanded)`。
+        // 两套机制并存会让曲线变成两处真相（`.animation(_:value:)` 在子树里会覆盖
+        // 继承来的事务），日后有人清理其中一处，bug 会静默复发。
+        isSearchExpanded = true
+        // 0.22s 再抢焦点：spring(response: 0.28) 的视觉稳定点约在时长的 80%（0.28 × 0.8 ≈ 0.22），
+        // 旧值 0.12s 时胶囊/输入槽还在变宽，光标会在**移动中**的输入框里出现。
+        // 减弱动态效果时没有动画，立即聚焦（0 延迟）。
+        let delay = reduceMotion ? 0 : 0.22
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { bottomSearchFocused = true }
     }
 
     private func toolbarIcon(_ symbol: String, help: String,

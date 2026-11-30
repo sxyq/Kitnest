@@ -394,7 +394,11 @@ public final class FloatingBallController: NSObject, ObservableObject, NSWindowD
     }
 
     private func move(_ panel: NSPanel, to frame: NSRect) {
-        panel.setFrame(frame, display: true, animate: true)
+        // 减弱动态效果：球↔宫格的开合、贴边半隐藏一律瞬时到位，不走系统窗口动画。
+        // 这里每次调用现读系统设置（不做缓存、不挂观察者）——setFrame 只在展开/收起/
+        // 停靠这些离散时刻发生，读取成本可忽略，且天然对「设置中途被改」实时生效。
+        panel.setFrame(frame, display: true,
+                       animate: !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
     }
 
     private func savePosition() {
