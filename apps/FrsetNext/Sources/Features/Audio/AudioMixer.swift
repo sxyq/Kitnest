@@ -369,8 +369,9 @@ public final class AudioMixerController: ObservableObject {
 public struct AudioMixerPane: View {
     @ObservedObject private var mixer = AudioMixerController.shared
     @Stored private var consumer = UUID()
+    private let isVisible: Bool
 
-    public init() {}
+    public init(isVisible: Bool = true) { self.isVisible = isVisible }
 
     public var body: some View {
         Form {
@@ -431,7 +432,11 @@ public struct AudioMixerPane: View {
         }
         .formStyle(.grouped)
         .frame(minWidth: 460)
-        .onAppear { mixer.startRefreshing(consumer: consumer) }
+        .onAppear { if isVisible { mixer.startRefreshing(consumer: consumer) } }
+        .onChange(of: isVisible) { visible in
+            if visible { mixer.startRefreshing(consumer: consumer) }
+            else { mixer.stopRefreshing(consumer: consumer) }
+        }
         .onDisappear { mixer.stopRefreshing(consumer: consumer) }
     }
 }

@@ -73,6 +73,7 @@ public final class FloatingBallController: NSObject, ObservableObject, NSWindowD
     public static let shared = FloatingBallController()
     @Published private(set) var expanded = false
     @Published private(set) var page = 0
+    @Published private(set) var moduleWindowVisible = false
 
     private var panel: NSPanel?
     private var moduleWindow: NSWindow?
@@ -346,7 +347,25 @@ public final class FloatingBallController: NSObject, ObservableObject, NSWindowD
     }
 
     public func windowWillClose(_ notification: Notification) {
-        if notification.object as? NSWindow === moduleWindow { moduleWindow?.setOfficialContent(NSView()) }
+        guard notification.object as? NSWindow === moduleWindow else { return }
+        moduleWindowVisible = false
+        moduleWindow?.setOfficialContent(NSView())
+    }
+
+    public func windowDidMiniaturize(_ notification: Notification) {
+        guard notification.object as? NSWindow === moduleWindow else { return }
+        refreshModuleWindowVisibility()
+    }
+
+    public func windowDidDeminiaturize(_ notification: Notification) {
+        guard notification.object as? NSWindow === moduleWindow else { return }
+        refreshModuleWindowVisibility()
+    }
+
+    func refreshModuleWindowVisibility() {
+        moduleWindowVisible = moduleWindow?.isVisible == true
+            && moduleWindow?.isMiniaturized == false
+            && !NSApp.isHidden
     }
 
     func run(_ id: String) {
@@ -391,6 +410,7 @@ public final class FloatingBallController: NSObject, ObservableObject, NSWindowD
         moduleWindow?.setOfficialContent(host)
         moduleWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        refreshModuleWindowVisibility()
     }
 
     private func move(_ panel: NSPanel, to frame: NSRect) {
@@ -551,24 +571,38 @@ private struct FloatingBallModuleView: View {
         Group {
             switch widget {
             case .media: IslandMediaContent(controller: .shared, previewOnly: false)
-            case .volume: AudioMixerPane()
+            case .volume: AudioMixerPane(isVisible: controller.moduleWindowVisible)
             case .calendar: ScrollView { CalendarSectionView().padding() }
             case .tools: ScrollView { ToolboxSectionView().padding() }
+            case .cast: CastView(isVisible: controller.moduleWindowVisible)
             default: IslandFeatureContent(page: widget.page, controller: .shared, previewOnly: false)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
-            if widget == .media {
-                NowPlayingController.shared.setVisible(true, consumer: mediaConsumer)
-                AudioMixerController.shared.setIslandVisible(true, consumer: mediaConsumer)
-            }
+            updateConsumers(controller.moduleWindowVisible)
+        }
+        .onChange(of: controller.moduleWindowVisible) { updateConsumers($0) }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didHideNotification)) { _ in
+            controller.refreshModuleWindowVisibility()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didUnhideNotification)) { _ in
+            controller.refreshModuleWindowVisibility()
         }
         .onDisappear {
-            if widget == .media {
-                NowPlayingController.shared.setVisible(false, consumer: mediaConsumer)
-                AudioMixerController.shared.setIslandVisible(false, consumer: mediaConsumer)
-            }
+            updateConsumers(false)
+        }
+    }
+
+    private func updateConsumers(_ visible: Bool) {
+        switch widget {
+        case .media:
+            NowPlayingController.shared.setVisible(visible, consumer: mediaConsumer)
+            AudioMixerController.shared.setIslandVisible(visible, consumer: mediaConsumer)
+        case .monitor:
+            MonitorSampler.shared.setPanelActive(visible)
+        default:
+            break
         }
     }
 }
