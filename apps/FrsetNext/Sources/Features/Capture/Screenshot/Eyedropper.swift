@@ -285,7 +285,6 @@ public final class Eyedropper: ObservableObject {
 
     private func beginSession(generation: Int) {
         guard let screen = screenUnderMouse() else { finish(nil); return }
-        NSApp.activate(ignoringOtherApps: true)
         presentPicker(on: screen, generation: generation)
     }
 
@@ -348,6 +347,8 @@ public final class Eyedropper: ObservableObject {
         }
         self.window = window
         isPicking = true
+        // 2026-12-01：抓帧成功后再激活，避免先改变前台窗口的取色画面。
+        NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }
 
