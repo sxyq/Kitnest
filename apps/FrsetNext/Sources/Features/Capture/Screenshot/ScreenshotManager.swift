@@ -592,11 +592,11 @@ public final class ScreenshotManager: ObservableObject {
                 Log.info("Capture", String(format: "流式快照 %@：子任务 %.0fms · 主线程回调 %.0fms · 至今 %.0fms（光标屏 %@）",
                                            idLabel, taskMs, readyMs, sinceStart, priorityLabel))
                 if next < ordered.count {
-                    if Task.isCancelled || captureBudget.expired
-                        || (epoch.map { !ScreenSnapshot.isCurrentEpoch($0) } ?? false) {
+                    if Task.isCancelled || (epoch.map { !ScreenSnapshot.isCurrentEpoch($0) } ?? false) {
                         group.cancelAll()
                         continue
                     }
+                    if captureBudget.expired { continue }
                     let index = next
                     next += 1
                     let displayID = ScreenSnapshot.displayID(of: box.screens[index])
