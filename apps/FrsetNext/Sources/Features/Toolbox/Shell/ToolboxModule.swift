@@ -10,13 +10,10 @@ public enum ToolboxModule: AppModule {
         // 1) 注册内置工具
         BuiltinTools.registerAll()
 
-        // 2) 主面板区段：搜索（priority 5，最前）→ 工具（50）→ 日历（60）
+        // 2) 主面板区段：搜索（priority 5，最前）→ 日历（60）
         PanelSectionRegistry.register(PanelSectionDescriptor(
             id: "search", title: "搜索", priority: 5,
             build: { AnyView(SearchSectionView()) }))
-        PanelSectionRegistry.register(PanelSectionDescriptor(
-            id: "tools", title: "工具", priority: 50,
-            build: { AnyView(ToolboxSectionView()) }))
         PanelSectionRegistry.register(PanelSectionDescriptor(
             id: "calendar", title: "日历", priority: 60,
             build: { AnyView(CalendarSectionView()) }))
