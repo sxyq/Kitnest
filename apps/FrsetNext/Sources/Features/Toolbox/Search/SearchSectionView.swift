@@ -921,6 +921,7 @@ public struct SearchSectionView: View {
             webSearchTask = nil
             clipMatchBox.invalidate()
             generation += 1
+            toolLanguageGeneration += 1
         }
     }
 
