@@ -692,6 +692,8 @@ final class DiskIndexStore: ObservableObject {
     private let queue = DispatchQueue(label: "com.frsetnext.diskindex", qos: .utility)
     private var scanner: DiskIndexScanner?
     private var loaded = false
+    private var recordsLoaded = false
+    private var cacheLoad: (scope: DiskScanScope, revision: Int)?
 
     /// 2026-11-26 修复（F-misc-1#3）：后台队列需要读 `snapshot` / `indexRevision`，
     /// 旧实现用 `DispatchQueue.main.sync` 去主线程取——主线程一被占（正是存储窗事故的
@@ -723,13 +725,19 @@ final class DiskIndexStore: ObservableObject {
     func loadIfNeeded() {
         guard !loaded else { return }
         loaded = true
-        let url = recordsURL
-        queue.async { [weak self] in
-            let data = try? Data(contentsOf: url)
-            let records = data.flatMap { try? JSONDecoder().decode([CleanupRecord].self, from: $0) } ?? []
-            DispatchQueue.main.async { self?.records = records }
+        // 2026-12-01：快速重开不能用尚未落盘的旧记录覆盖删除完成回调。
+        if !recordsLoaded {
+            recordsLoaded = true
+            let url = recordsURL
+            queue.async { [weak self] in
+                let data = try? Data(contentsOf: url)
+                let records = data.flatMap { try? JSONDecoder().decode([CleanupRecord].self, from: $0) } ?? []
+                DispatchQueue.main.async { self?.records = records }
+            }
         }
-        reloadFromCache(autoScanIfMissing: false)
+        if snapshot == nil, !isScanning {
+            reloadFromCache(autoScanIfMissing: false)
+        }
     }
 
     /// 2026-11-30：先让已接受的扫描/删除收尾，关窗不删除落盘索引。
@@ -749,12 +757,20 @@ final class DiskIndexStore: ObservableObject {
     func reloadFromCache(autoScanIfMissing: Bool = false) {
         let requestedScope = scope
         let revision = indexRevision
+        // 同一次解码跨过关窗/重开时复用原请求，不再额外构造整棵索引树。
+        guard cacheLoad?.scope != requestedScope || cacheLoad?.revision != revision else { return }
+        cacheLoad = (requestedScope, revision)
         let url = cacheURL(for: requestedScope)
         queue.async { [weak self] in
             let data = try? Data(contentsOf: url, options: .mappedIfSafe)
             let snap = data.flatMap { Self.decodeSnapshot($0) }
             DispatchQueue.main.async {
-                guard let self, self.scope == requestedScope,
+                guard let self else { return }
+                defer { self.queue.async { withExtendedLifetime(snap) {} } }
+                if self.cacheLoad?.scope == requestedScope, self.cacheLoad?.revision == revision {
+                    self.cacheLoad = nil
+                }
+                guard self.scope == requestedScope,
                       self.indexRevision == revision, !self.isScanning else { return }
                 self.snapshot = snap
                 if snap == nil, autoScanIfMissing { self.rescan() }
