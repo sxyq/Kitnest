@@ -90,18 +90,15 @@ public final class LLMSessionStore {
 
     // MARK: 消息
 
-    @discardableResult
-    public func appendMessage(sessionID: String, role: LLMMessage.Role, content: String) -> LLMMessage {
+    public func appendMessage(sessionID: String, role: LLMMessage.Role, content: String) throws -> LLMMessage {
         let message = LLMMessage(role: role, content: content)
         let now = Date().timeIntervalSince1970
-        do {
+        try db.transaction { db in
             try db.run("""
                 INSERT INTO llm_messages(id, session_id, role, content, created_at)
                 VALUES(?,?,?,?,?);
                 """, [.text(message.id), .text(sessionID), .text(role.rawValue), .text(content), .real(now)])
             try db.run("UPDATE llm_sessions SET updated_at = ? WHERE id = ?;", [.real(now), .text(sessionID)])
-        } catch {
-            Log.error("AI", "追加消息失败：\(error.localizedDescription)")
         }
         return message
     }

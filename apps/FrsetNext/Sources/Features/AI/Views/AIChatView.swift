@@ -148,12 +148,18 @@ public final class AIChatViewModel: ObservableObject {
         guard !text.isEmpty, !isStreaming else { return }
         // 2026-11-26 修复：会话建不出来就别清草稿、别进流式态，直接给出可见提示
         guard let activeSession = ensureSession() else { return }
+        let userMessage: LLMMessage
+        do {
+            userMessage = try LLMSessionStore.shared.appendMessage(
+                sessionID: activeSession.id, role: .user, content: text)
+        } catch {
+            errorMessage = "消息保存失败：\(error.localizedDescription)"
+            return
+        }
         draft = ""
         errorMessage = nil
         streamingText = ""
         isStreaming = true
-
-        let userMessage = LLMSessionStore.shared.appendMessage(sessionID: activeSession.id, role: .user, content: text)
         LLMSessionStore.shared.autoTitle(sessionID: activeSession.id, from: text)
         messages.append(userMessage)
 
@@ -238,7 +244,16 @@ public final class AIChatViewModel: ObservableObject {
             streamingText = ""
             return
         }
-        let message = LLMSessionStore.shared.appendMessage(sessionID: sessionID, role: .assistant, content: reply)
+        let message: LLMMessage
+        do {
+            message = try LLMSessionStore.shared.appendMessage(
+                sessionID: sessionID, role: .assistant, content: reply)
+        } catch {
+            errorMessage = "回复未保存：\(error.localizedDescription)"
+            streamingText = reply
+            isStreaming = false
+            return
+        }
         messages.append(message)
         streamingText = ""
         isStreaming = false
@@ -249,7 +264,16 @@ public final class AIChatViewModel: ObservableObject {
         // 同上：旧任务的收尾只作用于发起时的会话
         guard sessionID == session?.id else { return }
         if !reply.isEmpty {
-            let message = LLMSessionStore.shared.appendMessage(sessionID: sessionID, role: .assistant, content: reply)
+            let message: LLMMessage
+            do {
+                message = try LLMSessionStore.shared.appendMessage(
+                    sessionID: sessionID, role: .assistant, content: reply)
+            } catch {
+                errorMessage = "部分回复未保存：\(error.localizedDescription)"
+                streamingText = reply
+                isStreaming = false
+                return
+            }
             messages.append(message)
         }
         streamingText = ""
@@ -355,10 +379,10 @@ public struct AIChatView: View {
                             .id(message.id)
                     }
 
-                    if model.isStreaming {
+                    if model.isStreaming || !model.streamingText.isEmpty {
                         ChatBubble(role: .assistant,
                                    content: model.streamingText.isEmpty ? "正在思考…" : model.streamingText,
-                                   isStreaming: !model.streamingText.isEmpty)
+                                   isStreaming: model.isStreaming)
                             .id("streaming")
                     }
                 }
