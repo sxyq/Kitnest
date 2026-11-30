@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import SwiftUI
 import Combine
@@ -52,6 +53,10 @@ public final class MonitorSampler: ObservableObject {
     private var scratchB = History()
     private var pendingWork: DispatchWorkItem?
     private var observers: [NSObjectProtocol] = []
+    private var workspaceObservers: [NSObjectProtocol] = []
+    private var isSleeping = false
+    private var samplingGeneration = 0
+    private var skipNextFlowInterval = false
 
     /// v57：UI 可见性门控。面板性能页 / 监测设置页可见时用用户设置的间隔刷新；
     /// 不可见时降到 ≥5s（隐藏面板每 2s 全量重绘一轮 SwiftUI 是无谓的常驻开销，
@@ -61,12 +66,13 @@ public final class MonitorSampler: ObservableObject {
     /// 2026-11-26 修复（F-misc-1#12–16）：这 4 个标志由主线程写、samplingQueue 读
     /// （经 uiActive），原来完全无同步，属 data race（TSan 可报）。改用一把**独立的**
     /// 小锁保护：不与被 lock 保护的缓冲/排程状态混用，避免锁序问题；uiActive 是唯一
-    /// 汇聚点，读一次取一致快照。
+    /// 详情可见性汇聚点，读一次取一致快照；收起条另只影响采样间隔。
     private let visibilityLock = NSLock()
     private var panelActive = false
     private var homePanelActive = false
     private var settingsActive = false
     private var islandActive = false
+    private var islandPeekActive = false
 
     /// 写可见性标志；返回是否真的变化（调用方据此决定要不要重排采样节奏）。
     private func updateVisibility(_ keyPath: ReferenceWritableKeyPath<MonitorSampler, Bool>,
@@ -82,6 +88,21 @@ public final class MonitorSampler: ObservableObject {
         visibilityLock.lock()
         defer { visibilityLock.unlock() }
         return panelActive || homePanelActive || settingsActive || islandActive
+    }
+
+    /// 收起条需要实时功耗，但不提升进程排行和SMC全量扫描的刷新档。
+    private var samplingInterval: Double {
+        let base = MonitorPreferences.refreshInterval
+        visibilityLock.lock()
+        let active = panelActive || homePanelActive || settingsActive || islandActive || islandPeekActive
+        visibilityLock.unlock()
+        return active ? base : max(base, 5)
+    }
+
+    public func setIslandPeekActive(_ active: Bool) {
+        guard updateVisibility(\.islandPeekActive, active) else { return }
+        applyPreferences()
+        if active { refresh() }
     }
 
     public func setIslandActive(_ active: Bool) {
@@ -139,10 +160,29 @@ public final class MonitorSampler: ObservableObject {
             self?.applyPreferences()
             NetworkFlowTracker.shared.applyKeepAlivePreference()
         })
+        let workspace = NSWorkspace.shared.notificationCenter
+        workspaceObservers.append(workspace.addObserver(forName: NSWorkspace.willSleepNotification,
+            object: nil, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                self.lock.lock()
+                self.isSleeping = true
+                self.skipNextFlowInterval = true
+                self.lock.unlock()
+                self.stop()
+            })
+        workspaceObservers.append(workspace.addObserver(forName: NSWorkspace.didWakeNotification,
+            object: nil, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                self.lock.lock()
+                self.isSleeping = false
+                self.lock.unlock()
+                self.start()
+            })
     }
 
     deinit {
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
+        for observer in workspaceObservers { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
         pendingWork?.cancel()
     }
 
@@ -158,6 +198,7 @@ public final class MonitorSampler: ObservableObject {
 
     public func stop() {
         lock.lock()
+        samplingGeneration &+= 1
         pendingWork?.cancel()
         pendingWork = nil
         lock.unlock()
@@ -185,18 +226,20 @@ public final class MonitorSampler: ObservableObject {
     /// 依据偏好决定：是否运行、采样间隔、是否读温度
     private func applyPreferences() {
         let enabled = MonitorPreferences.isEnabled
+        lock.lock()
+        let sleeping = isSleeping
+        lock.unlock()
         // v88：传感器模块关掉后**不再采集**温度（设置页承诺口径）；
         // 另受「采集温度」高级开关与总开关共同控制
         reader.temperatureEnabled = MonitorPreferences.showTemperatures
             && MonitorPreferences.isModuleEnabled(.sensors)
 
-        if !enabled {
+        if !enabled || sleeping {
             stop()
             return
         }
         // UI 可见 → 用户设置的间隔；不可见 → 至少 5s（保持数据不至于太陈旧）
-        let base = MonitorPreferences.refreshInterval
-        let interval = uiActive ? base : max(base, 5.0)
+        let interval = samplingInterval
         if !isRunning {
             DispatchQueue.main.async { [weak self] in self?.isRunning = true }
         }
@@ -212,13 +255,11 @@ public final class MonitorSampler: ObservableObject {
             // 丢失了 applyPreferences 的 UI 隐藏门控——面板/设置都不可见时
             // 仍按用户间隔（默认 1s）全量采样 + 主线程发布 3 个 @Published，
             // 是「常驻开销大」的主因。此处复用同一门控：隐藏时 ≥5s。
-            let base = MonitorPreferences.refreshInterval
-            let interval = self.uiActive ? base : max(base, 5.0)
-            self.scheduleNext(interval: interval)
+            self.scheduleNext(interval: self.samplingInterval)
         }
         // 偏好变化在主线程重排，采样队列也会续排；取消与替换必须在同一临界区。
         lock.lock()
-        guard MonitorPreferences.isEnabled else { lock.unlock(); return }
+        guard MonitorPreferences.isEnabled, !isSleeping else { lock.unlock(); return }
         pendingWork?.cancel()
         pendingWork = work
         lock.unlock()
@@ -227,6 +268,10 @@ public final class MonitorSampler: ObservableObject {
     }
 
     private func sampleOnce() {
+        lock.lock()
+        guard !isSleeping else { lock.unlock(); return }
+        let generation = samplingGeneration
+        lock.unlock()
         // 性能探针（FRSET_PERF_PROBE=1）：分段计时，定位每 tick 的真实开销。
         // 生产路径只多一次静态布尔判断，无日志、无分配。
         let probe = Self.perfProbe
@@ -241,9 +286,9 @@ public final class MonitorSampler: ObservableObject {
         // 属冗余采集（实测 0.7ms/tick）。g_snap 有效（绝大多数 tick）时跳过这 5 路，
         // 只补温度/功耗/内存压力/交换/压缩内存——省掉 host_processor_info + sysctl +
         // IOKit 磁盘 + IOKit 电池共 4 类系统调用。
-        // 注：g_snap 在主线程 0.5s 更新，此处后台读取；arm64 上 8 字节标量读写原子，
-        // 最坏情况是拿到相邻两 tick 的混合快照（≤0.5s），不影响观感与正确性。
-        let cSnap = g_snap
+        // 2026-12-01：复用C层已发布副本，后台不跨线程直读仍在逐字段更新的g_snap。
+        var cSnap = FSSnap()
+        FSStatsCopySnapshot(&cSnap)
         let gSnapValid = (cSnap.valid != 0)
         let deepSample = StatsDataProvider.shared.current
         let sensors = deepSample.sensors
@@ -294,13 +339,18 @@ public final class MonitorSampler: ObservableObject {
 
         var frameDelta: Double = 0
         lock.lock()
+        guard generation == samplingGeneration, !isSleeping else { lock.unlock(); return }
         let now = Date().timeIntervalSince1970
-        let interval = uiActive ? MonitorPreferences.refreshInterval : max(MonitorPreferences.refreshInterval, 5)
+        let interval = samplingInterval
         // 2026-11-25（函数审查 NEEDS_FIX 落实）：累计流量必须按**本帧真实间隔**积分。
         // 旧实现用 MonitorPreferences.refreshInterval——UI 隐藏时帧间隔被抬到
         // max(base,5s)（scheduleNext 同款），按 2s 设置积分会把隐藏期间的累计下载/上传
         // 低估约 60%。取上一帧时间戳的真实差值（钳制 0.1–30s 防时钟跳变），首帧用排程值。
-        if buffers.timestamps.count == 0 {
+        if skipNextFlowInterval {
+            // 睡眠间隔没有采样，唤醒首帧不把当前速率外推成睡眠期间的流量。
+            frameDelta = 0
+            skipNextFlowInterval = false
+        } else if buffers.timestamps.count == 0 {
             frameDelta = interval
         } else {
             // last 在空缓冲时返回 0（环形缓冲口径），count>0 时即上一帧时间戳
@@ -366,6 +416,10 @@ public final class MonitorSampler: ObservableObject {
 
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
+            self.lock.lock()
+            let current = self.samplingGeneration == generation && !self.isSleeping
+            self.lock.unlock()
+            guard current else { return }
             self.sample = sample
             self.history = snapshot
         }
