@@ -15,24 +15,15 @@ import Foundation
 struct CaptureBudget: Sendable {
     /// 单调时钟 deadline（uptimeNanoseconds）
     let deadline: UInt64
-    /// 冻结阶段预算：双屏空闲实测 <500ms，高负载留足余量。
-    /// 取值依据见 docs/40-修改记录 本轮截图专项；不是「越短越好」，
-    /// 太短会把高负载下本来正常的画面误判成失败。
-    static let freezeSeconds: Double = 2.4
-    /// 单通道上限：不能因为整轮还有预算就让某一条通道独占。
+    /// 沿用既有 4s 等待窗口，由同轮通道共享；空闲耗时不能作为缩短压力预算的依据。
     static let channelSeconds: Double = 4.0
 
     static func seconds(_ seconds: Double) -> CaptureBudget {
         CaptureBudget(deadline: DispatchTime.now().uptimeNanoseconds
-                      + UInt64(max(0.1, seconds) * 1_000_000_000))
+                      + UInt64(max(0, seconds) * 1_000_000_000))
     }
 
-    /// 剩余秒数（可为负）
-    var remaining: Double {
-        (Double(deadline) - Double(DispatchTime.now().uptimeNanoseconds)) / 1_000_000_000
-    }
-
-    var expired: Bool { remaining <= 0 }
+    var expired: Bool { DispatchTime.now().uptimeNanoseconds >= deadline }
 }
 
 
@@ -291,6 +282,7 @@ enum ScreenSnapshot {
                                            toast: ToastExclusion = .unknown,
                                            budget: CaptureBudget? = nil) async -> CGImage? {
         let started = DispatchTime.now().uptimeNanoseconds
+        let captureBudget = budget ?? .seconds(CaptureBudget.channelSeconds)
         let screenFrame = screen.frame
         let displayID = displayID(of: screen)
         let toastFrame: CGRect?
@@ -306,7 +298,6 @@ enum ScreenSnapshot {
         let shouldCancel: () -> Bool = {
             if Task.isCancelled { return true }
             if let epoch, !isCurrentEpoch(epoch) { return true }
-            if let budget, budget.expired { return true }
             return false
         }
         var probeMs: Double = 0   // v292 B1：32×32 校验累计耗时（native + SCK 两段）
@@ -319,16 +310,14 @@ enum ScreenSnapshot {
                                        probeMs))
             return image
         }
-        if shouldCancel() { return nil }
+        if shouldCancel() || captureBudget.expired { return nil }
         let nativeDisplayIndex = displayID.flatMap(screencaptureDisplayIndex(for:))
         let native: CGImage?
         if let nativeDisplayIndex {
-            let channel = NativeRegionCapture.ChannelLimit(
-                seconds: min(CaptureBudget.channelSeconds, budget?.remaining ?? CaptureBudget.channelSeconds))
             native = await captureInBackground {
                 NativeRegionCapture.captureScreenOnDisplay(index: nativeDisplayIndex,
                                                            isCancelled: shouldCancel,
-                                                           limit: channel)
+                                                           budget: captureBudget)
             }
         } else {
             native = nil
@@ -344,25 +333,19 @@ enum ScreenSnapshot {
         }
         if shouldCancel() { return nil }
         let sck: CGImage?
-        // 预算不足时不要再起一条 4s 的 SCK 等待（旧实现会在原生失败后无条件下一条通道）。
-        if let budget, budget.remaining < 0.2 {
-            Log.warn("Capture", "抓帧预算用尽，跳过 SCK 回退")
-            return finish(nil, "冻结帧预算用尽")
-        }
-        // 2026-11-26 修复：SCK 段也吃预算——只拿剩余时间（并受单通道上限约束），
-        // 且把代次/预算判定透传进去，连按快捷键能在切片轮询处被提前掐断。
-        let sckTimeout = min(CaptureBudget.channelSeconds,
-                             budget?.remaining ?? CaptureBudget.channelSeconds)
-        if toastVisible {
+        // SCK 沿用同一个绝对截止时间，后台排队不能重新获得等待时间。
+        if captureBudget.expired {
+            sck = nil
+        } else if toastVisible {
             if #available(macOS 14.0, *), let displayID {
                 sck = await captureInBackground {
-                    sckCaptureSync(displayID: displayID, timeout: sckTimeout, isCancelled: shouldCancel)
+                    sckCaptureSync(displayID: displayID, budget: captureBudget, isCancelled: shouldCancel)
                 }
             } else {
                 sck = nil
             }
         } else {
-            sck = await captureScreenAdaptive(screen: screen, timeout: sckTimeout, isCancelled: shouldCancel)
+            sck = await captureScreenAdaptive(screen: screen, budget: captureBudget, isCancelled: shouldCancel)
         }
         if shouldCancel() { return nil }
         let sckProbeStart = DispatchTime.now().uptimeNanoseconds
@@ -460,12 +443,15 @@ enum ScreenSnapshot {
     private static var channelLogged = false
 
     /// 自适应抓屏总入口（异步，主线程安全）：截图族所有 UI 快照统一走这里
-    /// 2026-11-26 修复：透传本轮剩余预算与取消判定给 SCK 段（旧实现这里不接受预算，
+    /// 2026-11-26 修复：透传本轮预算与取消判定给 SCK 段（旧实现这里不接受预算，
     /// 内部 sem.wait 硬等 4s，也不检查代次）。
     static func captureScreenAdaptive(screen: NSScreen,
-                                      timeout: TimeInterval = CaptureBudget.channelSeconds,
+                                      budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds),
                                       isCancelled: (() -> Bool)? = nil) async -> CGImage? {
-        if Task.isCancelled || isCancelled?() == true { return nil }
+        let shouldCancel: () -> Bool = {
+            Task.isCancelled || isCancelled?() == true
+        }
+        if shouldCancel() || budget.expired { return nil }
         let channel = preferredChannel
         if !channelLogged {
             channelLogged = true
@@ -477,14 +463,19 @@ enum ScreenSnapshot {
         case .sckAsync:
             if #available(macOS 14.0, *), let displayID = displayID(of: screen) {
                 if let image = await captureInBackground({
-                    sckCaptureSync(displayID: displayID, timeout: timeout, isCancelled: isCancelled)
-                }) { return image }
-                if Task.isCancelled || isCancelled?() == true { return nil }
+                    sckCaptureSync(displayID: displayID, budget: budget, isCancelled: shouldCancel)
+                }) { return shouldCancel() ? nil : image }
+                if shouldCancel() || budget.expired { return nil }
                 Log.warn("Capture", "SCK 整屏抓取失败或超时，回退同屏 legacy 通道")
             }
-            return await captureInBackground { cgCapture(screen: screen) }
         case .legacyBackground:
-            return await captureInBackground { cgCapture(screen: screen) }
+            break
+        }
+        guard !shouldCancel(), !budget.expired else { return nil }
+        return await captureInBackground {
+            guard !shouldCancel(), !budget.expired else { return nil }
+            let image = cgCapture(screen: screen)
+            return shouldCancel() ? nil : image
         }
     }
 
@@ -526,17 +517,20 @@ enum ScreenSnapshot {
     /// 连续失败 → 无有效画布）；此封装在**后台队列**信号量等待异步 SCK，
     /// 禁止主线程调用。
     ///
-    /// 2026-11-26 修复：旧实现硬写 4s 且不认代次——冻结阶段预算（2.4s）之外还要多等，
-    /// 连按快捷键时也无法被新一轮提前掐断。现在收 timeout 参数（由调用方给剩余预算），
+    /// 2026-11-26 修复：旧实现硬写 4s 且不认代次——共享冻结预算之外还要多等，
+    /// 连按快捷键时也无法被新一轮提前掐断。现在收调用方的绝对预算，
     /// 并按 50ms 切片轮询 isCancelled，代次失效/预算用尽立即返回。
     @available(macOS 14.0, *)
     static func sckCaptureSync(displayID: CGDirectDisplayID,
-                               timeout: TimeInterval = CaptureBudget.channelSeconds,
+                               budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds),
                                isCancelled: (() -> Bool)? = nil) -> CGImage? {
+        guard !budget.expired, !Task.isCancelled, isCancelled?() != true else { return nil }
+        let deadline = DispatchTime(uptimeNanoseconds: budget.deadline)
         let sem = DispatchSemaphore(value: 0)
         let result = SynchronousImageResult()
         let task = Task.detached(priority: .userInitiated) {
             defer { sem.signal() }
+            guard !budget.expired else { return }
             do {
                 let image = try await sckCapture(displayID: displayID)
                 if !Task.isCancelled { result.store(image) }
@@ -544,7 +538,6 @@ enum ScreenSnapshot {
                 if !Task.isCancelled { Log.warn("Capture", "SCK 整屏抓取错误：\(error)") }
             }
         }
-        let deadline = DispatchTime.now() + max(0.05, timeout)
         while true {
             if Task.isCancelled || isCancelled?() == true {
                 task.cancel()
@@ -562,11 +555,14 @@ enum ScreenSnapshot {
     }
 
     @available(macOS 14.0, *)
-    static func sckCaptureWindowSync(windowID: CGWindowID) -> CGImage? {
+    static func sckCaptureWindowSync(windowID: CGWindowID,
+                                     budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds)) -> CGImage? {
+        guard !Task.isCancelled, !budget.expired else { return nil }
         let sem = DispatchSemaphore(value: 0)
         let result = SynchronousImageResult()
         let task = Task.detached(priority: .userInitiated) {
             defer { sem.signal() }
+            guard !budget.expired else { return }
             do {
                 let image = try await sckCapture(windowID: windowID)
                 if !Task.isCancelled { result.store(image) }
@@ -574,7 +570,7 @@ enum ScreenSnapshot {
                 if !Task.isCancelled { Log.warn("Capture", "SCK 窗口抓取错误：\(error)") }
             }
         }
-        let deadline = DispatchTime.now() + CaptureBudget.channelSeconds
+        let deadline = DispatchTime(uptimeNanoseconds: budget.deadline)
         while true {
             if Task.isCancelled {
                 task.cancel()
@@ -592,10 +588,13 @@ enum ScreenSnapshot {
     @available(macOS 14.0, *)
     static func captureWindowForScreenshot(windowID: CGWindowID, frozen: CGImage?,
                                            windowRect: CGRect, clickPoint: CGPoint,
-                                           screenFrame: CGRect) async -> CGImage? {
-        await captureInBackground {
+                                           screenFrame: CGRect,
+                                           budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds)) async -> CGImage? {
+        guard !Task.isCancelled else { return nil }
+        return await captureInBackground {
             let cropped = frozen.flatMap { ImageProcessor.crop($0, rectInPoints: windowRect, screenFrame: screenFrame) }
-            guard let image = sckCaptureWindowSync(windowID: windowID), !Task.isCancelled,
+            guard !budget.expired else { return cropped }
+            guard let image = sckCaptureWindowSync(windowID: windowID, budget: budget), !Task.isCancelled,
                   isUsableImage(image, size: cropped.map { CGSize(width: $0.width, height: $0.height) }
                                 ?? windowRect.size, opaque: false) else { return cropped }
             if let frozen, !windowImageMatchesFrozen(image, frozen: frozen, windowRect: windowRect,

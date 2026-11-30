@@ -91,6 +91,7 @@ final class LongScreenshotCoordinator: NSObject {
     private let stream = LongScreenshotCaptureStream()
     /// 选区阶段的覆盖层（复用截图选区交互）
     private var selectionOverlays: [ScreenshotOverlayWindow] = []
+    private var selectionTask: Task<Void, Never>?
 
     private override init() { super.init() }
 
@@ -120,53 +121,61 @@ final class LongScreenshotCoordinator: NSObject {
             Log.warn("Capture", "长截图：已有会话进行中，忽略本次框选请求")
             return
         }
-        Task { @MainActor in
+        closeSelectionOverlays()
+        let screens = NSScreen.screens
+        let point = NSEvent.mouseLocation
+        let priority = screens.first { $0.frame.contains(point) } ?? NSScreen.main ?? screens.first
+        let epoch = ScreenSnapshot.beginEpoch()
+        selectionTask = Task { @MainActor in
             // v32：权限以真实抓屏能力为准（preflight 会假阴性）
             // v139：这里**不再因权限判定失败而直接 return**——用户实测「点了没反应」：
             // 权限在启动时已确认获得（日志「屏幕录制权限启动实况：已获得」），但
             // 这一步的探测有时会长时间不返回/返回假阴性，覆盖层就永远不出现。
             // 让覆盖层先出来，真抓不到帧时由会话自己报错。
             let ok = await ScreenshotManager.shared.ensureScreenRecordingPermission()
+            guard !Task.isCancelled, ScreenSnapshot.isCurrentEpoch(epoch) else { return }
             Log.info("Capture", "长截图：进入选区阶段（权限检查=\(ok)）")
-            self.beginSelectionUI()
+            await self.beginSelectionUI(screens: screens, priority: priority, epoch: epoch)
         }
     }
 
     @MainActor
-    private func beginSelectionUI() {
-        // v139 BUGFIX：原来只 removeAll() 不动窗口——旧覆盖层仍留在最上层，
-        // 任何一次鼠标松开/右键都会命中旧层触发 onCancel，把**新建的**覆盖层
-        // 一起关掉（实测：创建后 0.2-1s 就被「关闭选区覆盖层（1 屏）」）。
-        closeSelectionOverlays()
-        NSApp.activate(ignoringOtherApps: true)
-        // v161：快照异步获取——macOS 27 上主线程同步调 legacy 抓屏会死锁（与 ⌘1 卡死同根因）
-        Task { @MainActor in
-            let snapshots = await ScreenshotManager.acquireScreenSnapshots()
-            for (screen, snapshot) in snapshots {
-                let window = ScreenshotOverlayWindow(screen: screen, snapshot: snapshot)
-                window.overlayView.onCommit = { [weak self, weak window] rect in
-                    guard let self = self, let window = window else { return }
-                    self.commitSelection(rect: rect, window: window)
-                }
-                window.overlayView.onCancel = { [weak self] in
-                    self?.cancelSelection()
-                }
-                selectionOverlays.append(window)
-                // v109：先激活应用——否则首个点击被系统用于激活、拖拽无反应（要第二次）
-                NSApp.activate(ignoringOtherApps: true)
-                // v139：makeKeyAndOrderFront 在后台（非活跃）状态下会被系统忽略——
-                // 用户实测「点长截图没反应」：日志说覆盖层已创建，屏幕上却没有。
-                // 改用 orderFrontRegardless（无条件上屏）+ 再尝试设为 key。
-                window.orderFrontRegardless()
-                window.makeKey()
-                Log.info("Capture", "长截图：覆盖层 window frame=\(Int(window.frame.width))×\(Int(window.frame.height)) visible=\(window.isVisible) level=\(window.level.rawValue) appActive=\(NSApp.isActive)")
-            }
-            if selectionOverlays.isEmpty {
-                Log.warn("Capture", "长截图：无法创建选区覆盖层")
-            } else {
-                Log.info("Capture", "长截图：选区覆盖层已显示（\(selectionOverlays.count) 屏）")
-            }
+    private func beginSelectionUI(screens: [NSScreen], priority: NSScreen?, epoch: Int) async {
+        let started = DispatchTime.now().uptimeNanoseconds
+        // 与普通截图共用采集及显示阶段，抓帧前不激活、不显示覆盖层。
+        let snapshots = await ScreenshotManager.streamScreenSnapshots(
+            screens: screens, priority: priority, epoch: epoch) { _, _ in }
+        guard !Task.isCancelled, ScreenSnapshot.isCurrentEpoch(epoch) else { return }
+        let primaryHeight = screens.first?.frame.height ?? 0
+        let hitsTask = Task.detached(priority: .userInitiated) {
+            ScreenshotOverlayView.collectWindowHits(primaryHeight: primaryHeight)
         }
+        let hits = await withTaskCancellationHandler {
+            await hitsTask.value
+        } onCancel: {
+            hitsTask.cancel()
+        }
+        guard !Task.isCancelled, ScreenSnapshot.isCurrentEpoch(epoch) else { return }
+        var prepared: [(screen: NSScreen, window: ScreenshotOverlayWindow)] = []
+        for (screen, snapshot) in snapshots {
+            guard let snapshot else { continue }
+            let window = ScreenshotOverlayWindow(screen: screen, snapshot: snapshot, windowHits: hits)
+            window.overlayView.onCommit = { [weak self, weak window] rect in
+                guard let self, let window else { return }
+                guard ScreenSnapshot.isCurrentEpoch(epoch) else { self.cancelSelection(); return }
+                self.commitSelection(rect: rect, window: window)
+            }
+            window.overlayView.onCancel = { [weak self] in self?.cancelSelection() }
+            selectionOverlays.append(window)
+            prepared.append((screen, window))
+        }
+        guard !prepared.isEmpty else {
+            Log.warn("Capture", "长截图：无法创建选区覆盖层")
+            return
+        }
+        let frozenMs = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
+        ScreenshotManager.showOverlays(prepared, priority: priority, frozenMs: frozenMs, since: started)
+        Log.info("Capture", "长截图：已请求显示选区覆盖层（\(selectionOverlays.count) 屏）")
     }
 
     /// 选区确认：换算全局坐标 → 关覆盖层 → 启动会话
@@ -198,8 +207,9 @@ final class LongScreenshotCoordinator: NSObject {
         guard session == nil else { return true }   // 已有会话
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(appKit) }),
               let displayID = ScreenSnapshot.displayID(of: screen) else { return false }
-        Task { @MainActor in
+        selectionTask = Task { @MainActor in
             guard await ScreenshotManager.shared.ensureScreenRecordingPermission() else { return }
+            guard !Task.isCancelled else { return }
             self.startSession(appKit: appKit, displayID: displayID)
         }
         return true
@@ -255,6 +265,8 @@ final class LongScreenshotCoordinator: NSObject {
     }
 
     private func closeSelectionOverlays() {
+        selectionTask?.cancel()
+        selectionTask = nil
         let n = selectionOverlays.count
         for window in selectionOverlays { window.orderOut(nil) }
         selectionOverlays.removeAll()

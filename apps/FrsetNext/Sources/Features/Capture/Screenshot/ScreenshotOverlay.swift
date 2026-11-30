@@ -134,7 +134,7 @@ final class ScreenshotMagnifierContainerView: NSView {
 /// 全屏覆盖层：拖拽选区 + 尺寸标签 + 十字准星 + 放大镜
 final class ScreenshotOverlayView: NSView {
     var recentClipboardHint: String?
-    /// v292 B1：呈现时间锚点（presentOverlay 写入）；首次真实输入事件时记一行「距建窗」耗时。
+    /// v292 B1：显示请求锚点（showOverlays 写入）；首次真实输入事件记录距请求的耗时。
     /// 口径：这是事件到达覆盖层的时刻，不代表系统已完成合成呈现。
     var presentedAt: UInt64 = 0
     private var didLogFirstInput = false
@@ -143,7 +143,7 @@ final class ScreenshotOverlayView: NSView {
         guard !didLogFirstInput, presentedAt > 0 else { return }
         didLogFirstInput = true
         let ms = Double(DispatchTime.now().uptimeNanoseconds - presentedAt) / 1_000_000
-        Log.info("Capture", String(format: "覆盖层首次输入：%@ 距建窗 %.0fms", kind, ms))
+        Log.info("Capture", String(format: "覆盖层首次输入：%@ 距显示请求 %.0fms", kind, ms))
     }
     /// v126（性能审计 F0553）：缓存标签字体与属性字典，避免 drawSizeLabel 每帧重建
     private static let labelFont = NSFont.systemFont(ofSize: 12, weight: .medium)
@@ -159,7 +159,7 @@ final class ScreenshotOverlayView: NSView {
     /// 该屏幕的快照。2026-11-24 v293：**同时用于显示**——
     /// 覆盖层不再透出实时桌面，而是把触发瞬间的冻结帧铺在底层（与系统截图同语义）。
     /// 这样「Kitnest 激活导致原应用悬停预览/菜单消失」不会再改变用户看到的画面，
-    /// 多屏也不需要为了画面正确性把显示推迟到所有屏幕都抓完。
+    /// 多屏仍须全部抓完后才统一激活和显示，保护副屏尚未采集的画面。
     var snapshot: CGImage? {
         didSet { installSnapshot() }
     }
@@ -284,12 +284,14 @@ final class ScreenshotOverlayView: NSView {
     /// 旧实现每个覆盖层 init 都在主线程枚举一次全量窗口列表——双屏就是两次，
     /// 而且正好压在「建窗 → 激活」这段关键路径上。
     static func collectWindowHits(primaryHeight: CGFloat) -> [WindowHit] {
+        guard !Task.isCancelled else { return [] }
         let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
                                               kCGNullWindowID) as? [[String: Any]] ?? []
         let ownPID = Int(NSRunningApplication.current.processIdentifier)
         var hits: [WindowHit] = []
         hits.reserveCapacity(list.count)
         for w in list {
+            guard !Task.isCancelled else { return [] }
             guard (w[kCGWindowLayer as String] as? Int) == 0,
                   (w[kCGWindowOwnerPID as String] as? Int) != ownPID,
                   let wid = (w[kCGWindowNumber as String] as? NSNumber)?.uint32Value,
@@ -346,12 +348,15 @@ final class ScreenshotOverlayView: NSView {
         addSubview(magnifier)
         if windowHits == nil { self.windowHits = Self.snapshotWindowHits() }
         keyMonitor = DeleteKeyMonitor { [weak self] event in
-            guard let self = self else { return false }
+            guard let self else { return false }
+            if event.window === self.window {
+                self.noteFirstInput(event.type == .rightMouseDown ? "rightMouseDown" : "keyDown")
+            }
             if event.type == .rightMouseDown { self.onCancel?(); return true }
             // 53 = Esc，51 = Delete
             if event.keyCode == 53 || event.keyCode == 51 { self.onCancel?(); return true }
             // v264：多选窗口时回车一次截完（Delete 仍由上面的通用分支取消整次截图）
-            if event.keyCode == 0x24 {              // Return
+            if event.keyCode == 0x24, event.window === self.window { // Return 只交给当前窗口
                 self.commitMultiWindows()
                 return true
             }
@@ -394,7 +399,8 @@ final class ScreenshotOverlayView: NSView {
         noteFirstInput("mouseDown")
         let p = convert(event.locationInWindow, from: nil)
         // ⌘ 单击 = 勾选/取消勾选一个窗口（多选），不立即截
-        if event.modifierFlags.contains(.command), let hit = highlightedWindow {
+        if event.modifierFlags.contains(.command),
+           let hit = windowHits.first(where: { viewRect(of: $0.globalRect).contains(p) }) {
             toggleMultiSelection(hit, at: p)
             suppressWindowCommit = true
             return

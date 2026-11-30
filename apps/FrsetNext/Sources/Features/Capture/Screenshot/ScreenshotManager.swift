@@ -40,6 +40,7 @@ public final class ScreenshotManager: ObservableObject {
     private var captureGeneration = 0
     /// 当前这轮冻结抓帧任务（连按时要能叫停，别让旧进程继续抢 WindowServer）
     private var snapshotTask: Task<Void, Never>?
+    private var recognitionTask: Task<Void, Never>?
     private var captureSessionCompletion: (() -> Void)?
     private var returnApplication: NSRunningApplication?
     // v128（内存优化）：原缩略图缓存无界，截图目录大时长期驻留只涨不落。
@@ -240,9 +241,11 @@ public final class ScreenshotManager: ObservableObject {
     /// 后续失败只提示去系统设置（不再重复请求）。
     @discardableResult
     public func ensureScreenRecordingPermission() async -> Bool {
+        guard !Task.isCancelled else { return false }
         if hasPermission { return true }
         if await probePermission() { return true }
         await MainActor.run {
+            guard !Task.isCancelled else { return }
             if !self.didRequestScreenRecordingThisLaunch {
                 self.didRequestScreenRecordingThisLaunch = true
                 CGRequestScreenCaptureAccess()
@@ -336,6 +339,9 @@ public final class ScreenshotManager: ObservableObject {
         captureGeneration += 1
         let generation = captureGeneration
         snapshotTask?.cancel()
+        recognitionTask?.cancel()
+        recognitionTask = nil
+        isRecognizing = false
         closeOverlays()
         let epoch = ScreenSnapshot.beginEpoch()
         let screens = NSScreen.screens
@@ -390,10 +396,11 @@ public final class ScreenshotManager: ObservableObject {
         // 代价是双屏要多等慢的那块（实测 +66~70ms），换来的是画面真实性；
         // 减少等待靠「抓帧期间并行建窗」，不是靠提前显示。
         let started = DispatchTime.now().uptimeNanoseconds
-        let budget = CaptureBudget.seconds(CaptureBudget.freezeSeconds)
         let primaryHeight = screens.first?.frame.height ?? 0
         snapshotTask = Task { @MainActor [weak self] in
-            guard let self else { return }
+            guard let self, !Task.isCancelled, self.isCapturing,
+                  generation == self.captureGeneration, ScreenSnapshot.isCurrentEpoch(epoch) else { return }
+            let budget = CaptureBudget.seconds(CaptureBudget.channelSeconds)
             // 窗口命中列表：一轮只枚举一次（后台），双屏不再主线程枚举两遍。
             let hitsTask = Task.detached(priority: .userInitiated) { () -> [ScreenshotOverlayView.WindowHit] in
                 guard !Task.isCancelled else { return [] }
@@ -412,15 +419,19 @@ public final class ScreenshotManager: ObservableObject {
             // 命中列表在**第一块抓完之后**再取：它只要几毫秒，而冻结不能被它拖慢。
             var hits: [ScreenshotOverlayView.WindowHit] = []
             var hitsReady = false
-            _ = await Self.streamScreenSnapshots(screens: screens,
-                                                 priority: priority,
-                                                 epoch: epoch,
-                                                 budget: budget) { screen, image in
-                if !hitsReady {
-                    hitsReady = true
-                    hits = await hitsTask.value
+            _ = await withTaskCancellationHandler {
+                await Self.streamScreenSnapshots(screens: screens,
+                                                  priority: priority,
+                                                  epoch: epoch,
+                                                  budget: budget) { screen, image in
+                    if !hitsReady {
+                        hitsReady = true
+                        hits = await hitsTask.value
+                    }
+                    prepare(screen, image, hits: hits)
                 }
-                prepare(screen, image, hits: hits)
+            } onCancel: {
+                hitsTask.cancel()
             }
             let frozenMs = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
             guard !Task.isCancelled, self.isCapturing, generation == self.captureGeneration,
@@ -428,6 +439,7 @@ public final class ScreenshotManager: ObservableObject {
             Log.info("Capture", String(format: "截图冻结完成 %.0fms · %d 块（抓帧前未改窗口状态、未激活）",
                                        frozenMs, prepared.count))
             guard !prepared.isEmpty else {
+                self.closeOverlays()
                 self.isCapturing = false
                 self.statusMessage = CaptureError.captureFailed.errorDescription
                 HapticService.shared.perform(.operationFailed)
@@ -435,19 +447,19 @@ public final class ScreenshotManager: ObservableObject {
                 self.finishCaptureSession()
                 return
             }
-            self.showOverlays(prepared, priority: priority, frozenMs: frozenMs,
-                              since: started, generation: generation, epoch: epoch)
+            Self.showOverlays(prepared, priority: priority, frozenMs: frozenMs,
+                              since: started)
         }
     }
 
     /// 上屏阶段：激活一次 → 光标屏成为 key → 其余屏只 orderFront。
     ///
     /// 口径：「orderFront 返回」只是窗口服务器受理，不代表真实呈现/可交互；
-    /// 真实可交互时间看覆盖层首次输入事件（`presentedAt` → `noteFirstInput`）。
+    /// 首次事件到达记录见 `presentedAt` → `noteFirstInput`；呈现时刻另测。
     @MainActor
-    private func showOverlays(_ prepared: [(screen: NSScreen, window: ScreenshotOverlayWindow)],
+    static func showOverlays(_ prepared: [(screen: NSScreen, window: ScreenshotOverlayWindow)],
                               priority: NSScreen?, frozenMs: Double,
-                              since started: UInt64, generation: Int, epoch: Int) {
+                              since started: UInt64) {
         let t0 = DispatchTime.now().uptimeNanoseconds
         NSApp.activate(ignoringOtherApps: true)
         let tActivate = DispatchTime.now().uptimeNanoseconds
@@ -531,7 +543,9 @@ public final class ScreenshotManager: ObservableObject {
                                       budget: CaptureBudget? = nil,
                                       onReady: @MainActor @escaping (NSScreen, CGImage?) async -> Void)
         async -> [(screen: NSScreen, image: CGImage?)] {
-        guard !screens.isEmpty else { return [] }
+        guard !screens.isEmpty, !Task.isCancelled,
+              epoch.map({ ScreenSnapshot.isCurrentEpoch($0) }) ?? true else { return [] }
+        let captureBudget = budget ?? .seconds(CaptureBudget.channelSeconds)
         let ordered = orderedScreens(screens, priority: priority)
         let box = ScreenListBox(ordered)
         let streamStart = DispatchTime.now().uptimeNanoseconds
@@ -547,6 +561,8 @@ public final class ScreenshotManager: ObservableObject {
             var next = 0
             let limit = min(2, ordered.count)
             while next < limit {
+                guard !Task.isCancelled, !captureBudget.expired,
+                      epoch.map({ ScreenSnapshot.isCurrentEpoch($0) }) ?? true else { break }
                 let index = next
                 next += 1
                 let displayID = ScreenSnapshot.displayID(of: box.screens[index])
@@ -555,7 +571,7 @@ public final class ScreenshotManager: ObservableObject {
                     let image = await ScreenSnapshot.captureScreenForScreenshot(box.screens[index],
                                                                                 epoch: epoch,
                                                                                 toast: exclusion,
-                                                                                budget: budget)
+                                                                                budget: captureBudget)
                     let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000
                     Log.info("Capture", String(format: "流式子任务 %@ 完成 %.0fms",
                                                displayID.map { "D\($0)" } ?? "?", ms))
@@ -576,7 +592,11 @@ public final class ScreenshotManager: ObservableObject {
                 Log.info("Capture", String(format: "流式快照 %@：子任务 %.0fms · 主线程回调 %.0fms · 至今 %.0fms（光标屏 %@）",
                                            idLabel, taskMs, readyMs, sinceStart, priorityLabel))
                 if next < ordered.count {
-                    if Task.isCancelled { group.cancelAll(); continue }
+                    if Task.isCancelled || captureBudget.expired
+                        || (epoch.map { !ScreenSnapshot.isCurrentEpoch($0) } ?? false) {
+                        group.cancelAll()
+                        continue
+                    }
                     let index = next
                     next += 1
                     let displayID = ScreenSnapshot.displayID(of: box.screens[index])
@@ -585,7 +605,7 @@ public final class ScreenshotManager: ObservableObject {
                         let image = await ScreenSnapshot.captureScreenForScreenshot(box.screens[index],
                                                                                     epoch: epoch,
                                                                                     toast: exclusion,
-                                                                                    budget: budget)
+                                                                                    budget: captureBudget)
                         let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000
                         Log.info("Capture", String(format: "流式子任务 %@ 完成 %.0fms",
                                                    displayID.map { "D\($0)" } ?? "?", ms))
@@ -594,6 +614,8 @@ public final class ScreenshotManager: ObservableObject {
                 }
             }
         }
+        guard !Task.isCancelled,
+              epoch.map({ ScreenSnapshot.isCurrentEpoch($0) }) ?? true else { return [] }
         return collected.sorted { $0.index < $1.index }.map { (ordered[$0.index], $0.image) }
     }
 
@@ -697,6 +719,9 @@ public final class ScreenshotManager: ObservableObject {
         // 抓帧还没结束就取消：终止在跑的 screencapture，别让它把下一轮的窗口服务抢走
         snapshotTask?.cancel()
         snapshotTask = nil
+        recognitionTask?.cancel()
+        recognitionTask = nil
+        isRecognizing = false
         _ = ScreenSnapshot.beginEpoch()
         closeOverlays()
         isCapturing = false
@@ -883,6 +908,7 @@ public final class ScreenshotManager: ObservableObject {
         let modeTag = "window"
         let generation = captureGeneration
         let dark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let budget = CaptureBudget.seconds(CaptureBudget.channelSeconds)
 
         snapshotTask = Task { @MainActor in
             var images: [CGImage] = []
@@ -890,14 +916,14 @@ public final class ScreenshotManager: ObservableObject {
                 guard !Task.isCancelled, generation == self.captureGeneration else { return }
                 var image: CGImage?
                 let global = item.rect.offsetBy(dx: screenFrame.origin.x, dy: screenFrame.origin.y)
-                let frozen = snapshot.flatMap {
-                    ImageProcessor.crop($0, rectInPoints: global, screenFrame: screenFrame)
-                }
-                image = frozen
                 if item.windowID != 0, #available(macOS 14.0, *) {
                     image = await ScreenSnapshot.captureWindowForScreenshot(
                         windowID: item.windowID, frozen: snapshot, windowRect: global,
-                        clickPoint: item.clickPoint, screenFrame: screenFrame)
+                        clickPoint: item.clickPoint, screenFrame: screenFrame, budget: budget)
+                } else {
+                    image = snapshot.flatMap {
+                        ImageProcessor.crop($0, rectInPoints: global, screenFrame: screenFrame)
+                    }
                 }
                 guard !Task.isCancelled, generation == self.captureGeneration else { return }
                 if let image { images.append(image) }
@@ -1262,8 +1288,8 @@ public final class ScreenshotManager: ObservableObject {
     public func loadThumbnail(for url: URL, maxSide: CGFloat = 240) async -> NSImage? {
         if let cached = thumbnail(for: url, maxSide: maxSide) { return cached }
         let maxPixelSize = Int(maxSide.rounded(.up))
-        let cgImage = await Task.detached(priority: .utility) { () -> CGImage? in
-            guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let task = Task.detached(priority: .utility) { () -> CGImage? in
+            guard !Task.isCancelled, let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
             let options: [CFString: Any] = [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,
                 kCGImageSourceCreateThumbnailWithTransform: true,
@@ -1271,7 +1297,12 @@ public final class ScreenshotManager: ObservableObject {
                 kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
             ]
             return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
-        }.value
+        }
+        let cgImage = await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
+        }
         guard !Task.isCancelled, let cgImage else { return nil }
         let image = ImageProcessor.nsImage(cgImage)
         thumbCache.setObject(image, forKey: url as NSURL,
@@ -1306,13 +1337,22 @@ public final class ScreenshotManager: ObservableObject {
     }
 
     public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false) {
+        recognitionTask?.cancel()
+        let generation = captureGeneration
+        let historyPath = lastHistoryPath
         isRecognizing = true
         statusMessage = nil
-        Task { @MainActor in
-            defer { self.isRecognizing = false }
+        recognitionTask = Task { @MainActor in
+            defer {
+                if !Task.isCancelled, generation == self.captureGeneration {
+                    self.isRecognizing = false
+                    self.recognitionTask = nil
+                }
+            }
+            guard !Task.isCancelled, generation == self.captureGeneration else { return }
             do {
                 let text = try await OCRService.shared.recognizeText(imageData: imageData, quality: .thorough)
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled, generation == self.captureGeneration else { return }
                 self.ocrText = text
                 self.statusMessage = text.isEmpty ? CaptureError.noText.errorDescription : nil
                 // spec 13 §4：未读取到文字场景（0x10000d45c，空识别结果分支）
@@ -1322,11 +1362,11 @@ public final class ScreenshotManager: ObservableObject {
                 }
                 if !text.isEmpty {
                     NotificationCenter.default.post(name: .tutorialScreenshotOCRCompleted, object: nil,
-                                                    userInfo: ["path": self.lastHistoryPath ?? ""])
+                                                    userInfo: ["path": historyPath ?? ""])
                     HapticService.shared.perform(.ocr)
                     CaptureEventBus.onTextRecognized?(text)
                     // v130（SnowShot 对齐）②：OCR 文本回填截图历史（历史窗可按文本搜索）
-                    if let p = self.lastHistoryPath {
+                    if let p = historyPath {
                         CaptureHistoryStore.shared.updateOCR(path: p, text: text)
                     }
                     // 弹出「原文对照 + 识别文本」结果窗（B5）
@@ -1345,7 +1385,8 @@ public final class ScreenshotManager: ObservableObject {
                     }
                 }
             } catch {
-                guard !Task.isCancelled, !error.isLLMCancellation else { return }
+                guard !Task.isCancelled, generation == self.captureGeneration,
+                      !error.isLLMCancellation else { return }
                 Toast.show("文字识别失败", icon: "exclamationmark.circle.fill")   // spec 13 §4：OCR 失败场景
                 HapticService.shared.perform(.operationFailed)
                 self.statusMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
@@ -1375,8 +1416,9 @@ public final class ScreenshotManager: ObservableObject {
 
     /// 截图完成后自动检测二维码：命中 → 结果窗「二维码」页签展示 payload（可打开/复制）
     private func autoDetectQR(in image: CGImage, encodedPNG: Data) {
+        let generation = captureGeneration
         QRCodeRecognizer.recognize(image) { [weak self] payloads in
-            guard let self, !payloads.isEmpty else { return }
+            guard let self, generation == self.captureGeneration, !payloads.isEmpty else { return }
             self.qrPayloads = payloads
             Toast.show("识别到 \(payloads.count) 个二维码", icon: "qrcode.viewfinder")
             // 与 OCR 结果窗合并展示（同一面板加二维码页签）

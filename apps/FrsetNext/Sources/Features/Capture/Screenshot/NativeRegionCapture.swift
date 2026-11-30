@@ -27,14 +27,6 @@ import Foundation
 /// 注意 `-o`（去窗口阴影）会让 screencapture 走另一条渲染路径、直接掉到 1x —— 别加。
 enum NativeRegionCapture {
 
-    /// 单个通道的时间上限（由会话预算派发，见 `CaptureBudget`）。
-    /// 旧实现是写死 4s：BMP 超时后再给 PNG 4s，两条通道叠加。
-    struct ChannelLimit: Sendable {
-        let seconds: Double
-        static let `default` = ChannelLimit(seconds: CaptureBudget.channelSeconds)
-        var nanoseconds: UInt64 { UInt64(max(0.05, seconds) * 1_000_000_000) }
-    }
-
     /// 抓指定屏幕的整屏原生像素图（screencapture，同步，**禁止主线程调用**）
     static func captureScreen(_ screen: NSScreen) -> CGImage? {
         guard let displayID = ScreenSnapshot.displayID(of: screen),
@@ -45,14 +37,14 @@ enum NativeRegionCapture {
     /// 输出格式固定 BMP（2026-11-23 实测，见下方 `captureOnce` 注释）。
     /// 个别系统版本不认 bmp 时退回 png，行为与旧实现一致。
     static func captureScreenOnDisplay(index: Int, isCancelled: () -> Bool = { false },
-                                       limit: ChannelLimit = .default) -> CGImage? {
-        let deadline = DispatchTime.now().uptimeNanoseconds + limit.nanoseconds
+                                       budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds)) -> CGImage? {
+        let deadline = budget.deadline
         if let image = captureOnce(index: index, format: "bmp", isCancelled: isCancelled,
                                    deadline: deadline) { return image }
-        guard !isCancelled() else { return nil }
+        guard !Task.isCancelled, !isCancelled() else { return nil }
         // 预算已经用完就不再开第二条通道（旧实现无条件再等一个 4s）。
         let remaining = Double(deadline) - Double(DispatchTime.now().uptimeNanoseconds)
-        guard remaining > 300_000_000 else {
+        guard remaining > 0 else {
             Log.warn("Capture", "原生像素截图：预算用尽，不再尝试 PNG 回退")
             return nil
         }
@@ -89,7 +81,6 @@ enum NativeRegionCapture {
 
     private static func run(arguments: [String], tmp: URL, isCancelled: () -> Bool,
                             deadline: UInt64) -> CGImage? {
-        if Task.isCancelled || isCancelled() { return nil }
         var removeOnReturn = true
         defer {
             if removeOnReturn { try? FileManager.default.removeItem(at: tmp) }
@@ -101,6 +92,7 @@ enum NativeRegionCapture {
         task.standardOutput = FileHandle.nullDevice
         task.standardError = FileHandle.nullDevice
 
+        guard !Task.isCancelled, !isCancelled(), DispatchTime.now().uptimeNanoseconds < deadline else { return nil }
         let done = DispatchGroup()
         done.enter()
         task.terminationHandler = { _ in done.leave() }
@@ -154,11 +146,12 @@ enum NativeRegionCapture {
             Log.warn("Capture", "原生像素截图：输出图像解码失败")
             return nil
         }
+        guard !Task.isCancelled, !isCancelled() else { return nil }
         let readMs = Double(decoded - readStart) / 1_000_000
         let fileMB = Double(fileBytes) / 1_048_576
         let decodeMs = Double(DispatchTime.now().uptimeNanoseconds - decoded) / 1_000_000
         let ms = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
-        Log.info("Capture", String(format: "原生像素截图：%@ 进程 %.0fms · 文件 %.1fMB 读取 %.1fms · 解码 %.1fms · 总计 %.0fms %d×%dpx",
+        Log.info("Capture", String(format: "原生像素截图：%@ 进程 %.0fms · 文件 %.1fMB 元数据 %.1fms · 读取/解码 %.1fms · 总计 %.0fms %d×%dpx",
                                    (tmp.pathExtension), procMs, fileMB, readMs, decodeMs, ms, img.width, img.height))
         return img
     }
