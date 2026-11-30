@@ -372,7 +372,9 @@ public final class ArchiveMiniWindowController: NSWindowController, NSWindowDele
         if task.outputURL?.standardizedFileURL == archiveURL.standardizedFileURL {
             return true
         }
-        return titleContains(task.title, filename: archiveURL.lastPathComponent)
+        // 2026-12-01：已有 URL 不匹配时，不能因其他目录中的同名归档而误认任务。
+        return task.relatedArchiveURL == nil && task.outputURL == nil
+            && titleContains(task.title, filename: archiveURL.lastPathComponent)
     }
 
     private static func titleContains(_ title: String, filename: String) -> Bool {
