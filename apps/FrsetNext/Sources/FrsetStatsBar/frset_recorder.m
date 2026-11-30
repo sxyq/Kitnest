@@ -933,6 +933,8 @@ void FSScreenRecCloseSettings(void) {
                 FSBarLog(@"[录屏] 追加视频帧失败：%@", self.writer.error.localizedDescription ?: @"?");
             }
         }
+        // 写入失败也要结束捕获，归还流、写轨和自动终止占用。
+        if (self.writer.status == AVAssetWriterStatusFailed) [self finishWithError:self.writer.error];
         return;
     }
     // 音频：视频帧未到时缓冲首帧（建轨定格式）；session 后直接追加
@@ -967,6 +969,7 @@ void FSScreenRecCloseSettings(void) {
         if (self.micIn && self.micIn.isReadyForMoreMediaData && ![self.micIn appendSampleBuffer:sb] && (sAudioFail++ % 100) == 0)
             FSBarLog(@"[录屏] 麦克风追加失败：%@", self.writer.error.localizedDescription ?: @"?");
     }
+    if (self.writer.status == AVAssetWriterStatusFailed) [self finishWithError:self.writer.error];
 }
 
 - (void)stop {

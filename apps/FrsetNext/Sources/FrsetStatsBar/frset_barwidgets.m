@@ -505,9 +505,12 @@ static NSColor *FSBarColorFromKey(NSString *key, BOOL dark, double value) {
         NSString *hex = [[key substringFromIndex:7] stringByReplacingOccurrencesOfString:@"#" withString:@""];
         unsigned long long v = 0; unsigned int r = 0, g = 0, b = 0, a = 255;
         if ([[NSScanner scannerWithString:hex] scanHexLongLong:&v] && hex.length >= 6) {
-            r = (unsigned)((v >> 16) & 0xff); g = (unsigned)((v >> 8) & 0xff); b = (unsigned)(v & 0xff);
-            if (hex.length >= 8) a = (unsigned)((v >> 24) & 0xff);
-            if (hex.length == 6) { r = (unsigned)((v >> 16) & 0xff); g = (unsigned)((v >> 8) & 0xff); b = (unsigned)(v & 0xff); }
+            if (hex.length >= 8) {
+                r = (unsigned)((v >> 24) & 0xff); g = (unsigned)((v >> 16) & 0xff);
+                b = (unsigned)((v >> 8) & 0xff); a = (unsigned)(v & 0xff);
+            } else {
+                r = (unsigned)((v >> 16) & 0xff); g = (unsigned)((v >> 8) & 0xff); b = (unsigned)(v & 0xff);
+            }
             return [NSColor colorWithSRGBRed:r/255.0 green:g/255.0 blue:b/255.0 alpha:a/255.0];
         }
         return [NSColor controlAccentColor];
