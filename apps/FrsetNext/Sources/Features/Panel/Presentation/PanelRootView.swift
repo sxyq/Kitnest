@@ -63,6 +63,7 @@ struct PanelRootView: View {
     @Namespace private var segmentPillNS
     /// 剪贴板列表当前选中项（编辑/上传按钮按选中态启用，2026-10-18）
     @Stored private var selectedClipboardItem: ClipboardItem?
+    @State private var backgroundImage: (path: String, image: NSImage?)?
     // v177（用户：设置里自定义顶部页面的展现，关掉的不占内存）；v181 增加可拖拽顺序
     @AppStorage(PanelSegments.homeKey) private var segmentHome = true
     @AppStorage(PanelSegments.monitorKey) private var segmentMonitor = true
@@ -209,12 +210,24 @@ struct PanelRootView: View {
                     .padding(.bottom, 58).allowsHitTesting(false)
             }
         }
+        .task(id: "\(isSettingsPreview || presentation.visible)-\(personalization.backgroundImagePath)") { @MainActor in
+            let path = personalization.backgroundImagePath
+            guard !path.isEmpty else { backgroundImage = nil; return }
+            guard isSettingsPreview || presentation.visible else { return }
+            let image: NSImage? = await withCheckedContinuation { continuation in
+                PreviewImageLoader.shared.loadImage(
+                    at: URL(fileURLWithPath: path), needsFullRebuild: true, originalSize: true
+                ) { continuation.resume(returning: $0) }
+            }
+            guard !Task.isCancelled else { return }
+            backgroundImage = (path, image)
+        }
         // v206：JSON 检视器独立窗已删除 → 面板不再接收「拖 .json 开窗」的拖放
         .background {
             // 背景图保留原图；所有外观都继续叠同一通透度底衬与霜感。
-            // v101 性能审计：背景图此前每次 body 求值都读盘解码 → 按路径缓存
-            if !personalization.backgroundImagePath.isEmpty,
-               let image = Self.cachedBackgroundImage(path: personalization.backgroundImagePath) {
+            if let backgroundImage,
+               backgroundImage.path == personalization.backgroundImagePath,
+               let image = backgroundImage.image {
                 GeometryReader { geo in
                     ZStack {
                         Image(nsImage: image)
@@ -1001,15 +1014,6 @@ struct PanelRootView: View {
         if let descriptor = PanelSectionRegistry.all.first(where: { $0.id == "search" }) {
             descriptor.build()
         }
-    }
-
-    /// 背景图缓存（v101：路径不变不重读盘）
-    private static var bgImageCache: (path: String, image: NSImage?)?
-    private static func cachedBackgroundImage(path: String) -> NSImage? {
-        if let c = bgImageCache, c.path == path { return c.image }
-        let img = NSImage(contentsOfFile: path)
-        bgImageCache = (path, img)
-        return img
     }
 
     /// 首页分区统一横向内边距（v91：日历卡与剪贴板行卡必须同宽同缘）

@@ -75,12 +75,14 @@ public final class PreviewImageLoader {
     ///   - url: 大图文件路径
     ///   - thumbnailURL: 缩略图文件路径（nil 时直接解码大图）
     ///   - needsFullRebuild: true = previewNeedsFullRebuild（大图重建）
+    ///   - originalSize: 主面板背景保留原尺寸，不走预览下采样
     ///   - completion: 主线程回调
     public func loadImage(at url: URL,
                           thumbnailURL: URL? = nil,
                           needsFullRebuild: Bool,
+                          originalSize: Bool = false,
                           completion: @escaping (NSImage?) -> Void) {
-        let key = cacheKey(url: url, full: needsFullRebuild) as NSString
+        let key = cacheKey(url: url, full: needsFullRebuild, originalSize: originalSize) as NSString
         lock.lock()
         if let cached = cache.object(forKey: key) {
             lock.unlock()
@@ -107,7 +109,7 @@ public final class PreviewImageLoader {
                 ? max(maxWidth, maxHeight) * backingScale
                 : 320 * backingScale
             let sourceURL = (!full && thumbURL != nil) ? thumbURL! : url
-            let image = Self.decode(sourceURL, maxPixel: maxPixel)
+            let image = originalSize ? NSImage(contentsOf: url) : Self.decode(sourceURL, maxPixel: maxPixel)
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.lock.lock()
@@ -134,8 +136,8 @@ public final class PreviewImageLoader {
 
     // MARK: 内部
 
-    private func cacheKey(url: URL, full: Bool) -> String {
-        (full ? "full:" : "thumb:") + url.path
+    private func cacheKey(url: URL, full: Bool, originalSize: Bool) -> String {
+        (originalSize ? "original:" : (full ? "full:" : "thumb:")) + url.path
     }
 
     /// 用 ImageIO 按最大边长解码（下采样，避免整图常驻内存）
