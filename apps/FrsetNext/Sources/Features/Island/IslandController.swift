@@ -63,6 +63,7 @@ final class IslandController: NSObject, ObservableObject {
     private var revealedEntryID: String?
     private var entryHoverWork: DispatchWorkItem?
     private var spaceObserver: NSObjectProtocol?
+    private var wakeObserver: NSObjectProtocol?
     private var monitors: [Any] = []
     private var hoverWork: DispatchWorkItem?
     private var inside = false
@@ -532,6 +533,9 @@ final class IslandController: NSObject, ObservableObject {
                 object: nil, queue: .main) { [weak self] _ in self?.refreshDisplays() }
             spaceObserver = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification,
                 object: nil, queue: .main) { [weak self] _ in self?.refreshDisplays() }
+            // 唤醒后沿原多屏解析/定位链恢复，不重建宿主或主动切换焦点。
+            wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification,
+                object: nil, queue: .main) { [weak self] _ in self?.refreshDisplays() }
         }
         displays = IslandDisplay.enabled(for: configuration)
         if !displays.contains(where: { $0.id == activeDisplayID }) {
@@ -882,6 +886,8 @@ final class IslandController: NSObject, ObservableObject {
         displays.removeAll()
         if let spaceObserver { NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver) }
         spaceObserver = nil
+        if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
+        wakeObserver = nil
         releaseRecordScroll()
         layoutDraft = nil
         collapse()

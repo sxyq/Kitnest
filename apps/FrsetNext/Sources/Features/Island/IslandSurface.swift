@@ -165,6 +165,7 @@ struct IslandSurface<Content: View>: View {
 
 /// 同一补间驱动尺寸、曲率、材质与内容，反向操作接续正在显示的几何。
 private struct IslandMorph: AnimatableModifier {
+    @AppStorage("uiUseSystemGlass") var useSystemGlass = false
     let controller: IslandController
     var size: CGSize
     var progress: CGFloat
@@ -187,7 +188,8 @@ private struct IslandMorph: AnimatableModifier {
         let bodyOpacity = controller.previewOnly ? reveal : min(reveal, controller.contentOpacity)
         let material = reduceTransparency ? IslandMaterial.solid : controller.configuration.effectiveMaterial
         let backend = LiquidGlass.resolve(.init(role: .island, solid: material == .solid,
-                                               focus: material == .liquidGlass ? .systemDynamic : .stable)).backend
+                                               focus: material == .liquidGlass ? .systemDynamic : .stable,
+                                               systemGlass: useSystemGlass)).backend
         content
             .compositingGroup()
             .opacity(bodyOpacity)
@@ -594,7 +596,7 @@ private struct IslandCollapsedView: View {
                 Image(systemName: peek.icon)
                 if controller.peeksShowValues {
                     if peek == .monitor {
-                        IslandPeekPowerValue(previewOnly: controller.previewOnly)
+                        IslandPeekPowerValue(controller: controller)
                     } else {
                         Text(value(peek)).font(.system(size: 10)).monospacedDigit().lineLimit(1)
                     }
@@ -646,11 +648,21 @@ private struct IslandPeekMediaValue: View {
 }
 
 private struct IslandPeekPowerValue: View {
-    let previewOnly: Bool
+    @ObservedObject var controller: IslandController
     @ObservedObject private var sampler = MonitorSampler.shared
+    private var visible: Bool {
+        !controller.expanded && controller.configuration.enabled && controller.activeDisplayID != nil
+            && controller.displayScreen.safeAreaInsets.top > 0
+    }
     var body: some View {
-        Text(previewOnly ? "8.6 W" : sampler.sample.powerWatts.map { String(format: "%.1f W", $0) } ?? "— W")
+        Text(controller.previewOnly ? "8.6 W" : sampler.sample.powerWatts.map { String(format: "%.1f W", $0) } ?? "— W")
             .font(.system(size: 10)).monospacedDigit().lineLimit(1)
+            .onAppear { updateVisibility() }
+            .onChange(of: visible) { _ in updateVisibility() }
+            .onDisappear { if !controller.previewOnly { sampler.setIslandPeekActive(false) } }
+    }
+    private func updateVisibility() {
+        if !controller.previewOnly { sampler.setIslandPeekActive(visible) }
     }
 }
 
