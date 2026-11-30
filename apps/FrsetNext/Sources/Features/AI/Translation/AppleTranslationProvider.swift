@@ -150,13 +150,15 @@ private struct AppleTranslationBridgeView: View {
     @ObservedObject var model: AppleTranslationBridgeModel
 
     var body: some View {
+        let token = AppleTranslationBridge.shared.pendingToken
         Color.clear
             .frame(width: 1, height: 1)
             .translationTask(model.configuration) { session in
                 await MainActor.run {
-                    AppleTranslationBridge.shared.deliver(session)
+                    AppleTranslationBridge.shared.deliver(session, token: token)
                 }
             }
+            .id(token)
     }
 }
 
@@ -170,7 +172,7 @@ final class AppleTranslationBridge {
     private var pending: CheckedContinuation<TranslationSession, Error>?
     /// 2026-11-26 修复（二轮 low）：等待者代号。调用方 Task 取消后立刻用它唤醒
     /// 对应续体，不再空等满 8 秒超时；超时任务也只清自己那一代。
-    private var pendingToken: UUID?
+    fileprivate var pendingToken: UUID?
 
     /// 拿一个配置好语言方向的 session（8 秒超时）
     func session(from source: Locale.Language, to target: Locale.Language) async throws -> TranslationSession {
@@ -208,8 +210,8 @@ final class AppleTranslationBridge {
         }
     }
 
-    fileprivate func deliver(_ session: TranslationSession) {
-        guard let waiter = pending else { return }
+    fileprivate func deliver(_ session: TranslationSession, token: UUID?) {
+        guard pendingToken == token, let waiter = pending else { return }
         pending = nil
         pendingToken = nil
         waiter.resume(returning: session)

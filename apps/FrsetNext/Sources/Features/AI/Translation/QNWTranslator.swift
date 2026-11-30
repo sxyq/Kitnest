@@ -37,13 +37,11 @@ enum QNWTranslator {
             let lines = chunk.components(separatedBy: "\n")
             if segments.count == lines.count {
                 // 行数对齐：空行原样保留（接口对空行不一定返回段）
-                var index = 0
-                for line in lines {
+                for (index, line) in lines.enumerated() {
                     if line.trimmingCharacters(in: .whitespaces).isEmpty {
                         output.append(line)
-                    } else if index < segments.count {
+                    } else {
                         output.append(segments[index])
-                        index += 1
                     }
                 }
             } else {
