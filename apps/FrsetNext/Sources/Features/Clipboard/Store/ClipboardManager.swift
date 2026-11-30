@@ -577,7 +577,7 @@ public final class ClipboardManager: ObservableObject {
         guard items.count < Self.maxResidentItems else { return }
         guard items.count >= Self.pageSize * (currentPage + 1) else { return }
         guard let last = items.last, last.id == currentItem.id else { return }
-        guard !isLoadingMore else { return }
+        guard !isReloadPending, !isLoadingMore else { return }
         isLoadingMore = true
         currentPage += 1
         let target = makeQuery(limit: Self.pageSize * (currentPage + 1))

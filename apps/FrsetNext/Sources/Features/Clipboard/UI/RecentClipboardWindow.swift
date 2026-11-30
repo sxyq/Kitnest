@@ -121,7 +121,7 @@ final class RecentClipboardWindowController: NSWindowController, NSWindowDelegat
     func show(returnTo application: NSRunningApplication? = nil, items: [ClipboardItem]? = nil,
               format: ClipboardOutputFormat = .merged) {
         guard let window else { return }
-        if window.isVisible {
+        if window.isVisible, !closing || !records.isEmpty {
             if closing {
                 // 2026-11-26 修复（二轮复核 low）：关闭动画（0.12s）期间重入 show() 时窗口
                 // 仍 isVisible，早退后关闭动画的 completion 照常 orderOut → 调用方以为已弹出，
