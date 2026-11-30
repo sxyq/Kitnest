@@ -732,6 +732,20 @@ final class DiskIndexStore: ObservableObject {
         reloadFromCache(autoScanIfMissing: false)
     }
 
+    /// 2026-11-30：先让已接受的扫描/删除收尾，关窗不删除落盘索引。
+    func unload() {
+        loaded = false
+        queue.async { [weak self] in
+            DispatchQueue.main.async {
+                guard let self, !self.loaded else { return }
+                let retired = self.currentState()
+                // 沿用 setter 同步释放镜像、候选和目录摘要，并使旧加载结果过期。
+                self.snapshot = nil
+                self.queue.async { withExtendedLifetime(retired) {} }
+            }
+        }
+    }
+
     func reloadFromCache(autoScanIfMissing: Bool = false) {
         let requestedScope = scope
         let revision = indexRevision

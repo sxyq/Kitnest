@@ -109,6 +109,7 @@ enum LiquidGlass {
         var solid: Bool = false
         var cornerRadius: CGFloat = 0
         var focus: FocusPolicy = .stable
+        var blending: NSVisualEffectView.BlendingMode = .behindWindow
         /// 显式指定是否允许系统玻璃（nil = 读全局偏好）
         var systemGlass: Bool?
 
@@ -164,7 +165,7 @@ enum LiquidGlass {
         }
         // 稳定档：state 硬钉 .inactive —— 不随 key window / App 前后台改变浓淡。
         return Resolved(backend: .visualEffect, material: style.resolvedMaterial,
-                        blending: .behindWindow, state: .inactive,
+                        blending: style.blending, state: .inactive,
                         cornerRadius: style.cornerRadius, tint: tint, solid: false,
                         appearanceName: appearanceName)
     }
@@ -182,7 +183,7 @@ enum LiquidGlass {
         return out
     }
 
-    // MARK: 兼容入口（旧签名保留，内部统一走 Style）
+    // MARK: 统一宿主入口
 
     /// 玻璃容器。返回 `GlassHost`（NSGlassEffectView / NSVisualEffectView 由解析结果决定）。
     /// 内容由 `embed(_:in:)` 装入。
@@ -191,7 +192,7 @@ enum LiquidGlass {
                          material: NSVisualEffectView.Material = .hudWindow,
                          tint: NSColor? = nil,
                          solid: Bool, followsWindowFocus: Bool = true,
-                         systemGlass: Bool? = nil) -> NSView {
+                         systemGlass: Bool? = nil) -> GlassHost {
         var style = Style(role: .panel)
         style.material = material
         style.tint = tint
@@ -206,12 +207,14 @@ enum LiquidGlass {
     static func makeView(frame: NSRect = .zero, cornerRadius: CGFloat,
                          material: NSVisualEffectView.Material? = nil,
                          tint: NSColor? = nil, role: Role = .window,
-                         personalization: Personalization = .shared) -> NSView {
+                         blending: NSVisualEffectView.BlendingMode = .behindWindow,
+                         personalization: Personalization = .shared) -> GlassHost {
         var style = Style(role: role)
         style.material = material
         style.tint = tint
         style.cornerRadius = cornerRadius
         style.focus = .stable
+        style.blending = blending
         // 「降低透明度」与纯色都由 resolve 处理；结构面恒为采样态。
         _ = personalization
         return GlassHost(frame: frame, style: style)
@@ -221,53 +224,18 @@ enum LiquidGlass {
     ///
     /// 幂等：解析后的签名没变时**完全不碰**底层对象（AppKit 会因 material/blending/state
     /// 的任何赋值作废整窗采样 → 肉眼闪一下）。真变了才在隐式动画里切换。
-    static func reapplyStyle(on view: NSView, cornerRadius: CGFloat, tint: NSColor?,
-                             solid: Bool) {
-        if let host = view as? GlassHost {
-            var style = host.style
-            style.cornerRadius = cornerRadius
-            style.tint = tint
-            style.solid = solid
-            host.apply(style)
-            return
-        }
-        // 非 GlassHost（历史遗留的裸 NSVisualEffectView / NSGlassEffectView）
-        setCornerRadius(cornerRadius, on: view)
-        if #available(macOS 26.0, *), let glass = view as? NSGlassEffectView {
-            glass.tintColor = tint
-            return
-        }
-        guard let effect = view as? NSVisualEffectView else { return }
-        let solid = solid || reduceTransparency
-        let targetMaterial: NSVisualEffectView.Material = solid ? .windowBackground : .hudWindow
-        let targetBlending: NSVisualEffectView.BlendingMode = solid ? .withinWindow : .behindWindow
-        let targetState: NSVisualEffectView.State = solid ? .active : .inactive
-        guard effect.material != targetMaterial
-                || effect.blendingMode != targetBlending
-                || effect.state != targetState else { return }
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = Theme.Motion.dFast
-            context.allowsImplicitAnimation = true
-            effect.material = targetMaterial
-            effect.blendingMode = targetBlending
-            effect.state = targetState
-        }
-    }
-
-    static func reapplyStyle(on view: NSView, cornerRadius: CGFloat, tint: NSColor?,
+    static func reapplyStyle(on host: GlassHost, cornerRadius: CGFloat, tint: NSColor?,
                              role: Role = .window,
+                             blending: NSVisualEffectView.BlendingMode = .behindWindow,
                              personalization: Personalization = .shared) {
         _ = personalization
-        if let host = view as? GlassHost {
-            var style = host.style
-            style.cornerRadius = cornerRadius
-            style.tint = tint
-            style.role = role
-            style.solid = false
-            host.apply(style)
-            return
-        }
-        reapplyStyle(on: view, cornerRadius: cornerRadius, tint: tint, solid: false)
+        var style = host.style
+        style.cornerRadius = cornerRadius
+        style.tint = tint
+        style.role = role
+        style.blending = blending
+        style.solid = false
+        host.apply(style)
     }
 
     /// 动画只更新几何，不重复设置材质与着色。
@@ -321,6 +289,7 @@ final class GlassHost: NSView {
     private var backendView: NSView
     private let tintView = GlassTintLayerView()
     private var appliedSignature = ""
+    private var accessibilityObserver: NSObjectProtocol?
 
     init(frame: NSRect = .zero, style: LiquidGlass.Style) {
         self.style = style
@@ -334,9 +303,22 @@ final class GlassHost: NSView {
         addSubview(backendView)
         addSubview(tintView)
         apply(style)
+        accessibilityObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+            object: nil, queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            self.apply(self.style)
+        }
     }
 
     required init?(coder: NSCoder) { fatalError("GlassHost 不支持 NSCoder") }
+
+    deinit {
+        if let accessibilityObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(accessibilityObserver)
+        }
+    }
 
     /// 后端对象工厂：只有这里创建 NSGlassEffectView / NSVisualEffectView。
     private static func makeBackend(_ r: LiquidGlass.Resolved) -> NSView {
@@ -379,7 +361,7 @@ final class GlassHost: NSView {
             let replacement = Self.makeBackend(r)
             replacement.frame = bounds
             backendView.removeFromSuperview()
-            // 玻璃永远在着色层之下、内容之上（内容由 embed 后加，顺序不变）。
+            // 玻璃位于着色层与内容之下，内容约束继续挂在宿主上。
             addSubview(replacement, positioned: .below, relativeTo: tintView)
             backendView = replacement
         }
@@ -396,15 +378,16 @@ final class GlassHost: NSView {
         }
         guard let effect = backendView as? NSVisualEffectView else { return }
         // 三个属性都会作废整窗采样：值没变就不赋值（这是「失焦闪一下」的直接原因）。
-        guard effect.material != r.material
-                || effect.blendingMode != r.blending
-                || effect.state != r.state else { return }
+        let materialChanged = effect.material != r.material
+        let blendingChanged = effect.blendingMode != r.blending
+        let stateChanged = effect.state != r.state
+        guard materialChanged || blendingChanged || stateChanged else { return }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = Theme.Motion.dFast
             context.allowsImplicitAnimation = true
-            effect.material = r.material
-            effect.blendingMode = r.blending
-            effect.state = r.state
+            if materialChanged { effect.material = r.material }
+            if blendingChanged { effect.blendingMode = r.blending }
+            if stateChanged { effect.state = r.state }
         }
     }
 

@@ -391,7 +391,7 @@ enum VoronoiTreemap {
         pieces.reduce(CGFloat.zero) { $0 + area($1) }
     }
 
-    private static func centroid(_ pieces: [[CGPoint]]) -> CGPoint {
+    static func centroid(_ pieces: [[CGPoint]]) -> CGPoint {
         let total = area(pieces)
         guard total > 1e-9 else { return .zero }
         return pieces.reduce(CGPoint.zero) { result, contour in

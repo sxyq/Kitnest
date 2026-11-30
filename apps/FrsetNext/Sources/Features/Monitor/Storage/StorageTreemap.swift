@@ -22,7 +22,7 @@ struct DiskTile: Identifiable {
     /// v268：共享边采样点（tile 局部坐标）。相邻图块的公共顶点来自同一份
     /// 量化坐标（a0a6be85 的接缝修复），压力场对它按同一函数位移，
     /// 共享边保持闭合——这是旧版液态动画缺了会裂、现在能恢复的前提。
-    let contour: [CGPoint]
+    let contours: [[CGPoint]]
     /// 未形变绘制路径（pressure == 0 时的快速通道，与命中路径同源）。
     let drawingPath: Path
     let frame: CGRect
@@ -117,7 +117,7 @@ enum DiskVoronoiLayout {
             }
             let drawingPath = hitPath.offsetBy(dx: -frame.minX, dy: -frame.minY)
             tiles.append(DiskTile(node: n,
-                                  contour: localContours.flatMap { $0 },
+                                  contours: localContours,
                                   drawingPath: drawingPath,
                                   frame: frame,
                                   hitPath: hitPath,
@@ -186,14 +186,32 @@ final class DiskLayoutStore: ObservableObject {
     private var order: [Key] = []
     private var lastByNode: [String: [DiskTile]] = [:]
     private var lastNodeOrder: [String] = []
-    private var activeKey: Key?
+    private var active: (key: Key, generation: Int)?
     private var pending: Request?
+    private let queue = DispatchQueue(label: "com.frsetnext.disklayout", qos: .userInitiated)
     private let capacity = 6
+    private var isActive = false
+
+    func resume() { isActive = true }
+
+    /// 2026-11-30：关窗释放图块里的子树；在算请求收尾后不再发布旧结果。
+    func suspend() {
+        isActive = false
+        StorageHoverScript.shared.stop()
+        let retired = (cache, lastByNode, pending)
+        pending = nil
+        cache.removeAll()
+        order.removeAll()
+        lastByNode.removeAll()
+        lastNodeOrder.removeAll()
+        generation &+= 1
+        queue.async { withExtendedLifetime(retired) {} }
+    }
 
     func layout(for node: DiskNode, size: CGSize, freeSpace: Int64?,
                 indexRevision: Int, contentTopRatio: CGFloat,
                 geometry: StorageSurfaceGeometry) -> [DiskTile] {
-        guard size.width > 40, size.height > 40 else { return [] }
+        guard isActive, size.width > 40, size.height > 40 else { return [] }
         let key = Key(nodeID: node.id, size: size, childCount: node.children.count,
                       nodeSize: node.size, ownSize: node.ownSize, isDirectory: node.isDirectory,
                       freeSpace: freeSpace,
@@ -204,7 +222,7 @@ final class DiskLayoutStore: ObservableObject {
             return hit
         }
         let fallback = lastByNode[node.id] ?? []
-        if activeKey == key {
+        if active?.key == key, active?.generation == generation {
             pending = nil
             return fallback
         }
@@ -218,7 +236,7 @@ final class DiskLayoutStore: ObservableObject {
                                   foldedCount: 0, children: [], isAggregate: true))
         }
         let request = Request(key: key, nodes: nodes, parentPath: node.path)
-        if activeKey != nil {
+        if active != nil {
             pending = request
             return fallback
         }
@@ -227,8 +245,10 @@ final class DiskLayoutStore: ObservableObject {
     }
 
     private func startLayout(_ request: Request) {
-        activeKey = request.key
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        let requestGeneration = generation
+        let key = request.key
+        active = (key, requestGeneration)
+        queue.async { [weak self] in
             let made = DiskVoronoiLayout.make(nodes: request.nodes, in: request.key.size,
                                               parentPath: request.parentPath,
                                               freeSpace: request.key.freeSpace,
@@ -236,13 +256,17 @@ final class DiskLayoutStore: ObservableObject {
                                               geometry: request.key.geometry)
             DispatchQueue.main.async {
                 guard let self else { return }
-                if let next = self.pending, next.key != request.key {
+                // 图块仍持有目录子树；过期结果的最后一次释放也回到布局队列。
+                defer { self.queue.async { withExtendedLifetime(made) {} } }
+                if let next = self.pending,
+                   next.key != key || self.generation != requestGeneration {
                     self.pending = nil
                     self.startLayout(next)
                 } else {
                     self.pending = nil
-                    self.activeKey = nil
-                    self.storeLayout(key: request.key, nodeID: request.key.nodeID, value: made)
+                    self.active = nil
+                    guard self.isActive, self.generation == requestGeneration else { return }
+                    self.storeLayout(key: key, nodeID: key.nodeID, value: made)
                 }
             }
         }
@@ -302,13 +326,20 @@ private struct LiquidTileDrawing<Label: View>: View, Animatable {
                 if pressure == 0 {
                     path = tile.drawingPath
                 } else {
-                    let contour = tile.contour.map { vertex -> CGPoint in
-                        let dx = vertex.x - local.x, dy = vertex.y - local.y
-                        let displacement = amplitude * exp(-(dx * dx + dy * dy) * falloff)
-                        return CGPoint(x: vertex.x + dx * displacement, y: vertex.y + dy * displacement)
+                    let contours = tile.contours.map { contour in
+                        contour.map { vertex -> CGPoint in
+                            let dx = vertex.x - local.x, dy = vertex.y - local.y
+                            let displacement = amplitude * exp(-(dx * dx + dy * dy) * falloff)
+                            return CGPoint(x: vertex.x + dx * displacement, y: vertex.y + dy * displacement)
+                        }
                     }
-                    path = VoronoiTreemap.roundedPath(contour, radius: 0)
-                    if tile.isFreeSpace { ringCenter = VoronoiTreemap.centroid(contour) }
+                    // 2026-11-30：独立轮廓分别闭合，液态形变不跨分片连线。
+                    var deformed = Path()
+                    for contour in contours {
+                        deformed.addPath(VoronoiTreemap.roundedPath(contour, radius: 0))
+                    }
+                    path = deformed
+                    if tile.isFreeSpace { ringCenter = VoronoiTreemap.centroid(contours) }
                 }
                 let emphasized = selectedID == tile.id || hoveredID == tile.id
                 var drawing = context
@@ -451,9 +482,10 @@ struct StorageMapShape: Shape {
         let clipped = blob.cgPath.intersection(CGPath(rect: tile, transform: nil))
         guard !clipped.isEmpty else { return Path() }
         let sx = rect.width / tile.width, sy = rect.height / tile.height
-        let transform = CGAffineTransform(translationX: -tile.minX, y: -tile.minY)
-            .scaledBy(x: sx, y: sy)
-            .translatedBy(x: rect.minX, y: rect.minY)
+        // 2026-11-30：先减画布原点再缩放；单位轮廓的平移量也必须归一化。
+        let transform = CGAffineTransform(a: sx, b: 0, c: 0, d: sy,
+                                          tx: rect.minX - tile.minX * sx,
+                                          ty: rect.minY - tile.minY * sy)
         return Path(clipped).applying(transform)
     }
 }

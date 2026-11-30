@@ -20,8 +20,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "apps", "F
 
 # 允许出现字面量曲线的文件（令牌定义 / 用户可选的打开速度三档）
 ALLOW = {
-    os.path.join("Core", "Support.swift"),
-    os.path.join("Core", "Personalization.swift"),
+    os.path.join("Core", "UI", "Support.swift"),
+    os.path.join("Core", "Runtime", "Personalization.swift"),
 }
 
 LITERAL = re.compile(

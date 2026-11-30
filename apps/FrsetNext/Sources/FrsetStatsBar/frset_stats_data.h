@@ -17,7 +17,7 @@ typedef struct {
 /// 打开 AppleSMC。返回 0=成功。
 int frset_smc_open(void);
 void frset_smc_close(void);
-/// 枚举全部传感器（返回数量；out 可为 NULL 探测数量）
+/// 枚举传感器（返回写入数量；out 为 NULL 时返回全部数量）
 int frset_smc_scan(frset_sensor_t *out, int max_count);
 
 // ---- CPU ----
@@ -62,8 +62,6 @@ void frset_power_sample(frset_power_t *out);
 // ---- 格式化工具 ----
 void frset_fmt_bytes(uint64_t v, char *buf, int buflen);
 void frset_fmt_rate(uint64_t v, char *buf, int buflen);
-
-#endif
 
 // ============ v4 追加 ============
 
@@ -195,3 +193,5 @@ void frset_conn_sample(frset_conn_t *out);
    消费者，暂停即省掉常驻后台开销；恢复后数据继续累积。 */
 void frset_conn_set_active(int active);
 void frset_net_top_set_active(int active);
+
+#endif /* FRSET_STATS_DATA_H */

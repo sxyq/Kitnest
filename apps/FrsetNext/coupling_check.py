@@ -68,35 +68,11 @@ def read_code_keep_strings(path: str) -> str:
 
 
 def strip_noise(text: str, keep_strings: bool = False) -> str:
-    """移除注释与字符串字面量，降低误报。
-
-    只按"行首是否为注释"来删整行，不做引号配对（中文注释里常出现不成对的
-    直角引号/单引号，会导致误吞后续代码）。字符串内容整体丢弃。
-    """
-    out: list[str] = []
-    in_block = False
-    for line in text.split("\n"):
-        if in_block:
-            if "*/" in line:
-                in_block = False
-                line = line.split("*/", 1)[1]
-            else:
-                continue
-        stripped = line.lstrip()
-        if stripped.startswith("//"):
-            continue
-        if stripped.startswith("/*"):
-            if "*/" not in stripped:
-                in_block = True
-            continue
-        if "/*" in line and "*/" in line:  # 单行块注释
-            line = re.sub(r"/\*.*?\*/", "", line)
-        if keep_strings:
-            out.append(line)
-        else:
-            # 保留字符串字面量的"壳"，内容清空（避免字符串里的名字造成误报）
-            out.append(re.sub(r'"(?:\\.|[^"\\])*"', lambda m: '"' + "x" * max(0, len(m.group(0)) - 2) + '"', line))
-    return "\n".join(out)
+    """注释与字符串保留原长度和换行，使接线坐标仍指向原文。"""
+    return re.sub(
+        r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|/\*[\s\S]*?\*/|//[^\n]*',
+        lambda m: m.group(0) if keep_strings and m.group(0).startswith('"')
+        else re.sub(r'[^\n]', ' ', m.group(0)), text)
 
 
 def swift_files(root: str) -> list[str]:
@@ -105,28 +81,10 @@ def swift_files(root: str) -> list[str]:
         return result
     for dirpath, _, filenames in os.walk(root):
         for name in filenames:
-            if name.endswith(".swift"):
+            if not name.startswith("._") and name.endswith(".swift"):
                 result.append(os.path.join(dirpath, name))
     return sorted(result)
 
-
-_STR_RE = re.compile(r'"(?:[^"\\\n]|\\.)*"' + r"|'(?:[^'\\\n]|\\.)*'", re.S)
-
-def strip_comments_and_strings(code: str) -> str:
-    """把注释与字符串字面量替换为等长空格（保留换行），使类型名扫描不被
-    「注释里提到某类型」或「字符串里含某类型名」污染。
-
-    本轮第三类误报：StatisticsSettingsPane.swift:433 的偏好键白名单里有
-    `"clipboard.autoPaste",  // ClipboardManager.swift 的 Keys 扩展`
-    —— 扫描器把注释与字符串里的标识符当成了跨模块类型引用。
-    保留换行与列宽，故行号与列号在过滤前后完全一致，报错定位不受影响。
-    """
-    def repl(m: re.Match) -> str:
-        return re.sub(r"[^\n]", " ", m.group(0))
-    out = re.sub(r"/\*.*?\*/", repl, code, flags=re.S)      # 块注释
-    out = re.sub(r"//[^\n]*", repl, out)                    # 行注释
-    out = _STR_RE.sub(repl, out)                             # 字符串字面量
-    return out
 
 def declared_types(code: str) -> set[str]:
     """本模块**定义**的类型名（class/struct/enum/protocol/actor/typealias）。
@@ -182,9 +140,8 @@ def main() -> int:
     total = 0
     for module, files in modules.items():
         for path in files:
-            code = strip_comments_and_strings(file_code[path])
-            with open(path, "r", encoding="utf-8", errors="replace") as handle:
-                raw = strip_comments_and_strings(handle.read()).split("\n")
+            code = file_code[path]
+            raw = code.split("\n")
             for owner, names in module_types.items():
                 if owner == module:
                     continue

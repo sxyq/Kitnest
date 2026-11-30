@@ -162,8 +162,7 @@ static frset_disk_t    s_disk;
 static frset_battery_t s_batt;
 // v49 性能修复：SMC 全量扫描（600 键，sample 实测单次 ~150ms）移出主线程。
 // 主线程每 6s 的这一次扫描是菜单栏/UI 周期性尖峰卡顿的元凶。改为后台线程扫描
-// s_bgSensors，经 release/acquire 发布到 s_sensorCountA；主线程每 tick 只读快照。
-// 数据发布后不可变（后台只在扫描完成时整块覆盖），主线程无锁读取不撕裂。
+// s_sensors，主线程每 tick 在短锁内复制快照，避免下一轮覆盖与遍历交错。
 #include <stdatomic.h>
 static frset_sensor_t  s_sensors[600];
 static _Atomic int     s_sensorCountA = 0;
@@ -173,14 +172,24 @@ static _Atomic int     s_sensorCountA = 0;
 // ② frset_smc_scan 依赖全局 g_conn，FSStatsTickStop 关停时后台扫描可能仍在飞，
 //    会对已 IOServiceClose 的连接发 IOConnect（use-after-close）。
 // 用同一把锁串行化「两条扫描写路径」与「开/关 SMC」，关停前先拿到锁即等于等在飞扫描结束；
-// s_smcOpen 防止 stop 之后才被调度起来的旧扫描再去碰已关闭的 g_conn。
-// 锁只在扫描/开关时持有（~150ms，低频），主线程每 tick 的读取仍走原子的 lock-free 快照。
+// s_smcOpen 防止 stop 之后才被调度起来的旧扫描再开始采样。
+// 主线程读数组只持 s_sensorSnapshotLock；C 层另行保护各消费者共用的连接。
 static pthread_mutex_t s_sensorLock = PTHREAD_MUTEX_INITIALIZER;
+// 快照只在复制期间持锁，主线程不等待完整 SMC 枚举。
+static pthread_mutex_t s_sensorSnapshotLock = PTHREAD_MUTEX_INITIALIZER;
 static BOOL            s_smcOpen = NO;   // 受 s_sensorLock 保护
 static int             s_tickCount = 0;
 static uint64_t        s_diskTotal = 0, s_diskFree = 0;
 
 static NSTimer *s_tickTimer = nil;
+static FSSnap s_publishedSnapshot;
+static pthread_mutex_t s_snapshotLock = PTHREAD_MUTEX_INITIALIZER;
+
+void FSStatsCopySnapshot(FSSnap *out) {
+    pthread_mutex_lock(&s_snapshotLock);
+    *out = s_publishedSnapshot;
+    pthread_mutex_unlock(&s_snapshotLock);
+}
 
 // ---- FSBarOpenMonitor 的 Swift 桥（点击部件 → 打开监测面板对应页）----
 typedef void (*FSBarOpenMonitorFn)(int module);
@@ -209,8 +218,10 @@ int FSBarCopySensorKeys(char keys[][8], double *values, int max) {
         frset_sensor_t tmp[600];
         int n = frset_smc_scan(tmp, 600);
         if (n > 0) {
+            pthread_mutex_lock(&s_sensorSnapshotLock);
             memcpy(s_sensors, tmp, (size_t)n * sizeof(frset_sensor_t));
             atomic_store_explicit(&s_sensorCountA, n, memory_order_release);
+            pthread_mutex_unlock(&s_sensorSnapshotLock);
         }
     }
     int n = atomic_load_explicit(&s_sensorCountA, memory_order_acquire);
@@ -279,8 +290,10 @@ static void statsTick(void) {
                 frset_sensor_t tmp[600];
                 int n = frset_smc_scan(tmp, 600);
                 if (n > 0) {
+                    pthread_mutex_lock(&s_sensorSnapshotLock);
                     memcpy(s_sensors, tmp, (size_t)n * sizeof(frset_sensor_t));
                     atomic_store_explicit(&s_sensorCountA, n, memory_order_release);
+                    pthread_mutex_unlock(&s_sensorSnapshotLock);
                 }
             }
             pthread_mutex_unlock(&s_sensorLock);
@@ -306,14 +319,17 @@ static void statsTick(void) {
     g_snap.netDownBps = (double)s_net.down_bps;   g_snap.netUpBps = (double)s_net.up_bps;
     g_snap.batteryPresent = s_batt.present; g_snap.batteryCharging = s_batt.is_charging;
     g_snap.batteryPercent = (double)s_batt.percent;
+    frset_sensor_t sensors[600];
+    pthread_mutex_lock(&s_sensorSnapshotLock);
+    int sensorCount = atomic_load_explicit(&s_sensorCountA, memory_order_acquire);
+    memcpy(sensors, s_sensors, (size_t)sensorCount * sizeof(frset_sensor_t));
+    pthread_mutex_unlock(&s_sensorSnapshotLock);
     {
-        // v49：后台扫描发布计数（acquire 与后台 release 配对，保证数组可见性）
-        int sensorCount = atomic_load_explicit(&s_sensorCountA, memory_order_acquire);
         // 部件只显示最高温，沿原扫描顺序取前100项 TV/TG 温度。
         int count = 0;
         double highest = 0;
         for (int i = 0; i < sensorCount && count < 100; i++) {
-            const frset_sensor_t *sensor = &s_sensors[i];
+            const frset_sensor_t *sensor = &sensors[i];
             if (sensor->category != 0 || sensor->key[0] != 'T' ||
                 (sensor->key[1] != 'V' && sensor->key[1] != 'G')) continue;
             highest = MAX(highest, sensor->value);
@@ -325,22 +341,21 @@ static void statsTick(void) {
         // v88（2026-10-20 用户实证「BDAT 显示 5388°」）：温度模块的取值同样只认
         // 温度类键（category==0）；配置的键不存在/不是温度时回退「当前最热温度」，
         // 不再把电池数据（B*）等非温度值当摄氏度展示。
-        int sensorCount = atomic_load_explicit(&s_sensorCountA, memory_order_acquire);
         NSString *sk = FSBarCfgStr(@"Sensors", nil, @"sensor", @"PPBR");
         strncpy(g_snap.sensorKey, sk.UTF8String ?: "PPBR", 7);
         g_snap.sensorKey[7] = 0;
         g_snap.sensorValue = 0;
         int found = 0;
         for (int i = 0; i < sensorCount; i++) {
-            if (strcmp(s_sensors[i].key, g_snap.sensorKey) == 0 && s_sensors[i].category == 0) {
-                g_snap.sensorValue = s_sensors[i].value; found = 1; break;
+            if (strcmp(sensors[i].key, g_snap.sensorKey) == 0 && sensors[i].category == 0) {
+                g_snap.sensorValue = sensors[i].value; found = 1; break;
             }
         }
         if (!found) {
             double best = -9999; const char *bestKey = NULL;
             for (int i = 0; i < sensorCount; i++) {
-                if (s_sensors[i].category != 0) continue;
-                if (s_sensors[i].value > best) { best = s_sensors[i].value; bestKey = s_sensors[i].key; }
+                if (sensors[i].category != 0) continue;
+                if (sensors[i].value > best) { best = sensors[i].value; bestKey = sensors[i].key; }
             }
             if (bestKey) {
                 strncpy(g_snap.sensorKey, bestKey, 7); g_snap.sensorKey[7] = 0;
@@ -348,6 +363,10 @@ static void statsTick(void) {
             }
         }
     }
+    // 2026-11-30 A2：g_snap 只供主线程绘制，后台消费者只读完整发布后的副本。
+    pthread_mutex_lock(&s_snapshotLock);
+    s_publishedSnapshot = g_snap;
+    pthread_mutex_unlock(&s_snapshotLock);
 }
 
 // ============ 生命周期 ============
@@ -386,11 +405,13 @@ void FSStatsTickStart(void) {
 void FSStatsTickStop(void) {
     if (s_tickTimer) { [s_tickTimer invalidate]; s_tickTimer = nil; }
     g_snap.valid = 0;
+    pthread_mutex_lock(&s_snapshotLock);
+    s_publishedSnapshot.valid = 0;
+    pthread_mutex_unlock(&s_snapshotLock);
     pthread_mutex_lock(&s_cpuLock);
     s_hasCPU = NO;
     pthread_mutex_unlock(&s_cpuLock);
-    // 2026-11-26 修复：先关调度闸（s_smcOpen=NO），再拿 s_sensorLock ——
-    // 若后台扫描正在飞，这里会等它用完 g_conn 再 close，杜绝 use-after-close；
+    // 2026-11-26：在 s_sensorLock 内关闭本采样器；若后台扫描正在飞，先等其结束。
     // 之后才被调度起来的扫描块看到 s_smcOpen=NO 会直接跳过。
     pthread_mutex_lock(&s_sensorLock);
     s_smcOpen = NO;

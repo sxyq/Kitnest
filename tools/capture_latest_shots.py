@@ -153,6 +153,7 @@ def main():
     if not (PB / 'meta.json').exists():
         raise SystemExit('剪贴板备份失败，终止（不改用户剪贴板）')
 
+    pinned = run(['defaults', 'read', BUNDLE, 'panel.pinned'])
     print('== 2/5 临时置顶主面板 ==')
     defaults('write', BUNDLE, 'panel.pinned', '-bool', 'YES')
 
@@ -172,7 +173,10 @@ def main():
         print('== 5/5 还原剪贴板与置顶设置 ==')
         r = run(['swift', str(PBKIT), 'restore', str(PB)])
         print(' ', (r.stdout + r.stderr).strip()[:160])
-        defaults('delete', BUNDLE, 'panel.pinned')
+        if pinned.returncode == 0:
+            defaults('write', BUNDLE, 'panel.pinned', '-bool', pinned.stdout.strip())
+        else:
+            defaults('delete', BUNDLE, 'panel.pinned')
     print('✓ 完成')
     return 0
 

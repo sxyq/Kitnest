@@ -16,11 +16,11 @@
 
 #import <Cocoa/Cocoa.h>
 
-// 部件引擎（设置存储 / 12 种形态绘制 / 状态项管理 / 合并条）
+// 部件引擎（设置存储 / 16 种形态绘制 / 状态项管理 / 合并条）
 #import "frset_barwidgets.h"
 // 数据采集层（C：SMC / CPU / 内存 / 网络 / 磁盘 / 电池 / GPU / SMART / 连通性）
 #import "frset_stats_data.h"
-// 传感器官方名表（212 项 key→名/分组/类型）
+// 传感器名表（含补录 226 项 key→名/分组/类型）
 #import "frset_sensor_names.h"
 // 录屏（SCStream + AVAssetWriter；设置小窗 / 计时窗 / 区域框选，行为同注入版）
 #import "frset_recorder.h"
@@ -29,6 +29,8 @@
 void FSStatsTickStart(void);
 void FSStatsTickStop(void);
 void FSStatsReadCPU(frset_cpu_t *out);
+// 后台消费者复制最近完整一帧；引擎停止后 valid=0，采样与 UI 操作不持此快照锁。
+void FSStatsCopySnapshot(FSSnap *out);
 
 // 点击部件回调桥：module = CPU0 内存1 GPU2 磁盘3 网络4 传感器5 电池6
 typedef void (*FSBarOpenMonitorFn)(int module);

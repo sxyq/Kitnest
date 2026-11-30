@@ -1,5 +1,5 @@
 // frset_sensor_names.c - SMC 传感器 key 到人类可读名
-// 来源：官方 Stats Modules/Sensors/values.swift 的 SensorsList（v27 提取，212 项去重）
+// 来源：官方 Stats Modules/Sensors/values.swift 的 SensorsList，含后续补录共 226 项。
 //   key 中的 % 为单字符通配（如 TA%P 匹配 TA0P/TA1P/TA2P）
 //   group: 0=sensor 1=CPU 2=GPU 3=system ｜ type: 0=温度 1=电压 2=电流 3=功率 4=能耗 5=风扇 ｜ avg=官方 average 标记
 //   ⚠️ v27b：新增 type/avg 两列（计算项 Average/Hottest CPU/GPU 需要官方同口径筛选）

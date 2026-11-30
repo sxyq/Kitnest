@@ -185,6 +185,9 @@ private struct IslandMorph: AnimatableModifier {
         // v270：真实面板用 controller 的独立正文透明度（延后淡入 / 先淡出）；
         // 设置页预览没有 expand 时序，继续用几何进度。
         let bodyOpacity = controller.previewOnly ? reveal : min(reveal, controller.contentOpacity)
+        let material = reduceTransparency ? IslandMaterial.solid : controller.configuration.effectiveMaterial
+        let backend = LiquidGlass.resolve(.init(role: .island, solid: material == .solid,
+                                               focus: material == .liquidGlass ? .systemDynamic : .stable)).backend
         content
             .compositingGroup()
             .opacity(bodyOpacity)
@@ -196,9 +199,8 @@ private struct IslandMorph: AnimatableModifier {
                 IslandMaterialHost(controller: controller, size: size, radius: radius,
                                    expandedSize: expandedSize,
                                    collapsedSize: CGSize(width: controller.collapsedWidth, height: controller.notchHeight),
-                                   material: reduceTransparency ? .solid : controller.configuration.effectiveMaterial,
+                                   material: material,
                                    shellOpacity: controller.configuration.opacity)
-                    .id(reduceTransparency ? IslandMaterial.solid : controller.configuration.effectiveMaterial)
                     // 收起 → 展开的深色过渡只由这**一层**黑幕负责：
                     //   收起态恒 1（纯黑，与硬件刘海融合）；
                     //   展开态恒 0（深色程度交给玻璃自身的 tint，= 用户「外壳通透度」）。
@@ -233,7 +235,7 @@ private struct IslandMorph: AnimatableModifier {
                 // v274：系统自带折光（原生液态玻璃）时不再叠仿玻璃亮边——
                 // NSGlassEffectView 自己有边缘高光，再画一条就是「双重描边」。
                 // 毛玻璃 / 纯色没有系统边缘，保留这条发丝线维持形状可读性。
-                if controller.configuration.effectiveMaterial != .liquidGlass || reduceTransparency {
+                if backend != .systemLiquid {
                     outline.stroke(Color.primary.opacity(0.12 * phase), lineWidth: Theme.Stroke.hairline)
                         .mask(LinearGradient(stops: [.init(color: .clear, location: 0),
                                                     .init(color: .clear, location: 0.12),
@@ -313,8 +315,7 @@ private struct IslandMaterialHost: NSViewRepresentable {
         view.applyGeometry(interpolated: size, radius: radius,
                            sampling: targetSize(expanded: controller.expanded),
                            samplingInset: controller.expanded ? IslandLayout.corner : Theme.Radius.chip)
-        // 材质/深色程度都可以事后变：`.id()` 契约下同 id 复用视图时，
-        // 只有这里能把状态补齐（否则切材质后玻璃不会出现/不会消失）。
+        // 材质变化交给同一宿主，只有解析后的后端变化才替换底层对象。
         if view.material != material { view.applyMaterial(material) }
         // 深色程度只改着色，不重建玻璃、不重算遮罩
         if view.shellOpacity != shellOpacity { view.shellOpacity = shellOpacity }
@@ -331,9 +332,7 @@ private struct IslandMaterialHost: NSViewRepresentable {
 
 private final class IslandMaterialView: NSView {
     var radius: CGFloat = 0
-    /// 当前外壳材质。**必须能事后变更**：`.id()` 契约是「同 id → updateNSView」，
-    /// 若 SwiftUI 复用了视图而 init 又提前 return，切到玻璃后就永远没有玻璃子视图
-    /// （2026-11-23 子代理复核指出的补建陷阱）。这里统一用 `applyMaterial()` 收敛。
+    /// 当前外壳材质；切换通过 applyMaterial 更新同一玻璃宿主。
     private(set) var material: IslandMaterial = .liquidGlass
     /// 展开态外壳深色程度；改动只重着色（`LiquidGlass.reapplyStyle`），不重建采样层。
     var shellOpacity: CGFloat = 0.32 {
@@ -347,7 +346,6 @@ private final class IslandMaterialView: NSView {
     /// 取样面自己的圆角/上移量：取该档的**最终**圆角，不跟逐帧插值，
     /// 否则玻璃 frame 每帧都变（= 每帧重采样，正是要消掉的那笔开销）。
     private var samplingInset: CGFloat = Theme.Radius.chip
-    private var renderedSampling: CGSize = .zero
     private var renderedSamplingInset: CGFloat = -1
     /// 玻璃采样层。**始终创建**：纯色/降低透明度时只 `isHidden`，不移除——
     /// 隐藏的视图不参与渲染（不采样、不模糊），但材质切回玻璃时不需要补建。
@@ -360,7 +358,7 @@ private final class IslandMaterialView: NSView {
     // 只记毫秒/次数，不记画面内容。
     // v292（性能第二轮 A4）：
     //   · 口径：glassFrameUpdates 统计的是 **glass.frame（取样面）变化次数**，不是
-    //     NSGlassEffectView 对象重建次数（对象只在 init 建一次，applyMaterial 只切显隐）；
+    //     后端对象替换次数（GlassHost 仅在实际后端变化时替换对象）；
     //   · 默认关闭：普通运行不再累积/排序统计。需要时 `defaults write com.sxyq.frsetnext
     //     probe.islandMaterial -bool true` 再开（与 probe.motionPacing 同族）。
     private static let statsEnabled = UserDefaults.standard.bool(forKey: "probe.islandMaterial")
@@ -481,11 +479,7 @@ private final class IslandMaterialView: NSView {
 
     override func layout() {
         super.layout()
-        guard bounds != renderedBounds || radius != renderedRadius || sampling != renderedSampling else { return }
         let started = Self.statsEnabled ? CFAbsoluteTimeGetCurrent() : 0
-        renderedBounds = bounds
-        renderedRadius = radius
-        renderedSampling = sampling
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         // 将玻璃上角移至屏幕外：可见上沿贴顶，下角保持原生折射曲率。
@@ -504,14 +498,22 @@ private final class IslandMaterialView: NSView {
             }
         }
         let maskStart = Self.statsEnabled ? CFAbsoluteTimeGetCurrent() : 0
-        mask.frame = bounds
-        mask.path = IslandOutline(radius: radius).path(in: bounds).cgPath
+        let shapeChanged = bounds != renderedBounds || radius != renderedRadius
+        if shapeChanged {
+            if mask.frame != bounds { mask.frame = bounds }
+            mask.path = IslandOutline(radius: radius).path(in: bounds).cgPath
+            renderedBounds = bounds
+            renderedRadius = radius
+        }
         CATransaction.commit()
         if Self.statsEnabled {
-            maskPathCount += 1
-            maskCosts.append((CFAbsoluteTimeGetCurrent() - maskStart) * 1000)
+            if shapeChanged {
+                maskPathCount += 1
+                maskCosts.append((CFAbsoluteTimeGetCurrent() - maskStart) * 1000)
+            }
             frameCosts.append((CFAbsoluteTimeGetCurrent() - started) * 1000)
-            if frameCosts.count > 300 { frameCosts.removeFirst(150); maskCosts.removeFirst(min(150, maskCosts.count)) }
+            if frameCosts.count > 300 { frameCosts.removeFirst(150) }
+            if maskCosts.count > 300 { maskCosts.removeFirst(150) }
         }
     }
 }

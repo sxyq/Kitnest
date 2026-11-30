@@ -219,6 +219,20 @@ enum ScreenSnapshot {
     static func beginEpoch() -> Int { epochCounter.next() }
     static func isCurrentEpoch(_ epoch: Int) -> Bool { epochCounter.isCurrent(epoch) }
 
+    /// 2026-11-30 C4：调用方取消必须传到实际后台任务，而不只丢弃最终结果。
+    private static func captureInBackground(_ operation: @escaping () -> CGImage?) async -> CGImage? {
+        let task = Task.detached(priority: .userInitiated) {
+            guard !Task.isCancelled else { return nil as CGImage? }
+            return operation()
+        }
+        return await withTaskCancellationHandler {
+            let image = await task.value
+            return Task.isCancelled ? nil : image
+        } onCancel: {
+            task.cancel()
+        }
+    }
+
     /// 通知卡排除信息（由调用方在关键路径外查一次，避免每屏一次主线程往返）
     enum ToastExclusion {
         case unknown
@@ -290,6 +304,7 @@ enum ScreenSnapshot {
         }
         let toastVisible = toastFrame != nil
         let shouldCancel: () -> Bool = {
+            if Task.isCancelled { return true }
             if let epoch, !isCurrentEpoch(epoch) { return true }
             if let budget, budget.expired { return true }
             return false
@@ -310,14 +325,15 @@ enum ScreenSnapshot {
         if let nativeDisplayIndex {
             let channel = NativeRegionCapture.ChannelLimit(
                 seconds: min(CaptureBudget.channelSeconds, budget?.remaining ?? CaptureBudget.channelSeconds))
-            native = await Task.detached(priority: .userInitiated) {
+            native = await captureInBackground {
                 NativeRegionCapture.captureScreenOnDisplay(index: nativeDisplayIndex,
                                                            isCancelled: shouldCancel,
                                                            limit: channel)
-            }.value
+            }
         } else {
             native = nil
         }
+        if shouldCancel() { return nil }
         let nativeProbeStart = DispatchTime.now().uptimeNanoseconds
         let nativeProbe = native.map { probe($0, size: screenFrame.size) }
         probeMs += Double(DispatchTime.now().uptimeNanoseconds - nativeProbeStart) / 1_000_000
@@ -339,15 +355,16 @@ enum ScreenSnapshot {
                              budget?.remaining ?? CaptureBudget.channelSeconds)
         if toastVisible {
             if #available(macOS 14.0, *), let displayID {
-                sck = await Task.detached(priority: .userInitiated) {
+                sck = await captureInBackground {
                     sckCaptureSync(displayID: displayID, timeout: sckTimeout, isCancelled: shouldCancel)
-                }.value
+                }
             } else {
                 sck = nil
             }
         } else {
             sck = await captureScreenAdaptive(screen: screen, timeout: sckTimeout, isCancelled: shouldCancel)
         }
+        if shouldCancel() { return nil }
         let sckProbeStart = DispatchTime.now().uptimeNanoseconds
         let sckProbe = sck.map { probe($0, size: screenFrame.size) }
         probeMs += Double(DispatchTime.now().uptimeNanoseconds - sckProbeStart) / 1_000_000
@@ -448,7 +465,7 @@ enum ScreenSnapshot {
     static func captureScreenAdaptive(screen: NSScreen,
                                       timeout: TimeInterval = CaptureBudget.channelSeconds,
                                       isCancelled: (() -> Bool)? = nil) async -> CGImage? {
-        if isCancelled?() == true { return nil }
+        if Task.isCancelled || isCancelled?() == true { return nil }
         let channel = preferredChannel
         if !channelLogged {
             channelLogged = true
@@ -459,15 +476,15 @@ enum ScreenSnapshot {
         switch channel {
         case .sckAsync:
             if #available(macOS 14.0, *), let displayID = displayID(of: screen) {
-                if let image = await Task.detached(priority: .userInitiated, operation: {
+                if let image = await captureInBackground({
                     sckCaptureSync(displayID: displayID, timeout: timeout, isCancelled: isCancelled)
-                }).value { return image }
-                if isCancelled?() == true { return nil }
+                }) { return image }
+                if Task.isCancelled || isCancelled?() == true { return nil }
                 Log.warn("Capture", "SCK 整屏抓取失败或超时，回退同屏 legacy 通道")
             }
-            return await Task.detached(priority: .userInitiated) { cgCapture(screen: screen) }.value
+            return await captureInBackground { cgCapture(screen: screen) }
         case .legacyBackground:
-            return await Task.detached(priority: .userInitiated) { cgCapture(screen: screen) }.value
+            return await captureInBackground { cgCapture(screen: screen) }
         }
     }
 
@@ -519,12 +536,17 @@ enum ScreenSnapshot {
         let sem = DispatchSemaphore(value: 0)
         let result = SynchronousImageResult()
         let task = Task.detached(priority: .userInitiated) {
-            result.store(try? await sckCapture(displayID: displayID))
-            sem.signal()
+            defer { sem.signal() }
+            do {
+                let image = try await sckCapture(displayID: displayID)
+                if !Task.isCancelled { result.store(image) }
+            } catch {
+                if !Task.isCancelled { Log.warn("Capture", "SCK 整屏抓取错误：\(error)") }
+            }
         }
         let deadline = DispatchTime.now() + max(0.05, timeout)
         while true {
-            if isCancelled?() == true {
+            if Task.isCancelled || isCancelled?() == true {
                 task.cancel()
                 Log.info("Capture", "ScreenCaptureKit 整屏抓取已取消（代次失效或预算用尽）")
                 return nil
@@ -544,15 +566,44 @@ enum ScreenSnapshot {
         let sem = DispatchSemaphore(value: 0)
         let result = SynchronousImageResult()
         let task = Task.detached(priority: .userInitiated) {
-            result.store(try? await sckCapture(windowID: windowID))
-            sem.signal()
+            defer { sem.signal() }
+            do {
+                let image = try await sckCapture(windowID: windowID)
+                if !Task.isCancelled { result.store(image) }
+            } catch {
+                if !Task.isCancelled { Log.warn("Capture", "SCK 窗口抓取错误：\(error)") }
+            }
         }
-        guard sem.wait(timeout: .now() + 4) == .success else {
-            task.cancel()
-            Log.warn("Capture", "ScreenCaptureKit 窗口抓取超时")
-            return nil
+        let deadline = DispatchTime.now() + CaptureBudget.channelSeconds
+        while true {
+            if Task.isCancelled {
+                task.cancel()
+                return nil
+            }
+            if sem.wait(timeout: min(.now() + 0.05, deadline)) == .success { return result.load() }
+            if DispatchTime.now() >= deadline {
+                task.cancel()
+                Log.warn("Capture", "ScreenCaptureKit 窗口抓取超时")
+                return nil
+            }
         }
-        return result.load()
+    }
+
+    @available(macOS 14.0, *)
+    static func captureWindowForScreenshot(windowID: CGWindowID, frozen: CGImage?,
+                                           windowRect: CGRect, clickPoint: CGPoint,
+                                           screenFrame: CGRect) async -> CGImage? {
+        await captureInBackground {
+            let cropped = frozen.flatMap { ImageProcessor.crop($0, rectInPoints: windowRect, screenFrame: screenFrame) }
+            guard let image = sckCaptureWindowSync(windowID: windowID), !Task.isCancelled,
+                  isUsableImage(image, size: cropped.map { CGSize(width: $0.width, height: $0.height) }
+                                ?? windowRect.size, opaque: false) else { return cropped }
+            if let frozen, !windowImageMatchesFrozen(image, frozen: frozen, windowRect: windowRect,
+                                                     clickPoint: clickPoint, screenFrame: screenFrame) {
+                return cropped
+            }
+            return image
+        }
     }
 
     /// ScreenCaptureKit 抓整屏（macOS 14+）
@@ -561,11 +612,14 @@ enum ScreenSnapshot {
     /// （锐度 7.14 vs 真 2x 的 12.8）——所以这里保持 1x，宁小勿糊。
     @available(macOS 14.0, *)
     static func sckCapture(displayID: CGDirectDisplayID) async throws -> CGImage {
+        try Task.checkCancellation()
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+        try Task.checkCancellation()
         guard let display = content.displays.first(where: { $0.displayID == displayID }) else {
             throw CaptureError.captureFailed
         }
         let toastID = await MainActor.run { MenuBarToastManager.shared.captureExcludedWindowID }
+        try Task.checkCancellation()
         let excluded = content.windows.filter { $0.windowID == toastID }
         let filter = SCContentFilter(display: display, excludingWindows: excluded)
         if #available(macOS 26.0, *), toastID != nil {
@@ -573,6 +627,7 @@ enum ScreenSnapshot {
             config.showsCursor = false
             config.displayIntent = .local
             let output = try await SCScreenshotManager.captureScreenshot(contentFilter: filter, configuration: config)
+            try Task.checkCancellation()
             guard let image = output.sdrImage else { throw CaptureError.captureFailed }
             return image
         }
@@ -581,14 +636,18 @@ enum ScreenSnapshot {
         config.height = display.height
         config.pixelFormat = kCVPixelFormatType_32BGRA
         config.scalesToFit = false
-        return try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        try Task.checkCancellation()
+        return image
     }
 
     /// ScreenCaptureKit 窗口级抓取（v112 窗口截图用；desktopIndependentWindow
     /// 只含该窗口本身、自动排除遮挡在其上的其他窗口——区域裁剪做不到这点）
     @available(macOS 14.0, *)
     static func sckCapture(windowID: CGWindowID) async throws -> CGImage {
+        try Task.checkCancellation()
         let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
+        try Task.checkCancellation()
         guard let window = content.windows.first(where: { $0.windowID == windowID }) else {
             throw CaptureError.captureFailed
         }
@@ -599,6 +658,8 @@ enum ScreenSnapshot {
         config.height = max(1, Int(window.frame.height))
         config.pixelFormat = kCVPixelFormatType_32BGRA
         config.showsCursor = false
-        return try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        try Task.checkCancellation()
+        return image
     }
 }

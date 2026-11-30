@@ -212,6 +212,7 @@ static NSString *FSRecConvertMovieToGIF(NSString *moviePath, NSString *gifPath,
 @interface FSRegionView : NSView@property (nonatomic, copy) void (^onDone)(CGRect cg, CGDirectDisplayID did);
 @property (nonatomic, copy) void (^onCancel)(void);
 @property (nonatomic) CGRect drag;        // 本视图坐标
+@property (nonatomic) NSPoint dragStart;
 @property (nonatomic) BOOL dragging;
 @property (nonatomic) CGDirectDisplayID displayID;
 @end
@@ -227,7 +228,7 @@ static NSString *FSRecConvertMovieToGIF(NSString *moviePath, NSString *gifPath,
     if (CGRectIsEmpty(sel)) {
         NSRectFill(self.bounds);
     } else {
-        NSRect f = NSMakeRect(sel.origin.x, H - (sel.origin.y + sel.size.height), sel.size.width, sel.size.height);
+        NSRect f = sel;
         if (f.origin.y > 0) NSRectFill(NSMakeRect(0, 0, NSWidth(self.bounds), f.origin.y));
         CGFloat by = NSMaxY(f);
         if (by < H) NSRectFill(NSMakeRect(0, by, NSWidth(self.bounds), H - by));
@@ -236,7 +237,7 @@ static NSString *FSRecConvertMovieToGIF(NSString *moviePath, NSString *gifPath,
         if (rx < NSWidth(self.bounds)) NSRectFill(NSMakeRect(rx, f.origin.y, NSWidth(self.bounds) - rx, f.size.height));
     }
     if (!CGRectIsEmpty(sel)) {
-        NSRect f = NSMakeRect(sel.origin.x, H - (sel.origin.y + sel.size.height), sel.size.width, sel.size.height);
+        NSRect f = sel;
         // 白虚线边框 + 三等分线
         NSBezierPath *b = [NSBezierPath bezierPathWithRect:f];
         CGFloat dash[2] = {4, 4};
@@ -280,6 +281,7 @@ static NSString *FSRecConvertMovieToGIF(NSString *moviePath, NSString *gifPath,
 }
 - (void)mouseDown:(NSEvent *)e {
     NSPoint p = [self clampPoint:[self convertPoint:e.locationInWindow fromView:nil]];
+    self.dragStart = p;
     self.drag = CGRectMake(p.x, p.y, 0, 0);
     self.dragging = YES;
     [self setNeedsDisplayInRect:CGRectInset(self.drag, -8, -8)];
@@ -288,8 +290,8 @@ static NSString *FSRecConvertMovieToGIF(NSString *moviePath, NSString *gifPath,
     if (!self.dragging) return;
     CGRect old = self.drag;
     NSPoint p = [self clampPoint:[self convertPoint:e.locationInWindow fromView:nil]];
-    self.drag = CGRectMake(MIN(self.drag.origin.x, p.x), MIN(self.drag.origin.y, p.y),
-                           fabs(p.x - self.drag.origin.x), fabs(p.y - self.drag.origin.y));
+    self.drag = CGRectMake(MIN(self.dragStart.x, p.x), MIN(self.dragStart.y, p.y),
+                           fabs(p.x - self.dragStart.x), fabs(p.y - self.dragStart.y));
     // v62：只失效变化区（整屏 setNeedsDisplay 会让 7.6M 像素每帧重绘）
     CGRect u = CGRectUnion(CGRectInset(old, -6, -30), CGRectInset(self.drag, -6, -30));
     [self setNeedsDisplayInRect:u];
@@ -700,12 +702,19 @@ void FSScreenRecCloseSettings(void) {
 @property (nonatomic) AVAssetWriterInput *micIn;
 @property (nonatomic) NSString *outPath;
 @property (nonatomic) BOOL sessionStarted;
+@property (nonatomic) BOOL stopping;
+@property (nonatomic) BOOL finished;
+@property (nonatomic) NSError *failure;
+@property (nonatomic) FSRecSettings *settings;
 @property (nonatomic) size_t vw, vh;
 @property (nonatomic) int droppedAudio;
 @property (nonatomic) dispatch_queue_t q;
 @property (nonatomic, copy) void (^onStarted)(void);
 @property (nonatomic, copy) void (^onFinished)(NSString *path, NSError *err);
 - (void)releasePending;
+- (void)stop;
+- (void)finishWithError:(NSError *)err;
+- (void)completeWithPath:(NSString *)path error:(NSError *)err;
 @end
 
 @implementation FSRecEngine
@@ -716,7 +725,22 @@ void FSScreenRecCloseSettings(void) {
 }
 
 - (void)start {
-    FSRecSettings *s = [FSRecSettings shared];
+    // 2026-11-30 A2：录中重开设置不改变已建立的容器、音轨、帧率和 GIF 导出。
+    FSRecSettings *current = [FSRecSettings shared];
+    FSRecSettings *s = [[FSRecSettings alloc] init];
+    s.fps = current.fps; s.resScale = current.resScale;
+    s.areaMode = current.areaMode; s.audioMode = current.audioMode; s.format = current.format;
+    s.dir = current.dir; s.region = current.region; s.regionDisplay = current.regionDisplay;
+    self.settings = s;
+    CGDirectDisplayID want = s.areaMode == 1 && !CGRectIsEmpty(s.region) ? s.regionDisplay : 0;
+    if (!want) {
+        NSPoint mouse = [NSEvent mouseLocation];
+        for (NSScreen *screen in [NSScreen screens])
+            if (NSPointInRect(mouse, screen.frame)) {
+                want = [screen.deviceDescription[@"NSScreenNumber"] unsignedIntValue];
+                break;
+            }
+    }
     // 输出文件（扩展名与 fileType 必须匹配，否则 -16345）
     NSDateFormatter *df = [[NSDateFormatter alloc] init];
     df.dateFormat = @"yyyyMMdd-HHmmss";
@@ -728,57 +752,36 @@ void FSScreenRecCloseSettings(void) {
 
     __weak FSRecEngine *weak = self;
     [SCShareableContent getShareableContentWithCompletionHandler:^(SCShareableContent *content, NSError *e1) {
+        FSRecEngine *engine = weak;
+        if (!engine) return;
+        dispatch_async(engine.q, ^{
+        if (engine.stopping || engine.finished) return;
         if (e1 || !content || content.displays.count == 0) {
             FSBarLog(@"[录屏] 屏幕内容获取失败：%@", e1.localizedDescription ?: @"无显示器");
             [weak finishWithError:e1 ?: [NSError errorWithDomain:@"FSRec" code:-1 userInfo:@{NSLocalizedDescriptionKey: @"无可用显示器"}]];
             return;
         }
-        // 选屏：区域录制 → 区域所在屏；否则鼠标所在屏
+        // 目标屏在开始时捕获；显示器 frame 为点，width/height 为像素。
         SCDisplay *disp = nil;
-        NSPoint mouse = [NSEvent mouseLocation];
-        CGDirectDisplayID want = 0;
-        if (s.areaMode == 1 && !CGRectIsEmpty(s.region)) {
-            want = s.regionDisplay;
-            for (SCDisplay *d in content.displays) if (d.displayID == want) { disp = d; break; }
-        }
-        if (!disp) {
-            for (SCDisplay *d in content.displays) {
-                for (NSScreen *sc in [NSScreen screens]) {
-                    CGDirectDisplayID did = ((NSNumber *)sc.deviceDescription[@"NSScreenNumber"]).unsignedIntValue;
-                    if (did == d.displayID && NSPointInRect(mouse, sc.frame)) { disp = d; break; }
-                }
-                if (disp) break;
-            }
-        }
+        for (SCDisplay *d in content.displays) if (d.displayID == want) { disp = d; break; }
         if (!disp) disp = content.displays.firstObject;
 
         SCContentFilter *filter = [[SCContentFilter alloc] initWithDisplay:disp
             excludingApplications:@[] exceptingWindows:@[]];
         SCStreamConfiguration *cfg = [[SCStreamConfiguration alloc] init];
         double scale = s.resScale / 100.0;
-        CGFloat bs = 1.0;
-        for (NSScreen *sc in [NSScreen screens]) {
-            CGDirectDisplayID did = ((NSNumber *)sc.deviceDescription[@"NSScreenNumber"]).unsignedIntValue;
-            if (did == disp.displayID) { bs = sc.backingScaleFactor; break; }
-        }
-        CGRect src = CGRectMake(0, 0, disp.width, disp.height);
+        CGFloat bs = (CGFloat)disp.width / disp.frame.size.width;
+        CGRect src = CGRectMake(0, 0, disp.frame.size.width, disp.frame.size.height);
         if (s.areaMode == 1 && !CGRectIsEmpty(s.region)) {
-            // region 是 CG 全局坐标 → 转到该 display 的 CG 坐标空间（左上原点）
-            NSScreen *rsc = nil;
-            for (NSScreen *sc in [NSScreen screens]) {
-                CGDirectDisplayID did = ((NSNumber *)sc.deviceDescription[@"NSScreenNumber"]).unsignedIntValue;
-                if (did == disp.displayID) { rsc = sc; break; }
-            }
-            CGFloat mainH = FSRecMainScreenH();
-            // region（CG 全局左上原点）→ 该 display 局部坐标（左上原点）
+            // region 与 display.frame 均为 CG 全局点坐标。
             CGPoint regionTL = CGPointMake(s.region.origin.x, s.region.origin.y);
-            CGPoint screenTL = CGPointMake(rsc.frame.origin.x, mainH - (rsc.frame.origin.y + rsc.frame.size.height));
+            CGPoint screenTL = disp.frame.origin;
             CGPoint local = CGPointMake(regionTL.x - screenTL.x, regionTL.y - screenTL.y);
-            local.x = MAX(0, MIN(local.x, (CGFloat)disp.width));
-            local.y = MAX(0, MIN(local.y, (CGFloat)disp.height));
+            local.x = MAX(0, MIN(local.x, disp.frame.size.width));
+            local.y = MAX(0, MIN(local.y, disp.frame.size.height));
             src = CGRectMake(local.x, local.y, s.region.size.width, s.region.size.height);
-            src.size.width = MIN(src.size.width, (CGFloat)disp.width - src.origin.x);
-            src.size.height = MIN(src.size.height, (CGFloat)disp.height - src.origin.y);
+            src.size.width = MIN(src.size.width, disp.frame.size.width - src.origin.x);
+            src.size.height = MIN(src.size.height, disp.frame.size.height - src.origin.y);
         }
         cfg.sourceRect = src;                      // 点坐标（12.3+）
         cfg.width  = (size_t)(src.size.width  * bs * scale);
@@ -815,10 +818,17 @@ void FSScreenRecCloseSettings(void) {
         }
         weak.stream = stream;
         [stream startCaptureWithCompletionHandler:^(NSError *e3) {
-            if (e3) { FSBarLog(@"[录屏] startCapture 失败：%@", e3.localizedDescription); [weak finishWithError:e3]; }
-            else FSBarLog(@"[录屏] 已开始捕获（%zux%zu @%ldfps 音频模式=%ld）", weak.vw ? weak.vw : cfg.width,
-                          weak.vh ? weak.vh : cfg.height, (long)s.fps, (long)s.audioMode);
+            dispatch_async(engine.q, ^{
+                if (engine.stopping || engine.finished) {
+                    if (!e3) [stream stopCaptureWithCompletionHandler:^(NSError *error) {}];
+                    return;
+                }
+                if (e3) { FSBarLog(@"[录屏] startCapture 失败：%@", e3.localizedDescription); [engine finishWithError:e3]; }
+                else FSBarLog(@"[录屏] 已开始捕获（%zux%zu @%ldfps 音频模式=%ld）", engine.vw ? engine.vw : cfg.width,
+                              engine.vh ? engine.vh : cfg.height, (long)s.fps, (long)s.audioMode);
+            });
         }];
+        });
     }];
 }
 
@@ -830,6 +840,7 @@ void FSScreenRecCloseSettings(void) {
 - (void)dealloc { [self releasePending]; }
 
 - (void)stream:(SCStream *)stream didOutputSampleBuffer:(CMSampleBufferRef)sb ofType:(SCStreamOutputType)type {
+    if (self.stopping || self.finished) return;
     if (!CMSampleBufferDataIsReady(sb)) return;
     if (type == SCStreamOutputTypeScreen) {
         // 帧状态检查（丢弃 idle/dropped 帧；26 SDK 无 ValidValue 常量，用字符串键）
@@ -848,13 +859,13 @@ void FSScreenRecCloseSettings(void) {
             self.vw = d.width; self.vh = d.height;
             NSError *werr = nil;
             self.writer = [[AVAssetWriter alloc] initWithURL:[NSURL fileURLWithPath:self.outPath]
-                fileType:(AVFileType)[FSRecSettings shared].fileType error:&werr];
+                fileType:(AVFileType)self.settings.fileType error:&werr];
             if (!self.writer) {
                 FSBarLog(@"[录屏] writer 创建失败：%@", werr.localizedDescription);
                 [self finishWithError:werr]; return;
             }
             self.writer.movieFragmentInterval = CMTimeMake(10, 1);   // 10s 落片（崩溃时少丢数据）
-            uint64_t br = (uint64_t)self.vw * self.vh * [FSRecSettings shared].fps * 0.08;
+            uint64_t br = (uint64_t)self.vw * self.vh * self.settings.fps * 0.08;
             br = MAX(br, 2000000); br = MIN(br, 40000000);
             NSDictionary *vs = @{
                 AVVideoCodecKey: AVVideoCodecTypeH264,
@@ -863,8 +874,8 @@ void FSScreenRecCloseSettings(void) {
                 AVVideoCompressionPropertiesKey: @{
                     AVVideoAverageBitRateKey: @(br),
                     AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
-                    AVVideoExpectedSourceFrameRateKey: @([FSRecSettings shared].fps),
-                    AVVideoMaxKeyFrameIntervalKey: @([FSRecSettings shared].fps * 2),
+                    AVVideoExpectedSourceFrameRateKey: @(self.settings.fps),
+                    AVVideoMaxKeyFrameIntervalKey: @(self.settings.fps * 2),
                 },
             };
             self.vIn = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:vs];
@@ -883,14 +894,14 @@ void FSScreenRecCloseSettings(void) {
             NSDictionary *aac = @{AVFormatIDKey: @(kAudioFormatMPEG4AAC),
                                   AVSampleRateKey: @48000, AVNumberOfChannelsKey: @2,
                                   AVEncoderBitRateKey: @128000};
-            if ([FSRecSettings shared].needSys) {
+            if (self.settings.needSys) {
                 AVAssetWriterInput *ain = [[AVAssetWriterInput alloc] initWithMediaType:AVMediaTypeAudio outputSettings:aac];
                 ain.expectsMediaDataInRealTime = YES;
                 if ([self.writer canAddInput:ain]) { [self.writer addInput:ain]; self.sysIn = ain;
                     FSBarLog(@"[录屏] 系统音轨已加入（AAC 48k 立体声，预建于 startWriting 前）"); }
                 else FSBarLog(@"[录屏] 系统音轨无法添加");
             }
-            if ([FSRecSettings shared].needMic) {
+            if (self.settings.needMic) {
                 AVAssetWriterInput *ain = [[AVAssetWriterInput alloc] initWithMediaType:AVMediaTypeAudio outputSettings:aac];
                 ain.expectsMediaDataInRealTime = YES;
                 if ([self.writer canAddInput:ain]) { [self.writer addInput:ain]; self.micIn = ain;
@@ -904,9 +915,8 @@ void FSScreenRecCloseSettings(void) {
             CMTime vts = CMSampleBufferGetPresentationTimeStamp(sb);
             [self.writer startSessionAtSourceTime:vts];
             self.sessionStarted = YES;
-            dispatch_async(dispatch_get_main_queue(), ^{
-                if (self.onStarted) self.onStarted();
-            });
+            void (^started)(void) = self.onStarted;
+            dispatch_async(dispatch_get_main_queue(), ^{ if (started) started(); });
             FSBarLog(@"[录屏] writer 就绪（%zux%zu，~%llubps，音频轨 %d/%d）", self.vw, self.vh,
                      (unsigned long long)br, (int)(self.sysIn != nil), (int)(self.micIn != nil));
             // 补写缓冲的首个音频样本（早于视频入点的丢弃）
@@ -960,62 +970,70 @@ void FSScreenRecCloseSettings(void) {
 }
 
 - (void)stop {
-    FSBarLog(@"[录屏] 停止中…（丢弃早到音频 %d 帧）", self.droppedAudio);
-    __weak FSRecEngine *weak = self;
-    [self.stream stopCaptureWithCompletionHandler:^(NSError *e) {
-        if (e) FSBarLog(@"[录屏] stopCapture：%@", e.localizedDescription);
-        dispatch_async(dispatch_get_main_queue(), ^{
-            if (weak.writer.status == AVAssetWriterStatusWriting) {
-                [weak.vIn markAsFinished];
-                if (weak.sysIn) [weak.sysIn markAsFinished];
-                if (weak.micIn) [weak.micIn markAsFinished];
-                [weak.writer finishWritingWithCompletionHandler:^{
-                    NSError *ferr = weak.writer.error;
-                    if (ferr) FSBarLog(@"[录屏] 收尾失败：%@", ferr.localizedDescription);
-                    // 不在收尾里自动弹 Finder：录制是高频操作，每次都跳窗口很吵，
-                    // 而且 selectFile 会抢焦点、把后面的完成回调拖住。
-                    // 改成「完成提示面板」里手动点「在 Finder 中显示」。
-                    NSString *finalPath = ferr ? nil : weak.outPath;
-
-                    // GIF：mov 只是中间产物，转完立刻删掉，只留 GIF
-                    if (finalPath && [FSRecSettings shared].isGIF) {
-                        NSString *moviePath = finalPath;
-                        NSString *gifPath = [[moviePath stringByDeletingPathExtension]
-                                             stringByAppendingPathExtension:@"gif"];
-                        NSInteger fps = [FSRecSettings shared].fps;
-                        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-                            NSString *converted = FSRecConvertMovieToGIF(moviePath, gifPath, fps, 720);
-                            if (converted) {
-                                [[NSFileManager defaultManager] removeItemAtPath:moviePath error:NULL];
-                                FSBarLog(@"[录屏] 已转 GIF → %@", converted);
-                            } else {
-                                FSBarLog(@"[录屏] GIF 转换失败，保留 mov 中间文件");
-                            }
-                            NSString *result = converted ?: moviePath;
-                            dispatch_async(dispatch_get_main_queue(), ^{
-                                if (weak.onFinished) weak.onFinished(result, ferr);
-                            });
-                        });
-                        return;
-                    }
-
-                    if (weak.onFinished) weak.onFinished(finalPath, ferr);
-                }];
-            } else {
-                if (weak.onFinished) weak.onFinished(nil, weak.writer.error);
+    // 停流、在途样本和写轨收尾共用 q；准备中停止也必须结束本轮。
+        if (self.stopping || self.finished) return;
+        self.stopping = YES;
+        FSBarLog(@"[录屏] 停止中…（丢弃早到音频 %d 帧）", self.droppedAudio);
+        void (^finish)(void) = ^{
+            [self releasePending];
+            AVAssetWriter *writer = self.writer;
+            if (writer.status != AVAssetWriterStatusWriting || !self.sessionStarted) {
+                NSError *error = self.failure ?: writer.error ?: [NSError errorWithDomain:@"FSRec" code:-2
+                    userInfo:@{NSLocalizedDescriptionKey: @"录屏未生成可保存的视频"}];
+                [self completeWithPath:nil error:error];
+                return;
             }
-        });
-    }];
+            [self.vIn markAsFinished];
+            if (self.sysIn) [self.sysIn markAsFinished];
+            if (self.micIn) [self.micIn markAsFinished];
+            [writer finishWritingWithCompletionHandler:^{
+                dispatch_async(self.q, ^{
+                    NSError *error = self.failure ?: writer.error;
+                    NSString *path = writer.status == AVAssetWriterStatusCompleted ? self.outPath : nil;
+                    if (path && self.settings.isGIF) {
+                        NSString *gifPath = [[path stringByDeletingPathExtension] stringByAppendingPathExtension:@"gif"];
+                        NSInteger fps = self.settings.fps;
+                        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+                            NSString *converted = FSRecConvertMovieToGIF(path, gifPath, fps, 720);
+                            if (converted) {
+                                [[NSFileManager defaultManager] removeItemAtPath:path error:NULL];
+                                FSBarLog(@"[录屏] 已转 GIF → %@", converted);
+                            } else FSBarLog(@"[录屏] GIF 转换失败，保留 mov 中间文件");
+                            dispatch_async(self.q, ^{ [self completeWithPath:converted ?: path error:error]; });
+                        });
+                    } else [self completeWithPath:path error:error];
+                });
+            }];
+        };
+        if (self.stream) {
+            [self.stream stopCaptureWithCompletionHandler:^(NSError *error) {
+                if (error) FSBarLog(@"[录屏] stopCapture：%@", error.localizedDescription);
+                dispatch_async(self.q, finish);
+            }];
+        } else finish();
 }
 
 - (void)finishWithError:(NSError *)err {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        if (self.onFinished) self.onFinished(nil, err);
-    });
+    if (self.finished) return;
+    if (err && !self.failure) self.failure = err;
+    [self stop];
+}
+- (void)completeWithPath:(NSString *)path error:(NSError *)err {
+    if (self.finished) return;
+    self.finished = YES;
+    [self releasePending];
+    self.stream = nil;
+    self.writer = nil;
+    self.vIn = nil; self.sysIn = nil; self.micIn = nil;
+    void (^finished)(NSString *, NSError *) = self.onFinished;
+    self.onFinished = nil; self.onStarted = nil;
+    dispatch_async(dispatch_get_main_queue(), ^{ if (finished) finished(path, err); });
 }
 - (void)stream:(SCStream *)stream didStopWithError:(NSError *)error {
-    if (error) FSBarLog(@"[录屏] 流中断：%@", error.localizedDescription);
-    [self finishWithError:error];
+    dispatch_async(self.q, ^{
+        if (error) FSBarLog(@"[录屏] 流中断：%@", error.localizedDescription);
+        [self finishWithError:error];
+    });
 }
 @end
 
@@ -1033,6 +1051,7 @@ NSView *FSScreenRecDebugBarView(void) { return g_barWin.contentView; }
 // 小面板：图标 + 「录屏已保存」+ 文件名 + [在 Finder 中显示] [打开]。
 static NSPanel *g_donePanel = nil;
 static NSString *g_donePath = nil;
+static NSError *g_doneError = nil;
 static void FSScreenRecCloseDone(void);   // 前向声明：按钮点击里要用
 static void FSRecShowDonePanel(NSString *path, NSError *err);   // v109 前向声明：Stop 超时兜底要用
 
@@ -1056,24 +1075,28 @@ static void FSRecShowDonePanel(NSString *path, NSError *err);   // v109 前向�
 - (void)drawRect:(NSRect)dirty {
     // v209：背景由 FSRecInstallGlass 统一提供（12pt 玻璃），这里只画内容
     // 图标（绿色对勾圆）
-    [[NSColor colorWithSRGBRed:0.30 green:0.72 blue:0.38 alpha:1] setFill];
+    [(g_doneError ? NSColor.systemRedColor : [NSColor colorWithSRGBRed:0.30 green:0.72 blue:0.38 alpha:1]) setFill];
     [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(16, NSHeight(self.bounds) - 40, 18, 18)] fill];
     [[NSColor whiteColor] setStroke];
     NSBezierPath *ck = [NSBezierPath bezierPath];
     [ck moveToPoint:NSMakePoint(20, NSHeight(self.bounds) - 31.5)];
     [ck lineToPoint:NSMakePoint(23.5, NSHeight(self.bounds) - 35)];
     [ck lineToPoint:NSMakePoint(30, NSHeight(self.bounds) - 27.5)];
-    ck.lineWidth = 1.8; ck.lineCapStyle = NSLineCapStyleRound; [ck stroke];
+    ck.lineWidth = 1.8; ck.lineCapStyle = NSLineCapStyleRound;
+    if (!g_doneError) [ck stroke];
+    else [@"!" drawAtPoint:NSMakePoint(22, NSHeight(self.bounds) - 38)
+        withAttributes:@{NSFontAttributeName:[NSFont boldSystemFontOfSize:14], NSForegroundColorAttributeName:NSColor.whiteColor}];
 
     NSDictionary *ta = @{NSFontAttributeName: [NSFont systemFontOfSize:12.5 weight:NSFontWeightSemibold],
                          NSForegroundColorAttributeName: NSColor.labelColor};
     // path 为 nil 时是「保存中」态（收尾还没回来）
-    NSString *title = g_donePath.length ? @"录屏已保存" : @"正在保存录屏…";
+    NSString *title = g_doneError ? (g_donePath.length ? @"录屏中断，已保存视频" : @"录屏保存失败")
+        : (g_donePath.length ? @"录屏已保存" : @"正在保存录屏…");
     [title drawAtPoint:NSMakePoint(42, NSHeight(self.bounds) - 39) withAttributes:ta];
 
     NSDictionary *na = @{NSFontAttributeName: [NSFont systemFontOfSize:10.5],
                          NSForegroundColorAttributeName: NSColor.secondaryLabelColor};
-    NSString *name = g_donePath.lastPathComponent ?: @"";
+    NSString *name = g_doneError.localizedDescription ?: g_donePath.lastPathComponent ?: @"";
     if (name.length > 34) name = [[name substringToIndex:31] stringByAppendingString:@"…"];
     [name drawAtPoint:NSMakePoint(42, NSHeight(self.bounds) - 53) withAttributes:na];
 
@@ -1121,17 +1144,19 @@ static void FSRecShowDonePanel(NSString *path, NSError *err);   // v109 前向�
 static void FSScreenRecCloseDone(void) {
     [g_donePanel orderOut:nil];
     g_donePanel = nil;
+    g_donePath = nil;
+    g_doneError = nil;
 }
 
 /// 录制结束后弹完成提示（成功显示文件名，失败显示原因）
 static void FSRecShowDonePanel(NSString *path, NSError *err) {
     FSScreenRecCloseDone();
     g_donePath = path;
+    g_doneError = err;
     // v109（2026-10-21 用户：「保存之后要有提示说在哪里」）：广播给 Swift 侧
     // 弹 Toast（与截图「已保存」同款提示）；完成面板本身继续走原逻辑。
-    [[NSNotificationCenter defaultCenter] postNotificationName:@"FrsetScreenRecDidSave"
-                                                        object:nil
-                                                      userInfo:@{@"path": path ?: @""}];
+    if (path.length) [[NSNotificationCenter defaultCenter] postNotificationName:@"FrsetScreenRecDidSave"
+                                                        object:nil userInfo:@{@"path": path}];
     CGFloat w = 300, h = 96;
     NSScreen *sc = [NSScreen mainScreen];
     NSRect vf = sc.visibleFrame;
@@ -1150,9 +1175,9 @@ static void FSRecShowDonePanel(NSString *path, NSError *err) {
     [p orderFrontRegardless];
     g_donePanel = p;
     // 完成态 5 秒后自动收起；「保存中」态不自动收（等收尾结果来替换）
-    if (path.length) {
+    if (path.length || err) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            FSScreenRecCloseDone();
+            if (g_donePanel == p) FSScreenRecCloseDone();
         });
     }
     FSBarLog(@"[录屏] 完成提示已显示 path=%@ err=%@", path ?: @"-", err.localizedDescription ?: @"-");
@@ -1179,12 +1204,15 @@ void FSScreenRecBeginFromSettings(void) {
     [[NSProcessInfo processInfo] disableAutomaticTermination:@"frset.screenrecording"];
     g_starting = YES;
     g_engine = [[FSRecEngine alloc] init];
+    __weak FSRecEngine *engine = g_engine;
     g_engine.onStarted = ^{
+        if (g_engine != engine || !g_starting) return;
         g_starting = NO;
         FSScreenRecCloseSettings();
         FSRecBarShow();
     };
     g_engine.onFinished = ^(NSString *path, NSError *err) {
+        if (g_engine != engine) return;
         FSRecEngine *finished = g_engine;
         g_engine = nil;
         g_starting = NO;
@@ -1202,34 +1230,12 @@ void FSScreenRecBeginFromSettings(void) {
     [g_engine start];
 }
 void FSScreenRecStop(void) {
-    // v109：收尾回调偶发不回来（收尾回调不回来 → 完成面板卡在「正在保存」、
-    // 用户看不到保存提示）。8s 兜底：扫描保存目录取最新产物补弹完成面板。
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(8 * NSEC_PER_SEC)),
-                   dispatch_get_main_queue(), ^{
-        if (g_donePath != nil) return;
-        NSString *dir = [FSRecSettings shared].dir ?: NSHomeDirectory();
-        NSFileManager *fm = [NSFileManager defaultManager];
-        NSString *best = nil; NSDate *bestDate = nil;
-        for (NSString *name in [fm contentsOfDirectoryAtPath:dir error:nil]) {
-            NSString *ext = name.pathExtension.lowercaseString;
-            if (!([ext isEqualToString:@"mov"] || [ext isEqualToString:@"mp4"] || [ext isEqualToString:@"gif"])) continue;
-            NSString *fp = [dir stringByAppendingPathComponent:name];
-            NSDate *d = [fm attributesOfItemAtPath:fp error:nil].fileModificationDate;
-            if (d && [d timeIntervalSinceNow] > -120 && (!bestDate || [d compare:bestDate] == NSOrderedDescending)) {
-                bestDate = d; best = fp;
-            }
-        }
-        if (best) {
-            FSBarLog(@"[录屏] 收尾回调超时，兜底取最新产物：%@", best);
-            FSRecShowDonePanel(best, nil);
-        } else {
-            FSBarLog(@"[录屏] 收尾回调超时且未找到产物");
-        }
-    });
-    // 先给「正在保存」反馈，再收尾：收尾回调偶发不回来（或进程被回收）时，
-    // 用户至少知道已经点了停止、文件在写。
+    if (!g_engine) return;
+    g_starting = NO;
+    FSRecBarHide();
     FSRecShowDonePanel(nil, nil);
-    [g_engine stop];
+    FSRecEngine *engine = g_engine;
+    dispatch_async(engine.q, ^{ [engine stop]; });
 }
 BOOL FSScreenRecIsRunning(void) { return g_engine != nil; }
 

@@ -4,6 +4,7 @@ import SwiftUI
 extension Notification.Name {
     /// 显式重开时刷新容量，隐藏窗口不再跟随应用激活读取磁盘。
     static let storageWindowDidShow = Notification.Name("frsetnext.storage.windowDidShow")
+    static let storageWindowWillClose = Notification.Name("frsetnext.storage.windowWillClose")
     /// v212 排障深链：按名字下钻到某一层（kitnest://storage?drill=Users）
     static let storageDrillTo = Notification.Name("frsetnext.storage.drillTo")
     /// v212 排障深链：直接打开「让 Agent 清理」弹窗（kitnest://storage?agent=1）
@@ -50,11 +51,18 @@ public final class StorageManagerWindowController: NSWindowController, NSWindowD
 
     required init?(coder: NSCoder) { fatalError() }
 
+    public func windowWillClose(_ notification: Notification) {
+        NotificationCenter.default.post(name: .storageWindowWillClose, object: notification.object)
+        DiskLayoutStore.shared.suspend()
+        DiskIndexStore.shared.unload()
+    }
+
     public func show(autoScan: Bool = false, drill: String? = nil, openAgent: Bool = false) {
         guard let window else {
             Log.warn("Storage", "show：window 尚未创建，深链无效")
             return
         }
+        DiskLayoutStore.shared.resume()
         // 零打扰验证（--no-activate）：只上屏、不激活、不抢 key（截图/录屏用）
         if DebugLaunch.noActivate {
             window.orderFrontRegardless()
@@ -318,6 +326,7 @@ struct StorageManagerRootView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var store = DiskIndexStore.shared
+    @Stored private var isWindowVisible = true
     /// v286：顶部操作带实测高度（PreferenceKey 回填）。曲面左缘的「上段→下段」
     /// 过渡终点 = 这个高度；不写死像素，header 内容增减（如授权提示行）自动跟随。
     @Stored private var headerHeight: CGFloat = StorageBodyLayout.defaultHeaderHeight
@@ -342,6 +351,7 @@ struct StorageManagerRootView: View {
     @Stored private var pendingDrill: String?
 
     private var currentNode: DiskNode? {
+        guard store.snapshot != nil else { return nil }
         if showDataCategories, let snap = store.snapshot {
             return DiskNode(path: "disk-categories", name: "系统数据分类", isDirectory: true,
                             size: snap.totalBytes, ownSize: 0, foldedCount: 0,
@@ -443,6 +453,7 @@ struct StorageManagerRootView: View {
 
     /// 索引换代后的状态收拢（v285 抽出独立函数，打断 body 修饰链的类型检查压力）。
     private func handleIndexRevisionChange() {
+        guard isWindowVisible else { return }
         refreshDiskSpace()
         directoryHistory = directoryHistory.map { path in
             path.compactMap { refreshedNavigationNode($0) }
@@ -495,50 +506,63 @@ struct StorageManagerRootView: View {
     }
 
     var body: some View {
-        GeometryReader { region in
-            // v286：整窗内容 = 一块共享画布。曲面是背景层，顶部操作带是前景层，
-            // 左清单 / 地图列从操作带以下铺到窗底——液面不再被导航行截成矩形。
-            let layout = StorageBodyLayout(region: region.size, headerHeight: headerHeight)
-            ZStack(alignment: .topLeading) {
-                surfaceBackdrop(layout)
-                bodyColumns(layout, regionHeight: region.size.height)
-                    .frame(width: region.size.width, height: region.size.height, alignment: .topLeading)
-                    .coordinateSpace(name: "storageCanvas")
-                // z2 顶部操作带（前景）：容量摘要上移、右上按钮靠上一字排齐；
-                // 与曲面视觉重叠（曲面是 3% 底衬），文字与点击区域不被图块覆盖。
-                header
-                    .fixedSize(horizontal: false, vertical: true)
-                    .background(HeaderHeightMeter())
-            }
-            // 2026-11-24 v293：只接受「有意义且真的变了」的实测高度。
-            // 窗口关闭 / 布局归零时 HeaderHeightMeter 会报 0（或抖动小数），
-            // 无条件回写 @State 会再触发一次 body → 再测一次 → 关窗期间反复布局。
-            .onPreferenceChange(HeaderHeightKey.self) { measured in
-                guard measured > 1, abs(measured - headerHeight) > 0.5 else { return }
-                headerHeight = measured
+        ZStack {
+            if isWindowVisible {
+                GeometryReader { region in
+                    // v286：整窗内容 = 一块共享画布。曲面是背景层，顶部操作带是前景层，
+                    // 左清单 / 地图列从操作带以下铺到窗底——液面不再被导航行截成矩形。
+                    let layout = StorageBodyLayout(region: region.size, headerHeight: headerHeight)
+                    ZStack(alignment: .topLeading) {
+                        surfaceBackdrop(layout)
+                        bodyColumns(layout, regionHeight: region.size.height)
+                            .frame(width: region.size.width, height: region.size.height, alignment: .topLeading)
+                            .coordinateSpace(name: "storageCanvas")
+                        // z2 顶部操作带（前景）：容量摘要上移、右上按钮靠上一字排齐；
+                        // 与曲面视觉重叠（曲面是 3% 底衬），文字与点击区域不被图块覆盖。
+                        header
+                            .fixedSize(horizontal: false, vertical: true)
+                            .background(HeaderHeightMeter())
+                    }
+                    // 2026-11-24 v293：只接受「有意义且真的变了」的实测高度。
+                    // 窗口关闭 / 布局归零时 HeaderHeightMeter 会报 0（或抖动小数），
+                    // 无条件回写 @State 会再触发一次 body → 再测一次 → 关窗期间反复布局。
+                    .onPreferenceChange(HeaderHeightKey.self) { measured in
+                        guard isWindowVisible, measured > 1, abs(measured - headerHeight) > 0.5 else { return }
+                        headerHeight = measured
+                    }
+                }
+                // 2026-11-23 实测（存储录屏）：地图画布高度原来正好顶到窗口底边，
+                // 最下一排图块/标签被 .clipped() 切掉。留 10pt 底沟，让有机轮廓完整收在窗内。
+                .padding(.bottom, 10)
+                .clipped()
             }
         }
-        // 2026-11-23 实测（存储录屏）：地图画布高度原来正好顶到窗口底边，
-        // 最下一排图块/标签被 .clipped() 切掉。留 10pt 底沟，让有机轮廓完整收在窗内。
-        .padding(.bottom, 10)
-        .clipped()
         .onAppear {
+            guard isWindowVisible else { return }
             refreshDiskSpace()
             store.loadIfNeeded()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            guard StorageManagerWindowController.shared.window?.isVisible == true else { return }
+            guard isWindowVisible, StorageManagerWindowController.shared.window?.isVisible == true else { return }
             refreshDiskSpace()
         }
         .onReceive(NotificationCenter.default.publisher(for: .storageWindowDidShow)) { _ in
-            refreshDiskSpace()
+            isWindowVisible = true
+            if store.snapshot != nil { handleIndexRevisionChange() }
+            else { refreshDiskSpace() }
+            store.loadIfNeeded()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .storageWindowWillClose)) { _ in
+            isWindowVisible = false
+            directoryHistory = directoryHistory.map { $0.map(navigationReference) }
+            detailNode = detailNode.map(navigationReference)
         }
         .onReceive(NotificationCenter.default.publisher(for: .storageDrillTo)) { note in
             guard let name = note.object as? String else { return }
             // v213 实测：深链在窗口刚建好时到达，onAppear 里的缓存读取是异步的，
             // 此时 snapshot 往往还是 nil，直接 return 会导致 drill 静默失效。
             // 有快照就立刻下钻，没有就挂起，等 snapshot 到位再执行。
-            if let root = store.snapshot?.root,
+            if isWindowVisible, let root = store.snapshot?.root,
                let target = root.children.first(where: { $0.name == name }) {
                 navigate(to: [target])
                 pendingDrill = nil
@@ -546,17 +570,21 @@ struct StorageManagerRootView: View {
                 pendingDrill = name
             }
         }
-        .onChange(of: store.indexRevision) { _ in
+        // 隐藏时立即消费卸载通知，避免 onChange 延到重开后清掉轻量导航。
+        .onReceive(store.$indexRevision) { _ in
             handleIndexRevisionChange()
         }
         .onReceive(NotificationCenter.default.publisher(for: .storageOpenAgent)) { _ in
-            showAgentSheet = true
+            if isWindowVisible { showAgentSheet = true }
         }
         .onChange(of: store.scope) { _ in
             directoryHistory = [[]]
             historyIndex = 0
+            detailNode = nil
         }
-        .onChange(of: currentNode?.id) { _ in detailNode = nil }
+        .onChange(of: stack.last?.id) { _ in
+            if isWindowVisible { detailNode = nil }
+        }
         .onChange(of: showDataCategories) { _ in detailNode = nil }
         .onExitCommand {
             if store.isScanning { store.cancelScan() }
@@ -578,7 +606,7 @@ struct StorageManagerRootView: View {
         .sheet(isPresented: $showSettings) { settingsSheet }
         .sheet(isPresented: $showAgentSheet) { agentSheet }
         .overlay {
-            if store.isScanning { scanningOverlay }
+            if isWindowVisible && store.isScanning { scanningOverlay }
         }
     }
 
@@ -1108,6 +1136,14 @@ struct StorageManagerRootView: View {
         }
         .padding(12)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+    }
+
+    /// 关窗保留原导航身份；真实目录只存自身，展示聚合只存成员身份。
+    private func navigationReference(_ node: DiskNode) -> DiskNode {
+        var reference = node
+        reference.children = node.isAggregate ? node.children.map(navigationReference) : []
+        reference.foldedCategorySummary = nil
+        return reference
     }
 
     /// 展示层的「其他」分组不写入索引，沿现有成员更新导航记录。

@@ -27,7 +27,7 @@ def main():
     rows = []
     for dirpath, _dirs, names in os.walk(root):
         for name in sorted(names):
-            if not name.endswith(".swift"):
+            if name.startswith("._") or not name.endswith(".swift"):
                 continue
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, root)

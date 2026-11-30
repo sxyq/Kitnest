@@ -39,9 +39,11 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import os
 import re
 import sys
+import time
 from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -153,6 +155,42 @@ PROP_RE = re.compile(
 BRANCH_WORDS = ("if ", "guard ", "for ", "while ", "repeat ", "case ", "catch ", "&&", "||", " ? ")
 
 
+def read_text(path, *, encoding="utf-8", errors="strict"):
+    """索引批处理串行读取；256 KiB/块、16 MiB/s，无盘内协调文件。"""
+    chunks = []
+    start, size = time.monotonic(), 0
+    with open(path, "rb") as fh:
+        while chunk := fh.read(262144):
+            chunks.append(chunk)
+            size += len(chunk)
+            time.sleep(max(0, size / (16 * 1024 * 1024) - (time.monotonic() - start)))
+    return b"".join(chunks).decode(encoding, errors=errors)
+
+
+def write_text(path, text, *, encoding="utf-8"):
+    """索引批处理串行写入；256 KiB/块、8 MiB/s，写错直接上抛。"""
+    data = text.encode(encoding)
+    start = time.monotonic()
+    with open(path, "wb") as fh:
+        for offset in range(0, len(data), 262144):
+            chunk = data[offset:offset + 262144]
+            fh.write(chunk)
+            time.sleep(max(0, (offset + len(chunk)) / (8 * 1024 * 1024)
+                           - (time.monotonic() - start)))
+
+
+def read_csv(path):
+    return list(csv.DictReader(io.StringIO(read_text(path, encoding="utf-8-sig"))))
+
+
+def write_csv(path, rows, fieldnames):
+    text = io.StringIO(newline="")
+    writer = csv.DictWriter(text, fieldnames=fieldnames)
+    writer.writeheader()
+    writer.writerows(rows)
+    write_text(path, text.getvalue(), encoding="utf-8-sig")
+
+
 def strip_line(line: str, state: dict) -> tuple[str, dict]:
     """去掉注释与字符串字面量，返回 (可计大括号的代码, 跨行状态)。
 
@@ -242,21 +280,20 @@ def load_mapping(path: str = MAP_CSV):
     if not os.path.exists(path):
         print("警告：缺映射表", os.path.relpath(path, ROOT), "——feature_id/doc_path 全部记未映射")
         return sym_rules, file_rules, prefix_rules
-    with open(path, encoding="utf-8-sig") as fh:
-        for r in csv.DictReader(fh):
-            fid = (r.get("feature_id") or "").strip()
-            doc = (r.get("doc_path") or "").strip()
-            if not fid or not doc:
-                continue
-            sym = (r.get("override_symbol") or "").strip()
-            fl = (r.get("override_file") or "").strip()
-            pre = (r.get("source_prefix") or "").strip()
-            if sym:
-                sym_rules[sym] = (fid, doc)
-            if fl:
-                file_rules[fl] = (fid, doc)
-            if pre:
-                prefix_rules.append((pre, fid, doc))
+    for r in read_csv(path):
+        fid = (r.get("feature_id") or "").strip()
+        doc = (r.get("doc_path") or "").strip()
+        if not fid or not doc:
+            continue
+        sym = (r.get("override_symbol") or "").strip()
+        fl = (r.get("override_file") or "").strip()
+        pre = (r.get("source_prefix") or "").strip()
+        if sym:
+            sym_rules[sym] = (fid, doc)
+        if fl:
+            file_rules[fl] = (fid, doc)
+        if pre:
+            prefix_rules.append((pre, fid, doc))
     # 这三个共享数据文件的逐文件记录归入 App 启动与数据链说明。
     for rel, fid in (("Models/Models.swift", "MODELS"),
                      ("Models/SearchEngine.swift", "MODELS"),
@@ -267,10 +304,12 @@ def load_mapping(path: str = MAP_CSV):
     return sym_rules, file_rules, prefix_rules
 
 
-def map_decl(rel_file: str, owner: str, name: str, rules) -> tuple[str, str]:
+def map_decl(rel_file: str, owner: str, name: str, rules, *, repo_relative=False) -> tuple[str, str]:
     """给一条声明填 (feature_id, doc_path)。未命中显式返回「未映射」。"""
     sym_rules, file_rules, prefix_rules = rules
-    full = ("apps/FrsetNext/Sources/" + rel_file.replace(os.sep, "/"))
+    full = rel_file.replace(os.sep, "/")
+    if not repo_relative:
+        full = "apps/FrsetNext/Sources/" + full
     key = f"{full}#{owner}#{name}"
     if key in sym_rules:
         return sym_rules[key]
@@ -283,8 +322,7 @@ def map_decl(rel_file: str, owner: str, name: str, rules) -> tuple[str, str]:
 
 
 def scan_file(path: str, rel: str):
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        lines = fh.read().splitlines()
+    lines = read_text(path, errors="replace").splitlines()
 
     codes = strip_codes(lines)   # v259：整份文件先做带状态剥离，跨行字符串/块注释不在括号上留残渣
     rows = []
@@ -399,11 +437,11 @@ def scan_file(path: str, rel: str):
 # 手工审查结论写进去会被下一次 `func_table.py` 覆盖。审查记录是人工维护的
 # **来源**，生成时按 (file, owner, name, signature) 合并进 CSV：
 #   · 签名命中 → 精确匹配（同名重载不会互相串结论）；
-#   · 只有一条同名记录时允许回退按名字匹配（老记录没写签名）；
+#   · 旧空签名记录原样保留，不自动向新签名转移结论；
 #   · 没有记录 → NOT_REVIEWED（绝不默认 REVIEWED_OK）。
 REVIEW = os.path.join(ROOT, "docs", "00-总览", "数据表", "函数审查记录.csv")
 REVIEW_FIELDS = ["review_status", "reviewed_revision", "review_note",
-                 "action", "measurement", "perf_issue"]
+                 "action", "measurement", "perf_issue", "review2", "review3"]
 REVIEW_STATUSES = ("NOT_REVIEWED", "REVIEWED_OK", "NEEDS_MEASUREMENT",
                    "NEEDS_FIX", "FIXED", "VERIFIED")
 
@@ -412,23 +450,18 @@ def load_reviews() -> dict:
     if not os.path.exists(REVIEW):
         return {}
     out = {}
-    with open(REVIEW, encoding="utf-8-sig", newline="") as fh:
-        for row in csv.DictReader(fh):
-            key = (row.get("file", ""), row.get("owner", ""),
-                   row.get("name", ""), row.get("signature", ""))
-            out[key] = row
+    for row in read_csv(REVIEW):
+        key = (row.get("file", ""), row.get("owner", ""),
+               row.get("name", ""), row.get("signature", ""))
+        out[key] = row
     return out
 
 
 def apply_reviews(rows: list) -> Counter:
     """把审查记录合并进清单行；返回各状态计数（全部来自真实记录）。"""
     reviews = load_reviews()
-    by_name = Counter((k[0], k[1], k[2]) for k in reviews)
-    # 同名行数：重载（同 file#owner#name 出现多行）时**禁止**按名字回退，
-    # 否则一条记录会被同名的另一条重载共用，等于虚报已读。
-    row_count = Counter((r["file"], r["owner"], r["name"]) for r in rows)
     stats = Counter()
-    func_kinds = ("func", "init", "deinit", "subscript")
+    func_kinds = ("func", "init", "deinit", "subscript", "method", "script")
     for r in rows:
         if r["kind"] not in func_kinds:
             # 审查记录只针对函数类声明；属性/let 不参与（同名属性不得借函数结论）
@@ -438,11 +471,6 @@ def apply_reviews(rows: list) -> Counter:
             stats["NOT_REVIEWED"] += 1
             continue
         rec = reviews.get((r["file"], r["owner"], r["name"], r.get("signature", "")))
-        if rec is None:
-            key = (r["file"], r["owner"], r["name"])
-            if by_name.get(key) == 1 and row_count.get(key) == 1:
-                rec = next(v for k, v in reviews.items()
-                           if (k[0], k[1], k[2]) == key)
         if rec is None:
             for f in REVIEW_FIELDS:
                 r[f] = "NOT_REVIEWED" if f == "review_status" else ""
@@ -510,13 +538,10 @@ def main() -> int:
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     for r in all_rows:
         r["perf_priority"] = PERF_HOTSPOTS.get((r["file"], r["owner"], r["name"]), "")
-    with open(args.out, "w", newline="", encoding="utf-8-sig") as fh:
-        writer = csv.DictWriter(fh, fieldnames=["module", "file", "owner", "kind",
+    write_csv(args.out, all_rows, ["module", "file", "owner", "kind",
                                                 "name", "signature", "line", "lines",
                                                 "complexity", "feature_id", "doc_path",
                                                 "perf_priority"] + REVIEW_FIELDS)
-        writer.writeheader()
-        writer.writerows(all_rows)
     print("已写入", os.path.relpath(args.out, ROOT))
     return 0
 

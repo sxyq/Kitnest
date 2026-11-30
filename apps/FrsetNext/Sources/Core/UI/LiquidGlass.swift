@@ -103,10 +103,11 @@ struct LiquidGlassBackground: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    func makeNSView(context: Context) -> NSView {
+    func makeNSView(context: Context) -> GlassHost {
         let view = LiquidGlass.makeView(cornerRadius: cornerRadius,
                                         tint: tint.map { NSColor($0) },
                                         role: .panel,
+                                        blending: isSettingsPreview ? .withinWindow : .behindWindow,
                                         personalization: previewPersonalization ?? .shared)
         context.coordinator.signature = signature
         // SwiftUI 的 sheet 窗口默认不透明；不置透明的话玻璃只能采样到纯白底，
@@ -123,7 +124,7 @@ struct LiquidGlassBackground: NSViewRepresentable {
         return view
     }
 
-    func updateNSView(_ nsView: NSView, context: Context) {
+    func updateNSView(_ nsView: GlassHost, context: Context) {
         // 2026-11-26 修复（F-misc-1#4）：窗口属性（透明底 / 阴影）以前只在 makeNSView
         // 的 async 块里设一次，SwiftUI 换窗或复用换成新窗口（sheet 重建）后就不跟随。
         // 这里做一次幂等校正（只在换窗口 / 阴影开关变化时才异步补，不每帧排队）。
@@ -139,6 +140,7 @@ struct LiquidGlassBackground: NSViewRepresentable {
                                  cornerRadius: cornerRadius,
                                  tint: tint.map { NSColor($0) },
                                  role: .panel,
+                                 blending: isSettingsPreview ? .withinWindow : .behindWindow,
                                  personalization: previewPersonalization ?? .shared)
         if isSettingsPreview {
             applyPreviewStyle(to: nsView)
@@ -176,25 +178,22 @@ struct LiquidGlassBackground: NSViewRepresentable {
         let style = LiquidGlass.Style(role: .panel,
                                       tint: tint.map { NSColor($0) },
                                       cornerRadius: cornerRadius,
-                                      focus: .stable)
-        let resolved = LiquidGlass.resolve(style)
+                                      focus: .stable,
+                                      blending: isSettingsPreview ? .withinWindow : .behindWindow)
+        let resolved = LiquidGlass.resolve(style, appearance: NSAppearance(named: dark ? .darkAqua : .aqua))
         return "\(resolved.signature)|dark\(dark ? 1 : 0)|preview\(isSettingsPreview ? 1 : 0)"
             + "|shadow\(appliesWindowShadow ? 1 : 0)"
     }
 
-    private func applyPreviewStyle(to view: NSView) {
-        view.appearance = NSAppearance(named: colorScheme == .dark ? .darkAqua : .aqua)
-        if let host = view as? GlassHost {
-            // 预览窗：卡片材质只影响卡片，结构面保持采样语义；降透明度退不透明底。
-            var style = host.style
-            style.role = .panel
-            style.solid = LiquidGlass.reduceTransparency
-            host.apply(style)
-        } else if let effect = view as? NSVisualEffectView {
-            let solid = LiquidGlass.reduceTransparency
-            effect.material = solid ? .windowBackground : .popover
-            effect.blendingMode = solid ? .withinWindow : .behindWindow
-        }
+    private func applyPreviewStyle(to view: GlassHost) {
+        let name: NSAppearance.Name = colorScheme == .dark ? .darkAqua : .aqua
+        if view.appearance?.name != name { view.appearance = NSAppearance(named: name) }
+        // 预览采样同一窗口内的示例背景；降低透明度由 resolve 统一处理。
+        var style = view.style
+        style.role = .panel
+        style.solid = false
+        style.blending = .withinWindow
+        view.apply(style)
     }
 }
 
@@ -221,24 +220,22 @@ struct GlassSurface: View {
     @ObservedObject private var appearance = AppearanceState.shared
     @Environment(\.settingsPreviewPersonalization) private var previewPersonalization
     @Environment(\.settingsPreviewIsMidnight) private var previewIsMidnight
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         let p = previewPersonalization ?? personalization
         let colors = ThemeAppearance(personalization: p, isMidnight: previewIsMidnight ?? appearance.isMidnight)
         ZStack {
-            if LiquidGlass.reduceTransparency {
+            if includesBlur {
+                LiquidGlassBackground(cornerRadius: cornerRadius,
+                                      tint: tint,
+                                      appliesWindowShadow: appliesWindowShadow)
+            }
+            if reduceTransparency {
                 // 辅助功能「降低透明度」：玻璃与霜感一律退化为可读的不透明底，
                 // 不再叠半透明色层（半透明正是该设置要关掉的东西）。
-                colors.windowSurface.opacity(1)
+                colors.readingBase
             } else {
-                if includesBlur {
-                    // 2026-11-24：不再挂 .id(material) —— 背景材质只决定**内容卡片**
-                    // 的实/透（见 GlassCard），与结构面玻璃无关。旧实现每切一次材质
-                    // 就把整个 NSVisualEffectView 拆了重建，等于全窗玻璃重采样一次。
-                    LiquidGlassBackground(cornerRadius: cornerRadius,
-                                          tint: tint,
-                                          appliesWindowShadow: appliesWindowShadow)
-                }
                 // 2026-11-24：底衬 + 霜感合成**一层**（旧实现两个 fill 叠着铺，
                 // 同一块玻璃多一次整窗 alpha 合成；预合成结果与叠色等价）
                 colors.glassTint
@@ -294,7 +291,8 @@ final class GlassTintOverlayView: NSView {
     private func refreshColors() {
         let appearance = window?.effectiveAppearance ?? effectiveAppearance
         appearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = NSColor(Theme.glassTint).cgColor
+            let color = NSColor(Theme.glassTint).cgColor
+            if layer?.backgroundColor != color { layer?.backgroundColor = color }
         }
     }
 }

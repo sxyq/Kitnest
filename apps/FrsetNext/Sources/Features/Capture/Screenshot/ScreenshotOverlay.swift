@@ -181,6 +181,7 @@ final class ScreenshotOverlayView: NSView {
         snapshotView.layer?.contentsGravity = .resize
         snapshotView.layer?.contents = snapshot
         snapshotView.isHidden = snapshot == nil
+        if snapshot == nil { magnifier.magnifierView.snapshot = nil }
         magnifier.isHidden = true
     }
 

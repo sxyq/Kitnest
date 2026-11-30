@@ -4,7 +4,7 @@
 //   frset_stats_inject.m   注入入口 + 监测面板；负责：采样 → g_snap、状态项捕获、
 //                          提供 FSBarOpenMonitor()（打开面板并直达模块）
 //   frset_barwidgets.m     部件引擎：设置存储（widgets.plist ↔ Stats 键名互通）、
-//                          部件视图（12 种形态绘制）、状态项管理（原生接管 + 自建增删）
+//                          部件视图（16 种形态绘制）、状态项管理（原生接管 + 自建增删）
 //   frset_barsettings.m    Swift 设置页使用的传感器列表桥接
 //
 // 数据流：FSStatsView.tick（0.5s）→ g_snap → FSBarSystemTick（0.5s）
@@ -71,7 +71,7 @@ void FSBarResetToDefaults(void);    // 恢复出厂默认
 // ---- v11：全局键（CombinedModules 系列；设置窗口读写用） ----
 id FSBarGlobalRaw(NSString *key);
 void FSBarGlobalSet(NSString *key, id value);
-BOOL FSBarMergedEnabled(void);      // 合并显示（默认 YES，对齐 Stats CombinedModules）
+BOOL FSBarMergedEnabled(void);      // 合并显示（默认 NO，对齐现行出厂设置）
 BOOL FSBarMergedSeparator(void);    // 模块间 1pt 分隔线（默认 YES）
 CGFloat FSBarMergedSpacing(void);   // 模块间距（"none"=0；1..8）
 

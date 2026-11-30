@@ -73,8 +73,6 @@ enum NativeRegionCapture {
                                     deadline: UInt64) -> CGImage? {
         let tmp = FileManager.default.temporaryDirectory
             .appendingPathComponent("frset-capture-\(UUID().uuidString).\(format)")
-        defer { try? FileManager.default.removeItem(at: tmp) }
-
         return run(arguments: ["-x", "-D\(index)", "-t", format, tmp.path],
                    tmp: tmp, isCancelled: isCancelled, deadline: deadline)
     }
@@ -91,7 +89,11 @@ enum NativeRegionCapture {
 
     private static func run(arguments: [String], tmp: URL, isCancelled: () -> Bool,
                             deadline: UInt64) -> CGImage? {
-        if isCancelled() { return nil }
+        if Task.isCancelled || isCancelled() { return nil }
+        var removeOnReturn = true
+        defer {
+            if removeOnReturn { try? FileManager.default.removeItem(at: tmp) }
+        }
         let started = DispatchTime.now().uptimeNanoseconds
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
@@ -99,26 +101,38 @@ enum NativeRegionCapture {
         task.standardOutput = FileHandle.nullDevice
         task.standardError = FileHandle.nullDevice
 
-        let done = DispatchSemaphore(value: 0)
-        task.terminationHandler = { _ in done.signal() }
+        let done = DispatchGroup()
+        done.enter()
+        task.terminationHandler = { _ in done.leave() }
         do { try task.run() } catch {
+            done.leave()
             Log.warn("Capture", "原生像素截图：启动 screencapture 失败 \(error.localizedDescription)")
             return nil
         }
         // 30ms 一片地等：连续按快捷键时旧任务要能被立刻掐掉，
         // 不能留着和新的抢 WindowServer（用户：「连按几下反而更卡」）。
         while done.wait(timeout: .now() + 0.03) == .timedOut {
-            if isCancelled() {
+            if Task.isCancelled || isCancelled() {
+                // 2026-11-30 C4/C6：退出后再删，避免子进程在 defer 删除后重建临时图。
+                removeOnReturn = false
+                done.notify(queue: .global(qos: .utility)) {
+                    try? FileManager.default.removeItem(at: tmp)
+                }
                 task.terminate()
                 Log.info("Capture", "原生像素截图：任务已取消，终止 screencapture")
                 return nil
             }
             if DispatchTime.now().uptimeNanoseconds > deadline {
+                removeOnReturn = false
+                done.notify(queue: .global(qos: .utility)) {
+                    try? FileManager.default.removeItem(at: tmp)
+                }
                 task.terminate()
                 Log.warn("Capture", "原生像素截图：screencapture 超时（通道预算用尽）")
                 return nil
             }
         }
+        guard !Task.isCancelled, !isCancelled() else { return nil }
         guard task.terminationStatus == 0 else {
             Log.warn("Capture", "原生像素截图：screencapture 退出码 \(task.terminationStatus)")
             return nil

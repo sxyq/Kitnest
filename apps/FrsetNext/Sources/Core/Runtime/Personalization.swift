@@ -106,8 +106,7 @@ public final class Personalization: ObservableObject {
     ///
     /// 2026-11-24（用户：「Personalization 默认 .solid，与用户认为开启了系统玻璃的预期
     /// 可能不一致」）：默认改为 .vibrancy —— 出厂即「毛玻璃」，与设置页里写着的观感一致。
-    /// 旧版本存下来的 .solid 是当年的出厂默认（那时它只影响卡片、且实际没有分支消费），
-    /// 由 load() 里的一次性迁移改到 .vibrancy；用户主动再选「纯色卡片」则保留。
+    /// 已保存的 .solid / .vibrancy 原样读取；旧默认值与用户选择无法仅凭值区分。
     @Published public var material: PersonalizationMaterial = .vibrancy { didSet { persist() } }
     @Published public var showSourceBadge: Bool = true { didSet { persist() } }
     @Published public var thumbOverride: CGFloat? { didSet { persist() } }    // 44/56/72，nil=随密度
@@ -130,8 +129,7 @@ public final class Personalization: ObservableObject {
 
     /// 玻璃通透度：0.55（很透）… 1.0（完全不透明）
     ///
-    /// v205：默认值对齐 macOS 天气 App 的玻璃观感（系统 Liquid Glass 之上
-    /// 只压一层 60% 的底衬，比旧的 93% 更透、更接近系统面板）。
+    /// 结构面上使用 60% 底衬；与 macOS 天气的视觉对照待实机。
     @Published public var glassOpacity: Double = 0.60 { didSet { persist() } }
     /// 磨砂强度：0（清透）… 1（厚霜）
     @Published public var glassBlur: Double = 0.30 { didSet { persist() } }
@@ -139,11 +137,6 @@ public final class Personalization: ObservableObject {
     @Published public var glassCardLift: Double = 0.55 { didSet { persist() } }
     /// 描边强度：0（无发丝边）… 1（亮边明显）
     @Published public var glassStroke: Double = 0.30 { didSet { persist() } }
-
-    /// 玻璃观感版本：v205 起默认改成「天气 App 同款」。
-    /// 旧版本存过的 0.93/0.35/0.5/0.4 会覆盖新默认 → 一次性迁移到新口径。
-    private static let glassLookVersionKey = "ui.glassLookVersion"
-    private static let currentGlassLookVersion = 2
 
     // MARK: P2
 
@@ -282,9 +275,6 @@ public final class Personalization: ObservableObject {
             if let value { d.set(value, forKey: key) }
             else { d.removeObject(forKey: key) }
         }
-        if keys == nil || keys!.contains(Preferences.Keys.uiGlassOpacity) {
-            d.set(Self.currentGlassLookVersion, forKey: Self.glassLookVersionKey)
-        }
         NotificationCenter.default.post(name: Self.didChangeNotification, object: nil)
     }
 
@@ -354,17 +344,6 @@ public final class Personalization: ObservableObject {
         backgroundImagePath = d.string(forKey: Preferences.Keys.uiBackgroundImage) ?? ""
         backgroundImageDim = d.object(forKey: Preferences.Keys.uiBackgroundDim) == nil
             ? 0.35 : d.double(forKey: Preferences.Keys.uiBackgroundDim)
-        // 背景材质迁移：旧出厂默认 .solid（历史版本里该值没有消费分支，观感等同 vibrancy）
-        // → 一次性改成 .vibrancy；用户手动选过 .solid 的保留，绝不覆盖。
-        let materialVersionKey = "ui.materialLookVersion"
-        if d.integer(forKey: materialVersionKey) < 1 {
-            if d.string(forKey: Preferences.Keys.uiPanelMaterial) == PersonalizationMaterial.solid.rawValue {
-                material = .vibrancy
-                d.set(PersonalizationMaterial.vibrancy.rawValue, forKey: Preferences.Keys.uiPanelMaterial)
-            }
-            d.set(1, forKey: materialVersionKey)
-            Log.info("personalization", "背景材质迁移：旧默认 solid → vibrancy（显式选择保留）")
-        }
         // 玻璃四参数：没有落盘值时用出厂口径（不覆盖默认值）
         if d.object(forKey: Preferences.Keys.uiGlassOpacity) != nil {
             glassOpacity = min(1, max(0.55, d.double(forKey: Preferences.Keys.uiGlassOpacity)))
@@ -378,39 +357,6 @@ public final class Personalization: ObservableObject {
         if d.object(forKey: Preferences.Keys.uiGlassStroke) != nil {
             glassStroke = min(1, max(0, d.double(forKey: Preferences.Keys.uiGlassStroke)))
         }
-        // v205 玻璃观感迁移。
-        //
-        // 2026-11-23 修正（任务：「玻璃配置迁移可能覆盖原先已经保存的用户参数」
-        // →「必须区分真实默认值和用户已保存值」）：
-        // 旧实现写的是「用户改过也先归位」——只要版本号没升就无条件把四个滑块
-        // 打回新默认，用户自己调好的参数会被静默清掉。现在只迁移**仍等于旧出厂
-        // 默认值（0.93/0.35/0.5/0.4）**的参数；用户调过的一律保留。
-        // 键缺失时上面的默认值已经是新口径，也不需要迁移。
-        if d.integer(forKey: Self.glassLookVersionKey) < Self.currentGlassLookVersion {
-            func migrateIfUntouched(_ key: String, old: Double, new: Double,
-                                    _ apply: (Double) -> Void) {
-                guard let stored = d.object(forKey: key) as? NSNumber else { return }
-                guard abs(stored.doubleValue - old) < 0.0005 else { return }   // 用户调过 → 保留
-                apply(new)
-                d.set(new, forKey: key)
-            }
-            migrateIfUntouched(Preferences.Keys.uiGlassOpacity, old: 0.93, new: 0.60) {
-                glassOpacity = $0
-            }
-            migrateIfUntouched(Preferences.Keys.uiGlassBlur, old: 0.35, new: 0.30) {
-                glassBlur = $0
-            }
-            migrateIfUntouched(Preferences.Keys.uiGlassCardLift, old: 0.5, new: 0.55) {
-                glassCardLift = $0
-            }
-            migrateIfUntouched(Preferences.Keys.uiGlassStroke, old: 0.4, new: 0.30) {
-                glassStroke = $0
-            }
-            // 只写版本号：无论是否迁移过，下一轮不再比对
-            d.set(Self.currentGlassLookVersion, forKey: Self.glassLookVersionKey)
-            Log.info("personalization", "玻璃观感迁移：仅未改动参数对齐天气 App 口径（0.60/0.30/0.55/0.30）")
-        }
-
     }
 
     // MARK: hex 辅助

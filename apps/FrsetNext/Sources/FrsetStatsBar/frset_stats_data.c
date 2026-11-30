@@ -11,6 +11,8 @@
 #include <sys/mount.h>
 #include <unistd.h>          // v84：getpid
 #include <pthread.h>         // v86：frset_net_top 后台采样线程
+#include <stdatomic.h>
+#include <math.h>
 #include <time.h>            // v86：clock_gettime（nettop 差分）
 #include <libproc.h>         // v86：proc_name / proc_pidpath / proc_listallpids
 #include <ifaddrs.h>
@@ -45,10 +47,17 @@ typedef struct {
 #define SMC_CMD_READ_KEYINFO  9
 
 static io_connect_t g_conn = 0;
+static pthread_mutex_t g_smcLock = PTHREAD_MUTEX_INITIALIZER;
 
 static kern_return_t smc_raw(SMCKeyData_t *in, SMCKeyData_t *out) {
     size_t outSize = sizeof(SMCKeyData_t);
-    return IOConnectCallStructMethod(g_conn, KERNEL_INDEX_SMC, in, sizeof(SMCKeyData_t), out, &outSize);
+    // 2026-11-30 A2：详情采样也使用连接，不能只在 tick 扫描侧串行关闭。
+    pthread_mutex_lock(&g_smcLock);
+    kern_return_t result = g_conn
+        ? IOConnectCallStructMethod(g_conn, KERNEL_INDEX_SMC, in, sizeof(SMCKeyData_t), out, &outSize)
+        : kIOReturnNotOpen;
+    pthread_mutex_unlock(&g_smcLock);
+    return result;
 }
 
 static uint32_t str2key(const char *s) {
@@ -98,16 +107,20 @@ static double parse_value(uint32_t type, const uint8_t *b, uint32_t n) {
 }
 
 int frset_smc_open(void) {
-    if (g_conn) return 0;
+    pthread_mutex_lock(&g_smcLock);
+    if (g_conn) { pthread_mutex_unlock(&g_smcLock); return 0; }
     io_service_t svc = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSMC"));
-    if (!svc) return -1;
+    if (!svc) { pthread_mutex_unlock(&g_smcLock); return -1; }
     kern_return_t r = IOServiceOpen(svc, mach_task_self(), 0, &g_conn);
     IOObjectRelease(svc);
+    pthread_mutex_unlock(&g_smcLock);
     return r == KERN_SUCCESS ? 0 : -1;
 }
 
 void frset_smc_close(void) {
+    pthread_mutex_lock(&g_smcLock);
     if (g_conn) { IOServiceClose(g_conn); g_conn = 0; }
+    pthread_mutex_unlock(&g_smcLock);
 }
 
 static int categorize(const char *k) {
@@ -136,7 +149,7 @@ static int plausible(int cat, double v, const char *t) {
 }
 
 int frset_smc_scan(frset_sensor_t *out, int max_count) {
-    if (!g_conn && frset_smc_open() != 0) return 0;
+    if (frset_smc_open() != 0) return 0;
     uint8_t buf[32]; uint32_t size = 0, type = 0;
     if (smc_read(str2key("#KEY"), buf, &size, &type) != 0) return 0;
     uint32_t total = ((uint32_t)buf[0]<<24)|((uint32_t)buf[1]<<16)|((uint32_t)buf[2]<<8)|buf[3];
@@ -160,7 +173,8 @@ int frset_smc_scan(frset_sensor_t *out, int max_count) {
         }
         count++;
     }
-    return count;
+    // 带输出缓冲时返回实际写入数；NULL 仍可查询全部数量。
+    return out && count > max_count ? max_count : count;
 }
 
 // ============ CPU ============
@@ -343,24 +357,34 @@ void frset_disk_sample(frset_disk_t *out) {
    原先每秒调 IOServiceGetMatchingService 做一次完整 IOKit 注册表匹配（~100µs），
    电池服务句柄在进程生命周期内稳定不变，缓存后只在句柄失效时重取。 */
 static io_service_t g_battSvc = 0;
+static pthread_mutex_t g_battLock = PTHREAD_MUTEX_INITIALIZER;
 
 void frset_battery_sample(frset_battery_t *out) {
     memset(out, 0, sizeof(*out));
     /* v126：优先复用缓存句柄；句柄无效或属性读取失败时重新匹配 */
+    pthread_mutex_lock(&g_battLock);
     if (!g_battSvc) {
         g_battSvc = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"));
     }
     io_service_t svc = g_battSvc;
+    if (svc) IOObjectRetain(svc);
+    pthread_mutex_unlock(&g_battLock);
     if (!svc) { out->present = 0; return; }
     CFMutableDictionaryRef props = NULL;
     if (IORegistryEntryCreateCFProperties(svc, &props, kCFAllocatorDefault, 0) != KERN_SUCCESS || !props) {
         /* v126：句柄可能已失效（电池热插拔等），释放并重取一次 */
-        if (g_battSvc) { IOObjectRelease(g_battSvc); g_battSvc = 0; }
-        svc = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"));
-        g_battSvc = svc;
+        pthread_mutex_lock(&g_battLock);
+        if (g_battSvc == svc) { IOObjectRelease(g_battSvc); g_battSvc = 0; }
+        IOObjectRelease(svc);
+        if (!g_battSvc)
+            g_battSvc = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"));
+        svc = g_battSvc;
+        if (svc) IOObjectRetain(svc);
+        pthread_mutex_unlock(&g_battLock);
         if (!svc) { out->present = 0; return; }
         if (IORegistryEntryCreateCFProperties(svc, &props, kCFAllocatorDefault, 0) != KERN_SUCCESS || !props) {
             out->present = 0;
+            IOObjectRelease(svc);
             return;
         }
     }
@@ -503,7 +527,8 @@ void frset_battery_sample(frset_battery_t *out) {
         if (wv && CFNumberGetValue(wv, kCFNumberIntType, &w) && w > 0) out->adapter_watts = w;
         CFRelease(acd);
     }
-    /* v126：句柄已缓存在 g_battSvc，此处不再 IOObjectRelease（仅失效时才释放重取） */
+    // 缓存继续持有原引用，本次调用只归还自己的引用；属性查询和 SMC 读取不持缓存锁。
+    IOObjectRelease(svc);
 }
 
 // ============ v4 追加：磁盘容量（statfs） ============
@@ -694,9 +719,10 @@ int frset_proc_top(int kind, frset_proc_t *out, int max) {
             const frset_proc_counters_t *prev = bsearch(&r.pid, g_pPrev[k], g_pPrevN[k],
                                                         sizeof(g_pPrev[k][0]), frset_compare_pid);
             if (prev) {
-                r.cpu = (((double)(r.ut - prev->ut) + (double)(r.st - prev->st)) / 1e9 / dt) * 100.0;
-                r.dr = (double)(r.rb - prev->rb) / dt;
-                r.dw = (double)(r.wb - prev->wb) / dt;
+                if (r.ut >= prev->ut && r.st >= prev->st)
+                    r.cpu = (((double)(r.ut - prev->ut) + (double)(r.st - prev->st)) / 1e9 / dt) * 100.0;
+                r.dr = r.rb >= prev->rb ? (double)(r.rb - prev->rb) / dt : 0;
+                r.dw = r.wb >= prev->wb ? (double)(r.wb - prev->wb) / dt : 0;
             }
         }
         if (r.cpu < 0) r.cpu = 0;
@@ -845,7 +871,7 @@ void frset_cpu_cluster_usage(const frset_cpu_t *cpu, int scpu, int ecpu, int mcp
 }
 
 double frset_smc_read_fan(int idx) {
-    if (!g_conn) { if (frset_smc_open() != 0) return -1; }
+    if (frset_smc_open() != 0) return -1;
     char key[5];
     snprintf(key, sizeof(key), "F%dAc", idx);
     uint8_t buf[32];
@@ -860,7 +886,7 @@ double frset_smc_read_fan(int idx) {
 // v27：通用 SMC 单键读取（PDTR=适配器功率 W、PPBR=电池功率 W 等）。失败/无键返回 NAN。
 double frset_smc_read_key(const char *key) {
     if (!key || !key[0]) return NAN;
-    if (!g_conn) { if (frset_smc_open() != 0) return NAN; }
+    if (frset_smc_open() != 0) return NAN;
     uint8_t buf[32];
     memset(buf, 0, sizeof(buf));
     uint32_t size = 0, type = 0;
@@ -874,7 +900,7 @@ double frset_smc_read_key(const char *key) {
 int frset_smc_read_string(const char *key, char *buf, int buflen) {
     if (!key || !key[0] || !buf || buflen <= 1) return -1;
     buf[0] = 0;
-    if (!g_conn) { if (frset_smc_open() != 0) return -1; }
+    if (frset_smc_open() != 0) return -1;
     uint8_t raw[32];
     memset(raw, 0, sizeof(raw));
     uint32_t size = 0, type = 0;
@@ -925,10 +951,10 @@ static int g_netConnThreadStarted = 0;
 /* v128（CPU 优化）：连通性探测可暂停。conn 历史（90 格）只被监测面板网络页消费，
    面板不可见时 1 包/秒的 ICMP 探测没有观众——置 0 后线程空转不发送，恢复后历史
    继续累积（暂停期间没有样本，与「未探测」语义一致）。 */
-static volatile int g_netConnActive = 1;
+static _Atomic int g_netConnActive = 1;
 
 void frset_conn_set_active(int active) {
-    g_netConnActive = active ? 1 : 0;
+    atomic_store_explicit(&g_netConnActive, active ? 1 : 0, memory_order_relaxed);
 }
 
 static uint16_t frset_icmp_checksum(const uint8_t *d, size_t n) {
@@ -972,7 +998,7 @@ static void *frset_conn_thread(void *arg) {
     for (;;) {
         /* v128（CPU 优化）：面板不可见（frset_conn_set_active(0)）时暂停发包，
            线程只低频空转；可见性恢复后下一拍立即继续探测。 */
-        if (!g_netConnActive) { usleep(500000); continue; }
+        if (!atomic_load_explicit(&g_netConnActive, memory_order_relaxed)) { usleep(500000); continue; }
         seq++;
         uint8_t pkt[8 + 16];
         memset(pkt, 0, sizeof(pkt));
@@ -1076,10 +1102,13 @@ static void *frset_conn_thread(void *arg) {
 }
 
 void frset_conn_start(void) {
-    if (g_netConnThreadStarted) return;
-    g_netConnThreadStarted = 1;
-    pthread_create(&g_netConnThread, NULL, frset_conn_thread, NULL);
-    pthread_detach(g_netConnThread);
+    pthread_mutex_lock(&g_netConnMutex);
+    if (!g_netConnThreadStarted) {
+        g_netConnThreadStarted = 1;
+        pthread_create(&g_netConnThread, NULL, frset_conn_thread, NULL);
+        pthread_detach(g_netConnThread);
+    }
+    pthread_mutex_unlock(&g_netConnMutex);
 }
 
 void frset_conn_sample(frset_conn_t *out) {
@@ -1196,7 +1225,7 @@ int frset_disk_smart(frset_smart_t *out) {
                 memcpy(&units, log.data_units_written, 8); cache.total_written = units * 512000ULL;
                 cache.available = 1;
             }
-            (*plug)->Release(plug);
+            (*smart)->Release(smart);
         }
         IODestroyPlugInInterface(plug);
     }
@@ -1252,10 +1281,10 @@ static int g_netTopStarted = 0;
 /* v128（CPU 优化）：nettop 轮询可暂停。每轮 popen("/usr/bin/nettop") 要创建子进程
    并实测 ~1s 采样，是后台常驻开销的大头；消费者只有面板的网络占用进程表，
    不可见时暂停轮询（frset_net_top_set_active(0)），可见时恢复 5s 一轮。 */
-static volatile int g_netTopActive = 1;
+static _Atomic int g_netTopActive = 1;
 
 void frset_net_top_set_active(int active) {
-    g_netTopActive = active ? 1 : 0;
+    atomic_store_explicit(&g_netTopActive, active ? 1 : 0, memory_order_relaxed);
 }
 
 static void *frset_net_top_thread(void *arg) {
@@ -1268,14 +1297,15 @@ static void *frset_net_top_thread(void *arg) {
 
     for (;;) {
         /* v128（CPU 优化）：不可见时不 popen nettop，只低频空转等待恢复 */
-        if (!g_netTopActive) { sleep(1); continue; }
+        if (!atomic_load_explicit(&g_netTopActive, memory_order_relaxed)) { sleep(1); continue; }
         struct { int pid; char name[64]; unsigned long long rx, tx; } cur[256];
         int curN = 0;
         FILE *fp = popen("/usr/bin/nettop -P -L 1 -n -k time,interface,state,rx_dupe,rx_ooo,re-tx,rtt_avg,rcvsize,tx_win,tc_class,tc_mgt,cc_algo,P,C,R,W,arch 2>/dev/null", "r");
         if (fp) {
             char line[1024];
             int first = 1;
-            while (fgets(line, sizeof(line), fp) && curN < 256) {
+            while (fgets(line, sizeof(line), fp)) {
+                if (curN >= 256) continue;   // 仍读完管道，避免 pclose 等待未写完的子进程。
                 if (first) { first = 0; continue; }   // 表头 ",bytes_in,bytes_out,"
                 char *c1 = strchr(line, ',');
                 if (!c1) continue;
@@ -1311,8 +1341,14 @@ static void *frset_net_top_thread(void *arg) {
                     double drx = cur[i].rx > prx ? (double)(cur[i].rx - prx) / dt : 0;   // 计数清零→0（官方同）
                     double dtx = cur[i].tx > ptx ? (double)(cur[i].tx - ptx) / dt : 0;
                     if (drx < 1 && dtx < 1) continue;
-                    if (topN >= 16) break;
-                    frset_proc_t *e = &top[topN++];
+                    int slot = topN;
+                    if (topN == 16) {
+                        slot = 0;
+                        for (int j = 1; j < 16; j++)
+                            if (fmax(top[j].disk_r, top[j].disk_w) < fmax(top[slot].disk_r, top[slot].disk_w)) slot = j;
+                        if (fmax(drx, dtx) <= fmax(top[slot].disk_r, top[slot].disk_w)) continue;
+                    } else topN++;
+                    frset_proc_t *e = &top[slot];
                     memset(e, 0, sizeof(*e));
                     e->pid = cur[i].pid;
                     // 全名：proc_name 优先（nettop 截断 15 字符），路径用于图标（其它页同款渲染）

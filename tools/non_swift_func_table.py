@@ -1,205 +1,270 @@
 #!/usr/bin/env python3
-"""非 Swift 运行/构建代码的函数索引（2026-11-24 新增）。
+"""主应用 Swift 表以外的源码索引，沿用原 CSV 与函数审查记录。
 
-为什么需要
-----------
-`FrsetNext-函数清单.csv` 由 `func_table.py` 生成，**只覆盖 .swift**。
-但 Kitnest 实际参与运行/构建的还有：
-
-  · `Sources/FrsetStatsBar/*.m`  —— 性能监测引擎（STATS 采集、菜单栏部件、录制）
-  · `Sources/FrsetStatsBar/*.c`  —— runcat 帧、传感器名表
-  · `tools/*.py`                 —— 构建/索引/对账工具（func_table、reconcile…）
-  · `apps/FrsetNext/*.sh`        —— 构建与部署脚本
-
-把纯 Swift 清单叫「整个项目的全部函数」是错的。本脚本给这些语言一份**独立**索引，
-列里显式写 language 与源码位置；不与 Swift 表混在一起，也不参与 reconcile 的
-Swift 台账对账。
-
-口径与限制
-----------
-* 这是**声明级索引**，不是逐函数审查台账：line/lines 用于定位，不保证 ObjC 宏
-  （如 `#define` 生成的访问器）与 C 静态内联全部识别；
-* 正则只认「文件顶格 / 类型作用域内的函数/方法定义」，不追函数指针与 block；
-* 生成物，可随时重跑；手工审查结论写 `函数审查记录-非Swift.csv`（同键合并）。
-
-用法
-----
-    python3 tools/non_swift_func_table.py            # 写回默认 CSV
-    python3 tools/non_swift_func_table.py --check    # 只统计
+递归覆盖 C/ObjC、Python、Shell、JS、Java 及独立 Swift 工具。
+source_scope 区分实际运行、构建、工具、历史工具、第三方、现有测试；
+script 行是顶层入口，不计入函数数。生成网页/字节码不重复计数。
+签名未精确命中函数审查记录.csv 时保持 NOT_REVIEWED。
+默认写回原非Swift表；--check 只输出统计。
 """
 from __future__ import annotations
 
 import argparse
-import csv
+import ast
 import os
 import re
 import sys
+from collections import Counter
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "apps", "FrsetNext", "Sources")
+from func_table import (REVIEW_FIELDS, ROOT, SRC, apply_reviews, load_mapping,
+                        map_decl, read_text, scan_file, write_csv)
+
 OUT = os.path.join(ROOT, "docs", "00-总览", "数据表", "FrsetNext-函数清单-非Swift.csv")
-
-OBJC_TYPE = re.compile(r"^\s*@(?:interface|implementation)\s+([A-Za-z_]\w*)")
-OBJC_METHOD = re.compile(r"^\s*([-+])\s*\(([^)]*)\)\s*([A-Za-z_][\w:]*)")
-C_FUNC = re.compile(
-    r"^[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*\{?\s*$")
-PY_DEF = re.compile(r"^(\s*)def\s+([A-Za-z_]\w*)\s*\(")
-PY_CLASS = re.compile(r"^(\s*)class\s+([A-Za-z_]\w*)")
-
-
-def scan_objc(lines: list[str]) -> list[dict]:
-    """ObjC 方法索引。
-
-    2026-11-25 修（函数审查 NEEDS_FIX 落实）：旧实现从方法声明行开始无差别累加
-    花括号深度，遇到 `@interface` 里以 `;` 结尾的**纯声明**（如 `- (void)stopPreview;`）
-    永远等不到配对 `}`，body 扫描一路吞到文件尾，行数记成几百行、还会把后面的方法
-    全部跳掉。现在：① `;` 结尾的声明直接跳过；② 找到第一个 `{` 才开始配对计数；
-    ③ 深度回到 0 即止。
-    """
-    owner = "-"
-    rows = []
-    i = 0
-    n = len(lines)
-    while i < n:
-        line = lines[i]
-        m = OBJC_TYPE.match(line)
-        if m:
-            owner = m.group(1)
-            i += 1
-            continue
-        m = OBJC_METHOD.match(line)
-        if not m or line.rstrip().endswith(";"):
-            i += 1
-            continue
-        # 找方法体的第一个 `{`（最多向后看 8 行；再远就不是本方法的开头了）
-        open_line = None
-        j = i
-        while j < min(n, i + 8):
-            if "{" in lines[j]:
-                open_line = j
-                break
-            if lines[j].rstrip().endswith(";"):
-                break
-            j += 1
-        if open_line is None:
-            i += 1
-            continue
-        k = open_line
-        bal = 0
-        while k < n:
-            bal += lines[k].count("{") - lines[k].count("}")
-            if bal <= 0:
-                break
-            k += 1
-        rows.append({"owner": owner, "name": m.group(3).rstrip(":"),
-                     "kind": "method", "line": i + 1,
-                     "lines": max(1, k - i + 1)})
-        i = k + 1
-    return rows
+LANGUAGES = {".m": "objc", ".mm": "objc", ".c": "c", ".h": "c",
+             ".py": "python", ".sh": "shell", ".js": "javascript",
+             ".mjs": "javascript", ".java": "java", ".swift": "swift"}
+FIELDS = ["language", "file", "owner", "kind", "name", "signature", "line", "lines",
+          "module", "source_scope", "feature_id", "doc_path", "perf_priority"] + REVIEW_FIELDS
+LITERALS = re.compile(r'/\*[\s\S]*?\*/|//[^\n]*|@?"(?:\\.|[^"\\])*"|'
+                      r"'(?:\\.|[^'\\])*'|" + chr(96) + r"(?:\\.|[^" + chr(96) + r"\\])*" + chr(96))
+OBJC_TYPE = re.compile(r"^[ \t]*@(implementation|end)\b[ \t]*([A-Za-z_]\w*)?", re.M)
+OBJC_METHOD = re.compile(r"^[ \t]*[-+]\s*\([^)]*\)\s*[A-Za-z_]\w*", re.M)
+C_FUNC = re.compile(r"^[ \t]*(?:[A-Za-z_]\w*[\s*]+)+([A-Za-z_]\w*)[ \t]*\(", re.M)
 
 
-def scan_c(lines: list[str]) -> list[dict]:
-    rows = []
-    for i, line in enumerate(lines):
-        if not line or line[0].isspace():
-            continue
-        if line.lstrip().startswith(("//", "/*", "*", "#")):
-            continue
-        m = C_FUNC.match(line)
-        if not m:
-            continue
-        name = m.group(1)
-        if name in ("if", "for", "while", "switch", "return", "sizeof"):
-            continue
-        if ";" in line:
-            continue
-        rows.append({"owner": "-", "name": name, "kind": "func",
-                     "line": i + 1, "lines": 1})
-    return rows
+def blank(match):
+    return re.sub(r"[^\n]", " ", match.group(0))
 
 
-def scan_py(lines: list[str]) -> list[dict]:
-    stack: list[tuple[int, str]] = []
-    rows = []
-    for i, line in enumerate(lines):
-        mc = PY_CLASS.match(line)
-        if mc:
-            indent = len(mc.group(1))
-            while stack and stack[-1][0] >= indent:
-                stack.pop()
-            stack.append((indent, mc.group(2)))
-            continue
-        md = PY_DEF.match(line)
-        if md:
-            indent = len(md.group(1))
-            while stack and stack[-1][0] >= indent:
-                stack.pop()
-            owner = stack[-1][1] if stack else "-"
-            rows.append({"owner": owner, "name": md.group(2), "kind": "func",
-                         "line": i + 1, "lines": 1})
-    return rows
+def masked(text, language):
+    """保留偏移；字符串、注释与 Shell 内嵌脚本不参与括号计数。"""
+    if language == "shell":
+        text = re.sub(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n[\s\S]*?^\1[ \t]*$",
+                      blank, text, flags=re.M)
+        return re.sub(r"'[^']*'|\"(?:\\.|[^\"\\])*\"|#[^\n]*", blank, text)
+    if language == "javascript":
+        regex = r"(?:(?<=[(=,:!&|?;])|(?<=return))\s*/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\n\\\[])+/[a-z]*"
+        return re.sub(regex + "|" + LITERALS.pattern, blank, text)
+    return LITERALS.sub(blank, text)
 
 
-def scan(path: str, rel: str, language: str) -> list[dict]:
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        lines = fh.read().splitlines()
-    if language == "objc":
-        # .m 里既有 ObjC 方法也有大量 C 函数（本工程 STATS 引擎就是 C 风格），
-        # 两种都要索引，否则会把真实实现漏掉。
-        out = scan_objc(lines) + scan_c(lines)
-    elif language == "c":
-        out = scan_c(lines)
-    else:
-        out = scan_py(lines)
-    for r in out:
-        r["language"] = language
-        r["file"] = rel
+def pairs(code):
+    stack, out = [], {}
+    for offset, char in enumerate(code):
+        if char in "({[":
+            stack.append((char, offset))
+        elif char in ")}]" and stack and stack[-1][0] == {")": "(", "}": "{", "]": "["}[char]:
+            _, start = stack.pop()
+            out[start] = offset
     return out
 
 
-def collect() -> tuple[list[dict], int]:
+def entry(text, start, end, name, signature, owner="-", kind="func"):
+    signature = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:(?:\\.)|[^\'\\])*\'|\s+',
+                       lambda m: " " if m.group(0).isspace() else m.group(0), signature).strip()
+    return {"owner": owner, "kind": kind, "name": name,
+            "signature": signature,
+            "line": text.count("\n", 0, start) + 1,
+            "lines": text.count("\n", start, end) + 1}
+
+
+def scan_py(lines):
+    tree = ast.parse("\n".join(lines))
     rows = []
-    files = 0
-    for base, _dirs, names in os.walk(SRC):
-        for name in sorted(names):
-            if name.startswith("._"):
+
+    def visit(node, owner="-"):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                signature = ("async " if isinstance(child, ast.AsyncFunctionDef) else "")
+                signature += f"def {child.name}({ast.unparse(child.args)})"
+                if child.returns:
+                    signature += " -> " + ast.unparse(child.returns)
+                rows.append({"owner": owner, "kind": "func", "name": child.name,
+                             "signature": signature, "line": child.lineno,
+                             "lines": child.end_lineno - child.lineno + 1})
+                visit(child, child.name if owner == "-" else owner + "." + child.name)
+            elif isinstance(child, ast.ClassDef):
+                visit(child, child.name if owner == "-" else owner + "." + child.name)
+            else:
+                visit(child, owner)
+
+    visit(tree)
+    return rows
+
+
+def scan_braced(text, language):
+    code = masked(text, language)
+    ends = pairs(code)
+    rows = []
+    pattern = {"objc": OBJC_METHOD, "c": C_FUNC,
+               "shell": re.compile(r"^[ \t]*(?:function\s+)?([\w.-]+)\s*\(\s*\)\s*\{|"
+                                   r"^[ \t]*function\s+([\w.-]+)\s*\{", re.M),
+               "java": re.compile(r"^[ \t]*(?:(?:public|private|protected|static|final|synchronized)\s+)*"
+                                  r"[\w<>\[\].]+\s+(\w+)\s*\(", re.M),
+               "javascript": re.compile(r"\b(?:async\s+)?function\s*\*?\s*([\w$]*)\s*\(")}[language]
+    spans = [(m.end() - 1, ends[m.end() - 1], m.group(1))
+             for m in re.finditer(r"\b(?:const|let|var)\s+([\w$]+)\s*=\s*\{", code)
+             if m.end() - 1 in ends] if language == "javascript" else []
+    candidates = [(m.start(), m, None) for m in pattern.finditer(code)]
+    if language == "javascript":
+        starts = {end: start for start, end in ends.items()}
+        for arrow in re.finditer(r"=>", code):
+            pos = arrow.start() - 1
+            while code[pos].isspace():
+                pos -= 1
+            if code[pos] == ")":
+                start = starts[pos]
+            else:
+                start = pos
+                while start > 0 and re.match(r"[\w$]", code[start - 1]):
+                    start -= 1
+            async_prefix = re.search(r"\basync\s+$", code[:start])
+            if async_prefix:
+                start = async_prefix.start()
+            candidates.append((start, None, arrow.end()))
+    for start, match, arrow_end in sorted(candidates, key=lambda item: item[0]):
+        while code[start].isspace():
+            start += 1
+        if language == "shell":
+            opening = code.find("{", start, match.end())
+            name = match.group(1) or match.group(2)
+        elif arrow_end is not None:
+            opening = arrow_end
+            name = ""
+        else:
+            paren = code.find("(", start, match.end())
+            closing = ends.get(paren)
+            if closing is None:
                 continue
-            ext = os.path.splitext(name)[1]
-            language = {".m": "objc", ".mm": "objc", ".c": "c", ".h": None}.get(ext)
-            if not language:
+            opening = closing + 1
+            name = match.group(1) if language != "objc" else ""
+        while opening < len(code) and code[opening].isspace():
+            opening += 1
+        if language == "objc":
+            delimiter = re.search(r"[;{]", code[opening:])
+            if not delimiter:
                 continue
-            full = os.path.join(base, name)
-            rel = os.path.relpath(full, ROOT)
-            files += 1
-            rows.extend(scan(full, rel, language))
-    tools_dir = os.path.join(ROOT, "tools")
-    if os.path.isdir(tools_dir):
-        for name in sorted(os.listdir(tools_dir)):
-            if not name.endswith(".py"):
+            opening += delimiter.start()
+            labels = re.findall(r"\b(\w+)\s*:", code[start:opening])
+            name = "".join(label + ":" for label in labels) if labels else re.search(
+                r"\)\s*(\w+)", code[start:opening]).group(1)
+        if arrow_end is not None and code[opening:opening + 1] != "{":
+            end = opening
+            while end < len(code) and code[end] not in ",;\n)}]":
+                end = ends[end] + 1 if end in ends else end + 1
+        elif code[opening:opening + 1] == "{" and opening in ends:
+            end = ends[opening]
+        else:
+            continue
+        owner = "-"
+        if language == "objc":
+            types = list(OBJC_TYPE.finditer(code, 0, start))
+            if types and types[-1].group(1) == "implementation":
+                owner = types[-1].group(2)
+        elif language == "java":
+            types = list(re.finditer(r"\bclass\s+(\w+)", code[:start]))
+            owner = types[-1].group(1) if types else "-"
+        elif language == "javascript":
+            enclosing = [s for s in spans if s[0] < start < s[1]]
+            owner = max(enclosing, key=lambda item: item[0])[2] if enclosing else "-"
+            if not name:
+                assigned = re.search(r"([\w$]+)\s*[:=]\s*$", code[max(0, start - 120):start])
+                line = text.count("\n", 0, start) + 1
+                column = start - text.rfind("\n", 0, start)
+                name = assigned.group(1) if assigned else f"<callback@{line}:{column}>"
+        if name in ("if", "for", "while", "switch", "return", "sizeof", "NS_ENUM", "NS_OPTIONS"):
+            continue
+        rows.append(entry(text, start, end, name, text[start:opening], owner,
+                          "method" if language == "objc" else "func"))
+        spans.append((opening, end, name if owner == "-" else owner + "." + name))
+    return rows
+
+
+def scan_objc(lines):
+    return scan_braced("\n".join(lines), "objc")
+
+
+def scan_c(lines):
+    return scan_braced("\n".join(lines), "c")
+
+
+def scope_of(rel):
+    if rel.startswith("tools/mtapy/"):
+        return "third_party"
+    if rel.startswith("docs/30-") or rel.startswith("FRONT/tools/verify_"):
+        return "existing_test"
+    if rel.startswith(("tools/perf_audit/", "tools/perfaudit/")) or rel.endswith("swift_fieldmd.py"):
+        return "historical_tool"
+    if rel.startswith(("apps/FrsetNext/Sources/", "tools/icondump/", "FRONT/assets/")):
+        return "runtime"
+    if os.path.basename(rel) in {"build.sh", "package_dmg.sh", "bundle_scrcpy.sh"}:
+        return "build"
+    return "tool"
+
+
+def scan(path, rel, language):
+    text = read_text(path)
+    lines = text.splitlines()
+    if language == "python":
+        rows = scan_py(lines)
+    elif language == "swift":
+        rows = [r for r in scan_file(path, rel) if r["kind"] in ("func", "init", "deinit", "subscript")]
+    else:
+        rows = scan_braced(text, language)
+        if language == "objc":
+            rows += scan_c(lines)
+    if language not in ("c", "objc"):
+        rows.append(entry(text, 0, len(text.rstrip("\n")), "<top-level>", "<top-level>", kind="script"))
+    for row in rows:
+        row.update(language=language, file=rel, module=rel.split("/")[0], source_scope=scope_of(rel))
+        row.pop("complexity", None)
+    return rows
+
+
+def collect():
+    rows, files = [], 0
+    roots = [SRC, os.path.join(ROOT, "tools"), os.path.join(ROOT, "FRONT"),
+             os.path.join(ROOT, "deploy"), os.path.join(ROOT, "docs", "30-测试")]
+    for root in roots:
+        for base, dirs, names in os.walk(root):
+            dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d not in ("node_modules", "__pycache__"))
+            for name in sorted(names):
+                language = LANGUAGES.get(os.path.splitext(name)[1])
+                if name.startswith("._") or not language or (language == "swift" and root == SRC):
+                    continue
+                path = os.path.join(base, name)
+                files += 1
+                rows.extend(scan(path, os.path.relpath(path, ROOT), language))
+    app = os.path.join(ROOT, "apps", "FrsetNext")
+    for base in (app, os.path.join(app, "tools")):
+        for name in sorted(os.listdir(base)):
+            language = LANGUAGES.get(os.path.splitext(name)[1])
+            if name.startswith("._") or not language:
                 continue
-            full = os.path.join(tools_dir, name)
-            files += 1
-            rows.extend(scan(full, os.path.relpath(full, ROOT), "python"))
-    rows.sort(key=lambda r: (r["language"], r["file"], r["line"]))
+            path = os.path.join(base, name)
+            if os.path.isfile(path):
+                files += 1
+                rows.extend(scan(path, os.path.relpath(path, ROOT), language))
+    rows.sort(key=lambda r: (r["language"], r["file"], r["line"], r["name"]))
     return rows, files
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true")
-    args = ap.parse_args()
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
     rows, files = collect()
-    from collections import Counter
-    by_lang = Counter(r["language"] for r in rows)
-    print(f"文件 {files}；声明 {len(rows)}；" + " · ".join(f"{k} {v}" for k, v in by_lang.items()))
-    if args.check:
-        return 0
-    with open(OUT, "w", newline="", encoding="utf-8-sig") as fh:
-        w = csv.DictWriter(fh, fieldnames=["language", "file", "owner", "kind",
-                                           "name", "line", "lines"])
-        w.writeheader()
-        w.writerows(rows)
-    print("已写入", os.path.relpath(OUT, ROOT))
+    rules = load_mapping()
+    for row in rows:
+        row["feature_id"], row["doc_path"] = map_decl(
+            row["file"], row["owner"], row["name"], rules, repo_relative=True)
+        row["perf_priority"] = ""
+    states = apply_reviews(rows)
+    functions = Counter(r["language"] for r in rows if r["kind"] != "script")
+    print(f"文件 {files}；函数 {sum(functions.values())}；语言 {dict(functions)}；状态 {dict(states)}")
+    if not args.check:
+        write_csv(OUT, rows, FIELDS)
+        print("已写入", os.path.relpath(OUT, ROOT))
     return 0
 
 

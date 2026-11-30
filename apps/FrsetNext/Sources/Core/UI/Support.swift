@@ -260,10 +260,10 @@ extension Theme {
     /// 两个 alpha 都来自用户滑块，取值固定 → 结果可以缓存，运行期零计算。
     private static func composite(_ base: NSColor, alpha a1: CGFloat,
                                   whiteAlpha a2: CGFloat) -> NSColor {
-        let total = a1 + a2 * (1 - a1)
+        let total = a2 + a1 * (1 - a2)
         guard total > 0.0001 else { return base.withAlphaComponent(0) }
         let base = base.usingColorSpace(.sRGB) ?? base
-        func mix(_ c: CGFloat) -> CGFloat { (c * a1 + a2 * (1 - a1)) / total }
+        func mix(_ c: CGFloat) -> CGFloat { (a2 + c * a1 * (1 - a2)) / total }
         return NSColor(srgbRed: mix(base.redComponent),
                        green: mix(base.greenComponent),
                        blue: mix(base.blueComponent),
@@ -349,7 +349,7 @@ extension Theme {
     /// 观感上还容易出现「白雾叠深灰」的双层污染。
     ///
     /// 两色都是纯色 + 常量 alpha，叠合结果可以离线算出来：
-    ///   A = a1 + a2(1-a1)，C = (C1·a1 + C2·a2(1-a1)) / A
+    ///   A = a2 + a1(1-a2)，C = (C2·a2 + C1·a1(1-a2)) / A（白霜在底衬之上）
     /// 这里按该式预合成，一层 fill/一个 CALayer 就够，四个滑块依旧全部生效。
     public static var glassTint: Color {
         glassTint(for: .shared, midnight: AppearanceState.shared.isMidnight)

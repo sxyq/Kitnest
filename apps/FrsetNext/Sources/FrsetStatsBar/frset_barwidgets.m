@@ -204,6 +204,10 @@ static void FSBarImportFromStats(NSMutableDictionary *cfg) {
     id sensor = FSBarStatsValue(@"Sensors_sensor");
     if ([sensor isKindOfClass:[NSString class]] && [sensor length]) cfg[@"Sensors_sensor"] = sensor;
     cfg[@"Disk_mini_title"] = @"SSD";
+    // 无 Stats 模块配置时先恢复出厂值；原生项补全后这项判断将永远不成立。
+    if (!cfg[@"CPU_widget"] && !cfg[@"RAM_widget"] && !cfg[@"Network_widget"]) {
+        FSBarSeedDefaults(cfg);
+    }
     // 原生项模块（Network/RAM/Disk）：Stats 里未启用时回落默认形态
     // —— Frset 自带这三个图标，不能因 Stats 的关闭状态而消失
     NSDictionary *nativeDefaults = @{@"Network": @"speed", @"RAM": @"bar_chart", @"Disk": @"mini"};
@@ -226,9 +230,6 @@ static void FSBarLoadStore(void) {
     } else {
         g_cfg = [NSMutableDictionary dictionary];
         FSBarImportFromStats(g_cfg);     // 配置互通：首启从 Stats 导入
-        if (!g_cfg[@"CPU_widget"] && !g_cfg[@"RAM_widget"] && !g_cfg[@"Network_widget"]) {
-            FSBarSeedDefaults(g_cfg);
-        }
         [g_cfg writeToFile:FSBarStorePath() atomically:YES];
         NSLog(@"[FrsetStats] 部件设置已初始化（来源：%@）",
               g_cfg[@"CPU_widget"] ? @"eu.exelban.Stats 导入" : @"出厂默认");
@@ -783,15 +784,15 @@ static NSMutableDictionary<NSString *, FSBarWidgetView *> *g_views = nil;   // "
     _lastUpdate = CFAbsoluteTimeGetCurrent();
     // FSBarSystemTick 以 0.5s 复检布局；数值未刷新时沿用同一宽度，配置/高度变化仍由键失效。
     _hasCachedPreferredWidth = NO;
-    if ([_form isEqualToString:@"line_chart"]) {
+    if ([_form isEqualToString:@"line_chart"] || [_form isEqualToString:@"wave"]) {
         double v = [self primaryValue];
         if (isfinite(v)) {
-            if (_histN < 129) { _hist[_histN] = v; _histN++; }
+            if (_histN < 130) { _hist[_histN] = v; _histN++; }
             else { memmove(_hist, _hist + 1, 129 * sizeof(double)); _hist[129] = v; }
         }
     } else if ([_form isEqualToString:@"network_chart"]) {
         double in = [self netIn], out = [self netOut];
-        if (_histN < 129) {
+        if (_histN < 130) {
             _histIn[_histN] = in; _histOut[_histN] = out; _histN++;
         } else {
             memmove(_histIn, _histIn + 1, 129 * sizeof(double)); _histIn[129] = in;
@@ -988,6 +989,7 @@ static NSMutableDictionary<NSString *, FSBarWidgetView *> *g_views = nil;   // "
 // 模块标签标题（mini / 传感器用）
 - (NSString *)moduleLabel {
     if ([_module isEqualToString:@"Sensors"]) {
+        if (!_configuration && _snap.sensorKey[0]) return [NSString stringWithUTF8String:_snap.sensorKey];
         return FSBarViewCfgStr(_configuration, _module, @"mini", @"sensor", FSBarViewCfgStr(_configuration, _module, nil, @"sensor", @"PPBR"));
     }
     if ([_module isEqualToString:@"Disk"]) {
@@ -1251,26 +1253,27 @@ static NSMutableDictionary<NSString *, FSBarWidgetView *> *g_views = nil;   // "
         return;
     }
     // arrows：细箭头（Stats drawArrow 同款：竖线+箭头帽）；上=第一个显示的流向
-    void (^arrow)(CGFloat, BOOL, NSColor *) = ^(CGFloat cx, BOOL up, NSColor *c) {
-        CGFloat h = two ? half - 2 : H - 4;
-        CGFloat top = single ? (H - h) / 2 : (two ? (up ? 1 : half + 1) : 2);
+    void (^arrow)(CGFloat, BOOL, BOOL, NSColor *) = ^(CGFloat cx, BOOL topRow, BOOL input, NSColor *c) {
+        CGFloat h = two || !single ? half - 2 : H - 4;
+        CGFloat top = single ? (H - h) / 2 : (topRow ? 1 : half + 1);
+        BOOL up = !input;
         NSBezierPath *p = [NSBezierPath bezierPath];
         CGFloat y0 = up ? top + h : top, y1 = up ? top : top + h;
         [p moveToPoint:NSMakePoint(cx, y0)];
         [p lineToPoint:NSMakePoint(cx, y1)];
         CGFloat head = 3.5;
-        [p moveToPoint:NSMakePoint(cx - head, up ? y0 + head : y0 - head)];
-        [p lineToPoint:NSMakePoint(cx, y0)];
-        [p lineToPoint:NSMakePoint(cx + head, up ? y0 + head : y0 - head)];
+        [p moveToPoint:NSMakePoint(cx - head, up ? y1 + head : y1 - head)];
+        [p lineToPoint:NSMakePoint(cx, y1)];
+        [p lineToPoint:NSMakePoint(cx + head, up ? y1 + head : y1 - head)];
         p.lineWidth = 1;
         p.lineCapStyle = NSLineCapStyleRound;
         [c setStroke];
         [p stroke];
     };
-    if (single) arrow(x + 4, input, input ? inC : outC);
+    if (single) arrow(x + 4, YES, input, input ? inC : outC);
     else {
-        arrow(x + 4, YES, io ? inC : outC);
-        arrow(x + 4, NO, io ? outC : inC);
+        arrow(x + 4, YES, io, io ? inC : outC);
+        arrow(x + 4, NO, !io, io ? outC : inC);
     }
 }
 
@@ -1372,14 +1375,14 @@ static NSMutableDictionary<NSString *, FSBarWidgetView *> *g_views = nil;   // "
     CGFloat radius = size / 2 - 1.5;
     double v = MIN(1.0, MAX(0.0, [self primaryValue]));
     NSBezierPath *track = [NSBezierPath bezierPath];
-    [track appendBezierPathWithArcWithCenter:center radius:radius startAngle:180 endAngle:0 clockwise:YES];
+    [track appendBezierPathWithArcWithCenter:center radius:radius startAngle:180 endAngle:360 clockwise:NO];
     track.lineWidth = 3;
     track.lineCapStyle = NSLineCapStyleRound;
     [[[NSColor labelColor] colorWithAlphaComponent:0.15] setStroke];
     [track stroke];
     if (v > 0.01) {
         NSBezierPath *prog = [NSBezierPath bezierPath];
-        [prog appendBezierPathWithArcWithCenter:center radius:radius startAngle:180 endAngle:180 - 180 * v clockwise:YES];
+        [prog appendBezierPathWithArcWithCenter:center radius:radius startAngle:180 endAngle:180 + 180 * v clockwise:NO];
         prog.lineWidth = 3;
         prog.lineCapStyle = NSLineCapStyleRound;
         NSColor *c = mono ? [self inverseColor:dark] : [NSColor controlAccentColor];
@@ -1390,7 +1393,7 @@ static NSMutableDictionary<NSString *, FSBarWidgetView *> *g_views = nil;   // "
     FSBarModuleValue(&_snap, _module, &str, &suf);
     NSDictionary *attrs = @{NSFontAttributeName: [NSFont monospacedDigitSystemFontOfSize:9 weight:NSFontWeightRegular],
                             NSForegroundColorAttributeName: FSBarTextColor(dark)};
-    FSBarTextCenter(str, attrs, x + size / 2, r.size.height - 6);
+    FSBarTextCenter(str, attrs, center.x - [str sizeWithAttributes:attrs].width / 2, r.size.height - 6);
 }
 
 // ======== 形态 13：ring（环形图——整圆环 + 中心值；对比 tachometer 半圆仪表） ========
@@ -1423,7 +1426,7 @@ static NSMutableDictionary<NSString *, FSBarWidgetView *> *g_views = nil;   // "
     FSBarModuleValue(&_snap, _module, &str, &suf);
     NSDictionary *attrs = @{NSFontAttributeName: [NSFont monospacedDigitSystemFontOfSize:7 weight:NSFontWeightMedium],
                             NSForegroundColorAttributeName: FSBarTextColor(dark)};
-    FSBarTextCenter(str, attrs, center.x, center.y + 3);
+    FSBarTextCenter(str, attrs, center.x - [str sizeWithAttributes:attrs].width / 2, center.y + 3);
 }
 
 // ======== 形态 14：wave（波形图——平滑曲线 + 渐变填充，折线图的柔和版） ========
@@ -1504,7 +1507,7 @@ static NSMutableDictionary<NSString *, FSBarWidgetView *> *g_views = nil;   // "
     for (int i = 0; i < total; i++) {
         int row = i / cols, col = i % cols;
         CGFloat cx = x + col * cellW + cellW / 2;
-        CGFloat cy = top + (rows - 1 - row) * cellH + cellH / 2;
+        CGFloat cy = top + row * cellH + cellH / 2;
         CGFloat d = MIN(cellW, cellH) * 0.55;
         // 自左上往右下点亮
         NSBezierPath *dot = [NSBezierPath bezierPathWithOvalInRect:
@@ -1663,6 +1666,7 @@ static NSMutableDictionary<NSString *, FSBarWidgetView *> *g_views = nil;   // "
         CGFloat px = x + 1 + (w - 2) - (CGFloat)(n - 1 - j) * dx;
         double fIn = MIN(1.0, _histIn[_histN - n + j] / maxIn);
         double fOut = MIN(1.0, _histOut[_histN - n + j] / maxOut);
+        if (reversed) { double t = fIn; fIn = fOut; fOut = t; }
         if ([scale isEqualToString:@"square"]) { fIn = sqrt(MAX(0, fIn)); fOut = sqrt(MAX(0, fOut)); }
         else if ([scale isEqualToString:@"cube"]) { fIn = cbrt(MAX(0, fIn)); fOut = cbrt(MAX(0, fOut)); }
         else if ([scale isEqualToString:@"logarithmic"]) {
@@ -2091,6 +2095,9 @@ static NSView *g_mergedView = nil;         // v11：合并容器（紧排所有�
 @end
 static FSBarManager *g_manager = nil;
 
+// 最近一次点击的菜单栏锚点（屏幕坐标）；独立项与合并项共用。
+static NSRect g_anchorScreen = {{0, 0}, {0, 0}};
+
 // 前向声明（菜单/重建引用；定义于文件后部）
 static void FSBarReconcile(void);
 void FSBarDebugCharProbe(void);   // v28：合并条位置/内容探针（FRSET_BARCHAR=1）
@@ -2147,7 +2154,6 @@ static void FSBarShowMergedMenu(NSString *hitModule, NSPoint at) {
 
 // v24：最近一次点击的菜单栏锚点（屏幕坐标，1×1）—— 面板据此在"图标位置"展开，
 //   而不是永远贴屏幕右侧（原版固定定位）。由合并条点击处写入，注入层读取。
-static NSRect g_anchorScreen = {{0, 0}, {0, 0}};
 NSRect FSBarLastAnchorScreenRect(void) { return g_anchorScreen; }
 void FSBarSetDebugAnchorX(CGFloat x) { g_anchorScreen = NSMakeRect(x, 0, 1, 1); }
 
@@ -2190,7 +2196,7 @@ void FSBarSetDebugAnchorX(CGFloat x) { g_anchorScreen = NSMakeRect(x, 0, 1, 1); 
         p = [g_mergedView convertPoint:p fromView:nil];
     }
     NSString *target = nil;
-    for (NSString *m in FSBarAllModules()) {
+    for (NSString *m in FSBarOrderedModules(g_cfg)) {
         NSArray *forms = FSBarEnabledForms(m);
         if (!forms.count) continue;
         FSBarWidgetView *w = g_views[[NSString stringWithFormat:@"%@/%@", m, forms[0]]];
@@ -2713,9 +2719,6 @@ void FSBarReloadFromStore(void) {
 void FSBarResetFromStats(void) {
     g_cfg = [NSMutableDictionary dictionary];
     FSBarImportFromStats(g_cfg);
-    if (!g_cfg[@"CPU_widget"] && !g_cfg[@"RAM_widget"] && !g_cfg[@"Network_widget"]) {
-        FSBarSeedDefaults(g_cfg);   // Stats 不存在时的兜底
-    }
     g_cfgGen++;   // v126：配置重置 → FSBarEnabledForms 缓存失效
     FSBarSaveStore();
     FSBarReconcile();
@@ -3074,7 +3077,7 @@ void FSBarUpdateConfiguredPreview(NSView *container, NSArray<NSString *> *module
             if (!widget) {
                 widget = [[FSBarWidgetView alloc] initWithModule:module form:form];
                 widget.configuration = configuration;
-                BOOL chart = [form isEqualToString:@"line_chart"] || [form isEqualToString:@"network_chart"];
+                BOOL chart = [form isEqualToString:@"line_chart"] || [form isEqualToString:@"network_chart"] || [form isEqualToString:@"wave"];
                 for (int i = chart ? 0 : 119; i < 120; i++) {
                     FSSnap snap = FSBarPreviewSnap(i);
                     [widget refreshWithSnap:&snap];
