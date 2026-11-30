@@ -48,9 +48,11 @@ final class LongScreenshotFrameStream: NSObject, SCStreamOutput {
         guard let generation else { return }
         Task { [weak self] in
             guard let self else { return }
+            guard self.lock.withLock({ generation == self.startGeneration }) else { return }
             do {
                 let content = try await SCShareableContent
                     .excludingDesktopWindows(false, onScreenWindowsOnly: true)
+                guard self.lock.withLock({ generation == self.startGeneration }) else { return }
                 guard let display = content.displays.first(where: { $0.displayID == displayID }) else {
                     Log.warn("Capture", "长截图帧流未找到目标显示器 \(displayID)")
                     return

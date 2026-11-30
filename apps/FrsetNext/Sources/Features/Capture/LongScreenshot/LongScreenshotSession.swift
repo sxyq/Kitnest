@@ -495,12 +495,11 @@ final class LongScreenshotSession {
     /// ≤15 的系统 legacy 仍可用（实测），保持低成本优先。首次 nil 会记账（legacyCaptureProbed）。
     private func captureFrameSync() -> CGImage? {
         let bounds = CGDisplayBounds(displayID)
-        guard bounds.width > 0, bounds.height > 0 else { return nil }
+        guard bounds.width > 0, bounds.height > 0,
+              !lock.withLock({ isCancelled }) else { return nil }
+        let budget = CaptureBudget.seconds(CaptureBudget.channelSeconds)
         var img: CGImage?
-        if #available(macOS 14.0, *), ScreenSnapshot.isLegacyKnownDead {
-            img = ScreenSnapshot.sckCaptureSync(displayID: displayID)
-        }
-        if img == nil {
+        if !ScreenSnapshot.isLegacyKnownDead {
             img = ScreenSnapshot.legacyCaptureProbed(
                     rect: bounds,
                     option: CGWindowListOption(rawValue: 0x14),
@@ -508,9 +507,10 @@ final class LongScreenshotSession {
                     imageOption: CGWindowImageOption(rawValue: 8))
         }
         if img == nil, #available(macOS 14.0, *) {
-            img = ScreenSnapshot.sckCaptureSync(displayID: displayID)
+            img = ScreenSnapshot.sckCaptureSync(displayID: displayID, budget: budget,
+                                               isCancelled: { self.lock.withLock { self.isCancelled } })
         }
-        guard let img else { return nil }
+        guard let img, !lock.withLock({ isCancelled }) else { return nil }
         let rect = captureRectCG
         let sx = CGFloat(img.width) / max(CGFloat(bounds.width), 1)
         let sy = CGFloat(img.height) / max(CGFloat(bounds.height), 1)
