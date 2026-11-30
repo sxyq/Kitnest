@@ -111,7 +111,6 @@ public final class LocalTransferStore: ObservableObject {
         indexURL = LocalTransferPaths.root.appendingPathComponent("index.json")
         load()
         pruneMissing()
-        pruneOrphanDirectories()
     }
 
     // MARK: 索引
@@ -143,14 +142,19 @@ public final class LocalTransferStore: ObservableObject {
 
     /// 暂存文件被用户从 Finder 删掉后，索引里不再保留幽灵条目
     private func pruneMissing() {
-        let snapshot = items
         queue.async {
+            let snapshot = DispatchQueue.main.sync { self.items }
             let missing = Set(snapshot.filter { !FileManager.default.fileExists(atPath: $0.stagedURL.path) }.map(\.id))
-            guard !missing.isEmpty else { return }
-            DispatchQueue.main.async {
-                self.items.removeAll { missing.contains($0.id) }
-                self.persist()
+            let indexed = DispatchQueue.main.sync {
+                if !missing.isEmpty {
+                    self.items.removeAll { missing.contains($0.id) }
+                    self.persist()
+                }
+                return Set(self.items.map {
+                    $0.relativePath.split(separator: "/", maxSplits: 1).first.map(String.init) ?? ""
+                })
             }
+            self.pruneOrphanDirectories(indexed: indexed)
         }
     }
 
@@ -158,38 +162,35 @@ public final class LocalTransferStore: ObservableObject {
     /// 场景：index.json 被重置/损坏后，历史暂存目录永远没人认领，白占磁盘。
     /// 安全边界：只回收「目录内没有任何常规文件」的孤儿（纯符号链接 / 空目录 /
     /// 只剩子目录壳），有真实文件的目录一律保留——那是用户拖进来的数据，宁留勿删。
-    private func pruneOrphanDirectories() {
+    private func pruneOrphanDirectories(indexed: Set<String>) {
         let root = stagingRoot
-        let indexed = Set(items.map { $0.relativePath.split(separator: "/", maxSplits: 1).first.map(String.init) ?? "" })
-        queue.async {
-            let fm = FileManager.default
-            guard let dirs = try? fm.contentsOfDirectory(atPath: root.path) else { return }
-            var removedDirs = 0
-            for name in dirs where !indexed.contains(name) {
-                let dir = root.appendingPathComponent(name, isDirectory: true)
-                var isDir: ObjCBool = false
-                guard fm.fileExists(atPath: dir.path, isDirectory: &isDir), isDir.boolValue else { continue }
-                var canRemove = true
-                let keys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey]
-                guard let entries = fm.enumerator(at: dir, includingPropertiesForKeys: Array(keys),
-                    errorHandler: { _, _ in canRemove = false; return false }) else { continue }
-                // 递归删除前遍历全部子目录；只看第一层会漏掉嵌套目录中的用户文件。
-                for case let entry as URL in entries {
-                    guard let values = try? entry.resourceValues(forKeys: keys) else {
-                        canRemove = false
-                        break
-                    }
-                    if values.isSymbolicLink != true && values.isDirectory != true {
-                        canRemove = false
-                        break
-                    }
+        let fm = FileManager.default
+        guard let dirs = try? fm.contentsOfDirectory(atPath: root.path) else { return }
+        var removedDirs = 0
+        for name in dirs where !indexed.contains(name) {
+            let dir = root.appendingPathComponent(name, isDirectory: true)
+            var isDir: ObjCBool = false
+            guard fm.fileExists(atPath: dir.path, isDirectory: &isDir), isDir.boolValue else { continue }
+            var canRemove = true
+            let keys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey]
+            guard let entries = fm.enumerator(at: dir, includingPropertiesForKeys: Array(keys),
+                errorHandler: { _, _ in canRemove = false; return false }) else { continue }
+            // 递归删除前遍历全部子目录；只看第一层会漏掉嵌套目录中的用户文件。
+            for case let entry as URL in entries {
+                guard let values = try? entry.resourceValues(forKeys: keys) else {
+                    canRemove = false
+                    break
                 }
-                guard canRemove else { continue }
-                if (try? fm.removeItem(at: dir)) != nil { removedDirs += 1 }
+                if values.isSymbolicLink != true && values.isDirectory != true {
+                    canRemove = false
+                    break
+                }
             }
-            if removedDirs > 0 {
-                Log.info("TransferDock", "中转站孤儿目录回收：\(removedDirs) 个（索引外且无真实文件）")
-            }
+            guard canRemove else { continue }
+            if (try? fm.removeItem(at: dir)) != nil { removedDirs += 1 }
+        }
+        if removedDirs > 0 {
+            Log.info("TransferDock", "中转站孤儿目录回收：\(removedDirs) 个（索引外且无真实文件）")
         }
     }
 
