@@ -215,7 +215,7 @@ struct AppearancePreviewBlock: View {
         SettingsPreviewSamples.clipboardItems
     }
     private var needsWallpaper: Bool {
-        p.material == .vibrancy && !reduceTransparency
+        !reduceTransparency
     }
 
     var body: some View {
