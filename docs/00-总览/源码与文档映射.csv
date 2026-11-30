@@ -19,6 +19,7 @@ AI,docs/20-源码实现/Features/AI/模块说明.md,apps/FrsetNext/Sources/Featu
 TOOLBOX,docs/20-源码实现/Features/Toolbox/模块说明.md,apps/FrsetNext/Sources/Features/Toolbox/,,,工具箱/热键/设备/任务
 ARCHIVE,docs/20-源码实现/Features/Archive/模块说明.md,apps/FrsetNext/Sources/Features/Archive/,,,压缩包/文件盒
 STATUSBAR,docs/20-源码实现/Features/StatusBar/模块说明.md,apps/FrsetNext/Sources/Features/StatusBar/,,,菜单栏图标/菜单构建/彩蛋
+STATSBAR,docs/20-源码实现/FrsetStatsBar/模块说明.md,apps/FrsetNext/Sources/FrsetStatsBar/,,,原生C/ObjC采样和状态栏宿主
 HAPTICS,docs/20-源码实现/Features/Haptics/模块说明.md,apps/FrsetNext/Sources/Features/Haptics/,,,触觉事件/配置/驱动/设置页
 RECORDING,docs/20-源码实现/Features/Recording/模块说明.md,apps/FrsetNext/Sources/Features/Recording/,,,屏幕录制
 AUDIO,docs/20-源码实现/Features/Audio/模块说明.md,apps/FrsetNext/Sources/Features/Audio/,,,音频混音器 AudioMixer + 正在播放 NowPlayingController（MediaRemote）
@@ -29,3 +30,6 @@ MEMORYHELPER,docs/20-源码实现/README.md,apps/FrsetNext/Sources/MemoryHelper/
 OCRHELPER,docs/20-源码实现/README.md,apps/FrsetNext/Sources/OCRHelper/,,,OCR 辅助进程（辅助模块，见 README）
 MANUAL,docs/20-源码实现/README.md,apps/FrsetNext/Sources/Features/Manual/,,,内置用户手册（辅助模块，见 README）
 DATABASE,docs/20-源码实现/README.md,apps/FrsetNext/Sources/Storage/,,,SQLite 数据库层（辅助模块，见 README）
+TOOLS,docs/20-源码实现/README.md,,tools/func_table.py,,Swift声明和完整签名索引
+TOOLS,docs/20-源码实现/README.md,,tools/non_swift_func_table.py,,非Swift函数范围和完整签名索引
+TOOLS,docs/20-源码实现/README.md,,tools/rebuild_ledger.py,,既有逐函数审阅证据与台账对应

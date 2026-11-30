@@ -29,7 +29,7 @@ LITERALS = re.compile(r'/\*[\s\S]*?\*/|//[^\n]*|@?"(?:\\.|[^"\\])*"|'
                       r"'(?:\\.|[^'\\])*'|" + chr(96) + r"(?:\\.|[^" + chr(96) + r"\\])*" + chr(96))
 OBJC_TYPE = re.compile(r"^[ \t]*@(implementation|end)\b[ \t]*([A-Za-z_]\w*)?", re.M)
 OBJC_METHOD = re.compile(r"^[ \t]*[-+]\s*\([^)]*\)\s*[A-Za-z_]\w*", re.M)
-C_FUNC = re.compile(r"^[ \t]*(?:[A-Za-z_]\w*[\s*]+)+([A-Za-z_]\w*)[ \t]*\(", re.M)
+C_FUNC = re.compile(r"^[ \t]*(?:[A-Za-z_]\w*(?:<[^;{}()\n]+>)?[\s*]+)+([A-Za-z_]\w*)[ \t]*\(", re.M)
 
 
 def blank(match):

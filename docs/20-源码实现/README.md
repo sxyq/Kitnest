@@ -52,6 +52,15 @@
 | OCRHELPER | `Sources/OCRHelper/`（2 文件） | OCR 辅助进程（Vision 识别由主进程按需调起） |
 | MANUAL | `Sources/Features/Manual/`（3 文件） | 内置用户手册视图（内容源在 `FRONT/manual/`） |
 | DATABASE | `Sources/Storage/`（Database.swift） | SQLite 数据库层（剪贴板仓库等的落库通道） |
+| TOOLS | `tools/func_table.py`、`tools/non_swift_func_table.py`、`tools/rebuild_ledger.py` | 声明提取、完整签名关联及既有审阅证据对应 |
+
+## 函数索引与审查记录
+
+`func_table.py` 提取 Swift 声明；`non_swift_func_table.py` 沿原扫描范围提取其它源码函数、完整签名及函数范围。2026-12-01 补齐 C/ObjC 泛型返回类型，已用 `frset_barwidgets.m` 和 `frset_barsettings.m` 的9个实际函数声明确认，包含嵌套 `NSArray<NSArray<NSString *> *>`。
+
+审查结论仍来自 `00-总览/数据表/函数审查记录.csv`，以文件、owner、名称和完整签名关联；声明提取不产生审查结论。空签名旧记录保留历史，由实际阅读全文与调用链的代理逐条补充。属性、脚本顶层入口与真实函数分别记录。
+
+2026-12-01 定向整理删除1条误指向现存实现的包装函数重复记录，以及10条已删除或已被新实现替代的旧签名记录；现存实现沿用自己的逐签名结论。旧 `pixelScale` 的面积估算与旧 `DiskLayoutCache.tiles` 引用的源码耗时注释分别保留在 `framePlan`、`DiskLayoutStore.layout` 的历史量测字段，保留原日期或版本。原量测和实机待办继续保留。
 
 ## 2026-11-30 Manual逐文件性能审阅
 
