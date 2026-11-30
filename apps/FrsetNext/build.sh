@@ -179,7 +179,7 @@ fi
 # 该 helper 只接受固定命令（version / optimize-memory），不接受调用方传 shell。
 # ============================================================================
 HELPER_NAME="com.sxyq.frsetnext.memoryhelper"
-HELPER_SRC="$ROOT/Sources/MemoryHelper/main.swift"
+HELPER_SRC="$SRC/MemoryHelper/main.swift"
 HELPER_OUT="$APP/Contents/Library/PrivilegedHelperTools/$HELPER_NAME"
 if [ -f "$HELPER_SRC" ]; then
   echo "== 内存服务 helper =="
@@ -336,7 +336,13 @@ if ditto "$APP" "$DEPLOY_STAGE" 2>/dev/null; then
 
   if codesign -v --deep --strict "$DEPLOY_STAGE" 2>/dev/null; then
     rm -rf "$DEPLOY_OLD"
-    if [ -d "$DEPLOY" ]; then mv "$DEPLOY" "$DEPLOY_OLD" 2>/dev/null || true; fi
+    if [ -d "$DEPLOY" ]; then
+      mv "$DEPLOY" "$DEPLOY_OLD" 2>/dev/null || {
+        echo "  ⚠ 无法移开旧版：$DEPLOY"
+        rm -rf "$DEPLOY_STAGE"
+        exit 1
+      }
+    fi
     if mv "$DEPLOY_STAGE" "$DEPLOY" 2>/dev/null; then
       rm -rf "$DEPLOY_OLD"
       [ -x "$LSREG" ] && "$LSREG" -f "$DEPLOY" >/dev/null 2>&1 || true
@@ -344,16 +350,21 @@ if ditto "$APP" "$DEPLOY_STAGE" 2>/dev/null; then
         echo "已部署(原子): ${DEPLOY}（暂存包随构建结束清理）"
       else
         echo "  ⚠ 部署后最终校验失败：$DEPLOY"
+        exit 1
       fi
     else
       [ -d "$DEPLOY_OLD" ] && mv "$DEPLOY_OLD" "$DEPLOY"
-      echo "  ⚠ 部署换位失败，已回滚旧版"
+      echo "  ⚠ 部署换位失败"
+      rm -rf "$DEPLOY_STAGE"
+      exit 1
     fi
   else
     echo "  ⚠ 暂存副本签名校验失败，保留旧版不动：$DEPLOY"
     rm -rf "$DEPLOY_STAGE"
+    exit 1
   fi
 else
   echo "  ⚠ 部署暂存复制失败（旧版未受影响）"
   rm -rf "$DEPLOY_STAGE"
+  exit 1
 fi

@@ -19,13 +19,13 @@ let dir = args[2]
 let fm = FileManager.default
 
 if mode == "save" {
-    try? fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    try fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
     var meta: [[String]] = []
     for (i, item) in (pb.pasteboardItems ?? []).enumerated() {
         var types: [String] = []
-        for (j, t) in item.types.enumerated() {
+        for t in item.types {
             guard let d = item.data(forType: t) else { continue }
-            try? d.write(to: URL(fileURLWithPath: "\(dir)/\(i)-\(j).dat"))
+            try d.write(to: URL(fileURLWithPath: "\(dir)/\(i)-\(types.count).dat"))
             types.append(t.rawValue)
         }
         meta.append(types)
@@ -36,18 +36,20 @@ if mode == "save" {
 } else if mode == "restore" {
     let json = try! Data(contentsOf: URL(fileURLWithPath: "\(dir)/meta.json"))
     let meta = try! JSONSerialization.jsonObject(with: json) as! [[String]]
-    pb.clearContents()
     var items: [NSPasteboardItem] = []
     for (i, types) in meta.enumerated() {
         let item = NSPasteboardItem()
         for (j, t) in types.enumerated() {
-            if let d = try? Data(contentsOf: URL(fileURLWithPath: "\(dir)/\(i)-\(j).dat")) {
-                item.setData(d, forType: NSPasteboard.PasteboardType(t))
-            }
+            let d = try Data(contentsOf: URL(fileURLWithPath: "\(dir)/\(i)-\(j).dat"))
+            item.setData(d, forType: NSPasteboard.PasteboardType(t))
         }
         items.append(item)
     }
-    if !items.isEmpty { pb.writeObjects(items) }
+    pb.clearContents()
+    if !items.isEmpty && !pb.writeObjects(items) {
+        print("✗ 剪贴板写入失败")
+        exit(1)
+    }
     print("✓ 已还原 \(items.count) 个剪贴板项")
 } else {
     print("未知模式：\(mode)")

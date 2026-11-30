@@ -58,6 +58,11 @@ else
 fi
 
 [ -d "$DEPLOYED" ] || { echo "✗ 找不到 $DEPLOYED"; exit 1; }
+DEPLOYED_BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$DEPLOYED/Contents/Info.plist")"
+if [ "$DEPLOYED_BUILD" != "$BUILD" ]; then
+  echo "✗ 已安装 build $DEPLOYED_BUILD 与待发布 build $BUILD 不一致"
+  exit 1
+fi
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT

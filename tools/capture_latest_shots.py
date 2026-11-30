@@ -67,7 +67,7 @@ def shoot(name, link, title, settle='1.0', retries=3):
     out = RAW / (name + '.png')
     for i in range(retries):
         r = run(['swift', str(SHOTKIT), str(out), link, title, settle])
-        if out.exists() and out.stat().st_size > 50000:
+        if r.returncode == 0 and out.exists() and out.stat().st_size > 50000:
             print('  ✓ %-16s %6d KB  %s' % (name, out.stat().st_size // 1024,
                                             r.stdout.strip().split('文件=')[-1]))
             return out
@@ -150,7 +150,7 @@ def main():
     print('== 1/5 备份系统剪贴板 ==')
     r = run(['swift', str(PBKIT), 'save', str(PB)])
     print(' ', (r.stdout + r.stderr).strip()[:160])
-    if not (PB / 'meta.json').exists():
+    if r.returncode != 0 or not (PB / 'meta.json').exists():
         raise SystemExit('剪贴板备份失败，终止（不改用户剪贴板）')
 
     pinned = run(['defaults', 'read', BUNDLE, 'panel.pinned'])
@@ -177,6 +177,8 @@ def main():
             defaults('write', BUNDLE, 'panel.pinned', '-bool', pinned.stdout.strip())
         else:
             defaults('delete', BUNDLE, 'panel.pinned')
+        if r.returncode != 0:
+            raise SystemExit('剪贴板还原失败')
     print('✓ 完成')
     return 0
 
