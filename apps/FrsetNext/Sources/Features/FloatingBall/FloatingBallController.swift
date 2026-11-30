@@ -403,7 +403,7 @@ public final class FloatingBallController: NSObject, ObservableObject, NSWindowD
             window.applyOfficialChrome()
             moduleWindow = window
         }
-        let host = NSHostingView(rootView: FloatingBallModuleView(widget: widget))
+        let host = NSHostingView(rootView: FloatingBallModuleView(controller: self, widget: widget))
         host.sizingOptions = []
         moduleWindow?.title = "Kitnest · " + widget.title
         // 换内容走 setOfficialContent：保证玻璃底重挂到新内容之下（v272 契约）
@@ -564,6 +564,7 @@ private struct FloatingBallView: View {
 }
 
 private struct FloatingBallModuleView: View {
+    @ObservedObject var controller: FloatingBallController
     let widget: IslandWidget
     @Stored private var mediaConsumer = UUID()
 
