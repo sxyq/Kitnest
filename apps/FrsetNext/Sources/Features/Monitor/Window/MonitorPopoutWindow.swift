@@ -95,6 +95,15 @@ public final class MonitorPopoutWindowController: NSWindowController, NSWindowDe
         // 收起仍走点外/失焦（TransientWindowCenter）与 ⌥M 切换，不需要 ✕。
         window.delegate = self
         self.window = window
+        let center = NotificationCenter.default
+        for name in [NSApplication.willHideNotification, NSApplication.didHideNotification,
+                     NSApplication.didUnhideNotification] {
+            center.addObserver(self, selector: #selector(windowVisibilityChanged(_:)), name: name, object: NSApp)
+        }
+        for name in [NSWindow.willMiniaturizeNotification, NSWindow.didMiniaturizeNotification,
+                     NSWindow.didDeminiaturizeNotification, NSWindow.willCloseNotification] {
+            center.addObserver(self, selector: #selector(windowVisibilityChanged(_:)), name: name, object: window)
+        }
         // 点外/失焦收起统一由 TransientWindowCenter 仲裁（本文件不再单写监听）
     }
 
@@ -188,6 +197,7 @@ public final class MonitorPopoutWindowController: NSWindowController, NSWindowDe
         Log.info("Monitor", "监测独立窗口：掉头重开")
         playAppearAnimation(anchor: lastAnchor)
         w.makeKeyAndOrderFront(nil)
+        refreshWindowVisibility()
     }
 
     /// 打开。anchor = 状态栏部件屏幕坐标（部件点击传入）——窗口在其正下方展开，
@@ -225,14 +235,9 @@ public final class MonitorPopoutWindowController: NSWindowController, NSWindowDe
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
         if parked { w.setFrameOrigin(parkOrigin(for: w, dest: dest)) }
-        // 点外收起：统一注册到 TransientWindowCenter（全工程唯一实现）
-        TransientWindowCenter.shared.register(
-            window: w,
-            onDismiss: { [weak self] in self?.dismissPopout() })
+        refreshWindowVisibility()
         // 先让注册收起旧窗口，再播放本窗，避免旧窗口收起抢走共享神灯。
         playAppearAnimation(anchor: anchor)
-        // 采样门控：窗口可见期间用用户刷新间隔
-        MonitorSampler.shared.setPanelActive(true)
         Log.info("Monitor", "监测独立窗口：打开（\(target.displayName)）")
         // 诊断（排查「点外不关」必备）：0.2s 后记录是否真的成为 key/激活
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
@@ -252,6 +257,29 @@ public final class MonitorPopoutWindowController: NSWindowController, NSWindowDe
         lastModule = module
         sharedSelection.module = module
         Log.info("Monitor", "监测独立窗口：切换模块（\(module.displayName)）")
+    }
+
+    @objc private func windowVisibilityChanged(_ notification: Notification) {
+        if notification.name == NSApplication.willHideNotification
+            || notification.name == NSWindow.willMiniaturizeNotification
+            || notification.name == NSWindow.willCloseNotification {
+            if let w = window { TransientWindowCenter.shared.unregister(window: w) }
+            MonitorSampler.shared.setPanelActive(false)
+        } else {
+            refreshWindowVisibility()
+        }
+    }
+
+    private func refreshWindowVisibility() {
+        guard let w = window else { return }
+        let visible = isVisible && !w.isMiniaturized && !NSApp.isHidden
+        if visible {
+            TransientWindowCenter.shared.register(window: w,
+                onDismiss: { [weak self] in self?.dismissPopout() })
+        } else {
+            TransientWindowCenter.shared.unregister(window: w)
+        }
+        MonitorSampler.shared.setPanelActive(visible)
     }
 
     // MARK: 动画（v71：contentView.layer CA 动画，GPU 合成不卡顿）
