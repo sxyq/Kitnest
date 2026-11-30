@@ -19,6 +19,7 @@ public final class TagStore: ObservableObject {
     /// dedupeKey -> tagID 列表（内存索引，避免每行一次 SQL）
     private var mapping: [String: [String]] = [:]
     private let lock = NSLock()
+    private var refreshGeneration = 0
 
     private init() {}
 
@@ -35,6 +36,9 @@ public final class TagStore: ObservableObject {
     /// 同步读库 + 排序；只在后台队列调用（publish 会切回主线程）
     private func refreshSync(notifying: Bool) {
         db.accessLock.lock(); defer { db.accessLock.unlock() }
+        lock.lock()
+        let generation = refreshGeneration
+        lock.unlock()
         do {
             // v286：分组先行（标签按组排序展示），旧库无 group_id 列时已由迁移补上。
             let groupRows = try db.query("SELECT id, name, color_hex, sort_order, created_at, updated_at FROM tag_groups ORDER BY sort_order, created_at")
@@ -76,6 +80,10 @@ public final class TagStore: ObservableObject {
             lock.unlock()
             let publish = { [weak self] in
                 guard let self else { return }
+                self.lock.lock()
+                let isCurrent = generation == self.refreshGeneration
+                self.lock.unlock()
+                guard isCurrent else { self.refresh(notifying: notifying); return }
                 self.groups = loadedGroups
                 self.tags = loadedTags
                 if notifying { self.postChange(["mappingReplaced": true]) }
@@ -389,6 +397,9 @@ public final class TagStore: ObservableObject {
 
     private func publishTags(_ info: [String: Any] = ["tagsChanged": true],
                              _ update: @escaping (inout [Tag]) -> Void) {
+        lock.lock()
+        refreshGeneration += 1
+        lock.unlock()
         let apply = { [weak self] in
             guard let self else { return }
             update(&self.tags)

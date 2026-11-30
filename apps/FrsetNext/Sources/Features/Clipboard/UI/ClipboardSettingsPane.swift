@@ -469,7 +469,7 @@ private struct ClipboardBackupSheet: View {
             HStack {
                 if busy { ProgressView().controlSize(.small); Text("正在处理…").foregroundStyle(.secondary) }
                 Spacer()
-                Button("取消") { operation?.cancel(); password = ""; close() }
+                Button("取消") { operation?.cancel(); operation = nil; password = ""; close() }
                     .keyboardShortcut(.cancelAction)
                 Button(session == nil ? (request.importing ? "读取备份" : (missingRecords?.isEmpty == false ? "仅备份完整记录" : "加密备份")) : "确认恢复") { execute() }
                     .buttonStyle(.borderedProminent)
@@ -481,7 +481,7 @@ private struct ClipboardBackupSheet: View {
         .frame(width: 430)
         .frsetThemeChrome()
         .onAppear { if !request.importing { reviewExport() } }
-        .onDisappear { operation?.cancel(); if !busy { session?.cleanup() }; password = ""; confirmation = "" }
+        .onDisappear { operation?.cancel(); operation = nil; if !busy { session?.cleanup() }; password = ""; confirmation = "" }
     }
 
     private func execute() {
@@ -491,6 +491,7 @@ private struct ClipboardBackupSheet: View {
             operation = ClipboardManager.shared.restoreBackup(session, replace: replace, useBackupConflicts: useBackupConflicts, completion: finish)
         } else if request.importing {
             operation = ClipboardManager.shared.prepareBackupRestore(from: request.url, password: password) { result in
+                guard operation != nil else { return }
                 busy = false
                 operation = nil
                 switch result {
@@ -506,6 +507,7 @@ private struct ClipboardBackupSheet: View {
     private func reviewExport() {
         busy = true
         operation = ClipboardManager.shared.reviewBackupExport { result in
+            guard operation != nil else { return }
             busy = false
             operation = nil
             switch result {
@@ -516,6 +518,7 @@ private struct ClipboardBackupSheet: View {
     }
 
     private func finish(_ result: Result<String, Error>) {
+        guard operation != nil else { return }
         busy = false
         operation = nil
         switch result {
