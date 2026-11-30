@@ -51,12 +51,26 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 - `children(in:of:)` 每列全扫已改 parent→children 索引（v288 `e8136ff2`）；`visibleEntries` 空搜索白算全量辅助过滤已修（v292 `28b79c86`）。
 - `DesktopPetView` 每帧 `NSImage(contentsOfFile:)` 已改 path+mtime 绑定缓存（v288 `e8136ff2`）。
 - AGENTS.md / frset-release / frset-verify 的强制重启口径已修（`c0ba36d5`）；零打扰为默认。
-- 岛展开选区读取已异步（v292 `fb415594`）：捕获前台上下文 + 后台 AX + 0.25s IPC 超时 + 代次丢弃；命令面板/划词仍同步。不要再要求"展开时同步读选区"。
+- 岛展开选区读取已异步（v292 `fb415594`）：捕获前台上下文 + 后台 AX + 0.25s IPC 超时 + 代次丢弃。2026-11-29命令面板也改用该共享实现后台读取，openingTask取消后不再建窗；划词热键仍使用1.2s有界同步读取。不要再把岛或命令面板记作无界主线程选区读取。
 - 截图流式取消已修（v292 `7e65f000`）：Task 取消/epoch 过期后不再 addTask 后续屏幕；后续屏幕改 orderFront 不再抢 key。
 - **岛定位不是持续热点（v292 实测复核，勿再报 163ms）**：冷展开 36–45ms / 热展开 15–20ms；`setFrame(display:true/false)` 交替 6 轮差 <8ms，`didUpdate` 也无可比差异。163/173ms 只出现在「部署后第一次冷进程」场景，属一次性冷布局，不能当常态。`probe.islandPositionDisplay` 保留为诊断开关（默认 true）。
 - 归档 `ArchiveEntry` 字符串驻留**收益很小**（实测 100k 条：227B/条 → 182B/条，只省 4.3MB）：不要再提「驻留省 30–50%」。100k 的 293MB 峰值主要来自解析瞬态与视图快照，不是条目数组本身。
 
 ### 仍准确（保留）
+
+- 剪贴板后台匹配（2026-11-30）：`clipboard.$items` 回调直接把发布数组传入 `refreshClipboardMatches(items:)`；`@Published` 在赋值前发送，不能在该回调回读旧 `clipboard.items` 后缓存结果。设置预览只随样例变化刷新；新条目、编辑及删除后的窗口交互待实机量测。
+
+- 单文件Swift类型编译（2026-11-30）：`nice -n 10 swiftc -frontend -typecheck -primary-file <变更文件> <其余主应用源码>`沿原SDK、arm64 macOS13、Swift5和FrsetStatsBar桥接头运行；直接使用一个前端，不传驱动参数`-j`或WMO参数，复用已有系统/项目模块缓存。排除MemoryHelper、OCRHelper与`._*`，每次重算上下文数；344个其余源码只作上下文。2026-11-29工具窗和系统按钮文件的历史耗时分别为1.22秒、1.08秒。
+- 2026-11-30串行primary入口：`Features/Audio/AudioMixer.swift`、`Features/FloatingBall/FloatingBallController.swift`及`Features/Island/`的`IslandController/IslandFeatureContent/IslandMediaContent/IslandSurface/IslandToolboxContent.swift`分别返回0；每次344个其余源码仅作上下文，耗时见对应模块原行，原待实机事项保留。
+- 关闭工具窗后按既有`setOfficialContent(NSView())`替换旧宿主；只置空window.contentView仍会留下窗口关联的UnifiedGlassBackingView对content的引用。窗口和玻璃继续复用，安装版footprint与重开交互另测。
+
+- 网页搜索取消（2026-11-29）：视图持有webSearchTask，换词、切引擎和离页时取消，抓取器将取消传到当前fetchTask及NavWaiter；首选引擎返回后必须在备用引擎前丢弃过期请求，仅在最终发布时判断会让旧备用抓取顶替新请求。文章预览的dismantleNSView必须使用实际Coordinator类型，才能接入原生拆卸回调并stopLoading。345源码类型编译通过，实际连按、离页及网络收尾仍待独占时段。
+
+- 文件匹配与取消：ASCII路径用 `withUTF8` 借用查询与目标存储，指针只在闭包内使用；完整确认查询及目标不含非ASCII或回车后才走字节路径，否则组合标记和CRLF会改变字素簇边界。当前真实索引前10万条路径/文件名的80万组评分、下标及布尔结果一致；6轮交替匹配中位42.242–59.751ms→23.594–27.749ms，具体查询与当前量测见Toolbox模块说明。`scheduleSearch` 保存并取消外层任务，工具源返回后判定取消及代次；`FileSearchSource.search/runMdfind`改为async，取消传至detached查询及实际mdfind进程，保留512KiB与200候选。`nothingFound`等待`clipMatchBox.isSearching`结束，避免剪贴板仍匹配时提前空态。2026-11-30 SearchSectionView单主文件类型编译通过（344上下文；6.034秒），整窗量测待独占时段。
+
+- 精灵拖动暂停（2026-11-29）：`FloatingBallView` 将派生值 `isDragging` 传入 `DesktopPetView`；源属性 `dragOffset` 必须发布变化，不能只审阅子视图的静态分支。现用 `@Published`，仅首次拖动与释放后清空时更新，保留原下一轮主队列恢复点击及0.3秒动画间隔；实际交互待独占时段实测。
+
+- 岛正文淡入（2026-11-29）：`revealContent`捕获现有`selectionGeneration`，仅本轮展开且仍expanded时发布；快速收起再展开会丢弃旧回调。80ms延时、220ms淡入与外壳曲线保留，快速反转视觉结果待独占时段实测。
 
 - 归档 Mini 的保存并切换必须读取 `saveDraft` 完成回调的 Bool；临时写入及归档更新失败会返回 false，仅 true 才走 `openUnprotected`。主工作区的保存、放弃和取消语义保留，成功与失败切换待独占时段实测。
 - `MonitorSampler.scheduleNext` 同时由主线程偏好/可见性变化与采样队列续排调用；取消当前 `pendingWork` 与登记新项必须在同一临界区，锁外提交延时任务。分开持锁会让交错调用共同取消同一旧项并留下两项有效任务；快速改频的运行行为待独占时段实测。
@@ -68,7 +82,7 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 
 - `GlassSurface/GlassTintOverlayView` 在 `6aafe4eb` 已合并底衬+霜感为单层；**不得重复要求合并**。
 - `tools/func_table.py` 的 `doc_path` 为路径最长前缀映射，0 条未映射 ≠ 文档内容正确；重载只有 file#owner#name 粒度。
-- 外置 exFAT 工作树的 Swift 类型编译需排除 `._*` 边车文件；沿用 `check.sh` 的 `-j 2` 与 `nice -n 10`。存储布局仅运行一个后台请求并保留最新待算请求，节点回退缓存按 node ID 淘汰，不能拿布局复合键删除节点缓存。
+- 外置 exFAT 工作树的 Swift 类型编译需排除 `._*` 边车文件；`check.sh`的`-j 2`只用于驱动式编译，单主文件按上文直接运行frontend。存储布局仅运行一个后台请求并保留最新待算请求，节点回退缓存按 node ID 淘汰，不能拿布局复合键删除节点缓存。
 - 存储缓存解码（2026-11-27）：`decodeSnapshot` 由同一 `Decoder` 先读 schema 再恢复完整快照，移除独立版本探测对整份二进制 plist 的重复解析；Monitor 全量类型编译通过，缓存重开、关窗响应与运行时耗时/footprint 尚待实机复测。
 - 存储缓存的早期和现行格式都可能是 schema=6。复用分类汇总应依据非空 `dataCategories` 及每类 `pathBytes` 的存在；缺明细或空分类仍调用原整树汇总，不能仅凭版本跳过旧缓存处理。
 - 清理孤儿目录时，递归删除必须以全部层级的内容为依据；只读第一层会漏掉嵌套用户文件。沿原后台队列使用原生递归枚举，遇到文件或读取失败保留目录，不跟随符号链接。
@@ -83,9 +97,13 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 - `PinMenuView.setEntries` 按原字号与固定色准备当前行图标，`draw`复用；换菜单替换行，不建立全局缓存。原15种符号两色1x/2x离屏像素一致，同轮24次图标绘制49.98–58.41ms→2.35–2.92ms；首次符号初始化准备151.34ms，窗口悬停及子菜单交互仍待实测。
 - `ClipboardRepository.delete` 已把原文件存在条件移到共享SQL之前，首次复制才创建临时目录；真实旧历史200条的438个候选路径中229个已不存在。后续分析沿现存附件的共享查询继续取证，保留原事务、失败恢复和OCR/标签清理。
 - `JSONInspectorView.refreshMatches` 只在树形模式建立命中集合，切回树形按当前查询重建；表格、卡片与原始模式不再额外递归。真实1440条JSONL的原首次遍历42.30–49.09ms、热态7.41–8.73ms，切回后170命中及472路径相同；表格行构建、筛选排序及窗口输入仍待各自测量。
+- JSON表格下标复用（2026-11-30）：`JSONTableState.rowIndices`以文档身份、完整列名、查询、列过滤及排序字段/方向缓存单份结果；`rows`重建和`discardRows`清空键与下标。`JSONTableView.makeRowIndices`替换原`makeRowValues`，沿原搜索、过滤与排序规则返回原行下标，500行分页才读取行。原1440行5列排序2.46–2.63ms、筛选加排序0.034–0.037ms属于旧`makeRowValues`，当前方法收益与窗口交互另测。
+- 网盘中心离页（2026-11-30）：正式调用点为`CloudLinkCenterView.onDisappear → CloudLinkTester.cancel`，递增既有generation后取消并清空task及结束isRunning，旧probe回调按同一代次丢弃；网络收尾和关闭/重开交互待实机。
+- 元素吸附（2026-11-30）：`ElementSnapEngine.depth(of:)`与`ElementSnapHit.depth`已删除，唯一消费者只读rect/label；子树命中、父链找帧、maxDepth=12及原90ms频率保持。函数计数8→7，AX响应与吸附交互待实机。
 - `LongScreenshotPreviewController` 的保存与复制共用串行后台队列执行原PNG编码，主线程继续保存登记与剪贴板写入；复制的PNG失败时保留原NSImage分支。真实2745×1365图的工作队列编码21.80–22.82ms、输出字节相同；大长图、连续点击、关闭及落盘仍待窗口实测。
 - `LongScreenshotStitcher` 的canvas、preview及graySignature均在数组withUnsafeMutableBytes作用域内创建和使用位图上下文；保持原复制范围、DeviceGray插值及画布缓存。真实2745×1365图三轮完整画布、底部500行和512×255签名字节均相同；实时卡片的上游已提供尾部至多500行，沿当前源码分析，滚动交互待实测。
 - `LongScreenshotStitcher.append` 先完成原尺寸归一化与静帧签名判定，随后才转换整帧RGBA。实际2745×1365图三组12次调用均unchanged、画布及状态相同，原均值0.79–6.18ms、新均值0.26–0.44ms，命中时跳过14987700字节RGBA构造。Session已在上游跳过过期流帧，方法结果只覆盖进入append的静帧；会话CPU及峰值内存另测。
+- `ImageProcessor`单零数组候选因透明像素差异已撤回；正式RGBA初始化沿原实现，本轮primary队列不含该文件。
 - `LongScreenshotFrameStream.start` 在Task创建前锁内固定代次，实例以 `startRequested/stopped` 拒绝迟到或重复启动；Session先登记所有权再调用start。startCapture完成后同锁比较代次并保存stream/连接状态；与stop的递增和清理成对，connected读取也用同一锁。不能把代次快照放到Task内部，也不能把末尾比较和发布拆开，否则停止仍可被旧启动覆盖；快速取消及录制指示灯回落待实机交互。
 - `LongScreenshotSession` 用原NSLock交接状态、停止标志及timer/帧流引用；终态不再接受在途tick进度覆盖。完成请求只排一次，取消后跳过完成成图，主线程丢弃终态后的进度、预览和完成/失败结果；保留强制补采、原定时参数和失败次数。完成/Esc交叠、重复完成及失败收尾仍待实机交互，不能把编译通过写成行为已实测。
 - `ImageCurtainController.saveAs` 对新目标直接 `FileManager.copyItem`，避免主线程 `Data(contentsOf:)` 内存往返；已有目标继续 `Data+atomic` 覆盖以保持 Save Panel 替换语义。真实 687661/1813153/44175492 字节：Data+atomic 中位 0.281/1.105/13.752ms，直接复制 0.077/0.069/0.133ms；文件保存面板交互仍待实测。
@@ -128,6 +146,52 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 - 真实样张实测：42.1MB TIFF → HEIC 0.90 0.3MB / 219ms；12.7MB → 0.4MB / 77ms（均在持久化串行队列，不在主线程）。
 - `quality 0.90` 是**有损**，禁止称"无损/画质不变"。
 
+## 2026-11-30 已完成编译记录
+
+以下路径相对`apps/FrsetNext/Sources/`。本节有实录耗时的定向项均为单frontend、nice10、Swift5/arm64 macOS13、1个primary与344个其余源码上下文，沿原SDK/FrsetStatsBar桥接头并复用模块缓存；耗时为类型编译耗时。复用项的未留存字段按原报告填写，原实机记录继续保留在窗口表和各模块说明。
+
+| file | 编译 | 独立量测 | 实机 |
+|---|---|---|---|
+| App/AppBootstrap.swift | AX后台读取及旧结果丢弃后2.382秒；exit 0；0警告；旧版2.567秒保留为历史结果 | 本轮无新增数据 | 启动注册、热键与退出待实机 |
+| Models/Models.swift | 0.359秒；exit 0；0警告 | 本轮无新增数据 | 节庆与模型消费者待实机 |
+| Features/Panel/CloudLink/CloudLinkCenter.swift | 0.680秒；exit 0；0警告 | 取消方法无新增数据 | 离页取消、旧回调与重开待实机 |
+| Features/Panel/Inspector/JSONInspectorView.swift | 0.779秒；exit 0；0警告 | 原makeRowValues数据保留；当前下标缓存真实方法结果见下节 | 搜索、列筛选、排序、分页与详情待实机 |
+| Features/Toolbox/Calendar/LunarCalendar.swift | 2.810秒；exit 0；0警告 | 本轮无新增数据 | 日期格农历、节气与节日待实机 |
+| Features/Toolbox/Shortcuts/DoubleTapShortcut.swift | 1.639秒；exit 0；0警告 | 本轮无新增数据 | 双按、授权状态与停止待实机 |
+| Features/Toolbox/Tools/BuiltinTools.swift | 1.074秒；exit 0；1警告：291行NSImage的Sendable支持自macOS 14起提供 | 本轮无新增数据 | 工具动作、异步图片结果与取消待实机 |
+| Features/Toolbox/Tools/IPAddressService.swift | 1.310秒；exit 0；0警告 | 本轮无新增数据 | 真实网络、错误及报告交互待实机 |
+| Features/FloatingBall/DesktopPetView.swift | 3.280秒；exit 0；0警告 | 本轮无新增数据 | 拖动暂停、松手与三种精灵状态待实机 |
+| Features/Island/IslandSettings.swift | 1.021秒；exit 0；0警告 | 本轮无新增数据 | 设置保存及两种宿主刷新待实机 |
+| Features/Panel/Presentation/PanelToolbar.swift | 2.497秒；exit 0；0警告 | 本轮无新增数据 | 工具栏按钮、页签与设置入口待实机 |
+| Features/Panel/Preview/PreviewPopoverContentView.swift | 复用exit 0；精确耗时和警告数未留存 | 本轮无新增数据 | 同正文样式、快速换图及旧QR/OCR结果待实机 |
+| Features/TransferDock/Android/AndroidWebDAVServer.swift | 复用exit 0；精确耗时和警告数未留存 | 本轮无新增数据 | 授权Finder上传中断、停止与下载待实机 |
+| Features/TransferDock/Transfer/LanTransferServer.swift | 复用exit 0；精确耗时和警告数未留存 | 本轮无新增数据 | 真实手机连接、上传下载及服务收尾待实机 |
+| Features/TransferDock/UI/TransferDockView.swift | 复用exit 0；精确耗时和警告数未留存 | 本轮无新增数据 | 多选、文件面板、传输及隐藏监听待实机 |
+| Features/Monitor/Views/MonitorDetailView.swift | 复用exit 0；精确耗时和警告数未留存 | 原磁盘容量独立方法量测保留；本轮无新增数据 | 主面板与独立窗容量发布、离页取消待实机 |
+| Features/Recording/ScreenRecorder.swift | 已有exit 0；精确耗时和完整警告数未留存 | 本轮无新增数据 | 录制启动、停止及音视频交互待实机 |
+| Features/Settings/Panes/MonitorWidgetsPane.swift | 已有exit 0；存在条件向下转型无作用警告；精确耗时和完整警告数未留存 | 本轮无新增数据 | 监测组件草稿、保存及颜色面板待实机 |
+| Features/Archive/UI/ArchiveBrowserWindow.swift | 最新双弱捕获版8.696秒；exit 0；0警告 | 本轮无新增数据 | 图片预览、切换、撤销及关窗释放待实机 |
+| Features/Clipboard/Store/ClipboardBackup.swift | 0.367秒；exit 0；0警告 | 量测条件见Clipboard原表与变更记录；本轮无方法实测结果 | 备份、取消与冲突恢复待实机 |
+| Features/Clipboard/UI/ClipboardTableHostView.swift | 2.542秒；exit 0；0警告 | 本轮无新增数据 | 完整条目锚点、多选、滚动及预览动效待实机 |
+| Features/Clipboard/UI/ClipboardPreviewWindow.swift | 1.319秒；exit 0；0警告 | 本轮无新增数据 | 首行80字标题、快速换项、编辑及原动效待实机 |
+| Features/Monitor/Storage/StorageManagerWindow.swift | 5.263秒；exit 0；0警告 | 本轮无新增数据 | 隐藏/显式重开、授权返回及容量刷新待实机 |
+| Features/Monitor/Storage/StorageTreemap.swift | 4.045秒；exit 0；0警告 | 本轮无新增数据 | 连续悬停、缩放、切层及关闭时序待实机 |
+| Features/Monitor/Storage/StorageVoronoi.swift | 0.688秒；exit 0；0警告 | 本轮无新增数据 | 真实目录布局、轮廓与面积待实机 |
+| Features/Monitor/Sampling/MonitorSampler.swift | 0.497秒；exit 0；0警告 | 本轮无新增数据 | 总开关、在途收尾及隐藏数据连续性待实机 |
+
+### JSON下标缓存纯方法（2026-11-30）
+
+- 原Panel模块说明与变更记录保留完整原值：真实JSONL为2500×20、20000×6，6组筛排及98页`(index,cells)`一致；缓存miss/hit重建调用1/0，hit为0.000917–0.002583ms。
+- 20k数值升序旧23.682291/新miss18.965334/hit0.002583ms；20k组合旧118.481792/新miss136.972250/hit0.001167ms。首次建行旧→新577.441→693.069、777.123→786.912ms，均为单次，保留组合miss及首建较慢的原值。
+- 方法包编译8.42秒、exit0、无诊断；运行10.36秒含64KiB/1MiB/s串行读文件；整体peakRSS82.375MiB仅属该方法进程。真实输入保留，原代理已清理`/tmp/kitnest-json-methods.4EA1cE`；窗口输入与分页交互仍待实机。
+
+### 原24项量测记录的延续
+
+原函数清单中24项`NEEDS_MEASUREMENT`按file、owner、name、signature逐项对应：23项沿原名保留，JSONTableView.makeRowValues迁至makeRowIndices，原实现、日期和真实数值继续保留。ElementSnapEngine.depth另保留为已删除函数的历史审查行，实际snap与deepestElement的AX响应待实机；当前清单与台账只计仍存在的声明。编译成功只更新编译记录，量测和实机待办沿原状态延续。本次正式解析为348文件、12516声明、4660函数项、7856属性；338个含函数文件、10个零函数文件。函数状态为REVIEWED_OK 4309、FIXED 325、NEEDS_MEASUREMENT 24、VERIFIED 2，原review2/review3及已删除历史证据保留。ClipboardBackup新增filesEqual/readChunk的依据为四类附件/OCR共用、每轮取消与有界临时工作缓冲、64KiB短读累计及读错上抛。
+
 ## 回答结构
 
 按需求分成**已修改（代码）**、**仅增加计时/埋点**、**已取得实测（同版本同条件）**、**尚待用户授权验证**四类。不要把源码修改、编译通过、历史数据和最新实测混为一谈；不要把 CVDisplayLink 回调、orderFront 返回、30fps 屏录、源码索引全绿当实际帧率/功能正确性的证据。
+
+- 工具结果按需计算（2026-11-29）：emitResult只显示最多32字符的日志计数，用prefix(32).count；preview复制仅去重工具计算移除行数，其他工具跳过整段拆行、集合和重组。此处沿原提示和保存链执行，耗时降幅及图片TIFF复制仍需真实安装版负载量测。
+- 图片压缩产物：共享compress同时服务单图和批量入口；批量全部完成后才移交resultURLs，原每张写入前只保留19份会删除本批较早结果。已移除这段自动目录枚举、排序与删除，编码和结果URL保持原路径；大批量移交及复制仍待实机。

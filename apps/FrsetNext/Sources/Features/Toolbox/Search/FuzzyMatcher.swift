@@ -14,7 +14,7 @@ import Foundation
 // 即时过滤；我们借用系统 Spotlight（mdfind，毫秒级）做模糊预过滤，本地再精排，
 // 效果等价且无需常驻后台索引进程。
 
-public struct FuzzyMatch: Equatable {
+public struct FuzzyMatch: Equatable, Sendable {
     /// 综合得分（越大越相关，用于结果排序）
     public let score: Int
     /// 命中字符在目标串中的下标（升序，用于高亮）
@@ -37,8 +37,8 @@ public enum FuzzyMatcher {
     ///
     /// v292 实测：原实现每次把目标串转成 `Array<Character>`（每字符 16B），
     /// 127B 的路径要分配约 2KB；文件名索引单次查询会对几十万条候选各调一次。
-    /// 纯 ASCII 时改走 UTF-8 字节快路径（1 字节 = 1 字符 = 1 个字素簇，下标与评分
-    /// 与慢路径逐项一致），含非 ASCII 时原样退回下面的实现。
+    /// 不含回车的纯 ASCII 改走 UTF-8 字节快路径（1 字节 = 1 字符 = 1 个字素簇），
+    /// 含非 ASCII 或 CRLF 时原样使用下面的字素簇实现。
     public static func match(_ pattern: String, in target: String) -> FuzzyMatch? {
         switch asciiMatch(pattern, in: target) {
         case .hit(let match): return match
@@ -54,58 +54,65 @@ public enum FuzzyMatcher {
         case hit(FuzzyMatch)
     }
 
+    private enum BooleanResult {
+        case notApplicable
+        case miss
+        case hit
+    }
+
     private static func asciiMatch(_ pattern: String, in target: String) -> FastResult {
-        let query = Array(pattern.utf8)
-        guard !query.isEmpty else { return .miss }
-        for b in query where b >= 0x80 { return .notApplicable }
-        let bytes = Array(target.utf8)
-        for b in bytes where b >= 0x80 { return .notApplicable }
-        guard bytes.count >= query.count else { return .miss }
+        // 借用字符串的连续 UTF-8 存储，避免每条候选复制查询和目标数组。
+        var pattern = pattern
+        return pattern.withUTF8 { query -> FastResult in
+            guard !query.isEmpty else { return .miss }
+            for b in query where b >= 0x80 || b == 13 { return .notApplicable }
+            var target = target
+            return target.withUTF8 { bytes -> FastResult in
+                // 混合文本的组合标记、CRLF 会改变字素簇边界，不能仅凭命中前缀选字节路径。
+                for byte in bytes where byte >= 0x80 || byte == 13 { return .notApplicable }
+                guard bytes.count >= query.count else { return .miss }
+                if query.count > 32 {
+                    let last = bytes.count - query.count
+                    for start in 0...last {
+                        guard asciiLower(bytes[start]) == asciiLower(query[0]) else { continue }
+                        var matched = 1
+                        while matched < query.count {
+                            guard asciiLower(bytes[start + matched]) == asciiLower(query[matched]) else { break }
+                            matched += 1
+                        }
+                        if matched == query.count {
+                            let range = start..<(start + query.count)
+                            return .hit(FuzzyMatch(score: 160 + query.count * 16, indices: Array(range)))
+                        }
+                    }
+                    return .miss
+                }
 
-        if query.count > 32 {
-            guard let range = asciiFirstRange(of: query, in: bytes) else { return .miss }
-            return .hit(FuzzyMatch(score: 160 + query.count * 16, indices: Array(range)))
-        }
-
-        var indices: [Int] = []
-        indices.reserveCapacity(query.count)
-        var cursor = 0
-        for wanted in query {
-            let want = asciiLower(wanted)
-            var found = -1
-            while cursor < bytes.count {
-                if asciiLower(bytes[cursor]) == want { found = cursor; cursor += 1; break }
-                cursor += 1
+                var indices: [Int] = []
+                indices.reserveCapacity(query.count)
+                var cursor = 0
+                for wanted in query {
+                    let want = asciiLower(wanted)
+                    var found = -1
+                    while cursor < bytes.count {
+                        if asciiLower(bytes[cursor]) == want { found = cursor; cursor += 1; break }
+                        cursor += 1
+                    }
+                    guard found >= 0 else { return .miss }
+                    indices.append(found)
+                }
+                return .hit(FuzzyMatch(score: rateASCII(indices: indices, original: bytes), indices: indices))
             }
-            guard found >= 0 else { return .miss }
-            indices.append(found)
         }
-        return .hit(FuzzyMatch(score: rateASCII(indices: indices, original: bytes), indices: indices))
     }
 
     private static func asciiLower(_ b: UInt8) -> UInt8 { (b >= 65 && b <= 90) ? b + 32 : b }
-
-    private static func asciiFirstRange(of needle: [UInt8], in haystack: [UInt8]) -> Range<Int>? {
-        guard !needle.isEmpty, haystack.count >= needle.count else { return nil }
-        let first = asciiLower(needle[0])
-        var start = 0
-        let last = haystack.count - needle.count
-        while start <= last {
-            if asciiLower(haystack[start]) == first {
-                var k = 1
-                while k < needle.count, asciiLower(haystack[start + k]) == asciiLower(needle[k]) { k += 1 }
-                if k == needle.count { return start..<(start + needle.count) }
-            }
-            start += 1
-        }
-        return nil
-    }
 
     private static let asciiBoundary: Set<UInt8> = [
         47, 46, 95, 45, 32, 64, 35, 40, 41, 91, 93, 123, 125,
     ]
 
-    private static func rateASCII(indices: [Int], original: [UInt8]) -> Int {
+    private static func rateASCII(indices: [Int], original: UnsafeBufferPointer<UInt8>) -> Int {
         var total = 16 * indices.count
         var streak = 0
         for (j, i) in indices.enumerated() {
@@ -172,6 +179,11 @@ public enum FuzzyMatcher {
     /// 搜索面板每敲一个字对 200–800 条各调一次，这些全是白做。
     /// 这里走**纯子序列判定**：单趟扫描，零额外数组分配。
     public static func isMatch(_ pattern: String, in target: String) -> Bool {
+        switch asciiIsMatch(pattern, in: target) {
+        case .hit: return true
+        case .miss: return false
+        case .notApplicable: break
+        }
         let query = pattern.lowercased()
         guard !query.isEmpty else { return false }
         var rest = query.makeIterator()
@@ -181,6 +193,27 @@ public enum FuzzyMatcher {
             want = next
         }
         return false
+    }
+
+    private static func asciiIsMatch(_ pattern: String, in target: String) -> BooleanResult {
+        var pattern = pattern
+        return pattern.withUTF8 { query -> BooleanResult in
+            guard !query.isEmpty else { return .miss }
+            for byte in query where byte >= 0x80 || byte == 13 { return .notApplicable }
+            var target = target
+            return target.withUTF8 { bytes -> BooleanResult in
+                for byte in bytes where byte >= 0x80 || byte == 13 { return .notApplicable }
+                guard bytes.count >= query.count else { return .miss }
+                var matched = 0
+                for byte in bytes {
+                    if asciiLower(byte) == asciiLower(query[matched]) {
+                        matched += 1
+                        if matched == query.count { return .hit }
+                    }
+                }
+                return .miss
+            }
+        }
     }
 
     // MARK: 评分（fzf 风格简化版，全整型）

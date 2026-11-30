@@ -113,6 +113,7 @@ final class MenuBarSettingsDraft: SettingsEditableDraft {
         MenuBarIconStyleApplier.shared.refresh()
         FSRunCatIconApplySavedConfiguration()
         saved = values
+        objectWillChange.send()
         return nil
     }
 }

@@ -360,7 +360,8 @@ extension Theme {
         if midnight {
             let base = NSColor(MidnightTheme.baseBackground(for: p)).usingColorSpace(.sRGB)
                 ?? NSColor(srgbRed: 0.055, green: 0.067, blue: 0.105, alpha: 1)
-            return cachedDynamicColor("glassTint.m.\(keyValue(opacity)).\(keyValue(blur))") { _ in
+            // Midnight 基色随色相变化，着色缓存必须区分色相。
+            return cachedDynamicColor("glassTint.m.\(keyValue(p.midnightHueShift)).\(keyValue(opacity)).\(keyValue(blur))") { _ in
                 composite(base, alpha: opacity, whiteAlpha: 0.11 * blur)
             }
         }

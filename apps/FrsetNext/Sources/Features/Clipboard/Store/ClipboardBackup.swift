@@ -457,7 +457,7 @@ enum ClipboardBackup {
                     let existingURL = try attachmentURL(existing, root: ClipboardFileStore.baseURL, mustExist: false)
                     if !FileManager.default.fileExists(atPath: existingURL.path) {
                         reasons.append("本机附件缺失：\(existing)")
-                    } else if try Data(contentsOf: source) != Data(contentsOf: existingURL) {
+                    } else if try !filesEqual(source, existingURL, operation: operation) {
                         reasons.append("附件不同")
                     }
                 }
@@ -467,13 +467,41 @@ enum ClipboardBackup {
             let localOCR = try attachmentURL(ocr, root: ClipboardFileStore.baseURL, mustExist: false)
             let hasSource = FileManager.default.fileExists(atPath: sourceOCR.path), hasLocal = FileManager.default.fileExists(atPath: localOCR.path)
             var ocrDiffers = hasSource != hasLocal
-            if hasSource && hasLocal { ocrDiffers = try Data(contentsOf: sourceOCR) != Data(contentsOf: localOCR) }
+            if hasSource && hasLocal { ocrDiffers = try !filesEqual(sourceOCR, localOCR, operation: operation) }
             if ocrDiffers {
                 reasons.append("OCR 不同")
             }
             if reasons.isEmpty { duplicates += 1 } else { conflicts[item.dedupeKey] = reasons }
         }
         return Analysis(added: added, duplicates: duplicates, conflicts: conflicts, invalidFileReferences: invalid.sorted())
+    }
+
+    private static func filesEqual(_ lhsURL: URL, _ rhsURL: URL, operation: Operation) throws -> Bool {
+        let lhs = try FileHandle(forReadingFrom: lhsURL)
+        defer { lhs.closeFile() }
+        let rhs = try FileHandle(forReadingFrom: rhsURL)
+        defer { rhs.closeFile() }
+        guard try byteCount(lhsURL) == byteCount(rhsURL) else { return false }
+        // 同名大附件只保留当前两块，避免比较期间同时驻留两份整文件。
+        while true {
+            try operation.checkCancellation()
+            let result = try autoreleasepool {
+                let a = try readChunk(lhs)
+                let b = try readChunk(rhs)
+                return (equal: a == b, finished: a.isEmpty)
+            }
+            if !result.equal { return false }
+            if result.finished { return true }
+        }
+    }
+
+    private static func readChunk(_ handle: FileHandle) throws -> Data {
+        var chunk = Data()
+        while chunk.count < 64 * 1024 {
+            guard let data = try handle.read(upToCount: 64 * 1024 - chunk.count), !data.isEmpty else { break }
+            chunk.append(data)
+        }
+        return chunk
     }
 
     private struct InstalledFile {

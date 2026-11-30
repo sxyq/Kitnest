@@ -233,13 +233,17 @@ final class RecordingPipeline: NSObject, SCStreamOutput, SCStreamDelegate,
         guard let device = AVCaptureDevice.default(for: .audio),
               let input = try? AVCaptureDeviceInput(device: device),
               session.canAddInput(input) else {
+            session.commitConfiguration()
             Log.warn("Recording", "麦克风不可用")
             return false
         }
         session.addInput(input)
         let output = AVCaptureAudioDataOutput()
         output.setSampleBufferDelegate(self, queue: sampleQueue)
-        guard session.canAddOutput(output) else { return false }
+        guard session.canAddOutput(output) else {
+            session.commitConfiguration()
+            return false
+        }
         session.addOutput(output)
         session.commitConfiguration()
         session.startRunning()

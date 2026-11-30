@@ -162,9 +162,11 @@ final class LongScreenshotFrameStream: NSObject, SCStreamOutput {
                 Log.info("Capture", "长截图首帧实际 \(cg.width)×\(cg.height)")
             }
             lock.lock()
+            defer { lock.unlock() }
+            // 2026-11-30：stop清空后，在途转换不能重新持有最后一帧。
+            guard !stopped else { return }
             latest = cg
             latestAt = CFAbsoluteTimeGetCurrent()
-            lock.unlock()
         }
     }
 }

@@ -144,7 +144,10 @@ public final class DoubleTapShortcutCenter {
         globalMonitor = global
         localMonitor = local
         lastFlags = NSEvent.modifierFlags
-        Log.info("DoubleTap", "双击快捷键监听已启动（辅助功能=\(Self.accessibilityTrusted ? "已授权" : "未授权（仍尝试）")）")
+        DispatchQueue.global(qos: .utility).async {
+            let access = Self.accessibilityTrusted ? "已授权" : "未授权（仍尝试）"
+            Log.info("DoubleTap", "双击快捷键监听已启动（辅助功能=\(access)）")
+        }
         return true
     }
 

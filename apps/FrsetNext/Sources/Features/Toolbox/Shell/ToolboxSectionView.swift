@@ -19,8 +19,6 @@ public final class ToolboxUIState: ObservableObject {
     }
 }
 
-private struct ToolSheetItem: Identifiable { let id: String }
-
 // MARK: 主面板「工具」区段（id "tools", priority 50）
 
 public struct ToolboxSectionView: View {
@@ -418,9 +416,9 @@ public struct ToolRunnerView: View {
             else { statusText = "复制失败：无法写入剪贴板" }
             return
         }
-        let removed = ClipboardTextTransforms.deduplicate(input, ignoreCase: options["ignoreCase"] == "true",
-                                                        trim: options["trim"] == "true").removed
-        let message = tool.identifier == "deduplicate" ? "已复制，移除 \(removed) 条重复行" : "已复制到剪贴板"
+        let message = tool.identifier == "deduplicate"
+            ? "已复制，移除 \(ClipboardTextTransforms.deduplicate(input, ignoreCase: options["ignoreCase"] == "true", trim: options["trim"] == "true").removed) 条重复行"
+            : "已复制到剪贴板"
         if let reason = ClipboardManager.shared.copyText(text, successMessage: message) { statusText = reason }
         else { completed(message) }
     }

@@ -18,8 +18,6 @@ struct ElementSnapHit {
     let rect: CGRect
     /// 元素标签（角色 · 标题），可为空
     let label: String
-    /// 命中深度（越大越深；窗口级为 0）
-    let depth: Int
 }
 
 enum ElementSnapEngine {
@@ -50,19 +48,19 @@ enum ElementSnapEngine {
            let frame = frame(of: deep),
            frame.width >= minSize.width, frame.height >= minSize.height {
             return ElementSnapHit(rect: toCocoa(frame, primaryHeight: primaryHeight),
-                                  label: label(of: deep), depth: depth(of: deep))
+                                  label: label(of: deep))
         }
         // ② 命中元素自身帧
         if let frame = frame(of: root),
            frame.width >= minSize.width, frame.height >= minSize.height {
             return ElementSnapHit(rect: toCocoa(frame, primaryHeight: primaryHeight),
-                                  label: label(of: root), depth: depth(of: root))
+                                  label: label(of: root))
         }
         // ③ 回退窗口级
         if let windowEl = copyElement(root, kAXWindowAttribute) {
             if let frame = frame(of: windowEl) {
                 return ElementSnapHit(rect: toCocoa(frame, primaryHeight: primaryHeight),
-                                      label: label(of: windowEl), depth: 0)
+                                      label: label(of: windowEl))
             }
         }
         // ④ 最后回退：沿父链找第一个有帧的祖先
@@ -72,7 +70,7 @@ enum ElementSnapEngine {
             if let frame = frame(of: cur),
                frame.width >= minSize.width, frame.height >= minSize.height {
                 return ElementSnapHit(rect: toCocoa(frame, primaryHeight: primaryHeight),
-                                      label: label(of: cur), depth: 0)
+                                      label: label(of: cur))
             }
             parent = copyElement(cur, kAXParentAttribute)
             hops += 1
@@ -121,18 +119,6 @@ enum ElementSnapEngine {
         var frame = CGRect.zero
         guard AXValueGetValue(ref as! AXValue, .cgRect, &frame), !frame.isEmpty else { return nil }
         return frame
-    }
-
-    /// 深度（0=窗口级）：沿父链计数，仅用于提示，不参与命中优先级
-    private static func depth(of element: AXUIElement) -> Int {
-        var d = 0
-        var parent = copyElement(element, kAXParentAttribute)
-        while let cur = parent, d < maxDepth {
-            d += 1
-            if (copyAttribute(cur, kAXRoleAttribute) as? String) == kAXWindowRole { break }
-            parent = copyElement(cur, kAXParentAttribute)
-        }
-        return d
     }
 
     private static func label(of element: AXUIElement) -> String {

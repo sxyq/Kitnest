@@ -95,8 +95,7 @@ public final class ImageCurtainController: NSObject {
         // 超上限：从最旧的开始挤掉（只从帘上移除，不删文件）
         trimToMaxCards()
 
-        rebuild()
-        showPanel()
+        showPanel(animate: true)
     }
 
     /// 把 items 裁剪到当前 `CurtainPref.maxCards`，并同步清掉对应缩略图。
@@ -157,10 +156,10 @@ public final class ImageCurtainController: NSObject {
 
     // MARK: - 窗口
 
-    private func showPanel() {
+    private func showPanel(animate: Bool = false) {
         guard forceEnabled || CurtainPref.enabled, !items.isEmpty else { return }
         let panel = ensurePanel()
-        rebuild(animate: false)
+        rebuild(animate: animate)
         panel.orderFrontRegardless()
         scheduleAutoHide()
     }

@@ -779,7 +779,8 @@ public struct ClipboardTableHostView: NSViewRepresentable {
             ServiceLocator.panelPreview?.rowHover(
                 true, item: item,
                 anchorRectProvider: { [weak hoveredRowView] in
-                    guard let view = hoveredRowView, view.window != nil else { return nil }
+                    // 2026-11-30：延迟预览前行可能已复用或更新，旧项不能借新行的位置出窗。
+                    guard let view = hoveredRowView, view.window != nil, view.item == item else { return nil }
                     return view.convert(view.bounds, to: nil)
                 },
                 isFloatingSource: false)
@@ -791,11 +792,12 @@ public struct ClipboardTableHostView: NSViewRepresentable {
 
         private func clearHoverHighlight() {
             guard let previousID = hoveredItemID else { return }
+            let previousItem = hoveredRowView?.item.flatMap { $0.id == previousID ? $0 : nil }
             hoveredRowView?.setHovered(false)
             hoveredRowView = nil
             hoveredItemID = nil
             hoverSuppression.hoveredRowItemID = nil
-            if let item = owner.manager.items.first(where: { $0.id == previousID }) {
+            if let item = previousItem ?? displayedItems.first(where: { $0.id == previousID }) {
                 ServiceLocator.panelPreview?.rowHover(
                     false, item: item,
                     anchorRectProvider: { nil },

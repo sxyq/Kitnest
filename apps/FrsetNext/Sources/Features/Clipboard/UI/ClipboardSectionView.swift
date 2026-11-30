@@ -218,13 +218,13 @@ extension ClipboardItem {
     public var airDropFileURLCandidate: URL? {
         switch type {
         case .image:
-            if let p = imagePath, !p.isEmpty { return URL(fileURLWithPath: p) }
+            if let p = imagePath, !p.isEmpty { return ClipboardFileStore.url(forRelativePath: p) }
             return nil
         case .file:
             if let c = content, !c.isEmpty { return URL(fileURLWithPath: c) }
             return nil
         case .text, .richtext, .url:
-            if let p = textPath, !p.isEmpty { return URL(fileURLWithPath: p) }
+            if let p = textPath, !p.isEmpty { return ClipboardFileStore.url(forRelativePath: p) }
             return nil
         }
     }

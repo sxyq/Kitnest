@@ -138,7 +138,7 @@ public enum ToolboxEventBus {
 
     public static func emitResult(_ text: String, kind: ToolKind) async -> Bool {
         guard !text.isEmpty else { return false }
-        Log.info("Toolbox", "result produced by \(kind.rawValue), \(min(text.count, 32)) chars")
+        Log.info("Toolbox", "result produced by \(kind.rawValue), \(text.prefix(32).count) chars")
         return await onResultProduced?(text, kind) ?? false
     }
 }

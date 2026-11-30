@@ -232,6 +232,7 @@ public final class CommandPaletteController: NSObject, NSWindowDelegate {
     public static let shared = CommandPaletteController()
 
     private var panel: CommandPalettePanel?
+    private var openingTask: Task<Void, Never>?
     /// v198：收回动画进行中（防止 toggle 重入重复 close）
     private var isClosing = false
 
@@ -240,6 +241,9 @@ public final class CommandPaletteController: NSObject, NSWindowDelegate {
     public func toggle() {
         if let panel, panel.isVisible {
             closeAnimated()
+        } else if let openingTask {
+            openingTask.cancel()
+            self.openingTask = nil
         } else {
             show()
         }
@@ -247,6 +251,8 @@ public final class CommandPaletteController: NSObject, NSWindowDelegate {
 
     /// v198：收回动画——缩回上次展开的鼠标点，再 close
     private func closeAnimated() {
+        openingTask?.cancel()
+        openingTask = nil
         guard let p = panel, !isClosing else { return }
         isClosing = true
         WindowReveal.playOutToLastAnchor(on: p) { [weak self, weak p] in
@@ -257,34 +263,54 @@ public final class CommandPaletteController: NSObject, NSWindowDelegate {
     }
 
     public func show(slash: Bool = false) {
-        let selection = panel.flatMap { $0.isVisible ? $0.selection : nil } ?? AppBootstrap.readSelection()
-        if let panel, panel.isVisible {
-            // v202（审查 finding-5）：面板已可见且要求斜杠模式 → 按 slash 重建，
-            // 保留旧行为；普通打开只前置，不打断正在输入的内容。
-            if !slash { panel.makeKeyAndOrderFront(nil); return }
-            panel.close()
-            self.panel = nil
-            isClosing = false
+        openingTask?.cancel()
+        let selection = panel.flatMap { $0.isVisible ? $0.selection : nil }
+        let application = NSWorkspace.shared.frontmostApplication
+        // 2026-11-29：沿岛的后台 AX 读取路径，激活前固定目标应用，避免主线程等待 IPC。
+        openingTask = Task { @MainActor in
+            let result: AppBootstrap.SelectionResult
+            if let selection {
+                result = selection
+            } else {
+                result = await Task.detached(priority: .userInitiated) {
+                    AppBootstrap.readSelection(in: application, messagingTimeout: 0.25)
+                }.value
+            }
+            guard !Task.isCancelled else { return }
+            openingTask = nil
+            if let panel, panel.isVisible {
+                // 已可见时保留选区；普通打开只前置，斜杠模式重建。
+                if !slash { panel.makeKeyAndOrderFront(nil); return }
+                panel.close()
+                self.panel = nil
+                isClosing = false
+            }
+            panel?.close()
+            let p = CommandPalettePanel(initialQuery: slash ? "/" : "", selection: result)
+            panel = p
+            p.centerInScreen()
+            p.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            // v198：从触发点（快捷键/菜单）展开整块面板
+            WindowReveal.playInFromMouse(on: p, scale: 0.94)
         }
-        panel?.close()
-        let p = CommandPalettePanel(initialQuery: slash ? "/" : "", selection: selection)
-        panel = p
-        p.centerInScreen()
-        p.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-        // v198：从触发点（快捷键/菜单）展开整块面板
-        WindowReveal.playInFromMouse(on: p, scale: 0.94)
     }
 
     /// 命令执行前的收尾（面板已关时不做事）
     public func dismissForCommand() {
+        openingTask?.cancel()
+        openingTask = nil
         guard let p = panel else { return }
         WindowReveal.playOutToLastAnchor(on: p) { [weak p] in p?.close() }
         panel = nil
     }
 
     public func windowWillClose(_ notification: Notification) {
-        if (notification.object as? CommandPalettePanel) === panel { panel = nil }
+        if (notification.object as? CommandPalettePanel) === panel {
+            openingTask?.cancel()
+            openingTask = nil
+            panel = nil
+        }
     }
 }
 

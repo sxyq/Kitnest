@@ -104,8 +104,6 @@ public enum LunarCalendar {
         calendar.timeZone = TimeZone(identifier: "Asia/Shanghai") ?? .current
         return calendar
     }()
-    private static let sortedYears: [Int] = yearTable.keys.sorted()
-
     private static func gregorianComponents(_ date: Date) -> (Int, Int, Int) {
         // v126（性能审计 F1395）：复用 bjCalendar，不再每次新建 Calendar
         let c = bjCalendar.dateComponents([.year, .month, .day], from: date)
@@ -134,22 +132,14 @@ public enum LunarCalendar {
         if y < lowerBound.year || (y == lowerBound.year && (m, d) < (lowerBound.month, lowerBound.day)) { return nil }
         if y > upperBound.year || (y == upperBound.year && (m, d) >= (upperBound.month, upperBound.day)) { return nil }
 
-        // 定位农历年：date ∈ [S(Y), S(Y+1))
-        // v126（性能审计 F1395）：年份序改用预排序的 sortedYears（原每次调用 keys.sorted()）
-        let years = Self.sortedYears
-        var targetYear: Int?
-        for (index, year) in years.enumerated() {
-            guard let info = yearTable[year] else { continue }
-            let spring = makeDate(info.spring.year, info.spring.month, info.spring.day)
-            let nextSpring: Date = {
-                if index + 1 < years.count, let next = yearTable[years[index + 1]] {
-                    return makeDate(next.spring.year, next.spring.month, next.spring.day)
-                }
-                return makeDate(upperBound.year, upperBound.month, upperBound.day)
-            }()
-            if date >= spring && date < nextSpring { targetYear = year; break }
+        // 公历年只对应当年春节后或上一年春节后的农历年，无须逐年扫描表。
+        let lunarYear: Int
+        if let currentYear = yearTable[y], (m, d) >= (currentYear.spring.month, currentYear.spring.day) {
+            lunarYear = y
+        } else {
+            lunarYear = y - 1
         }
-        guard let lunarYear = targetYear, let info = yearTable[lunarYear] else { return nil }
+        guard let info = yearTable[lunarYear] else { return nil }
 
         let spring = makeDate(info.spring.year, info.spring.month, info.spring.day)
         var offset = daysBetween(spring, date)

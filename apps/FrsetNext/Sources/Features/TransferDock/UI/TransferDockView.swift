@@ -1269,8 +1269,8 @@ private struct TransferDockContent: View {
 
     private var localList: some View {
         let paths = Set(compressionResults.map(\.path))
-        let generated = displayedLocalItems.filter { paths.contains($0.originalPath) }
-        let originals = displayedLocalItems.filter { !paths.contains($0.originalPath) }
+        let generated = localItems.filter { paths.contains($0.originalPath) }
+        let originals = localItems.filter { !paths.contains($0.originalPath) }
         return ScrollView(.vertical, showsIndicators: false) {
             // v115：改双列彩色卡片（用户：「跟剪贴板一样，改为卡片，一行两个，
             // 图标 + 名字就够」）。列用 adaptive 而不是两个 .flexible()——

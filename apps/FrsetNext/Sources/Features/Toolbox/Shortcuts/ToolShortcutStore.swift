@@ -76,8 +76,11 @@ public enum ToolShortcutStore {
         // bind：已绑定时原地重绑，冲突 / 系统占用时保留原绑定
         if ShortcutManager.shared.bind(definition) {
             var map = loadRaw()
-            map[toolID] = [Int(keyCode), Int(modifiers)]
-            saveRaw(map)
+            let pair = [Int(keyCode), Int(modifiers)]
+            if map[toolID] != pair {
+                map[toolID] = pair
+                saveRaw(map)
+            }
             return .ok
         }
         let reason = ShortcutManager.shared.failureReason(id: id) ?? "未知原因"

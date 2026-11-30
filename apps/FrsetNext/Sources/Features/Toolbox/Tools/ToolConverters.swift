@@ -6,10 +6,8 @@ import AppKit
 // MARK: 时间戳转换
 
 public enum TimestampConverter {
-    /// 2026-11-26 修复（二轮 low）：原来是 static 的 (pattern, DateFormatter) 数组——
-    /// ToolRegistry.run 是 nonisolated async（execute 跑在协作线程池），两个工具窗并发执行
-    /// 会共享同一个 DateFormatter，而 DateFormatter 并发使用属未定义行为（可能崩溃/错值）。
-    /// 现在只缓存格式串，formatter 每次调用本地新建（命中即返回，通常只建 1 个）。
+    /// 仅缓存格式串；日期解析每次独立创建一个 formatter，依次切换格式并复用到结果输出。
+    /// 可变格式状态不跨工具执行共享。
     private static let inputPatterns: [String] = [
         "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM-dd",
         "yyyy/MM/dd HH:mm:ss", "yyyy/MM/dd HH:mm", "yyyy/MM/dd",
@@ -76,14 +74,17 @@ public enum TimestampConverter {
             let now = Date()
             return "当前时间戳\n秒：\(Int64(now.timeIntervalSince1970))\n毫秒：\(Int64(now.timeIntervalSince1970 * 1_000))"
         }
+        let formatter = makeInputFormatter(inputPatterns[0])
         for pattern in inputPatterns {
-            if let date = makeInputFormatter(pattern).date(from: input) {
+            formatter.dateFormat = pattern
+            if let date = formatter.date(from: input) {
+                formatter.dateFormat = "yyyy-MM-dd HH:mm:ss (EEE)"
                 var lines: [String] = []
                 lines.append("解析格式：\(pattern)")
                 lines.append("秒：\(Int64(date.timeIntervalSince1970))")
                 lines.append("毫秒：\(Int64(date.timeIntervalSince1970 * 1_000))")
                 lines.append("纳秒：\(Int64(date.timeIntervalSince1970 * 1_000_000_000))")
-                lines.append("本地时间：\(format(date, zone: .current))")
+                lines.append("本地时间：\(formatter.string(from: date))")
                 return lines.joined(separator: "\n")
             }
         }
@@ -249,9 +250,8 @@ public enum JSONFormatterTool {
 // MARK: 哈希生成（MD5 / SHA1 / SHA256，全部纯 Swift 自实现）
 // 注意：MD5 / SHA1 已不适合安全用途，本实现仅用于文件/文本校验比对。
 //
-// 关于 SHA256：原计划直接复用 Core/Support 的 String.sha256，但实测该实现存在越界崩溃
-// （每个 64 字节分组里按 16×8=128 字节读取消息，输入不足 128 字节时 Index out of range）。
-// 契约禁止修改 Core，因此本模块自带一份正确的 sha256，并在注释中标注，待 Core 修复后可切回。
+// Core/UI/Support.swift 的 String.sha256 当前已使用 CommonCrypto；
+// 此处沿用工具原有的三个算法实现。
 
 public enum HashGenerator {
     private static let md5K: [UInt32] = [

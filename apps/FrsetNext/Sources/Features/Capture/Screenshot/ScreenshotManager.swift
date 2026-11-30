@@ -163,7 +163,10 @@ public final class ScreenshotManager: ObservableObject {
     public func refreshPermission() {
         // v77：设置页出现时只查 preflight（不弹窗）；权威探测留到用户点
         // 「前往授权」或真正截图时（probePermission 会走 SCK）。
-        hasPermission = CGPreflightScreenCaptureAccess()
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let granted = CGPreflightScreenCaptureAccess()
+            DispatchQueue.main.async { self?.hasPermission = granted }
+        }
     }
 
     /// 权威权限探测：以「真实抓屏通道是否可用」为准，而不是只看 CGPreflight。
@@ -646,7 +649,7 @@ public final class ScreenshotManager: ObservableObject {
             }
             registerCaptured(url: url, data: data, playSound: true)
             HapticService.shared.perform(.screenshot)
-            autoDetectQR(in: cropped)   // v130⑤：自动检测二维码
+            autoDetectQR(in: cropped, encodedPNG: data)   // v130⑤：自动检测二维码
             // v267：右下角拖拽角标整套移除（用户：「之前不是没让你加」）。
             // 截图完成后只保留动作工具条，不再有任何自动浮在右下角的预览窗。
             CaptureActionChain.present(image: cropped, url: url, selectionAppKit: global,
@@ -841,7 +844,7 @@ public final class ScreenshotManager: ObservableObject {
                 }
                 self.registerCaptured(url: url, data: data, playSound: true, mode: modeTag)
                 HapticService.shared.perform(.screenshot)
-                self.autoDetectQR(in: image)   // v130⑤：自动检测二维码
+                self.autoDetectQR(in: image, encodedPNG: data)   // v130⑤：自动检测二维码
                 CaptureActionChain.present(image: image, url: url, selectionAppKit: global,
                                            completion: self.takeCaptureSessionCompletion())
             }
@@ -994,8 +997,8 @@ public final class ScreenshotManager: ObservableObject {
         }
         registerCaptured(url: url, data: data, playSound: true, mode: mode)
         HapticService.shared.perform(.screenshot)
-        autoDetectQR(in: image)   // v130（SnowShot 对齐）⑤：截图完成后自动检测二维码
-        apply(action, to: image, url: url)
+        autoDetectQR(in: image, encodedPNG: data)   // v130（SnowShot 对齐）⑤：截图完成后自动检测二维码
+        apply(action, to: image, url: url, encodedPNG: data)
     }
 
     /// 登记一张已落盘的截图：刷新最近列表 + 可选提示音 + 事件广播。
@@ -1015,7 +1018,8 @@ public final class ScreenshotManager: ObservableObject {
     }
 
     /// 对已有截图执行某个动作（面板里点最近截图时用）
-    public func apply(_ action: CaptureDefaultAction, to image: CGImage, url: URL) {
+    public func apply(_ action: CaptureDefaultAction, to image: CGImage, url: URL,
+                      encodedPNG: Data? = nil) {
         switch action {
         case .save:
             // 屏幕级反馈（2026-10-18 用户实障「截图后没有提示」）：
@@ -1025,11 +1029,15 @@ public final class ScreenshotManager: ObservableObject {
             Toast.show("已保存", icon: "checkmark.circle.fill")
             statusMessage = "已保存到 \(url.lastPathComponent)"
         case .clipboard:
-            guard copyToPasteboard(image) else { return }
+            guard copyToPasteboard(image, encodedPNG: encodedPNG ?? ImageProcessor.pngData(image)) else { return }
             Toast.show("截图已复制", icon: "checkmark.circle.fill")   // spec 13 §4：截图复制场景
             statusMessage = "已复制到剪贴板"
         case .ocr:
-            recognize(image)
+            if let encodedPNG {
+                recognize(imageData: encodedPNG)
+            } else {
+                recognize(image)
+            }
         case .pin:
             PinnedScreenshotManager.shared.show(image: image)
             Toast.show("已钉在屏幕上", icon: "pin.fill")
@@ -1381,14 +1389,13 @@ public final class ScreenshotManager: ObservableObject {
     // 命中时弹结果窗二维码页签 + Toast（见 autoDetectQR）。
 
     /// 截图完成后自动检测二维码：命中 → 结果窗「二维码」页签展示 payload（可打开/复制）
-    private func autoDetectQR(in image: CGImage) {
+    private func autoDetectQR(in image: CGImage, encodedPNG: Data) {
         QRCodeRecognizer.recognize(image) { [weak self] payloads in
             guard let self, !payloads.isEmpty else { return }
             self.qrPayloads = payloads
             Toast.show("识别到 \(payloads.count) 个二维码", icon: "qrcode.viewfinder")
             // 与 OCR 结果窗合并展示（同一面板加二维码页签）
-            let data = ImageProcessor.pngData(image) ?? Data()
-            ScreenshotOCRWindowController.shared.show(sourceImage: image, imageData: data,
+            ScreenshotOCRWindowController.shared.show(sourceImage: image, imageData: encodedPNG,
                                                       text: "", qrPayloads: payloads, selectQR: true)
         }
     }

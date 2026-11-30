@@ -146,12 +146,16 @@ enum LongScreenshotMotionCrop {
 
     private static func gray(_ image: CGImage, w: Int, h: Int) -> [UInt8]? {
         var bytes = [UInt8](repeating: 0, count: w * h)
-        guard let ctx = CGContext(data: &bytes, width: w, height: h,
-                                  bitsPerComponent: 8, bytesPerRow: w,
-                                  space: CGColorSpaceCreateDeviceGray(),
-                                  bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
-        ctx.interpolationQuality = .low
-        ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
-        return bytes
+        // 2026-11-30：数组指针仅在借用作用域内有效，创建和绘制共用该作用域。
+        let drawn = bytes.withUnsafeMutableBytes { buffer in
+            guard let ctx = CGContext(data: buffer.baseAddress, width: w, height: h,
+                                      bitsPerComponent: 8, bytesPerRow: w,
+                                      space: CGColorSpaceCreateDeviceGray(),
+                                      bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            ctx.interpolationQuality = .low
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        return drawn ? bytes : nil
     }
 }

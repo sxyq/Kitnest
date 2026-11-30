@@ -637,6 +637,7 @@ public final class ScreenshotOCRWindowController: NSObject, NSWindowDelegate {
     private var imageData: Data?
     private var isRecognizing = false
     private var recognitionGeneration = 0
+    private var recognitionTask: Task<Void, Never>?
     // v139：翻译状态 + 失焦自动关闭
     private var translated: (source: String, result: String)?
     private var isTranslating = false
@@ -657,6 +658,8 @@ public final class ScreenshotOCRWindowController: NSObject, NSWindowDelegate {
     }
 
     private func invalidateRecognition() {
+        recognitionTask?.cancel()
+        recognitionTask = nil
         recognitionGeneration += 1
         isRecognizing = false
     }
@@ -787,9 +790,12 @@ public final class ScreenshotOCRWindowController: NSObject, NSWindowDelegate {
         guard !isRecognizing, let data = imageData, let win = window else { return }
         isRecognizing = true
         let generation = recognitionGeneration
-        Task { @MainActor [weak win] in
+        recognitionTask = Task { @MainActor [weak win] in
             defer {
-                if self.recognitionGeneration == generation { self.isRecognizing = false }
+                if self.recognitionGeneration == generation {
+                    self.isRecognizing = false
+                    self.recognitionTask = nil
+                }
             }
             do {
                 let text = try await OCRService.shared.recognizeText(imageData: data, quality: .thorough)

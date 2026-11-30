@@ -565,12 +565,23 @@ public final class ArchiveBrowserModel: ObservableObject {
             ArchiveCore.readEntry(url: url, entry: entry,
                                   limit: 128 * 1024 * 1024) { [weak self] data, err in
                 guard let self, self.previewGeneration == generation else { return }
-                self.previewLoading = false
-                if let data, let img = ArchiveEntryThumbnail.downsample(data: data, maxPixel: 2600)
-                                        ?? NSImage(data: data) {
-                    self.previewKind = .image(img)
-                } else {
+                guard let data else {
+                    self.previewLoading = false
                     self.previewKind = .unsupported(err ?? "图片解码失败")
+                    return
+                }
+                DispatchQueue.global(qos: .utility).async { [weak self] in
+                    let image = ArchiveEntryThumbnail.downsample(data: data, maxPixel: 2600)
+                        ?? NSImage(data: data)
+                    DispatchQueue.main.async { [weak self] in
+                        guard let self, self.previewGeneration == generation else { return }
+                        self.previewLoading = false
+                        if let image {
+                            self.previewKind = .image(image)
+                        } else {
+                            self.previewKind = .unsupported(err ?? "图片解码失败")
+                        }
+                    }
                 }
             }
             return

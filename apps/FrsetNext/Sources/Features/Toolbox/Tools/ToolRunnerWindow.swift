@@ -125,6 +125,8 @@ final class ToolRunnerWindowController: NSObject, ObservableObject, NSWindowDele
         summaryModel?.stop()
         summaryModel = nil
         currentToolID = nil
+        // 关闭后复用窗口，重开时仍会重建内容；先释放旧输出及宿主。
+        window?.setOfficialContent(NSView())
         if ToolboxUIState.shared.activeToolID != nil {
             ToolboxUIState.shared.activeToolID = nil
         }

@@ -38,6 +38,7 @@ FUNC_KINDS = ("func", "init", "deinit", "subscript")
 
 # 已重命名：台账旧名 → 现名
 RENAMES = {
+    ("Features/Panel/Inspector/JSONInspectorView.swift", "JSONTableView", "makeRowValues"): "makeRowIndices",
     ("Features/StatusBar/StatusBarMenuBuilder.swift", "StatusBarMenuBuilder", "customIconSubmenu"): "customIconItem",
     ("Features/AI/Views/AICredentialJournal.swift", "AICredentialJournalStore", "loadAll"): "decodeLines",
     ("Features/TransferDock/UI/TransferDockLoginView.swift", "Coordinator", "checkCookies"): "check",
@@ -45,6 +46,13 @@ RENAMES = {
 
 # 新增函数的证据（逐个读过源码后写；键 = (file, name)）
 EVIDENCE = {
+    ("Features/Panel/CloudLink/CloudLinkCenter.swift", "cancel"):
+        "2026-11-30：CloudLinkCenterView离页时调用；递增原generation、取消并清空当前task，"
+        "结束isRunning；原任务发布前沿同一代次丢弃取消结果，解析与下载入口保留。",
+    ("Features/Panel/Inspector/JSONInspectorView.swift", "rowIndices"):
+        "2026-11-30：JSONTableView.body请求当前过滤排序行下标；以文档身份、列名、查询、"
+        "列过滤与排序字段/方向组成单份键，相同键复用原下标，否则调用make并替换缓存；"
+        "分页、表格与空态消费同一结果，实际窗口收益待量测。",
     ("Features/Monitor/Views/MonitorDetailView.swift", "makeNSView"):
         "2026-11-29：MonitorDetailContent.detailColumn 将 MonitorScrollerAppearance 作为 detailBody 背景挂入滚动内容；"
         "makeNSView 创建仅用于配置祖先 NSScrollView 的 ScrollerProbeView，不承担内容显示。",
@@ -60,9 +68,6 @@ EVIDENCE = {
     ("Features/Monitor/Views/MonitorDetailView.swift", "hitTest"):
         "2026-11-29：ScrollerProbeView 是挂入 detailBody 的透明配置载体；hitTest 恒返回 nil，"
         "因此滚动正文中的按钮和手势仍由原视图接收。",
-    ("Features/Panel/Presentation/PanelRootView.swift", "expandBottomSearch"):
-        "2026-11-29：收起态底部放大镜调用本方法；设置 isSearchExpanded 后按 reduceMotion 选择立即或0.22秒后聚焦，"
-        "胶囊尺寸动画由 bottomToolbar 对该状态的单一 animation 修饰符驱动。",
     ("App/FrsetNextApp.swift", "heartbeatURL"):
         "2026-11-28：ownHeartbeatURL 与 heartbeatStale 共用按 pid 分开的 AppDirectories 心跳路径；"
         "写入自身记录、读取 holderPid 对应记录，避免无锁运行实例刷新另一实例的心跳时间。",
@@ -207,12 +212,9 @@ EVIDENCE = {
     ("Features/CodePreview/CodePreviewView.swift", "statistics"):
         "2026-11-27：状态栏按完整正文复用一次 CodeHighlighter.statistics 结果；未计算的 key 为 nil，"
         "首次空正文也执行原统计并得到1行0字符，正文变化才重新逐字符统计。",
-    ("Features/Toolbox/Tools/MediaTools.swift", "pruneOutputs"):
-        "2026-11-27：单图工具与批量压缩共用 compress，在写新产物前调用；只选 toolbox 内名称含-压缩-的普通文件，"
-        "按修改时间保留最近19份后写入第20份，读取或删除失败沿原忽略语义，不处理其他名称和子目录。",
     ("Features/Toolbox/Tools/ToolConverters.swift", "makeInputFormatter"):
-        "2026-11-27：日期转时间戳按9种格式依次尝试，每次创建当前 pattern、zh_CN 与当前时区的局部 DateFormatter，"
-        "首次成功即返回换算结果；工具注册的日期方向和自动识别日期输入共用此路径。",
+        "日期转时间戳每次执行创建一个zh_CN及当前时区的局部DateFormatter，按9种格式依次切换解析，"
+        "首次命中后复用同一实例输出日期；工具注册的日期方向和自动识别日期输入共用此路径。",
     ("Storage/Database.swift", "totalInteractions"):
         "2026-11-27：StatisticsChartsView.loadData 的总交互卡调用；数据库直接 SUM 非负事件计数并在串行队列返回单值，"
         "替代按事件 GROUP BY、构造字典后再在视图层累加；空表由 COALESCE 返回 0。",
@@ -328,7 +330,19 @@ EVIDENCE = {
     ("Features/Capture/Screenshot/ScreenshotManager.swift", "loadThumbnail"):
         "CaptureSectionView最近截图单元格task调用；先读取共享NSCache，未命中时后台ImageIO生成最长边限制缩略图，在主Actor创建NSImage并写入现有有界缓存",
     ("Features/Toolbox/Tools/MediaTools.swift", "compress"):
-        "BuiltinTools注册的async执行闭包调用；由ToolRegistry.run与ToolDescriptor.execute沿非MainActor async链执行，压缩流程无需再移出主线程",
+        "BuiltinTools单图async动作与批量入口detached任务共用；删除写入前枚举、排序及删除旧产物，"
+        "批量完成后仍按原resultURLs移交本地中转与复制；缩略图、编码、结果图和输出路径保留。",
+    ("Features/Toolbox/Shortcuts/ToolShortcutStore.swift", "set"):
+        "restoreAll逐个恢复已保存绑定；原锁内先注册，再比较保存映射，仅组合实际变化时写入Preferences。"
+        "恢复相同绑定不再重复写设置，注册失败仍按原冲突或系统失败返回。",
+    ("Features/Toolbox/Search/SearchSectionView.swift", "refreshClipboardMatches"):
+        "查询、筛选、首次呈现和条目源变化时刷新ClipboardMatchBox；条目发布回调直接传入收到的数组，"
+        "设置预览使用自己的样例；分类或开关禁用时取消并清空原后台匹配。",
+    ("Features/Toolbox/Search/SearchSectionView.swift", "updateIfNeeded"):
+        "ClipboardMatchBox在MainActor记录当前查询代次与条目快照；detached逐条匹配并响应取消，"
+        "只在相同代次回主Actor发布；空查询不启动任务，标题命中时跳过正文拼接。",
+    ("Features/Toolbox/Search/SearchSectionView.swift", "invalidate"):
+        "ClipboardMatchBox失效时递增代次、取消原job并清空结果与搜索状态；输入、筛选、源条目及离页沿此路径处理。",
     ("Features/Panel/Inspector/JSONInspectorView.swift", "makeRowValues"):
         "2026-11-17：JSONTableView.body每轮调用一次；只消费传入行与列完成原搜索多列筛选和排序；行数页数及500行分页共用此结果",
     ("Features/Panel/Inspector/JSONInspectorView.swift", "header"):
@@ -799,8 +813,10 @@ EVIDENCE.update({
 # ── v292 性能轮：FuzzyMatcher ASCII 快路径（文件名索引 47 万候选的打分底噪）
 EVIDENCE.update({
     ("Features/Toolbox/Search/FuzzyMatcher.swift", "asciiMatch"):
-        "纯 ASCII 时按 UTF-8 字节做同一套子序列判定：1 字节=1 字符=1 字素簇，下标与评分"
-        "与原 Array<Character> 版本逐项一致（22 万例随机对拍 0 不一致）；含非 ASCII 返回 notApplicable 走原实现",
+        "withUTF8借用查询与目标字节；完整确认不含非ASCII或回车后才按字节匹配，组合标记和CRLF沿原字素簇分支；"
+        "本轮真实索引前10万条路径及文件名共80万组评分、下标和布尔结果一致，6轮交替匹配中位42.242–59.751ms→23.594–27.749ms",
+    ("Features/Toolbox/Search/FuzzyMatcher.swift", "asciiIsMatch"):
+        "借用UTF-8存储，仅不含非ASCII或回车时直接判定子序列，不构造位置数组和评分；与原isMatch的80万组真实目标结果一致",
     ("Features/Toolbox/Search/FuzzyMatcher.swift", "unicodeMatch"):
         "原 match 实现原样保留为慢路径（非 ASCII / 混合文本唯一入口），避免快路径改变中文、"
         "组合字素簇的评分与高亮下标",
@@ -1548,9 +1564,9 @@ EVIDENCE.update({
     ("Features/Toolbox/Search/SearchSectionView.swift", "previewSelectionFill"):
         "按 previewSelectedResultID 给被点击的固定结果绘制强调色圆角底，正式搜索行使用透明底",
     ("Features/Toolbox/Search/SearchSectionView.swift", "scheduleSearch"):
-        "设置预览非空词直接过滤固定内存项；正式路径保留250ms防抖、工具源汇总、文件索引准备/精排和支持引擎的网页抓取",
+        "设置预览非空词直接过滤固定内存项；正式路径保存searchTask并于换词、清空及离页取消，工具源返回后判定取消与代次，再沿原250ms防抖、文件索引精排与网页抓取执行；内部取消处理将信号交给detached任务，窗口响应待实测",
     ("Features/Toolbox/Search/SearchSectionView.swift", "fetchWebResults"):
-        "预览调用直接改走本地 scheduleSearch；正式路径保持当前引擎抓取、DuckDuckGo补充与 generation 匹配后发布结果",
+        "预览直接走本地过滤；正式路径保存webSearchTask，换词、切引擎与离页取消；首选返回后先判任务、查询代次、网页代次与引擎再调用DuckDuckGo，发布前重复判定",
     ("Features/Toolbox/Search/SearchSectionView.swift", "performWebSearch"):
         "设置预览仅选择引擎并按草稿 clearSearchInputAfterWebAction 清输入；正式路径构造 URL、记录搜索事件并用默认浏览器打开",
     ("Models/SearchEngine.swift", "makeDraft"):
@@ -2065,6 +2081,10 @@ EVIDENCE.update({
         "解密后和apply前读取version=1清单，核对条目/标签id及关联、必要与声明附件、实际普通文件及字节长度，异常抛具体资料路径",
     ("Features/Clipboard/Store/ClipboardBackup.swift", "analyze"):
         "按dedupeKey比本机与备份的笔记、标题、标签名、正文、附件字节及OCR，计新增/重复/冲突；文件型正文路径不存在则列失效引用",
+    ("Features/Clipboard/Store/ClipboardBackup.swift", "filesEqual"):
+        "analyze的image、thumbnail、text、richText四类附件及OCR冲突共用；两个FileHandle分别defer关闭，先比较byteCount，再逐轮调用原operation.checkCancellation；autoreleasepool内读取两块Data并作等值比较，读错上抛，仅保留有界临时工作缓冲",
+    ("Features/Clipboard/Store/ClipboardBackup.swift", "readChunk"):
+        "filesEqual共用；连续read(upToCount:)将短读累计至64KiB或EOF后返回当前块Data，使两文件按同一字节位置比较；底层读取错误直接上抛",
     ("Features/Clipboard/Store/ClipboardBackup.swift", "apply"):
         "恢复时锁住数据库重新读取与分析，按合并/替换及冲突选择导入条目、标签和重映射私有附件；事务失败还原已移动附件，提交后仅回收不再引用附件并报告数量与失败路径",
     ("Features/Clipboard/Store/ClipboardBackup.swift", "attachmentPaths"):
@@ -3629,8 +3649,8 @@ EVIDENCE.update({
         "同步解码缓存（NSCache，上限 8 张）：悬停预览模型构造走不了 loadImage 异步缓存/在途去重，"
         "同一文件每次 hover 重新解码；sync- 路径独立 key，不影响 loadImage 的缓存语义",
     ("Features/Toolbox/Search/SearchSectionView.swift", "performFetch"):
-        "搜索页抓取体（原 fetchResults 主体）：按引擎 URL 加载→8s 超时→渲染余量→JS 提取；"
-        "外层 fetchResults 以任务链串行化后，单槽位 continuation 竞争消失，本体语义不变",
+        "fetchResults的当前抓取任务调用；按generation、取消状态及导航finished筛选后经过700ms渲染余量再提取最多10条；"
+        "NavWaiter以编号、导航身份和8秒超时项管理等待，上游取消只结束当前抓取代次",
     ("Features/Capture/Curtain/CurtainWindow.swift", "scheduleScrollResizeEnd"):
         "⌘滚轮缩放收尾去抖（350ms）：旧实现每 tick 都 resizeEnd → 写 UserDefaults+rebuild+Toast+"
         "缩略图重扫；拖拽路径的 mouseUp end 不经过这里。CurtainCardView / CurtainCanvasView 两个视图各持一份",

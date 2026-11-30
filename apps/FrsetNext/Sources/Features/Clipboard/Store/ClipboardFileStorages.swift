@@ -128,9 +128,14 @@ public enum ClipboardOCRTextStorage {
         if textIndex != nil {
             let lower = text.lowercased()
             let bytes = lower.utf8.count
+            let key = keyName(forRelativePath: relative)
+            // 2026-11-30：重识别先移除旧文本及其成本，避免预算重复累计或继续命中旧文。
+            if let previous = textIndex?.removeValue(forKey: key) {
+                indexBytes -= previous.utf8.count
+            }
             // 2026-11-26 修复（low）：增量写入同样受总字节预算约束（见 indexByteBudget）
             if indexBytes + bytes <= indexByteBudget {
-                textIndex?[keyName(forRelativePath: relative)] = lower
+                textIndex?[key] = lower
                 indexBytes += bytes
             }
         }

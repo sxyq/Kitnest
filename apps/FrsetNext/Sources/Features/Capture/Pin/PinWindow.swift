@@ -69,13 +69,17 @@ public enum PinStyle {
         guard let image else { return NSColor(white: 1, alpha: 0.8) }
         let w = 32, h = 32
         var data = [UInt8](repeating: 0, count: w * h * 4)
-        guard let ctx = CGContext(data: &data, width: w, height: h,
-                                  bitsPerComponent: 8, bytesPerRow: w * 4,
-                                  space: CGColorSpaceCreateDeviceRGB(),
-                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+        let drawn = data.withUnsafeMutableBytes { buffer in
+            guard let ctx = CGContext(data: buffer.baseAddress, width: w, height: h,
+                                      bitsPerComponent: 8, bytesPerRow: w * 4,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard drawn else {
             return NSColor(white: 1, alpha: 0.8)
         }
-        ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
         var total = 0.0, count = 0
         for y in 0..<h {
             for x in 0..<w {

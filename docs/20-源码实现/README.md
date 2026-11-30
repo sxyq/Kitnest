@@ -50,8 +50,18 @@
 | MODELS | `Sources/Models/`（30 文件） | 跨模块共享数据模型（CapturedImage、TransferEntry、DeviceInfo 等） |
 | MEMORYHELPER | `Sources/MemoryHelper/`（2 文件） | 内存整理辅助进程（内存压缩/释放由主进程调起） |
 | OCRHELPER | `Sources/OCRHelper/`（2 文件） | OCR 辅助进程（Vision 识别由主进程按需调起） |
-| MANUAL | `Sources/Features/Manual/`（1 文件） | 内置用户手册视图（内容源在 `FRONT/manual/`） |
+| MANUAL | `Sources/Features/Manual/`（3 文件） | 内置用户手册视图（内容源在 `FRONT/manual/`） |
 | DATABASE | `Sources/Storage/`（Database.swift） | SQLite 数据库层（剪贴板仓库等的落库通道） |
+
+## 2026-11-30 Manual逐文件性能审阅
+
+本轮各模块原性能节已列348个Swift文件；当前源码共4658项func/init/deinit/subscript，其中Panel为22文件266函数、Capture为61文件1046函数。共享记录代理本轮串行生成结果为12512项声明，函数台账同为4658项。本次归并11项新增primary成功结果、5项既有成功结果，并确认ScreenRecorder和MonitorWidgetsPane已有exit 0；7项既有结果的精确耗时或完整警告数未留存，按原行记明。各表按编译、独立量测、实机状态分列，未改源码仅记静态全文阅读。24项待实机及竞品记录保留原位置。Manual三文件22函数如下。
+
+| 源码路径 | 已覆盖函数/总数 | 属性、生命周期、闭包与上下游依据 | 实际改动 | 编译 | 独立量测 | 实机状态 |
+|---|---:|---|---|---|---|---|
+| `apps/FrsetNext/Sources/Features/Manual/ManualDemoView.swift` | 2/2 | 完整阅读步骤/播放/帧/减少动画属性及全部body、按钮、绘制与task闭包，无显式初始化/销毁器；ManualView编号步骤传入正文帧和scene，沿既有任务驱动演示，播放切换/视图消失取消任务，暂停和选步沿原状态发布。 | 保留原演示动画、资源复用和任务收尾。 | 静态全文阅读 | 暂无新量测 | 暂停/续播、切换章节、关闭与减少动画待实机 |
+| `apps/FrsetNext/Sources/Features/Manual/ManualDocument.swift` | 7/7 | 完整阅读模型属性、初始化、资源枚举/排序、Markdown及JSON帧解析、映射/索引闭包与加载错误路径，无显式销毁器；Bundle正文→解析节点→根/平铺/父子索引及预计算searchText→ManualView，文档数据随手册视图持有与释放。 | 复用既有解析期搜索文本、父节点索引和正文加载实现。 | 静态全文阅读 | 暂无新量测 | 真实正文加载耗时、搜索内容及关闭后文档释放待实机 |
+| `apps/FrsetNext/Sources/Features/Manual/ManualView.swift` | 13/13 | 完整阅读全部属性、初始化、树行/Binding/按钮/导航/搜索/Markdown渲染/通知闭包及视图销毁链；SettingsRootView尺寸/主题等更新→重建ManualPaneView，原Stored普通值形参会先执行ManualDocument.load，之后才复用StateObject旧盒；空搜索原重复构造相同节点集合。 | 用现有StoredBox交原生StateObject延迟初始化文档，按视图身份持有；空搜索节点集合构造2→1，沿用原搜索/导航/通知/演示交互。 | 串行primary编译1.368秒、exit 0、0警告，344个主应用上下文，单frontend nice10，临时目录已清理 | 暂无新性能量测 | 尺寸/主题更新时正文读取次数、搜索/导航与关闭再开待实机 |
 
 ## 从哪里进、到哪里去
 

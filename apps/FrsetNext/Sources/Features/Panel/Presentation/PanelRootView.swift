@@ -701,7 +701,7 @@ struct PanelRootView: View {
             // 展开态点击它 = 把焦点抢回输入框（用户从列表点回来时不用再找输入框）。
             toolbarIcon("magnifyingglass", help: isSearchExpanded ? "聚焦搜索" : "搜索") {
                 if isSearchExpanded { bottomSearchFocused = true }
-                else { expandBottomSearch() }
+                else { isSearchExpanded = true }
             }
 
             if isSearchExpanded {
@@ -844,6 +844,16 @@ struct PanelRootView: View {
         // 曲线按**目标态**取（body 此时已按新值求值）：展开 0.28/0.86，收起 0.24/0.90。
         // 「减弱动态效果」开时传 nil → 瞬切（不做「为动而动」的动画）。
         .animation(reduceMotion ? nil : bottomSearchCurve, value: isSearchExpanded)
+        // 等本轮展开稳定再聚焦；收起或离开工具条时取消旧任务。
+        .task(id: isSearchExpanded) {
+            guard isSearchExpanded else { return }
+            if !reduceMotion {
+                do { try await Task.sleep(nanoseconds: 220_000_000) }
+                catch { return }
+            }
+            guard !Task.isCancelled else { return }
+            bottomSearchFocused = true
+        }
     }
 
     private func closeBottomSearch(clear: Bool = true) {
@@ -852,7 +862,7 @@ struct PanelRootView: View {
             if isSettingsPreview { previewSearch = "" }
             else { clipboard.searchText = "" }
         }
-        // 同 expandBottomSearch：只改状态，动画由 bottomToolbar 的
+        // 只改状态，动画由 bottomToolbar 的
         // `.animation(_:value:)` 一条链承担（展开/收起两条曲线都在那里按目标态取）。
         isSearchExpanded = false
     }
@@ -877,19 +887,6 @@ struct PanelRootView: View {
     /// 给 `.animation(_:value:)` 用：以**目标态**选曲线（展开用 spring、收起用 0.24/0.90）
     private var bottomSearchCurve: Animation {
         isSearchExpanded ? bottomSearchExpandCurve : bottomSearchCollapseCurve
-    }
-
-    private func expandBottomSearch() {
-        // 只改状态，不包 withAnimation：动画的唯一真相是 bottomToolbar 末尾那条
-        // `.animation(reduceMotion ? nil : bottomSearchCurve, value: isSearchExpanded)`。
-        // 两套机制并存会让曲线变成两处真相（`.animation(_:value:)` 在子树里会覆盖
-        // 继承来的事务），日后有人清理其中一处，bug 会静默复发。
-        isSearchExpanded = true
-        // 0.22s 再抢焦点：spring(response: 0.28) 的视觉稳定点约在时长的 80%（0.28 × 0.8 ≈ 0.22），
-        // 旧值 0.12s 时胶囊/输入槽还在变宽，光标会在**移动中**的输入框里出现。
-        // 减弱动态效果时没有动画，立即聚焦（0 延迟）。
-        let delay = reduceMotion ? 0 : 0.22
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { bottomSearchFocused = true }
     }
 
     private func toolbarIcon(_ symbol: String, help: String,
@@ -958,7 +955,8 @@ struct PanelRootView: View {
                 TransferDockView().transition(PanelMotion.transition(.opacity))
             } else {
                 // 第四页：投屏（v114 从文件中转拆出；v136 起不再常驻合成）
-                CastView().transition(PanelMotion.transition(.opacity))
+                CastView(isVisible: presentation.visible && (isSettingsPreview || PanelController.shared.intendedVisible))
+                    .transition(PanelMotion.transition(.opacity))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

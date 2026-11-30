@@ -296,6 +296,8 @@ public struct CalendarDay: Identifiable, Hashable, Sendable {
     public var isWeekend: Bool
     public var lunarText: String?
     public var holidayText: String?
+    /// 月份已计算节庆状态时缓存；nil 表示由日期单元格按需计算。
+    public var isFestival: Bool?
     public var events: [CalendarEvent]
     // v126（性能审计 F1781）：DateFormatter 复用——CalendarDay.init 是日历网格每格都要
     // 走一次的构造（一屏 42 格 × 每次渲染），原实现每次 new 一个 DateFormatter。
@@ -307,10 +309,12 @@ public struct CalendarDay: Identifiable, Hashable, Sendable {
     }()
 
     public init(date: Date, isToday: Bool = false, isWeekend: Bool = false,
-                lunarText: String? = nil, holidayText: String? = nil, events: [CalendarEvent] = []) {
+                lunarText: String? = nil, holidayText: String? = nil,
+                isFestival: Bool? = nil, events: [CalendarEvent] = []) {
         self.id = Self.idFormatter.string(from: date)
         self.date = date; self.isToday = isToday; self.isWeekend = isWeekend
-        self.lunarText = lunarText; self.holidayText = holidayText; self.events = events
+        self.lunarText = lunarText; self.holidayText = holidayText
+        self.isFestival = isFestival; self.events = events
     }
 }
 

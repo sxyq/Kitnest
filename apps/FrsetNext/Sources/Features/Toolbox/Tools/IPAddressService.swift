@@ -8,8 +8,6 @@ import Darwin
 public enum IPAddressService {
     /// 公网 IP 服务端点（可替换为任意返回 JSON {"ip": "..."} 的服务）
     static let endpoint = URL(string: "https://api.ipify.org?format=json")!
-    /// 备用端点（纯文本返回 IP）
-    static let fallbackEndpoint = URL(string: "https://api.ipify.org")!
 
     public struct Report {
         public var publicIP: String?

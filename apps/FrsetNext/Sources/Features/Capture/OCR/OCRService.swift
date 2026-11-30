@@ -343,7 +343,7 @@ public final class OCRService: OCRServiceProtocol {
     ///      · **只差标点** → 不采纳（真机实测：PP-OCR 会把「，」认成「。」，
     ///        而标点恰好是 Vision 的强项）。
     static func refineWithPPOCR(_ observations: [OCRTextObservation], image: CGImage) -> [OCRTextObservation] {
-        guard !observations.isEmpty, PPOCROCREmote.isAvailable else { return observations }
+        guard !Task.isCancelled, !observations.isEmpty, PPOCROCREmote.isAvailable else { return observations }
         guard observations.contains(where: { Self.containsCJK($0.text) }) else { return observations }
         let w = CGFloat(image.width), h = CGFloat(image.height)
 
@@ -479,6 +479,7 @@ public final class OCRService: OCRServiceProtocol {
     // MARK: 识别执行（含小图放大预处理）
 
     private static func runPass(image: CGImage, variant: OCRVariant) throws -> [OCRLine] {
+        try Task.checkCancellation()
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = variant.correction

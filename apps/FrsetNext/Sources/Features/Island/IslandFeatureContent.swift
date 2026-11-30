@@ -40,7 +40,7 @@ struct IslandFeatureContent: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .cast:
-            CastView()
+            CastView(isVisible: controller.expanded)
         case .ai:
             if preview {
                 IslandAIChatPreview(controller: controller)
@@ -70,7 +70,7 @@ struct IslandFeatureContent: View {
                     else { controller.performOutside { CaptureModule.capture(page == .capture ? .area : .ocr) } }
                 }.buttonStyle(IslandButtonStyle()).font(.system(size: 11))
                 if size != .small {
-                    Button("更多") { controller.selectPage(page) }.buttonStyle(IslandButtonStyle()).font(.system(size: 11))
+                    Button("更多") { controller.selectDeepLinkPage(page) }.buttonStyle(IslandButtonStyle()).font(.system(size: 11))
                 }
             }
         default:

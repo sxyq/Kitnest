@@ -98,11 +98,7 @@ public final class AndroidWebDAVServer {
         listener?.cancel(); listener = nil
         queue.sync {
             stateLock.lock(); _running = false; stateLock.unlock()
-            for conn in connections.values {
-                conn.stateUpdateHandler = nil
-                conn.cancel()
-            }
-            connections.removeAll()
+            for conn in Array(connections.values) { close(conn) }
         }
     }
 
@@ -199,7 +195,6 @@ public final class AndroidWebDAVServer {
                         self.close(conn)
                     }
                 } else if isComplete || err != nil {
-                    self.spills.removeValue(forKey: ObjectIdentifier(conn))?.handle.closeFile()
                     self.close(conn)
                 } else {
                     self.readBody(conn, header: header, body: Data(), need: need)
@@ -391,27 +386,26 @@ public final class AndroidWebDAVServer {
         // ① 先 stat 拿大小（给 Content-Length）；② cat 输出按 256KB 分块边读边发。
         DispatchQueue.global(qos: .userInitiated).async {
             let quoted = "'" + path.replacingOccurrences(of: "'", with: "'\\''") + "'"
-            ADBExtrasEngine.run(["shell", "[ -f \(quoted) ] && stat -L -c %s \(quoted)"]) { out, status in
-                guard status == 0, let out,
-                      let size = UInt64(out.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-                    self.send(conn, status: "404 Not Found", headers: [:], body: Data())
-                    return
-                }
-                let task = Process()
-                task.executableURL = URL(fileURLWithPath: adb)
-                var catArgs: [String] = []
-                if let serial = ADBExtrasEngine.resolveSerialSync(adb) { catArgs += ["-s", serial] }
-                catArgs += ["exec-out", "cat", quoted]
-                task.arguments = catArgs
-                let pipe = Pipe()
-                task.standardOutput = pipe
-                task.standardError = FileHandle.nullDevice
-                do { try task.run() } catch {
-                    self.send(conn, status: "500 Internal Server Error", headers: [:], body: Data())
-                    return
-                }
-                self.streamDownload(conn, handle: pipe.fileHandleForReading, task: task, size: size)
+            let (out, status) = ADBExtrasEngine.runSync(["shell", "[ -f \(quoted) ] && stat -L -c %s \(quoted)"])
+            guard status == 0, let out,
+                  let size = UInt64(out.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+                self.send(conn, status: "404 Not Found", headers: [:], body: Data())
+                return
             }
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: adb)
+            var catArgs: [String] = []
+            if let serial = ADBExtrasEngine.resolveSerialSync(adb) { catArgs += ["-s", serial] }
+            catArgs += ["exec-out", "cat", quoted]
+            task.arguments = catArgs
+            let pipe = Pipe()
+            task.standardOutput = pipe
+            task.standardError = FileHandle.nullDevice
+            do { try task.run() } catch {
+                self.send(conn, status: "500 Internal Server Error", headers: [:], body: Data())
+                return
+            }
+            self.streamDownload(conn, handle: pipe.fileHandleForReading, task: task, size: size)
         }
     }
 

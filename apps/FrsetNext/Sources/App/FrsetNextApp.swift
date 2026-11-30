@@ -380,13 +380,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     while waited < 300 {
                         switch FileNameIndex.shared.state {
                         case .ready(let count, _):
-                            let t0 = CFAbsoluteTimeGetCurrent()
-                            let hits = FileNameIndex.shared.search(q, limit: 8)
-                            let ms = (CFAbsoluteTimeGetCurrent() - t0) * 1000
+                            // 全池搜索与正式文件搜索一样放到后台，主线程只读状态和记录结果。
+                            let (hitCount, ms) = await Task.detached(priority: .userInitiated) {
+                                let t0 = CFAbsoluteTimeGetCurrent()
+                                let hits = FileNameIndex.shared.search(q, limit: 8)
+                                return (hits.count, (CFAbsoluteTimeGetCurrent() - t0) * 1000)
+                            }.value
                             Log.info("FileIndex", String(format: "探针就绪：%d 条 · 占用 %@ · 命中 %d 条 · 耗时 %.1f ms",
                                                          count,
                                                          ByteCountFormatter.string(fromByteCount: FileNameIndex.shared.diskBytes, countStyle: .file),
-                                                         hits.count, ms))
+                                                         hitCount, ms))
                             return
                         case .failed:
                             Log.info("FileIndex", "探针失败")

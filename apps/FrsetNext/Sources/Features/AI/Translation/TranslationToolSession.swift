@@ -188,8 +188,11 @@ public final class TranslationToolSession: TranslationToolRequestExecuting {
         var lastError: Error?
         var deniedOnline = false
         for provider in candidates {
+            try Task.checkCancellation()
             if deniedOnline && provider.id != "apple" { continue }
-            guard await TranslationPrivacyConsent.authorize(provider) else {
+            let authorized = await TranslationPrivacyConsent.authorize(provider)
+            try Task.checkCancellation()
+            guard authorized else {
                 deniedOnline = true
                 continue
             }
@@ -198,6 +201,8 @@ public final class TranslationToolSession: TranslationToolRequestExecuting {
                 remember(provider)
                 return result
             } catch {
+                try Task.checkCancellation()
+                if error.isLLMCancellation { throw error }
                 lastError = error
                 Log.warn("AI", "逐块翻译 Provider「\(provider.displayName)」失败：\(error.localizedDescription)")
             }
@@ -241,8 +246,11 @@ public final class TranslationToolSession: TranslationToolRequestExecuting {
         var lastError: Error?
         var deniedOnline = false
         for provider in candidates {
+            try Task.checkCancellation()
             if deniedOnline && provider.id != "apple" { continue }
-            guard await TranslationPrivacyConsent.authorize(provider) else {
+            let authorized = await TranslationPrivacyConsent.authorize(provider)
+            try Task.checkCancellation()
+            guard authorized else {
                 deniedOnline = true
                 continue
             }
@@ -253,7 +261,8 @@ public final class TranslationToolSession: TranslationToolRequestExecuting {
             } catch {
                 // 2026-11-25（二轮复核）：取消不是「该 Provider 失败」——用户已经叫停/换会话了，
                 // 继续回落会接着请求下一个 Provider 甚至弹授权弹窗（阻塞主线程）。立即上抛。
-                if error is CancellationError { throw error }
+                try Task.checkCancellation()
+                if error.isLLMCancellation { throw error }
                 lastError = error
                 // 「自动」模式下这是预期路径（没配 Key），降到 debug 免得刷警告
                 Log.debug("AI", "翻译 Provider「\(provider.displayName)」失败，尝试下一个：\(error.localizedDescription)")

@@ -782,9 +782,21 @@ private final class JSONTableState: ObservableObject {
     private weak var cachedDocument: JSONDocument?
     private var cachedColumnKeys: [String] = []
     private var cachedRows: [JSONTableRow] = []
+    private struct RowSelectionKey: Equatable {
+        let document: ObjectIdentifier
+        let columns: [String]
+        let query: String
+        let filters: [String: Set<String>]
+        let sortKey: String?
+        let sortAscending: Bool
+    }
+    private var cachedRowSelectionKey: RowSelectionKey?
+    private var cachedRowIndices: [Int] = []
 
     func rows(for document: JSONDocument, columns: [String], make: () -> [JSONTableRow]) -> [JSONTableRow] {
         guard cachedDocument !== document || cachedColumnKeys != columns else { return cachedRows }
+        cachedRowSelectionKey = nil
+        cachedRowIndices = []
         cachedRows = make()
         cachedDocument = document
         cachedColumnKeys = columns
@@ -795,6 +807,21 @@ private final class JSONTableState: ObservableObject {
         cachedDocument = nil
         cachedColumnKeys = []
         cachedRows = []
+        cachedRowSelectionKey = nil
+        cachedRowIndices = []
+    }
+
+    func rowIndices(for document: JSONDocument, columns: [String], query: String,
+                    filters: [String: Set<String>], sortKey: String?, sortAscending: Bool,
+                    make: () -> [Int]) -> [Int] {
+        let key = RowSelectionKey(document: ObjectIdentifier(document), columns: columns,
+                                  query: query, filters: filters, sortKey: sortKey,
+                                  sortAscending: sortAscending)
+        guard cachedRowSelectionKey != key else { return cachedRowIndices }
+        let indices = make()
+        cachedRowSelectionKey = key
+        cachedRowIndices = indices
+        return indices
     }
 }
 
@@ -899,37 +926,30 @@ private struct JSONTableView: View {
         }
     }
 
-    private func makeRowValues(rows: [Row], columns: [Column]) -> [Row] {
-        var rows = rows
-
-        // ① 全局搜索：任意列包含查询词
-        if !query.isEmpty {
-            rows = rows.filter { row in
-                row.cells.contains { $0.localizedCaseInsensitiveContains(query) }
-            }
-        }
-
-        // ② 每列勾选值（多列 AND）
+    private func makeRowIndices(rows: [Row], columns: [Column]) -> [Int] {
         let activeFilters: [(Int, Set<String>)] = columns.isEmpty ? [] :
             state.columnFilters.compactMap { entry in
                 guard !entry.value.isEmpty,
                       let index = columns.firstIndex(where: { $0.key == entry.key }) else { return nil }
                 return (index, entry.value)
             }
-        if !activeFilters.isEmpty {
-            rows = rows.filter { row in
-                for (colIndex, values) in activeFilters {
-                    guard row.cells.count > colIndex else { continue }
-                    if !values.contains(row.cells[colIndex]) { return false }
-                }
-                return true
+        var indices = rows.indices.filter { index in
+            let row = rows[index]
+            if !query.isEmpty && !row.cells.contains(where: { $0.localizedCaseInsensitiveContains(query) }) {
+                return false
             }
+            for (colIndex, values) in activeFilters {
+                guard row.cells.count > colIndex else { continue }
+                if !values.contains(row.cells[colIndex]) { return false }
+            }
+            return true
         }
 
-        // ③ 点表头排序
-        if let key = state.sortKey, !rows.isEmpty, let colIndex = columns.firstIndex(where: { $0.key == key }) {
+        if let key = state.sortKey, !indices.isEmpty, let colIndex = columns.firstIndex(where: { $0.key == key }) {
             let asc = state.sortAscending
-            rows.sort { a, b in
+            indices.sort { lhs, rhs in
+                let a = rows[lhs]
+                let b = rows[rhs]
                 let av = a.cells.count > colIndex ? a.cells[colIndex] : ""
                 let bv = b.cells.count > colIndex ? b.cells[colIndex] : ""
                 if let an = Double(av), let bn = Double(bv) {
@@ -939,7 +959,7 @@ private struct JSONTableView: View {
                            : av.localizedCaseInsensitiveCompare(bv) == .orderedDescending
             }
         }
-        return rows
+        return indices
     }
 
     /// 某列的去重值（最多60个，使用本轮未筛选行）
@@ -993,12 +1013,19 @@ private struct JSONTableView: View {
             let allRows = state.rows(for: document, columns: columns.map(\.key)) {
                 makeAllRows(shape: shape, columns: columns)
             }
-            let rowValues = makeRowValues(rows: allRows, columns: columns)
+            let rowIndices = state.rowIndices(
+                for: document, columns: columns.map(\.key), query: query,
+                filters: state.columnFilters, sortKey: state.sortKey,
+                sortAscending: state.sortAscending
+            ) {
+                makeRowIndices(rows: allRows, columns: columns)
+            }
             let totalRowCount = document.root.children.count
-            let filteredRowCount = rowValues.count
+            let filteredRowCount = rowIndices.count
             let pageCount = max(1, (filteredRowCount + Self.pageSize - 1) / Self.pageSize)
             let safePage = min(max(0, state.page), pageCount - 1)
-            let pagedRows = Array(rowValues.dropFirst(safePage * Self.pageSize).prefix(Self.pageSize))
+            let pagedRows = Array(rowIndices.dropFirst(safePage * Self.pageSize)
+                .prefix(Self.pageSize).map { allRows[$0] })
             let tableWidth = 34 + columns.reduce(0) { $0 + $1.width + 8 }
             VStack(spacing: 0) {
                 if hasActiveFilter {
@@ -1023,7 +1050,7 @@ private struct JSONTableView: View {
                 ScrollView([.vertical, .horizontal], showsIndicators: true) {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         header(columns: columns, rows: allRows).id(Self.tableTopID)
-                        if rowValues.isEmpty, !query.isEmpty {
+                        if rowIndices.isEmpty, !query.isEmpty {
                             HStack(spacing: 6) {
                                 Image(systemName: "magnifyingglass")
                                     .font(.system(size: 11))

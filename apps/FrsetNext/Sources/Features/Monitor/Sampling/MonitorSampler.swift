@@ -164,8 +164,11 @@ public final class MonitorSampler: ObservableObject {
         // v128（CPU 优化）：采样器停机（监测模块关闭）时连带暂停 C 层后台采样线程，
         // 否则 conn（1 包/秒 ICMP）与 nettop（5s 轮询）在无人消费时继续常驻。
         // 重新 start() 后由下一次 refresh(uiActive:) 恢复。
-        frset_conn_set_active(0)
-        frset_net_top_set_active(0)
+        // 停用排在在途采样之后，避免其 refresh 再次开启后台线程。
+        samplingQueue.async {
+            frset_conn_set_active(0)
+            frset_net_top_set_active(0)
+        }
         DispatchQueue.main.async { [weak self] in self?.isRunning = false }
     }
 
@@ -215,6 +218,7 @@ public final class MonitorSampler: ObservableObject {
         }
         // 偏好变化在主线程重排，采样队列也会续排；取消与替换必须在同一临界区。
         lock.lock()
+        guard MonitorPreferences.isEnabled else { lock.unlock(); return }
         pendingWork?.cancel()
         pendingWork = work
         lock.unlock()

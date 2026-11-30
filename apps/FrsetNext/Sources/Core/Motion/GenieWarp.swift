@@ -724,19 +724,22 @@ final class GenieWarp {
     private static func isBlank(_ image: CGImage) -> Bool {
         let w = 24, h = 24
         var pixels = [UInt8](repeating: 0, count: w * h * 4)
-        guard let ctx = CGContext(data: &pixels, width: w, height: h, bitsPerComponent: 8,
-                                  bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
-                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
-            return false
+        // 2026-11-30：上下文绘制与采样必须留在数组存储指针的有效期内。
+        return pixels.withUnsafeMutableBytes { bytes in
+            guard let ctx = CGContext(data: bytes.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                      bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+                return false
+            }
+            ctx.interpolationQuality = .none
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            let first = UInt32(bytes[0]) << 16 | UInt32(bytes[1]) << 8 | UInt32(bytes[2])
+            for i in stride(from: 4, to: bytes.count, by: 4) {
+                let color = UInt32(bytes[i]) << 16 | UInt32(bytes[i + 1]) << 8 | UInt32(bytes[i + 2])
+                if color != first { return false }
+            }
+            return true
         }
-        ctx.interpolationQuality = .none
-        ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
-        let first = UInt32(pixels[0]) << 16 | UInt32(pixels[1]) << 8 | UInt32(pixels[2])
-        for i in stride(from: 4, to: pixels.count, by: 4) {
-            let color = UInt32(pixels[i]) << 16 | UInt32(pixels[i + 1]) << 8 | UInt32(pixels[i + 2])
-            if color != first { return false }
-        }
-        return true
     }
 
     /// 逐帧进度采样的缓动指数（1 = 线性）。默认 2.0。
@@ -832,8 +835,8 @@ final class GenieWarp {
 ///
 /// 口径说明（避免把数字读错）：
 /// - 这里量的是**显示链路回调节奏**，不是「主线程每帧画了多久」——后者由 genie 阶段日志给出。
-/// - 帧序列由 Core Animation 在渲染服务器按 `contents` 关键帧播放，回调若稳定在刷新率，
-///   说明合成链路没被抢占；主线程同步段再长，也只影响「开播前的那一下」，不影响已开播的帧。
+/// - 帧序列由 Core Animation 在渲染服务器按 `contents` 关键帧播放；回调只记录显示时钟，
+///   实际提交与呈现需要独立量测。
 /// - 掉头会延续同一个探针（帧序列未变、仍是同一次播放会话）；`finish`/`cancel` 立即停表，
 ///   不做常驻轮询，符合「不为测量本身制造持续开销」。
 private final class GenieFramePacer {
@@ -890,14 +893,14 @@ private final class GenieFramePacer {
         let p50 = sorted[sorted.count / 2]
         let p95 = sorted[min(sorted.count - 1, Int(Double(sorted.count) * 0.95))]
         let elapsed = last - first
-        let actualFPS = Double(list.count - 1) / elapsed
+        let callbackRate = Double(list.count - 1) / elapsed
         let expectedTicks = Int((elapsed * Double(expectedRefresh)).rounded()) + 1
         let missing = max(0, expectedTicks - list.count)
-        let neededFPS = Double(declaredFrames) / declaredDuration
-        Log.info("Motion", String(format: "genie 播放节奏：%.0fms · 刷新 %dHz · 实测回调 %d 次 ≈ %.1ffps（p50 %.1fms · p95 %.1fms · max %.1fms）· 帧序列 %d 帧需 %.0ffps · 缺失回调 %d",
-                                  elapsed * 1000, expectedRefresh, list.count, actualFPS,
+        let sequenceRate = Double(declaredFrames) / declaredDuration
+        Log.info("Motion", String(format: "genie 显示时钟回调：%.0fms · 刷新 %dHz · 回调 %d 次 ≈ %.1f次/秒（p50 %.1fms · p95 %.1fms · max %.1fms）· 帧序列 %d 张 / %.0f张/秒 · 缺失回调 %d（非应用 FPS）",
+                                  elapsed * 1000, expectedRefresh, list.count, callbackRate,
                                   p50, p95, sorted.last ?? 0,
-                                  declaredFrames, neededFPS, missing))
+                                  declaredFrames, sequenceRate, missing))
     }
 
     func cancel() {

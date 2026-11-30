@@ -208,6 +208,8 @@ final class DiskLayoutStore: ObservableObject {
             pending = nil
             return fallback
         }
+        // 同一待算布局的悬停重绘沿用已有请求，不再复制子项并追加直接文件节点。
+        if pending?.key == key { return fallback }
 
         var nodes = node.children
         if node.isDirectory, node.ownSize > 0 {
@@ -618,7 +620,7 @@ struct StorageTreemap: View {
                     // 2026-11-23 实测：某些目录（如 Users）只有一个子项，整层就是一大块深灰，
                     // 看起来像「空白/坏了」。给一句可行动的提示，数据面积不变（不伪造比例）。
                     // 判据用「最大图块占画布面积」而非 ratio：ratio 是相对父级数据的，不直观。
-                    if let biggest = tiles.filter({ !$0.isFreeSpace })
+                    if let biggest = tiles.lazy.filter({ !$0.isFreeSpace })
                         .max(by: { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }),
                        biggest.frame.width * biggest.frame.height
                         > geo.size.width * geo.size.height * 0.82 {

@@ -38,32 +38,33 @@ extension Notification.Name {
 //   · 顶部加设备类型切换：安卓（扫码直连）/ iPhone（系统限制，需 AirPlay 接收端）。
 
 struct CastView: View {
+    let isVisible: Bool
     @Environment(\.isSettingsPreview) private var isSettingsPreview
     var body: some View {
-        if isSettingsPreview { CastContent() }
-        else { LiveCastView() }
+        if isSettingsPreview { CastContent(isVisible: isVisible) }
+        else { LiveCastView(isVisible: isVisible) }
     }
 }
 
 private struct LiveCastView: View {
+    let isVisible: Bool
     @ObservedObject private var qrPair = AdbQrPairing.shared
-    @ObservedObject private var panelPage = MonitorCenterPresenter.shared
-    var body: some View { CastContent(qrPair: qrPair, panelPage: panelPage) }
+    var body: some View { CastContent(isVisible: isVisible, qrPair: qrPair) }
 }
 
 private struct CastContent: View {
     @Environment(\.isSettingsPreview) private var isSettingsPreview
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let isVisible: Bool
     private let liveQrPair: AdbQrPairing?
-    private let livePanelPage: MonitorCenterPresenter?
     private var qrPair: AdbQrPairing { liveQrPair! }
-    private var panelPage: MonitorCenterPresenter { livePanelPage! }
     private var pairPhase: AdbQrPairing.Phase { isSettingsPreview ? .waiting : qrPair.phase }
     private var pairText: String { isSettingsPreview ? "https://kitnest-preview.invalid/pair" : qrPair.qrText }
     @Stored private var previewFeedback: String?
 
-    init(qrPair: AdbQrPairing? = nil, panelPage: MonitorCenterPresenter? = nil) {
-        liveQrPair = qrPair; livePanelPage = panelPage
+    init(isVisible: Bool, qrPair: AdbQrPairing? = nil) {
+        self.isVisible = isVisible
+        liveQrPair = qrPair
         if qrPair != nil { clipboardSyncOn = TransferDockPref.CastQuality.clipboardAutoSync }
     }
     // MARK: 状态
@@ -109,6 +110,9 @@ private struct CastContent: View {
         devices.filter { $0.state == "device" }
     }
     private var hasDevice: Bool { !connectedDevices.isEmpty }
+    private var notificationsActive: Bool {
+        !isSettingsPreview && isVisible && deviceKind == .android && toolsExpanded && hasDevice
+    }
 
     var body: some View {
         ScrollView {
@@ -155,6 +159,7 @@ private struct CastContent: View {
             // 而 MCPServer / AndroidWebDAVServer 是进程内单例——面板关掉再打开、或从别处
             // 启动过服务时，开关会显示「关」但服务仍在监听。挂载时按单例真实状态校正一次。
             syncExtensionServiceToggles()
+            if notificationsActive { refreshNotifications() }
             // v166.3：进页面就后台预热应用目录（真图标首次要跑一次设备端渲染，别等展开才转圈）
             if catalogApps.isEmpty { loadApps() }
             // v159：回调必须在 guard 之外——视图重建时回调不能丢，
@@ -170,18 +175,19 @@ private struct CastContent: View {
             scrcpyReady = ScreenCastEngine.findScrcpy() != nil
             refreshDevices(quiet: true)
         }
-        // v154：轮询条件再收紧一层——「更多工具」没展开就不拉通知（用户看不到也没必要跑 adb）
-        .onReceive(isSettingsPreview ? Empty<Date, Never>().eraseToAnyPublisher() : Self.notifTick.eraseToAnyPublisher()) { _ in
-            guard panelPage.page == .cast, toolsExpanded else { return }
-            guard hasDevice else { return }
+        // 2026-11-30：主窗隐藏仍保留宿主；按实际宿主订阅，Island不再依赖主面板页签。
+        .onReceive(notificationsActive ? Self.notifTick.eraseToAnyPublisher()
+                                      : Empty<Date, Never>().eraseToAnyPublisher()) { _ in
             autoreleasepool { refreshNotifications() }
         }
         // 部署目标 macOS 13：用单参数 onChange（双参数是 14+ API）
+        .onChange(of: notificationsActive) { active in
+            if active { refreshNotifications() }
+        }
         .onChange(of: toolsExpanded) { expanded in
             if isSettingsPreview { return }
             guard expanded else { return }
             if hasDevice {
-                refreshNotifications()
                 loadStorage()
             }
             if catalogApps.isEmpty { loadApps() }

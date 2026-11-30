@@ -31,17 +31,20 @@ public final class CalendarService: ObservableObject {
 
     /// 启动时调用：已授权直接用；未决定则请求；被拒绝则给出提示
     public func requestAccessIfNeeded() {
-        refreshAuthorization()
-        if authorizationStatus == .notDetermined {
-            requestAccess()
+        DispatchQueue.global(qos: .utility).async {
+            let status = self.authorizationStatus
+            DispatchQueue.main.async {
+                self.update(status: status)
+                if status == .notDetermined {
+                    self.requestAccess()
+                }
+            }
         }
     }
 
     /// authorized 是 fullAccess 的别名；writeOnly 不允许读取日程。
     public func refreshAuthorization() {
-        let granted = authorizationStatus == .authorized
-        update(authorized: granted,
-               hint: granted ? nil : "日历未获得读权限，事件列表将为空。可在「系统设置 → 隐私与安全性 → 日历」中开启完整访问。")
+        update(status: authorizationStatus)
     }
 
     /// 启动与权限引导共用同一 EventKit Store，完成后同步日历视图。
@@ -61,11 +64,13 @@ public final class CalendarService: ObservableObject {
     }
 
 
-    private func update(authorized: Bool, hint: String?) {
+    private func update(status: EKAuthorizationStatus) {
+        let authorized = status == .authorized
+        let hint = authorized ? nil : "日历未获得读权限，事件列表将为空。可在「系统设置 → 隐私与安全性 → 日历」中开启完整访问。"
+        guard isAuthorized != authorized || authorizationHint != hint else { return }
         isAuthorized = authorized
         authorizationHint = hint
         if !authorized, let hint { Log.warn("Calendar", hint) }
-        objectWillChange.send()
     }
 
     // MARK: 事件读取
@@ -140,22 +145,27 @@ public final class CalendarService: ObservableObject {
             var lunarText: String?
             // v126（性能审计 F1354）：holiday(on:) 每格只算一次——原实现 lunarText 分支
             // 与 holidayText 字段各调一次（42 格 × 2 = 84 次查表 + Calendar 分量换算）。
+            // 这里同时缓存 dayCell 原本每次渲染都会重复计算的节日/节气状态。
             let holidayName = HolidayManager.holiday(on: date)
+            var isFestival: Bool?
             if showLunar {
-                if let holiday = holidayName {
-                    lunarText = holiday
-                } else if let lunar = LunarCalendar.lunarDate(date) {
-                    if let festival = LunarCalendar.lunarFestival(lunar) {
-                        lunarText = festival
-                    } else if let term = LunarCalendar.solarTerm(date) {
-                        lunarText = term
-                    } else if lunar.day == 1 {
-                        lunarText = lunar.isLeapMonth ? "闰\(lunar.monthName)" : lunar.monthName
-                    } else {
-                        lunarText = lunar.dayName
-                    }
-                } else if let festival = HolidayManager.festival(on: date) {
+                let lunar = LunarCalendar.lunarDate(date)
+                let lunarFestival = lunar.flatMap { LunarCalendar.lunarFestival($0) }
+                let solarTerm = LunarCalendar.solarTerm(date)
+                isFestival = holidayName != nil || lunarFestival != nil || solarTerm != nil
+                // 保持原 dayCell 的显示优先级：农历节日 → 节气 → 法定假日 → 农历日名。
+                if let festival = lunarFestival {
                     lunarText = festival
+                } else if lunar != nil, let term = solarTerm {
+                    lunarText = term
+                } else if let holiday = holidayName {
+                    lunarText = holiday
+                } else if let lunar {
+                    lunarText = lunar.day == 1
+                        ? (lunar.isLeapMonth ? "闰\(lunar.monthName)" : lunar.monthName)
+                        : lunar.dayName
+                } else {
+                    lunarText = HolidayManager.festival(on: date)
                 }
             }
 
@@ -164,6 +174,7 @@ public final class CalendarService: ObservableObject {
                                   isWeekend: weekday == 1 || weekday == 7,
                                   lunarText: lunarText,
                                   holidayText: holidayName,
+                                  isFestival: isFestival,
                                   events: eventsByDay[calendar.startOfDay(for: date)] ?? [])
             days.append(day)
         }

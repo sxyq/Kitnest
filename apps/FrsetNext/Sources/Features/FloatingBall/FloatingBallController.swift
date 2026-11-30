@@ -86,7 +86,7 @@ public final class FloatingBallController: NSObject, ObservableObject, NSWindowD
     private var screenObserver: NSObjectProtocol?
     private var activeDisplayID: String?
     private var ballOrigin = NSPoint.zero
-    private var dragOffset: NSPoint?
+    @Published private var dragOffset: NSPoint?
     /// 拖动中（DesktopPetView 据此暂停装饰动画）
     var isDragging: Bool { dragOffset != nil }
 
@@ -346,7 +346,7 @@ public final class FloatingBallController: NSObject, ObservableObject, NSWindowD
     }
 
     public func windowWillClose(_ notification: Notification) {
-        if notification.object as? NSWindow === moduleWindow { moduleWindow?.contentView = nil }
+        if notification.object as? NSWindow === moduleWindow { moduleWindow?.setOfficialContent(NSView()) }
     }
 
     func run(_ id: String) {
@@ -558,8 +558,18 @@ private struct FloatingBallModuleView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear { if widget == .media { NowPlayingController.shared.setVisible(true, consumer: mediaConsumer) } }
-        .onDisappear { if widget == .media { NowPlayingController.shared.setVisible(false, consumer: mediaConsumer) } }
+        .onAppear {
+            if widget == .media {
+                NowPlayingController.shared.setVisible(true, consumer: mediaConsumer)
+                AudioMixerController.shared.setIslandVisible(true, consumer: mediaConsumer)
+            }
+        }
+        .onDisappear {
+            if widget == .media {
+                NowPlayingController.shared.setVisible(false, consumer: mediaConsumer)
+                AudioMixerController.shared.setIslandVisible(false, consumer: mediaConsumer)
+            }
+        }
     }
 }
 

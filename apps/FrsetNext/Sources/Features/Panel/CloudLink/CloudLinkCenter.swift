@@ -289,6 +289,13 @@ final class CloudLinkTester: ObservableObject {
         task?.resume()
     }
 
+    func cancel() {
+        generation &+= 1
+        task?.cancel()
+        task = nil
+        isRunning = false
+    }
+
     private func mark(_ index: Int, _ state: CloudLinkCheck.State, _ detail: String) {
         guard checks.indices.contains(index) else { return }
         checks[index].state = state
@@ -366,6 +373,7 @@ struct CloudLinkCenterView: View {
         // v204：不再自绘不透明窗底——统一玻璃底由窗口背后提供（跟随通透度/磨砂）
         .background(Color.clear)
         .onAppear { tester.run(link: link) }
+        .onDisappear { tester.cancel() }
     }
 
     // MARK: 顶部

@@ -367,8 +367,6 @@ public enum BuiltinTools {
     }
 
     // MARK: 10. 二维码生成
-    // 说明：Models/ToolKind 未定义 qrCode 用例（Models 已定稿且契约禁止修改），
-    // 统计上暂归到 .codePreview（同为"渲染类输出"）。待 Models 扩展 ToolKind 后可一行调整为 .qrCode。
 
     private static func registerQRCodeTool() {
         ToolRegistry.register(ToolDescriptor(

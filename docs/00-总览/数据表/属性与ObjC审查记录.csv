@@ -87,8 +87,8 @@ Features/FloatingBall/FloatingBallController.swift,FloatingBallController,active
 Features/FloatingBall/FloatingBallController.swift,FloatingBallController,screenObserver,var,CONFIRM,REVIEWED_OK,,存储状态：屏幕参数变化 token,,FloatingBall
 Features/FloatingBall/FloatingBallController.swift,FloatingBallController,activeDisplayID,var,CONFIRM,REVIEWED_OK,,存储状态：当前屏键，IslandDisplay 可失败时回退 legacyScreenKey,,FloatingBall
 Features/FloatingBall/FloatingBallController.swift,FloatingBallController,ballOrigin,var,CONFIRM,REVIEWED_OK,,存储状态：球原点，clampedOrigin 保证不越屏,,FloatingBall
-Features/FloatingBall/FloatingBallController.swift,FloatingBallController,dragOffset,var,CONFIRM,REVIEWED_OK,,存储状态：拖动偏移，dragEnded 异步清 nil（等按钮事件处理完）,,FloatingBall
-Features/FloatingBall/FloatingBallController.swift,FloatingBallController,isDragging,var,CONFIRM,REVIEWED_OK,,计算属性：dragOffset != nil，供精灵暂停动画,,FloatingBall
+Features/FloatingBall/FloatingBallController.swift,FloatingBallController,dragOffset,var,NEW_ISSUE,FIXED,P2,2026-11-29：原普通属性变化未通知FloatingBallView，传入DesktopPetView的isDragging不能及时更新；改为@Published，首次拖动写入偏移及释放后清空各发布一次，保留延后一轮主队列恢复点击。,FloatingBallController.swift:89/265/276/504；DesktopPetView.swift:60,FloatingBall
+Features/FloatingBall/FloatingBallController.swift,FloatingBallController,isDragging,var,CONFIRM,REVIEWED_OK,,2026-11-29：继续由dragOffset派生；偏移改为@Published后，父视图传入新值以切换精灵静态单帧与0.3秒动画时钟，实际拖动效果待实测。,FloatingBallController.swift:91/504；DesktopPetView.swift:60,FloatingBall
 Features/FloatingBall/FloatingBallController.swift,FloatingBallController,ballSize,var,CONFIRM,REVIEWED_OK,,计算属性（get）：UserDefaults 读 + clamped 40...72,,FloatingBall
 Features/FloatingBall/FloatingBallController.swift,FloatingBallController,displayScreen,var,CONFIRM,REVIEWED_OK,,计算属性（get）：按 activeDisplayID 找屏，找不到回退 screenFor，无强解包,,FloatingBall
 Features/FloatingBall/FloatingBallController.swift,FloatingBallController,expandedSize,var,CONFIRM,REVIEWED_OK,,计算属性（get）：窗口尺寸与 visibleFrame 取 min，不越屏,,FloatingBall
@@ -277,6 +277,14 @@ Features/Panel/Inspector/JSONInspectorView.swift,JSONTableState,page,var,CONFIRM
 Features/Panel/Inspector/JSONInspectorView.swift,JSONTableState,cachedDocument,var,CONFIRM,REVIEWED_OK,,weak 缓存键，不延长文档生命周期,JSONInspectorView.swift:704,Panel-a
 Features/Panel/Inspector/JSONInspectorView.swift,JSONTableState,cachedColumnKeys,var,CONFIRM,REVIEWED_OK,,缓存键一部分,JSONInspectorView.swift:705,Panel-a
 Features/Panel/Inspector/JSONInspectorView.swift,JSONTableState,cachedRows,var,CONFIRM,REVIEWED_OK,,行缓存，非表格态 discardRows 清空，防增长,JSONInspectorView.swift:706,Panel-a
+Features/Panel/Inspector/JSONInspectorView.swift,RowSelectionKey,document,let,CONFIRM,REVIEWED_OK,,文档ObjectIdentifier参与下标缓存键；行缓存重建及离开表格时清空对应键,JSONInspectorView.swift:786,Panel-a
+Features/Panel/Inspector/JSONInspectorView.swift,RowSelectionKey,columns,let,CONFIRM,REVIEWED_OK,,完整列名数组参与缓存键，列变化后重新计算下标,JSONInspectorView.swift:787,Panel-a
+Features/Panel/Inspector/JSONInspectorView.swift,RowSelectionKey,query,let,CONFIRM,REVIEWED_OK,,完整查询参与缓存键，搜索变化后沿原匹配语义重新计算,JSONInspectorView.swift:788,Panel-a
+Features/Panel/Inspector/JSONInspectorView.swift,RowSelectionKey,filters,let,CONFIRM,REVIEWED_OK,,每列选值集合参与缓存键，原多列AND语义保留,JSONInspectorView.swift:789,Panel-a
+Features/Panel/Inspector/JSONInspectorView.swift,RowSelectionKey,sortKey,let,CONFIRM,REVIEWED_OK,,排序列参与缓存键，nil仍为原序,JSONInspectorView.swift:790,Panel-a
+Features/Panel/Inspector/JSONInspectorView.swift,RowSelectionKey,sortAscending,let,CONFIRM,REVIEWED_OK,,升降方向参与缓存键，切换方向重新计算下标,JSONInspectorView.swift:791,Panel-a
+Features/Panel/Inspector/JSONInspectorView.swift,JSONTableState,cachedRowSelectionKey,var,CONFIRM,REVIEWED_OK,,仅保存当前文档列查询过滤排序组合；rows重建及discardRows清空,JSONInspectorView.swift:793,Panel-a
+Features/Panel/Inspector/JSONInspectorView.swift,JSONTableState,cachedRowIndices,var,CONFIRM,REVIEWED_OK,,缓存原行下标而非复制完整行；500行分页消费，rows重建及discardRows清空,JSONInspectorView.swift:794,Panel-a
 Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,document,let,CONFIRM,REVIEWED_OK,,存储常量注入,JSONInspectorView.swift:726,Panel-a
 Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,fontSize,let,CONFIRM,REVIEWED_OK,,存储常量注入,JSONInspectorView.swift:727,Panel-a
 Features/Panel/Inspector/JSONInspectorView.swift,JSONTableView,query,let,CONFIRM,REVIEWED_OK,,存储常量注入,JSONInspectorView.swift:728,Panel-a
@@ -313,7 +321,7 @@ Features/Panel/Presentation/PanelController.swift,PanelController,warmupToken,va
 Features/Panel/Presentation/PanelController.swift,PanelController,warmupOnScreen,var,CONFIRM,REVIEWED_OK,,屏外预热状态位，isVisible 失真时的替代判据,PanelController.swift:31,Panel-a
 Features/Panel/Presentation/PanelController.swift,PanelController,lastWarmupAt,var,CONFIRM,REVIEWED_OK,,20s 节流上次预热时刻,PanelController.swift:33,Panel-a
 Features/Panel/Presentation/PanelController.swift,PanelController,warmupOrigin,var,CONFIRM,REVIEWED_OK,,取消预热时的还原位,PanelController.swift:35,Panel-a
-Features/Panel/Presentation/PanelController.swift,PanelController,intendedVisible,var,CONFIRM,REVIEWED_OK,,v282 开合唯一真值，规避 isVisible 三态误判（抽搐/无响应根因）,PanelController.swift:43,Panel-a
+Features/Panel/Presentation/PanelController.swift,PanelController,intendedVisible,var,CONFIRM,REVIEWED_OK,,v282 开合唯一真值，规避 isVisible 三态误判（抽搐/无响应根因）；2026-11-30：此声明已从当前源码移除，保留历史审查依据。,PanelController.swift:43,Panel-a
 Features/Panel/Presentation/PanelController.swift,PanelController,pendingHideCompletions,var,CONFIRM,REVIEWED_OK,,收起途中排队 completion，收尾统一放掉（v282 修复点了没反应）,PanelController.swift:46,Panel-a
 Features/Panel/Presentation/PanelController.swift,PanelController,isPanelVisible,var,CONFIRM,REVIEWED_OK,,计算属性，透传 panel.isVisible,PanelController.swift:431,Panel-a
 Features/Panel/Presentation/PanelController.swift,PanelController,panelFrameForPopout,var,CONFIRM,REVIEWED_OK,,计算属性，可见才给 frame,PanelController.swift:434,Panel-a
@@ -449,7 +457,6 @@ Core/UI/PreviewMediaViews.swift,PreviewMediaAudioPlayerView,progress,var,CONFIRM
 Core/UI/PreviewMediaViews.swift,PreviewMediaAudioPlayerView,timer,var,CONFIRM,REVIEWED_OK,,@Stored Timer 0.1s 进度刷新；teardown/暂停即 invalidate，悬浮层关闭即停，无常驻,Core/UI/PreviewMediaViews.swift:187,UI
 Core/UI/PreviewMediaViews.swift,PreviewMediaAudioPlayerView,prepareTask,var,CONFIRM,REVIEWED_OK,,持有异步播放器装载任务；teardown 取消并清空，避免视图消失后发布结果,Core/UI/PreviewMediaViews.swift:188,UI
 Core/UI/PreviewMediaViews.swift,PreviewMediaAudioPlayerView,body,var,CONFIRM,REVIEWED_OK,,View body：按钮+进度条，进度刷新由 0.1s timer 驱动且仅在播放期存在,Core/UI/PreviewMediaViews.swift:194,UI
-Core/UI/RoundCloseButton.swift,-,roundCloseButtonKey,var,CONFIRM,REVIEWED_OK,,objc associated object key，清理历史自绘按钮用,Core/UI/RoundCloseButton.swift:17,UI
 Core/UI/Support.swift,Log,isVerbose,var,CONFIRM,REVIEWED_OK,,static var 调试开关，默认 false，仅 gate debug 日志,Core/UI/Support.swift:10,UI
 Core/UI/Support.swift,AppModule,identifier,var,CONFIRM,REVIEWED_OK,,协议要求 static let 语义，纯标识,Core/UI/Support.swift:36,UI
 Core/UI/Support.swift,ModuleRegistry,lock,var,CONFIRM,REVIEWED_OK,,let NSLock，与 Registry.swift 扩展共用同一把，get/set 全程持锁,Core/UI/Support.swift:41,UI
@@ -631,7 +638,7 @@ Features/Panel/Presentation/PanelRootView.swift,PanelRootView,cardBackground,var
 Features/Panel/Presentation/PanelRootView.swift,PanelRootView,toolbar,var,CONFIRM,REVIEWED_OK,,视图段，PanelToolbarLayout 三段式布局（v236）,PanelRootView.swift:367,Panel-b
 Features/Panel/Presentation/PanelRootView.swift,PanelRootView,pageSegments,var,CONFIRM,REVIEWED_OK,,视图段，ForEach enabledPages + 中转分段拖放目标,PanelRootView.swift:457,Panel-b
 Features/Panel/Presentation/PanelRootView.swift,PanelRootView,captureAction,var,CONFIRM,REVIEWED_OK,,视图段，截图/划词翻译/录屏 Menu,PanelRootView.swift:580,Panel-b
-Features/Panel/Presentation/PanelRootView.swift,PanelRootView,bottomToolbar,var,CONFIRM,REVIEWED_OK,,视图段，底部搜索展开 + 筛选菜单 + 收藏 + 标签 + 回顶,PanelRootView.swift:623,Panel-b
+Features/Panel/Presentation/PanelRootView.swift,PanelRootView,bottomToolbar,var,CONFIRM,REVIEWED_OK,,2026-11-29：搜索焦点移入随isSearchExpanded取消的SwiftUI任务；沿用220ms延迟与减弱动态效果；收起或离开工具条取消旧轮聚焦,PanelRootView.bottomToolbar；345文件上下文定向类型编译通过,Panel-b
 Features/Panel/Presentation/PanelRootView.swift,PanelRootView,content,var,CONFIRM,REVIEWED_OK,,视图段，按页实例化（v136），隐藏页零合成零 body 求值,PanelRootView.swift:786,Panel-b
 Features/Panel/Presentation/PanelRootView.swift,PanelRootView,homePage,var,CONFIRM,REVIEWED_OK,,视图段；animation value 用 detectionKey——recentLink 扫 20 条但有预筛词挡住绝大多数文本,PanelRootView.swift:834,Panel-b
 Features/Panel/Presentation/PanelRootView.swift,PanelRootView,searchSection,var,CONFIRM,REVIEWED_OK,,视图段，Registry 查找注入 search 区段,PanelRootView.swift:865,Panel-b
@@ -1403,7 +1410,7 @@ Features/Island/IslandController.swift,IslandController,interacting,var,CONFIRM,
 Features/Island/IslandController.swift,IslandController,horizontalScroll,var,CONFIRM,REVIEWED_OK,none,横滑累计量，滑动判定用，phase 结束清零,IslandController.swift:86,Island-a
 Features/Island/IslandController.swift,IslandController,didSwipe,var,CONFIRM,REVIEWED_OK,none,本次手势已切页标志，防重复触发,IslandController.swift:87,Island-a
 Features/Island/IslandController.swift,IslandController,afterCollapse,var,CONFIRM,REVIEWED_OK,none,收起后回调槽，触发即清空,IslandController.swift:88,Island-a
-Features/Island/IslandController.swift,IslandController,selectionGeneration,var,CONFIRM,REVIEWED_OK,none,v292 异步选区代次计数，旧代次结果回主线程即丢弃；&+= 环绕安全,IslandController.swift:93,Island-a
+Features/Island/IslandController.swift,IslandController,selectionGeneration,var,CONFIRM,REVIEWED_OK,none,每次真实展开递增，异步选区发布与正文淡入均按当前代次接受结果；快速反转的旧淡入回调丢弃；&+= 环绕安全,IslandController.swift:93,Island-a
 Features/Island/IslandController.swift,IslandController,usesGlass,var,CONFIRM,REVIEWED_OK,none,转发 configuration.effectiveMaterial != .solid，O(1),IslandController.swift:105,Island-a
 Features/Island/IslandController.swift,IslandController,contentVisible,var,CONFIRM,REVIEWED_OK,none,expanded || showingContent，O(1),IslandController.swift:106,Island-a
 Features/Island/IslandController.swift,IslandController,visiblePeeks,var,CONFIRM,REVIEWED_OK,none,转发配置 Set，O(1),IslandController.swift:107,Island-a
@@ -2349,7 +2356,7 @@ Features/Audio/AudioMixer.swift,AudioMixerController,playingApps,var,CONFIRM,REV
 Features/Audio/AudioMixer.swift,AudioMixerController,selfAudible,var,CONFIRM,REVIEWED_OK,,@Published didSet 写 'pmut' bypass（仅本进程可写），交互频率,Features/Audio/AudioMixer.swift:79,Audio
 Features/Audio/AudioMixer.swift,AudioMixerController,refreshTimer,var,CONFIRM,REVIEWED_OK,,2s Timer 仅设置页可见时运行（onAppear/onDisappear 成对），关闭即停,Features/Audio/AudioMixer.swift:86,Audio
 Features/Audio/AudioMixer.swift,AudioMixerController,readingOutput,var,CONFIRM,REVIEWED_OK,,回写抑制标记，refreshOutputState 同步进出,Features/Audio/AudioMixer.swift:87,Audio
-Features/Audio/AudioMixer.swift,AudioMixerController,settingsVisible,var,CONFIRM,REVIEWED_OK,,页面可见标记，决定 listener 回调是否处理,Features/Audio/AudioMixer.swift:88,Audio
+Features/Audio/AudioMixer.swift,AudioMixerController,settingsVisible,var,CONFIRM,REVIEWED_OK,,页面可见标记，决定 listener 回调是否处理；2026-11-30：此声明已从当前源码移除，保留历史审查依据。,Features/Audio/AudioMixer.swift:88,Audio
 Features/Audio/AudioMixer.swift,AudioMixerController,islandConsumers,var,CONFIRM,REVIEWED_OK,,刘海消费者 UUID 集合，主线程读写，引用计数式启停监听,Features/Audio/AudioMixer.swift:89,Audio
 Features/Audio/AudioMixer.swift,AudioMixerController,outputListeners,var,CONFIRM,REVIEWED_OK,,已注册 CoreAudio 监听对列表，成对 add/remove,Features/Audio/AudioMixer.swift:90,Audio
 Features/Audio/AudioMixer.swift,AudioMixerController,listenedOutput,var,CONFIRM,REVIEWED_OK,,当前监听设备 ID，设备变化时重挂监听,Features/Audio/AudioMixer.swift:91,Audio
@@ -3901,7 +3908,7 @@ Features/Clipboard/UI/ClipboardPreviewWindow.swift,ClipboardPreviewWindowView,he
 Features/Clipboard/UI/ClipboardPreviewWindow.swift,ClipboardPreviewWindowView,editor,var,NEW_ISSUE,FIXED,LOW,"编辑态每次击键 body 重求值，""\(draft.count) 字符"" 对大文本（fullText 可达 MB 级）做 O(n) 字素计数，超长文本编辑时每击键都有可感开销；【2026-11-26 已修】`ClipboardPreviewWindow.swift` `editor`：新增 `@Stored draftCharCount`（374），进入编辑态时赋值（496）、`TextEditor` 的 `onChange(of: draft)` 用 `NSString.length` 更新（558-562），body 只读整数（565）。避免每次求值对 M",ClipboardPreviewWindow.swift:532,Clipboard-b
 Features/Clipboard/UI/ClipboardPreviewWindow.swift,ClipboardPreviewWindowView,canToggleCode,var,CONFIRM,REVIEWED_OK,INFO,switch 判定 model.kind，零开销,ClipboardPreviewWindow.swift:593,Clipboard-b
 Features/Clipboard/UI/ClipboardPreviewWindow.swift,ClipboardPreviewWindowView,typeSymbol,var,CONFIRM,REVIEWED_OK,INFO,switch 返回固定符号名,ClipboardPreviewWindow.swift:600,Clipboard-b
-Features/Clipboard/UI/ClipboardPreviewWindow.swift,ClipboardPreviewWindowView,displayTitle,var,CONFIRM,REVIEWED_OK,INFO,优先 alias/title，fallback 按换行取首行截 80 字符，单次 O(n) 可接受,ClipboardPreviewWindow.swift:610,Clipboard-b
+Features/Clipboard/UI/ClipboardPreviewWindow.swift,ClipboardPreviewWindowView,displayTitle,var,CONFIRM,REVIEWED_OK,INFO,优先 alias/title，fallback 按换行取首行截 80 字符，单次 O(n) 可接受,ClipboardPreviewWindow.swift:610；2026-11-30：displayTitle仅split(maxSplits: 1)，从首行Substring取前80字；保留别名、显式标题及首个非空行优先级。,Clipboard-b
 Features/Clipboard/UI/ClipboardPreviewWindow.swift,ClipboardPreviewWindowView,subline,var,CONFIRM,REVIEWED_OK,INFO,优先预计算的 fullTextCharCount，仅 fallback 才 content?.count,ClipboardPreviewWindow.swift:619,Clipboard-b
 Features/Clipboard/UI/ClipboardPreviewWindow.swift,HoverClipModifier,active,let,CONFIRM,REVIEWED_OK,INFO,let 开关，分支选择玻璃表面样式,ClipboardPreviewWindow.swift:645,Clipboard-b
 Features/Clipboard/UI/ClipboardSectionView.swift,ClipboardSectionView,isSettingsPreview,var,CONFIRM,REVIEWED_OK,INFO,@Environment 注入,ClipboardSectionView.swift:10,Clipboard-b
@@ -5408,7 +5415,7 @@ Features/Toolbox/Search/FileNameIndex.swift,FileNameIndex,skipPrefixes,let,CONFI
 Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatch,score,let,CONFIRM,REVIEWED_OK,NONE,值结构字段,FuzzyMatcher.swift:19,Toolbox
 Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatch,indices,let,CONFIRM,REVIEWED_OK,NONE,值结构字段,FuzzyMatcher.swift:21,Toolbox
 Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,boundaryCharacters,let,CONFIRM,REVIEWED_OK,NONE,词边界字符常量表,FuzzyMatcher.swift:32,Toolbox
-Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,asciiBoundary,let,CONFIRM,REVIEWED_OK,NONE,ASCII 快路径边界字节表（v292）,FuzzyMatcher.swift:104,Toolbox
+Features/Toolbox/Search/FuzzyMatcher.swift,FuzzyMatcher,asciiBoundary,let,CONFIRM,REVIEWED_OK,NONE,ASCII 快路径边界字节表（v292）,FuzzyMatcher.swift:111,Toolbox
 Features/Toolbox/Search/SearchSectionView.swift,Notification,frsetFocusPanelSearch,let,CONFIRM,REVIEWED_OK,NONE,通知名静态常量,SearchSectionView.swift:36,Toolbox
 Features/Toolbox/Search/SearchSectionView.swift,SearchResultItem,id,let,CONFIRM,REVIEWED_OK,NONE,值对象字段,SearchSectionView.swift:40,Toolbox
 Features/Toolbox/Search/SearchSectionView.swift,SearchResultItem,title,let,CONFIRM,REVIEWED_OK,NONE,值对象字段,SearchSectionView.swift:41,Toolbox
@@ -5434,100 +5441,100 @@ Features/Toolbox/Search/SearchSectionView.swift,WebSearchResult,title,let,CONFIR
 Features/Toolbox/Search/SearchSectionView.swift,WebSearchResult,url,let,CONFIRM,REVIEWED_OK,NONE,值结构字段,SearchSectionView.swift:312,Toolbox
 Features/Toolbox/Search/SearchSectionView.swift,WebSearchResult,snippet,let,CONFIRM,REVIEWED_OK,NONE,值结构字段,SearchSectionView.swift:313,Toolbox
 Features/Toolbox/Search/SearchSectionView.swift,WebSearchResult,host,var,CONFIRM,REVIEWED_OK,NONE,计算属性，host 去前缀展示；replacingOccurrences 全串替换属近似处理，纯展示无风险,SearchSectionView.swift:315,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,shared,let,CONFIRM,REVIEWED_OK,NONE,单例常量,SearchSectionView.swift:324,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,navContinuation,var,NEW_ISSUE,FIXED,LOW,didFinish 续体单槽位。fetchChain 已修复覆盖泄漏，但残留窗口：8s 超时路径只 resume 不取消旧导航（未 wv.stopLoading()），旧导航随后的 didFail/didFinish 可能在下一次 fetch 挂上续体后到达并提前 resume，导致对新页面提前执行 JS 抽取（偶发错页/空结果）。建议超时路径补 stopLoading 或给续体加代际标记；【2026-11-26 已修】子代理批量修复（本轮因频率限制中断，按代码 diff 核实）,"SearchSectionView.swift:328,376-385,451-465",Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,navTimedOut,var,CONFIRM,REVIEWED_OK,NONE,导航超时标记；与上条续体残留导航风险同源,SearchSectionView.swift:329,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,fetchChain,var,CONFIRM,REVIEWED_OK,NONE,任务链串行化：新请求先等链上前一个完成，修复单槽位续体覆盖导致的 Task 永久挂起（本轮函数审查修复项）,SearchSectionView.swift:356,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,extractionScript,let,CONFIRM,REVIEWED_OK,NONE,引擎通用提取 JS 常量串,SearchSectionView.swift:410,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchCategory,id,var,CONFIRM,REVIEWED_OK,NONE,枚举 id,SearchSectionView.swift:472,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchCategory,title,var,CONFIRM,REVIEWED_OK,NONE,枚举标题,SearchSectionView.swift:473,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchCategory,icon,var,CONFIRM,REVIEWED_OK,NONE,枚举图标,SearchSectionView.swift:482,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchCategory,tint,var,CONFIRM,REVIEWED_OK,NONE,枚举色,SearchSectionView.swift:492,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,colorScheme,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:506,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewPersonalization,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:507,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewIsMidnight,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:508,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,reduceMotion,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:509,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,reduceTransparency,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:510,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,settingsPreviewClipboardQuery,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:511,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,settingsPreviewClipboardSelection,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:512,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,theme,var,CONFIRM,REVIEWED_OK,NONE,计算属性组装主题，轻量,SearchSectionView.swift:513,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,localQuery,var,CONFIRM,REVIEWED_OK,NONE,@Stored 本地查询文本,SearchSectionView.swift:517,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,draftQuery,let,CONFIRM,REVIEWED_OK,NONE,draft Binding 透传,SearchSectionView.swift:518,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,query,var,CONFIRM,REVIEWED_OK,NONE,计算属性 get/set，draft 优先回退本地，轻量,SearchSectionView.swift:519,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,isSlashMode,var,CONFIRM,REVIEWED_OK,NONE,计算属性，trim+前缀判断,SearchSectionView.swift:528,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,isLocalPathQuery,var,CONFIRM,REVIEWED_OK,NONE,计算属性，pathURL 判定,SearchSectionView.swift:531,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,showsWebResults,var,CONFIRM,REVIEWED_OK,NONE,计算属性，显隐合成,SearchSectionView.swift:532,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,toolResults,var,CONFIRM,REVIEWED_OK,NONE,@Stored 工具结果,SearchSectionView.swift:533,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fileResults,var,CONFIRM,REVIEWED_OK,NONE,@Stored 文件结果,SearchSectionView.swift:534,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,isSearching,var,CONFIRM,REVIEWED_OK,NONE,@Stored 搜索中标记,SearchSectionView.swift:535,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,generation,var,CONFIRM,REVIEWED_OK,NONE,@Stored 防串台代际,SearchSectionView.swift:536,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,toolLanguageGeneration,var,CONFIRM,REVIEWED_OK,NONE,@Stored 语言代际,SearchSectionView.swift:537,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,webGeneration,var,CONFIRM,REVIEWED_OK,NONE,@Stored 网页代际,SearchSectionView.swift:538,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,hasSearched,var,CONFIRM,REVIEWED_OK,NONE,@Stored 已搜索标记,SearchSectionView.swift:539,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,listContentHeight,var,CONFIRM,REVIEWED_OK,NONE,@Stored 内容高度（PreferenceKey 测量），动画按 reduceMotion 降级,SearchSectionView.swift:541,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,selectedCategory,var,CONFIRM,REVIEWED_OK,NONE,@Stored 选中分类,SearchSectionView.swift:543,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fileKind,var,CONFIRM,REVIEWED_OK,NONE,@Stored 文件类型筛选,SearchSectionView.swift:545,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,clipboardKind,var,CONFIRM,REVIEWED_OK,NONE,@Stored 剪贴板类型筛选,SearchSectionView.swift:547,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewQuery,var,CONFIRM,REVIEWED_OK,NONE,@Stored 防抖后的预览关键词,SearchSectionView.swift:549,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewEngineID,var,CONFIRM,REVIEWED_OK,NONE,@Stored 预览引擎 id,SearchSectionView.swift:551,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,webResults,var,CONFIRM,REVIEWED_OK,NONE,@Stored 网页结果列表,SearchSectionView.swift:553,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,webFetchFailed,var,CONFIRM,REVIEWED_OK,NONE,@Stored 失败标记,SearchSectionView.swift:554,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,webFallbackName,var,CONFIRM,REVIEWED_OK,NONE,@Stored 兜底引擎名,SearchSectionView.swift:556,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewArticleURL,var,CONFIRM,REVIEWED_OK,NONE,@Stored 内嵌预览 URL,SearchSectionView.swift:558,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fetchingEngineID,var,CONFIRM,REVIEWED_OK,NONE,@Stored 抓取中引擎,SearchSectionView.swift:560,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,searchFieldFocused,var,CONFIRM,REVIEWED_OK,NONE,FocusState 搜索框焦点，通知链路程序化聚焦,SearchSectionView.swift:562,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,isSettingsPreview,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:563,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,settingsPreviewClipboardItems,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:564,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fileIndexState,var,CONFIRM,REVIEWED_OK,NONE,@Stored 索引状态，onReceive $state 同步,SearchSectionView.swift:566,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fileIndex,var,CONFIRM,REVIEWED_OK,NONE,计算属性读单例，轻量,SearchSectionView.swift:567,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,service,var,CONFIRM,REVIEWED_OK,NONE,ObservedObject 服务注入,SearchSectionView.swift:568,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,clipboard,var,CONFIRM,REVIEWED_OK,NONE,ObservedObject 剪贴板单例,SearchSectionView.swift:569,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,favorites,var,CONFIRM,REVIEWED_OK,NONE,ObservedObject 收藏单例,SearchSectionView.swift:570,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewShowWeb,var,CONFIRM,REVIEWED_OK,NONE,@Stored 预览显隐,SearchSectionView.swift:571,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewShowClipboard,var,CONFIRM,REVIEWED_OK,NONE,@Stored 预览显隐,SearchSectionView.swift:572,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewShowFiles,var,CONFIRM,REVIEWED_OK,NONE,@Stored 预览显隐,SearchSectionView.swift:573,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewSelectedResultID,var,CONFIRM,REVIEWED_OK,NONE,@Stored 预览选中,SearchSectionView.swift:574,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewFeedback,var,CONFIRM,REVIEWED_OK,NONE,@Stored 预览反馈文案,SearchSectionView.swift:575,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,draftWeb,let,CONFIRM,REVIEWED_OK,NONE,draft Binding 透传,SearchSectionView.swift:576,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,draftClipboard,let,CONFIRM,REVIEWED_OK,NONE,draft Binding 透传,SearchSectionView.swift:577,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,draftFiles,let,CONFIRM,REVIEWED_OK,NONE,draft Binding 透传,SearchSectionView.swift:578,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,initialCategory,let,CONFIRM,REVIEWED_OK,NONE,初始分类，onAppear 消费一次,SearchSectionView.swift:579,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,savedShowWeb,var,CONFIRM,REVIEWED_OK,NONE,AppStorage 分类显隐键,SearchSectionView.swift:582,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,savedShowClipboard,var,CONFIRM,REVIEWED_OK,NONE,AppStorage 分类显隐键,SearchSectionView.swift:583,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,savedShowFiles,var,CONFIRM,REVIEWED_OK,NONE,AppStorage 分类显隐键,SearchSectionView.swift:584,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,webVisibility,var,CONFIRM,REVIEWED_OK,NONE,计算 Binding，预览/设置草稿/持久化三态切换,SearchSectionView.swift:586,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,clipboardVisibility,var,CONFIRM,REVIEWED_OK,NONE,计算 Binding，同上,SearchSectionView.swift:587,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,filesVisibility,var,CONFIRM,REVIEWED_OK,NONE,计算 Binding，同上,SearchSectionView.swift:588,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,showWeb,var,CONFIRM,REVIEWED_OK,NONE,计算属性读 Binding 值,SearchSectionView.swift:589,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,showClipboard,var,CONFIRM,REVIEWED_OK,NONE,计算属性读 Binding 值,SearchSectionView.swift:590,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,showFiles,var,CONFIRM,REVIEWED_OK,NONE,计算属性读 Binding 值,SearchSectionView.swift:591,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,body,var,CONFIRM,REVIEWED_OK,NONE,主体：scheduleSearch 250ms 防抖 + generation 防串台；探针仅启动读少量 UserDefaults，无热路径开销,SearchSectionView.swift:616,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewStatus,var,CONFIRM,REVIEWED_OK,NONE,预览状态行，低频,SearchSectionView.swift:783,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewSelectionDetail,var,CONFIRM,REVIEWED_OK,NONE,预览选中详情，first(where:) 线性查小列表,SearchSectionView.swift:803,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,searchField,var,CONFIRM,REVIEWED_OK,NONE,搜索框行，键盘快捷键隐藏按钮，轻量,SearchSectionView.swift:823,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,categoryChips,var,CONFIRM,REVIEWED_OK,NONE,分类 chips，5 个固定枚举,SearchSectionView.swift:887,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,ContentHeightKey,defaultValue,var,CONFIRM,REVIEWED_OK,NONE,PreferenceKey 缺省 0,SearchSectionView.swift:932,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,resultListMaxHeight,var,CONFIRM,REVIEWED_OK,NONE,展开上限常量计算,SearchSectionView.swift:940,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,resultList,var,CONFIRM,REVIEWED_OK,NONE,高度测量+动画，reduceMotion 降级,SearchSectionView.swift:942,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,listContent,var,CONFIRM,REVIEWED_OK,NONE,分类切换展示，各分类行数有上限；nothingFound 处的重复过滤见 clipboardMatches 条目,SearchSectionView.swift:957,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,nothingFound,var,CONFIRM,REVIEWED_OK,NONE,空结果判定,SearchSectionView.swift:1014,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,categoryDivider,var,CONFIRM,REVIEWED_OK,NONE,分隔线,SearchSectionView.swift:1019,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewEngine,var,CONFIRM,REVIEWED_OK,NONE,预览引擎解析，线性查找小集合,SearchSectionView.swift:1082,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,engineActionsRow,var,CONFIRM,REVIEWED_OK,NONE,引擎动作行，activeBarEngines 小集合,SearchSectionView.swift:1103,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,ClipboardFilterKind,id,var,CONFIRM,REVIEWED_OK,NONE,枚举 id,SearchSectionView.swift:1346,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,ClipboardFilterKind,title,var,CONFIRM,REVIEWED_OK,NONE,枚举标题,SearchSectionView.swift:1347,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,matchContentLimit,let,CONFIRM,REVIEWED_OK,NONE,正文匹配 4096 截断常量（v128 输入卡顿修复）,SearchSectionView.swift:1368,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,filteredClipboardMatches,var,CONFIRM,REVIEWED_OK,NONE,全量模糊过滤：isMatch 单趟扫描 + 4096 截断；设置预览走固定样例,SearchSectionView.swift:1370,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,clipboardMatches,var,NEW_ISSUE,FIXED,LOW,别名属性；同一次渲染中被 clipboardCategory（一次求值）、nothingFound 的 isEmpty、以及预览路径 previewStatus/previewSelectionDetail 再次求值——每次按键渲染实际做 2-4 次全量模糊过滤（v126 只合并了分类内 O(n²)，跨视图重复求值仍在）。剪贴板历史大时每键可感。建议一次求值后传递或缓存；【2026-11-26 已修】子代理批量修复（本轮因频率限制中断，按代码 diff 核实）,"SearchSectionView.swift:1392,1421,1016,787,807",Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fileIconCache,let,CONFIRM,REVIEWED_OK,NONE,NSCache 图标缓存，256 上限 + cost（v128）,SearchSectionView.swift:1523,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,bestBadge,var,CONFIRM,REVIEWED_OK,NONE,「最佳」徽标视图,SearchSectionView.swift:1548,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,isIndexBuilding,var,CONFIRM,REVIEWED_OK,NONE,计算属性判 building 态,SearchSectionView.swift:1561,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fileIndexStatus,var,CONFIRM,REVIEWED_OK,NONE,索引状态行，四态展示 + 重建/重试按钮,SearchSectionView.swift:1572,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewTools,let,CONFIRM,REVIEWED_OK,NONE,静态预览样例数据,SearchSectionView.swift:1834,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewFiles,let,CONFIRM,REVIEWED_OK,NONE,静态预览样例数据,SearchSectionView.swift:1839,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewWebItems,let,CONFIRM,REVIEWED_OK,NONE,静态预览样例数据，固定 UUID,SearchSectionView.swift:1843,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,trimmedQuery,var,CONFIRM,REVIEWED_OK,NONE,计算属性，trim 轻量,SearchSectionView.swift:1889,Toolbox
-Features/Toolbox/Search/SearchSectionView.swift,WebPreviewRepresentable,url,let,CONFIRM,REVIEWED_OK,NONE,url 常量字段；updateNSView 差异加载、dismantle stopLoading,SearchSectionView.swift:2036,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,shared,let,CONFIRM,REVIEWED_OK,NONE,MainActor共享抓取器，WKWebView首次抓取才创建。,SearchSectionView.swift:324,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,navWaiter,var,CONFIRM,REVIEWED_OK,NONE,当前导航编号、WKNavigation身份、续体和8秒超时项；结束路径先清槽再恢复续体。,SearchSectionView.swift:355,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,navSerial,var,CONFIRM,REVIEWED_OK,NONE,每次等待递增，超时闭包只结束同编号等待者。,SearchSectionView.swift:356,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,fetchTask,var,CONFIRM,REVIEWED_OK,NONE,保存当前抓取子任务，新请求取消前一任务，上游取消沿取消处理传入，不串行排队。,SearchSectionView.swift:384,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,extractionScript,let,CONFIRM,REVIEWED_OK,NONE,引擎通用JS常量，当前导航完成并经过渲染余量后才注入。,SearchSectionView.swift:490,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchCategory,id,var,CONFIRM,REVIEWED_OK,NONE,枚举 id,SearchSectionView.swift:556,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchCategory,title,var,CONFIRM,REVIEWED_OK,NONE,枚举标题,SearchSectionView.swift:557,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchCategory,icon,var,CONFIRM,REVIEWED_OK,NONE,枚举图标,SearchSectionView.swift:566,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchCategory,tint,var,CONFIRM,REVIEWED_OK,NONE,枚举色,SearchSectionView.swift:576,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,colorScheme,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:590,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewPersonalization,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:591,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewIsMidnight,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:592,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,reduceMotion,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:593,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,reduceTransparency,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:594,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,settingsPreviewClipboardQuery,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:595,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,settingsPreviewClipboardSelection,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:596,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,theme,var,CONFIRM,REVIEWED_OK,NONE,计算属性组装主题，轻量,SearchSectionView.swift:597,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,localQuery,var,CONFIRM,REVIEWED_OK,NONE,@Stored 本地查询文本,SearchSectionView.swift:601,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,draftQuery,let,CONFIRM,REVIEWED_OK,NONE,draft Binding 透传,SearchSectionView.swift:602,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,query,var,CONFIRM,REVIEWED_OK,NONE,计算属性 get/set，draft 优先回退本地，轻量,SearchSectionView.swift:603,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,isSlashMode,var,CONFIRM,REVIEWED_OK,NONE,计算属性，trim+前缀判断,SearchSectionView.swift:612,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,isLocalPathQuery,var,CONFIRM,REVIEWED_OK,NONE,计算属性，pathURL 判定,SearchSectionView.swift:615,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,showsWebResults,var,CONFIRM,REVIEWED_OK,NONE,计算属性，显隐合成,SearchSectionView.swift:616,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,toolResults,var,CONFIRM,REVIEWED_OK,NONE,@Stored 工具结果,SearchSectionView.swift:617,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fileResults,var,CONFIRM,REVIEWED_OK,NONE,@Stored 文件结果,SearchSectionView.swift:618,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,isSearching,var,CONFIRM,REVIEWED_OK,NONE,@Stored 搜索中标记,SearchSectionView.swift:619,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,generation,var,CONFIRM,REVIEWED_OK,NONE,@Stored 防串台代际,SearchSectionView.swift:620,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,toolLanguageGeneration,var,CONFIRM,REVIEWED_OK,NONE,@Stored 语言代际,SearchSectionView.swift:622,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,webGeneration,var,CONFIRM,REVIEWED_OK,NONE,视图内每次网页请求递增，首选返回与最终发布均验证本轮值。,SearchSectionView.swift:635,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,hasSearched,var,CONFIRM,REVIEWED_OK,NONE,@Stored 已搜索标记,SearchSectionView.swift:624,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,listContentHeight,var,CONFIRM,REVIEWED_OK,NONE,@Stored 内容高度（PreferenceKey 测量），动画按 reduceMotion 降级,SearchSectionView.swift:626,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,selectedCategory,var,CONFIRM,REVIEWED_OK,NONE,@Stored 选中分类,SearchSectionView.swift:628,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fileKind,var,CONFIRM,REVIEWED_OK,NONE,@Stored 文件类型筛选,SearchSectionView.swift:630,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,clipboardKind,var,CONFIRM,REVIEWED_OK,NONE,@Stored 剪贴板类型筛选,SearchSectionView.swift:632,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewQuery,var,CONFIRM,REVIEWED_OK,NONE,@Stored 防抖后的预览关键词,SearchSectionView.swift:634,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewEngineID,var,CONFIRM,REVIEWED_OK,NONE,@Stored 预览引擎 id,SearchSectionView.swift:636,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,webResults,var,CONFIRM,REVIEWED_OK,NONE,@Stored 网页结果列表,SearchSectionView.swift:638,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,webFetchFailed,var,CONFIRM,REVIEWED_OK,NONE,@Stored 失败标记,SearchSectionView.swift:639,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,webFallbackName,var,CONFIRM,REVIEWED_OK,NONE,@Stored 兜底引擎名,SearchSectionView.swift:641,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewArticleURL,var,CONFIRM,REVIEWED_OK,NONE,@Stored 内嵌预览 URL,SearchSectionView.swift:643,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fetchingEngineID,var,CONFIRM,REVIEWED_OK,NONE,@Stored 抓取中引擎,SearchSectionView.swift:645,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,searchFieldFocused,var,CONFIRM,REVIEWED_OK,NONE,FocusState 搜索框焦点，通知链路程序化聚焦,SearchSectionView.swift:647,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,isSettingsPreview,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:648,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,settingsPreviewClipboardItems,var,CONFIRM,REVIEWED_OK,NONE,Environment 注入,SearchSectionView.swift:649,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fileIndexState,var,CONFIRM,REVIEWED_OK,NONE,@Stored 索引状态，onReceive $state 同步,SearchSectionView.swift:651,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fileIndex,var,CONFIRM,REVIEWED_OK,NONE,计算属性读单例，轻量,SearchSectionView.swift:652,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,service,var,CONFIRM,REVIEWED_OK,NONE,ObservedObject 服务注入,SearchSectionView.swift:653,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,clipboard,var,CONFIRM,REVIEWED_OK,NONE,ObservedObject 剪贴板单例,SearchSectionView.swift:654,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,favorites,var,CONFIRM,REVIEWED_OK,NONE,ObservedObject 收藏单例,SearchSectionView.swift:655,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewShowWeb,var,CONFIRM,REVIEWED_OK,NONE,@Stored 预览显隐,SearchSectionView.swift:656,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewShowClipboard,var,CONFIRM,REVIEWED_OK,NONE,@Stored 预览显隐,SearchSectionView.swift:657,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewShowFiles,var,CONFIRM,REVIEWED_OK,NONE,@Stored 预览显隐,SearchSectionView.swift:658,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewSelectedResultID,var,CONFIRM,REVIEWED_OK,NONE,@Stored 预览选中,SearchSectionView.swift:659,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewFeedback,var,CONFIRM,REVIEWED_OK,NONE,@Stored 预览反馈文案,SearchSectionView.swift:660,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,draftWeb,let,CONFIRM,REVIEWED_OK,NONE,draft Binding 透传,SearchSectionView.swift:661,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,draftClipboard,let,CONFIRM,REVIEWED_OK,NONE,draft Binding 透传,SearchSectionView.swift:662,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,draftFiles,let,CONFIRM,REVIEWED_OK,NONE,draft Binding 透传,SearchSectionView.swift:663,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,initialCategory,let,CONFIRM,REVIEWED_OK,NONE,初始分类，onAppear 消费一次,SearchSectionView.swift:664,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,savedShowWeb,var,CONFIRM,REVIEWED_OK,NONE,AppStorage 分类显隐键,SearchSectionView.swift:667,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,savedShowClipboard,var,CONFIRM,REVIEWED_OK,NONE,AppStorage 分类显隐键,SearchSectionView.swift:668,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,savedShowFiles,var,CONFIRM,REVIEWED_OK,NONE,AppStorage 分类显隐键,SearchSectionView.swift:669,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,webVisibility,var,CONFIRM,REVIEWED_OK,NONE,计算 Binding，预览/设置草稿/持久化三态切换,SearchSectionView.swift:671,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,clipboardVisibility,var,CONFIRM,REVIEWED_OK,NONE,计算 Binding，同上,SearchSectionView.swift:672,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,filesVisibility,var,CONFIRM,REVIEWED_OK,NONE,计算 Binding，同上,SearchSectionView.swift:673,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,showWeb,var,CONFIRM,REVIEWED_OK,NONE,计算属性读 Binding 值,SearchSectionView.swift:674,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,showClipboard,var,CONFIRM,REVIEWED_OK,NONE,计算属性读 Binding 值,SearchSectionView.swift:675,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,showFiles,var,CONFIRM,REVIEWED_OK,NONE,计算属性读 Binding 值,SearchSectionView.swift:676,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,body,var,CONFIRM,REVIEWED_OK,NONE,主体：scheduleSearch 250ms 防抖 + generation 防串台；探针仅启动读少量 UserDefaults，无热路径开销,SearchSectionView.swift:701,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewStatus,var,CONFIRM,REVIEWED_OK,NONE,预览状态行，低频,SearchSectionView.swift:874,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewSelectionDetail,var,CONFIRM,REVIEWED_OK,NONE,预览选中详情，first(where:) 线性查小列表,SearchSectionView.swift:894,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,searchField,var,CONFIRM,REVIEWED_OK,NONE,搜索框行，键盘快捷键隐藏按钮，轻量,SearchSectionView.swift:914,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,categoryChips,var,CONFIRM,REVIEWED_OK,NONE,分类 chips，5 个固定枚举,SearchSectionView.swift:978,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,ContentHeightKey,defaultValue,var,CONFIRM,REVIEWED_OK,NONE,PreferenceKey 缺省 0,SearchSectionView.swift:1023,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,resultListMaxHeight,var,CONFIRM,REVIEWED_OK,NONE,展开上限常量计算,SearchSectionView.swift:1031,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,resultList,var,CONFIRM,REVIEWED_OK,NONE,高度测量+动画，reduceMotion 降级,SearchSectionView.swift:1033,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,listContent,var,CONFIRM,REVIEWED_OK,NONE,分类切换展示，各分类行数有上限；nothingFound 处的重复过滤见 clipboardMatches 条目,SearchSectionView.swift:1048,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,nothingFound,var,CONFIRM,REVIEWED_OK,NONE,空结果判定；2026-11-30：增加!clipMatchBox.isSearching，剪贴板仍匹配时不提前显示空态；SearchSectionView单主文件类型编译通过（344上下文；6.034秒）；输入与取消交互待实测,SearchSectionView.swift:1171,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,categoryDivider,var,CONFIRM,REVIEWED_OK,NONE,分隔线,SearchSectionView.swift:1110,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewEngine,var,CONFIRM,REVIEWED_OK,NONE,预览引擎解析，线性查找小集合,SearchSectionView.swift:1173,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,engineActionsRow,var,CONFIRM,REVIEWED_OK,NONE,引擎动作行，activeBarEngines 小集合,SearchSectionView.swift:1194,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,ClipboardFilterKind,id,var,CONFIRM,REVIEWED_OK,NONE,枚举 id,SearchSectionView.swift:1437,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,ClipboardFilterKind,title,var,CONFIRM,REVIEWED_OK,NONE,枚举标题,SearchSectionView.swift:1438,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,matchContentLimit,let,CONFIRM,REVIEWED_OK,NONE,正文匹配 4096 截断常量（v128 输入卡顿修复）,SearchSectionView.swift:1459,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,filteredClipboardMatches,var,CONFIRM,REVIEWED_OK,NONE,正文直接prefix(4096)，去掉截断前遍历整段String.count；类型、标题、别名、副标题和正文匹配范围保持。,SearchSectionView.swift:1475,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,clipboardMatches,var,NEW_ISSUE,FIXED,LOW,别名属性；同一次渲染中被 clipboardCategory（一次求值）、nothingFound 的 isEmpty、以及预览路径 previewStatus/previewSelectionDetail 再次求值——每次按键渲染实际做 2-4 次全量模糊过滤（v126 只合并了分类内 O(n²)，跨视图重复求值仍在）。剪贴板历史大时每键可感。建议一次求值后传递或缓存；【2026-11-26 已修】子代理批量修复（本轮因频率限制中断，按代码 diff 核实）,SearchSectionView.swift:1489,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fileIconCache,let,CONFIRM,REVIEWED_OK,NONE,NSCache 图标缓存，256 上限 + cost（v128）,SearchSectionView.swift:1621,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,bestBadge,var,CONFIRM,REVIEWED_OK,NONE,「最佳」徽标视图,SearchSectionView.swift:1646,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,isIndexBuilding,var,CONFIRM,REVIEWED_OK,NONE,计算属性判 building 态,SearchSectionView.swift:1659,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,fileIndexStatus,var,CONFIRM,REVIEWED_OK,NONE,索引状态行，四态展示 + 重建/重试按钮,SearchSectionView.swift:1670,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewTools,let,CONFIRM,REVIEWED_OK,NONE,静态预览样例数据,SearchSectionView.swift:1932,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewFiles,let,CONFIRM,REVIEWED_OK,NONE,静态预览样例数据,SearchSectionView.swift:1937,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,previewWebItems,let,CONFIRM,REVIEWED_OK,NONE,静态预览样例数据，固定 UUID,SearchSectionView.swift:1941,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,trimmedQuery,var,CONFIRM,REVIEWED_OK,NONE,计算属性，trim 轻量,SearchSectionView.swift:1987,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,WebPreviewRepresentable,url,let,CONFIRM,REVIEWED_OK,NONE,url 常量字段；updateNSView 差异加载、dismantle stopLoading,SearchSectionView.swift:2137,Toolbox
 Features/Toolbox/Search/SlashCommands.swift,SlashCommand,id,let,CONFIRM,REVIEWED_OK,NONE,值对象字段,SlashCommands.swift:17,Toolbox
 Features/Toolbox/Search/SlashCommands.swift,SlashCommand,token,let,CONFIRM,REVIEWED_OK,NONE,值对象字段,SlashCommands.swift:19,Toolbox
 Features/Toolbox/Search/SlashCommands.swift,SlashCommand,title,let,CONFIRM,REVIEWED_OK,NONE,值对象字段,SlashCommands.swift:20,Toolbox
@@ -5645,10 +5652,10 @@ Features/Toolbox/Tools/MediaTools.swift,CompressError,message,let,CONFIRM,REVIEW
 Features/Toolbox/Tools/MediaTools.swift,CompressError,errorDescription,var,CONFIRM,REVIEWED_OK,NONE,errorDescription 计算属性,MediaTools.swift:115,Toolbox
 Features/Toolbox/Tools/ToolConverters.swift,TimestampConverter,inputFormatters,let,NEW_ISSUE,FIXED,LOW,static DateFormatter 数组非线程安全：ToolRegistry.run 是 nonisolated async（ToolRegistry.swift:199-205），execute 闭包跑在协作线程池，两个工具窗（compact+标准窗）并发执行时同一 formatter 会被多线程共享——DateFormatter 并发使用属未定义行为，可能崩溃/错值。建议 convert 入口本地新建 formatter 或对表加锁；【2026-11-26 已修】子代理批量修复（本轮因频率限制中断，按代码 diff 核实）,"ToolConverters.swift:9-19,73-75; ToolRegistry.swift:199-205",Toolbox
 Features/Toolbox/Tools/ToolConverters.swift,TimestampConverter,formatter,let,CONFIRM,REVIEWED_OK,NONE,inputFormatters 元素构造中的局部 formatter；线程安全隐患与上条共享数组同源，修复上条即覆盖,ToolConverters.swift:14,Toolbox
-Features/Toolbox/Tools/ToolConverters.swift,VarNameStyle,titles,var,CONFIRM,REVIEWED_OK,NONE,计算属性，allCases 映射，低频,ToolConverters.swift:105,Toolbox
-Features/Toolbox/Tools/ToolConverters.swift,URLEncoderTool,strictAllowed,var,CONFIRM,REVIEWED_OK,NONE,静态不可变字符集，闭包构造一次,ToolConverters.swift:191,Toolbox
-Features/Toolbox/Tools/ToolConverters.swift,HashGenerator,md5K,let,CONFIRM,REVIEWED_OK,NONE,MD5 常量表，只读,ToolConverters.swift:251,Toolbox
-Features/Toolbox/Tools/ToolConverters.swift,HashGenerator,sha256K,let,CONFIRM,REVIEWED_OK,NONE,SHA256 常量表，只读,ToolConverters.swift:273,Toolbox
+Features/Toolbox/Tools/ToolConverters.swift,VarNameStyle,titles,var,CONFIRM,REVIEWED_OK,NONE,计算属性，allCases 映射，低频,ToolConverters.swift:112,Toolbox
+Features/Toolbox/Tools/ToolConverters.swift,URLEncoderTool,strictAllowed,var,CONFIRM,REVIEWED_OK,NONE,静态不可变字符集，闭包构造一次,ToolConverters.swift:198,Toolbox
+Features/Toolbox/Tools/ToolConverters.swift,HashGenerator,md5K,let,CONFIRM,REVIEWED_OK,NONE,MD5 常量表，只读,ToolConverters.swift:257,Toolbox
+Features/Toolbox/Tools/ToolConverters.swift,HashGenerator,sha256K,let,CONFIRM,REVIEWED_OK,NONE,SHA256 常量表，只读,ToolConverters.swift:279,Toolbox
 Features/Toolbox/Tools/ToolRegistry.swift,ToolCategory,title,var,CONFIRM,REVIEWED_OK,NONE,枚举标题计算属性,ToolRegistry.swift:19,Toolbox
 Features/Toolbox/Tools/ToolRegistry.swift,ToolOutput,text,var,CONFIRM,REVIEWED_OK,NONE,结果文本字段,ToolRegistry.swift:39,Toolbox
 Features/Toolbox/Tools/ToolRegistry.swift,ToolOutput,image,var,CONFIRM,REVIEWED_OK,NONE,结果图片字段,ToolRegistry.swift:41,Toolbox
@@ -5922,14 +5929,14 @@ Features/TransferDock/Cast/CastView.swift,Notification,frsetOpenCastQR,let,CONFI
 Features/TransferDock/Cast/CastView.swift,CastView,isSettingsPreview,var,CONFIRM,REVIEWED_OK,,环境注入开关，决定 preview/live 分支,Features/TransferDock/Cast/CastView.swift:41,TransferDock-a
 Features/TransferDock/Cast/CastView.swift,CastView,body,var,CONFIRM,REVIEWED_OK,,CastView.body（var）：已读源码确认，无副作用/无重活,Features/TransferDock/Cast/CastView.swift:42,TransferDock-a
 Features/TransferDock/Cast/CastView.swift,LiveCastView,qrPair,var,CONFIRM,REVIEWED_OK,,@ObservedObject AdbQrPairing.shared（v166.4 共享实例），面板与弹层观察同一份,Features/TransferDock/Cast/CastView.swift:49,TransferDock-a
-Features/TransferDock/Cast/CastView.swift,LiveCastView,panelPage,var,CONFIRM,REVIEWED_OK,,@ObservedObject 单例，轮询条件用它判当前页,Features/TransferDock/Cast/CastView.swift:50,TransferDock-a
+Features/TransferDock/Cast/CastView.swift,LiveCastView,panelPage,var,CONFIRM,REVIEWED_OK,,@ObservedObject 单例，轮询条件用它判当前页；2026-11-30：此声明已从当前源码移除，保留历史审查依据。,Features/TransferDock/Cast/CastView.swift:50,TransferDock-a
 Features/TransferDock/Cast/CastView.swift,LiveCastView,body,var,CONFIRM,REVIEWED_OK,,LiveCastView.body（var）：已读源码确认，无副作用/无重活,Features/TransferDock/Cast/CastView.swift:51,TransferDock-a
 Features/TransferDock/Cast/CastView.swift,CastContent,isSettingsPreview,var,CONFIRM,REVIEWED_OK,,CastContent.isSettingsPreview（var）：已读源码确认，无副作用/无重活,Features/TransferDock/Cast/CastView.swift:55,TransferDock-a
 Features/TransferDock/Cast/CastView.swift,CastContent,reduceMotion,var,CONFIRM,REVIEWED_OK,,CastContent.reduceMotion（var）：已读源码确认，无副作用/无重活,Features/TransferDock/Cast/CastView.swift:56,TransferDock-a
 Features/TransferDock/Cast/CastView.swift,CastContent,liveQrPair,let,CONFIRM,REVIEWED_OK,,init 注入可空实例；preview 时为 nil,Features/TransferDock/Cast/CastView.swift:57,TransferDock-a
-Features/TransferDock/Cast/CastView.swift,CastContent,livePanelPage,let,CONFIRM,REVIEWED_OK,,init 注入可空实例；preview 时为 nil,Features/TransferDock/Cast/CastView.swift:58,TransferDock-a
+Features/TransferDock/Cast/CastView.swift,CastContent,livePanelPage,let,CONFIRM,REVIEWED_OK,,init 注入可空实例；preview 时为 nil；2026-11-30：此声明已从当前源码移除，保留历史审查依据。,Features/TransferDock/Cast/CastView.swift:58,TransferDock-a
 Features/TransferDock/Cast/CastView.swift,CastContent,qrPair,var,CONFIRM,REVIEWED_OK,,计算属性强解包 liveQrPair!；仅非 preview 路径访问（onAppear preview 分支提前 return），安全,Features/TransferDock/Cast/CastView.swift:59,TransferDock-a
-Features/TransferDock/Cast/CastView.swift,CastContent,panelPage,var,CONFIRM,REVIEWED_OK,,计算属性强解包，同上仅 live 路径访问,Features/TransferDock/Cast/CastView.swift:60,TransferDock-a
+Features/TransferDock/Cast/CastView.swift,CastContent,panelPage,var,CONFIRM,REVIEWED_OK,,计算属性强解包，同上仅 live 路径访问；2026-11-30：此声明已从当前源码移除，保留历史审查依据。,Features/TransferDock/Cast/CastView.swift:60,TransferDock-a
 Features/TransferDock/Cast/CastView.swift,CastContent,pairPhase,var,CONFIRM,REVIEWED_OK,,计算属性：preview 返回固定 .waiting，live 转发 qrPair.phase，O(1),Features/TransferDock/Cast/CastView.swift:61,TransferDock-a
 Features/TransferDock/Cast/CastView.swift,CastContent,pairText,var,CONFIRM,REVIEWED_OK,,计算属性：preview 固定串；live 读 qrPair.qrText（含一次 defaults 读），渲染路径开销小,Features/TransferDock/Cast/CastView.swift:62,TransferDock-a
 Features/TransferDock/Cast/CastView.swift,CastContent,previewFeedback,var,CONFIRM,REVIEWED_OK,,@Stored preview 操作回显文本,Features/TransferDock/Cast/CastView.swift:63,TransferDock-a
@@ -7034,6 +7041,7 @@ App/AppBootstrap.swift,AppBootstrap,doubleTapTipSeenKey,let,CONFIRM,REVIEWED_OK,
 App/AppBootstrap.swift,AppBootstrap,screenshotTranslateLock,let,CONFIRM,REVIEWED_OK,,let NSLock，保护 pending 标志（热键线程与事件接线跨线程）,,App
 App/AppBootstrap.swift,AppBootstrap,screenshotTranslatePending,var,CONFIRM,REVIEWED_OK,,挂起标志，lock/unlock 包裹读写（一次性消费），无竞态,,App
 App/AppBootstrap.swift,AppBootstrap,selectionTranslationTask,var,CONFIRM,REVIEWED_OK,,划词翻译 Task 引用；新翻译前 cancel 旧任务；主线程访问,,App
+App/AppBootstrap.swift,AppBootstrap,selectionActionTask,var,CONFIRM,REVIEWED_OK,,2026-11-30：默认选区动作持有当前读取Task；新动作取消旧任务，后台AX返回后取消态不发布。,AppBootstrap.swift:686；runSelectionAction在MainActor保存/取消该Task，未传selection时detached读取已固定应用的AX选区，返回后复核取消态，再调用原翻译或ToolRunner入口。,App
 App/AppBootstrap.swift,SelectionFailure,message,let,CONFIRM,REVIEWED_OK,,存储常量，失败原因文案,,App
 App/AppBootstrap.swift,SelectionFailure,errorDescription,var,CONFIRM,REVIEWED_OK,,计算属性（get）：message 直通,,App
 App/FrsetNextApp.swift,FrsetNextApp,delegate,var,CONFIRM,REVIEWED_OK,,@NSApplicationDelegateAdaptor 注入，标准入口,,App
@@ -7893,3 +7901,22 @@ Features/Monitor/Window/MonitorSettingsPane.swift,MonitorSettingsContent,operati
 Features/Monitor/Window/MonitorSettingsPane.swift,MonitorSettingsContent,order,var,CONFIRM,REVIEWED_OK,none,计算属性，固定模块序；m=8 每次新建数组可接受,Features/Monitor/Window/MonitorSettingsPane.swift:79,Monitor-b
 Features/Monitor/Window/MonitorSettingsPane.swift,MonitorSettingsContent,visibleModules,var,CONFIRM,REVIEWED_OK,none,计算属性，filter O(m),Features/Monitor/Window/MonitorSettingsPane.swift:80,Monitor-b
 Features/Monitor/Window/MonitorSettingsPane.swift,MonitorSettingsContent,body,var,CONFIRM,REVIEWED_OK,none,View body；预览挂环境注入，保存走 save(),Features/Monitor/Window/MonitorSettingsPane.swift:82,Monitor-b
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,searchTask,var,CONFIRM,REVIEWED_OK,NONE,保存250ms防抖及本地任务，重调度和离页取消，再传给detached文件任务。,SearchSectionView.swift:632,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,webView,var,CONFIRM,REVIEWED_OK,NONE,复用一个nonPersistent离屏网页实例；取消仅处理当前抓取代次。,SearchSectionView.swift:326,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,WebResultScraper,fetchGeneration,var,CONFIRM,REVIEWED_OK,NONE,每次有效抓取递增，取消处理与performFetch据此丢弃被顶替的请求。,SearchSectionView.swift:359,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,NavWaiter,id,let,CONFIRM,REVIEWED_OK,NONE,单次导航等待编号，超时回调按此匹配。,SearchSectionView.swift:341,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,NavWaiter,navigation,var,CONFIRM,REVIEWED_OK,NONE,保存wv.load返回的导航身份，忽略旧导航迟到回调。,SearchSectionView.swift:342,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,NavWaiter,continuation,let,CONFIRM,REVIEWED_OK,NONE,导航结束路径清槽后恢复一次。,SearchSectionView.swift:343,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,NavWaiter,timeout,let,CONFIRM,REVIEWED_OK,NONE,等待者持有的延时项，正常结束和被顶替时取消。,SearchSectionView.swift:344,Toolbox
+Features/Toolbox/Search/SearchSectionView.swift,SearchSectionView,webSearchTask,var,CONFIRM,REVIEWED_OK,NONE,当前网页任务，换词、切引擎和离页取消；备用引擎前与发布前均判定取消和代次。,SearchSectionView.swift:633,Toolbox
+Features/Toolbox/Search/CommandPalette.swift,CommandPaletteController,openingTask,var,CONFIRM,REVIEWED_OK,NONE,保存等候选区的开窗任务，重入、切换和关闭时取消；取消后的旧结果不再建窗，建窗仍在MainActor。,CommandPalette.swift:235,Toolbox
+Features/Audio/AudioMixer.swift,AudioMixerController,settingsConsumers,var,CONFIRM,REVIEWED_OK,,2026-11-30：设置页消费者UUID集合，沿startRefreshing与stopRefreshing按消费者登记和移除，集合状态决定原刷新任务。 编译与实机状态按同文件最终记录分列。,Features/Audio/AudioMixer.swift:88,Audio-performance
+Features/Audio/AudioMixer.swift,AudioMixerPane,consumer,var,CONFIRM,REVIEWED_OK,,2026-11-30：每份设置页的UUID，用于设置页出现与离开时配对登记刷新消费者。 编译与实机状态按同文件最终记录分列。,Features/Audio/AudioMixer.swift:371,Audio-performance
+Features/Capture/OCR/ScreenshotOCRWindow.swift,ScreenshotOCRWindowController,recognitionTask,var,CONFIRM,REVIEWED_OK,,2026-11-30：持有本窗口的识别任务，随重启识别或关闭窗口取消；避免迟到结果发布到旧窗口。 编译与实机状态按同文件最终记录分列。,Features/Capture/OCR/ScreenshotOCRWindow.swift:640,Capture-performance
+Features/Island/IslandSurface.swift,IslandPeekMediaValue,visible,var,CONFIRM,REVIEWED_OK,,2026-11-30：媒体预览可见性状态，沿原宿主生命周期传递给媒体内容。 编译与实机状态按同文件最终记录分列。,Features/Island/IslandSurface.swift:623,Island-performance
+Features/Manual/ManualView.swift,ManualPaneView,document,var,CONFIRM,REVIEWED_OK,,2026-11-30：手册视图持有的文档状态，沿原手册加载与显示路径使用。 编译与实机状态按同文件最终记录分列。,Features/Manual/ManualView.swift:11,Manual-performance
+Features/TransferDock/Cast/CastView.swift,CastView,isVisible,let,CONFIRM,REVIEWED_OK,,2026-11-30：宿主可见性向现有投屏内容传递。 编译与实机状态按同文件最终记录分列。,Features/TransferDock/Cast/CastView.swift:41,TransferDock-performance
+Features/TransferDock/Cast/CastView.swift,LiveCastView,isVisible,let,CONFIRM,REVIEWED_OK,,2026-11-30：实时投屏视图接收宿主可见性，沿原呈现生命周期使用。 编译与实机状态按同文件最终记录分列。,Features/TransferDock/Cast/CastView.swift:50,TransferDock-performance
+Features/TransferDock/Cast/CastView.swift,CastContent,isVisible,let,CONFIRM,REVIEWED_OK,,2026-11-30：宿主传入投屏内容的可见性，沿现有显示与隐藏生命周期使用。 编译与实机状态按同文件最终记录分列。,Features/TransferDock/Cast/CastView.swift:58,TransferDock-performance
+Features/TransferDock/Cast/CastView.swift,CastContent,notificationsActive,var,CONFIRM,REVIEWED_OK,,2026-11-30：记录现有投屏通知订阅活动状态，随内容可见性管理订阅。 编译与实机状态按同文件最终记录分列。,Features/TransferDock/Cast/CastView.swift:113,TransferDock-performance
+Features/Monitor/Storage/StorageManagerWindow.swift,Notification,storageWindowDidShow,let,CONFIRM,REVIEWED_OK,,2026-11-30：显式重开窗口后刷新容量，隐藏窗口不随应用激活读取磁盘。,StorageManagerWindowController.show在呈现后post该Notification.Name；根视图onReceive刷新容量，应用激活订阅另以window.isVisible筛选。声明行6,Monitor-b

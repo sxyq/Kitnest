@@ -257,6 +257,12 @@ def load_mapping(path: str = MAP_CSV):
                 file_rules[fl] = (fid, doc)
             if pre:
                 prefix_rules.append((pre, fid, doc))
+    # 这三个共享数据文件的逐文件记录归入 App 启动与数据链说明。
+    for rel, fid in (("Models/Models.swift", "MODELS"),
+                     ("Models/SearchEngine.swift", "MODELS"),
+                     ("Storage/Database.swift", "DATABASE")):
+        file_rules["apps/FrsetNext/Sources/" + rel] = (
+            fid, "docs/20-源码实现/App/模块说明.md")
     prefix_rules.sort(key=lambda x: -len(x[0]))  # 最长前缀优先
     return sym_rules, file_rules, prefix_rules
 

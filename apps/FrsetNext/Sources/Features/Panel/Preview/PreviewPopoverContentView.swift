@@ -235,6 +235,8 @@ struct PreviewTextViewRepresentable: NSViewRepresentable {
         if context.coordinator.lastText != text {
             context.coordinator.lastText = text
             (scrollView.verticalRulerView as? CodeLineNumberRuler)?.updateText(text)
+        }
+        if textView.textStorage?.isEqual(to: attributedText) == false {
             textView.textStorage?.setAttributedString(attributedText)
         }
         // 左侧目录点击 → 滚动到对应标题（同一请求只执行一次）
@@ -769,6 +771,7 @@ struct PreviewImageView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task(id: model.item.dedupeKey) {
             await loadImages()
+            guard !Task.isCancelled else { return }
             if isSettingsPreview { return }
             let raw = PreviewPopoverDataBridge.shared.ocrText(for: model.item) ?? ""
             ocrText = raw
@@ -929,23 +932,28 @@ struct PreviewImageView: View {
         let loader = PreviewImageLoader.shared
 
         // P9 步骤 1：缩略图先行（几十毫秒内先出图，避免空白等待）
-        thumbnail = await withCheckedContinuation { continuation in
+        let decodedThumbnail = await withCheckedContinuation { continuation in
             loader.loadImage(at: fullURL, thumbnailURL: thumbnailURL,
                              needsFullRebuild: false) { continuation.resume(returning: $0) }
         }
+        guard !Task.isCancelled else { return }
+        thumbnail = decodedThumbnail
 
         // P9 步骤 2：previewNeedsFullRebuild → 大图重建
         let full = await withCheckedContinuation { continuation in
             loader.loadImage(at: fullURL, thumbnailURL: thumbnailURL,
                              needsFullRebuild: needsFullRebuild) { continuation.resume(returning: $0) }
         }
-        if let full, !Task.isCancelled {
+        guard !Task.isCancelled else { return }
+        if let full {
             fullImage = full
             // QR 检测移出主线程（头尾高度分支依据）
             let image = full
-            isQRCode = await Task.detached(priority: .utility) {
+            let detectedQRCode = await Task.detached(priority: .utility) {
                 PreviewImageLoader.detectQRCode(in: image)
             }.value
+            guard !Task.isCancelled else { return }
+            isQRCode = detectedQRCode
         }
         needsFullRebuild = false
         didFailToLoad = (fullImage == nil && thumbnail == nil)

@@ -30,6 +30,7 @@ struct PortOccupancySection: View {
     private var exposedCount: Int { inspector.bindings.filter(\.isExposed).count }
 
     var body: some View {
+        let visibleBindings = visible
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 MonitorSectionTitle("端口占用")
@@ -44,9 +45,9 @@ struct PortOccupancySection: View {
             } else {
                 MonitorCard {
                     VStack(spacing: 0) {
-                        ForEach(Array(visible.enumerated()), id: \.element.id) { index, item in
+                        ForEach(Array(visibleBindings.enumerated()), id: \.element.id) { index, item in
                             row(item)
-                            if index < visible.count - 1 {
+                            if index < visibleBindings.count - 1 {
                                 Rectangle()
                                     .fill(Color.primary.opacity(0.07))
                                     .frame(height: 0.5)

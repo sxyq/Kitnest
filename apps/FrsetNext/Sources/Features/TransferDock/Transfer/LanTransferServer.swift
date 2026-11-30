@@ -877,7 +877,7 @@ public final class LanTransferServer: ObservableObject {
             <div class="card">
               <b>现在就能用：传文件到 Mac</b>
               <div class="tip">照片、视频、文档，走浏览器直传，不经过云。</div>
-              <a class="go" href="../s/\(transferToken)/">打开文件直传</a>
+              <a class="go" href="/s/\(transferToken)/">打开文件直传</a>
             </div>
           </section>
 
@@ -895,7 +895,7 @@ public final class LanTransferServer: ObservableObject {
             </div>
             <div class="card">
               <b>传文件到 Mac</b>
-              <a class="go" href="../s/\(transferToken)/">打开文件直传</a>
+              <a class="go" href="/s/\(transferToken)/">打开文件直传</a>
             </div>
           </section>
 

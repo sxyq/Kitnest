@@ -683,6 +683,7 @@ enum AppBootstrap {
     // MARK: 划词翻译（translateSelection 热键）
 
     private static var selectionTranslationTask: Task<Void, Never>?
+    private static var selectionActionTask: Task<Void, Never>?
 
     /// 翻译一段文本并把译文以工具产出回流剪贴板历史（is_generated_by_tool=1，与摘要回写同模式）
     @discardableResult
@@ -715,14 +716,10 @@ enum AppBootstrap {
 
     typealias SelectionResult = Result<String, SelectionFailure>
 
-    /// 2026-11-14：在激活 Kitnest 窗口之前读取真实 AX 选区，绝不读取剪贴板。
-    /// 命令面板 / 划词路径的同步入口（保持原语义：读当前前台、系统默认 IPC 超时）。
-    static func readSelection() -> SelectionResult { readSelection(in: nil, messagingTimeout: nil) }
-
     /// v292（2026-11-24 性能第二轮 A2）：选区读取的共享实现。
-    /// - application: 触发时捕获的前台应用（岛展开在后台读取时传入，避免 Kitnest 激活后读错前台）；
+    /// - application: 岛与命令面板触发时捕获的前台应用，后台读取时避免 Kitnest 激活后读错前台；
     ///   nil = 沿用原语义读当前前台。
-    /// - messagingTimeout: 单次 AX IPC 等待上限（秒）；nil = 系统默认（命令面板/划词保持原语义）。
+    /// - messagingTimeout: 单次 AX IPC 等待上限（秒）；岛与命令面板用 0.25，划词用 1.2。
     static func readSelection(in application: NSRunningApplication?,
                               messagingTimeout: Float?) -> SelectionResult {
         func failure(_ message: String) -> SelectionResult { .failure(SelectionFailure(message: message)) }
@@ -781,24 +778,45 @@ enum AppBootstrap {
     }
 
     static func runSelectionAction(_ action: AISummaryAction, selection: SelectionResult? = nil) {
-        // 2026-11-25（二轮复核 medium）：热键路径原来走无超时的 readSelection()，
-        // 前台应用 AX 无响应时主线程被卡住、面板/菜单栏一起顿住。v292 已给岛路径
-        // 加了 messagingTimeout，这条路径漏了——补 1.2s 有界超时。
-        let selected = selection ?? readSelection(in: nil, messagingTimeout: 1.2)
+        let application = selection == nil ? NSWorkspace.shared.frontmostApplication : nil
         Task { @MainActor in
-            switch selected {
-            case .failure(let error):
-                Toast.show(error.message, icon: action.systemImage, isWarning: true)
-            case .success(let text):
-                selectionTranslationTask?.cancel()
-                selectionTranslationTask = nil
-                if action == .translate {
-                    ToolRunnerWindowController.shared.stopAIRequest()
-                    selectionTranslationTask = translateAndIngest(text, successTip: "划词翻译完成，译文已写入剪贴板")
+            selectionActionTask?.cancel()
+            let task = Task { @MainActor in
+                // 取消可跳过尚未开始的读取；已启动的 detached AX IPC 每次最多等1.2秒，迟到结果不发布。
+                guard !Task.isCancelled else { return }
+                let selected: SelectionResult
+                if let selection {
+                    selected = selection
+                } else if let application {
+                    selected = await Task.detached(priority: .userInitiated) {
+                        readSelection(in: application, messagingTimeout: 1.2)
+                    }.value
                 } else {
-                    ToolRunnerWindowController.shared.show(toolID: action.toolID, autoRun: true, input: text)
+                    selected = await Task.detached(priority: .userInitiated) {
+                        let message = AXIsProcessTrusted()
+                            ? "没有可读取选区的前台应用"
+                            : "缺少辅助功能权限：请在系统设置 → 隐私与安全性 → 辅助功能中允许 Kitnest"
+                        return SelectionResult.failure(SelectionFailure(message: message))
+                    }.value
+                }
+                guard !Task.isCancelled else { return }
+                selectionActionTask = nil
+
+                switch selected {
+                case .failure(let error):
+                    Toast.show(error.message, icon: action.systemImage, isWarning: true)
+                case .success(let text):
+                    selectionTranslationTask?.cancel()
+                    selectionTranslationTask = nil
+                    if action == .translate {
+                        ToolRunnerWindowController.shared.stopAIRequest()
+                        selectionTranslationTask = translateAndIngest(text, successTip: "划词翻译完成，译文已写入剪贴板")
+                    } else {
+                        ToolRunnerWindowController.shared.show(toolID: action.toolID, autoRun: true, input: text)
+                    }
                 }
             }
+            selectionActionTask = task
         }
     }
 }

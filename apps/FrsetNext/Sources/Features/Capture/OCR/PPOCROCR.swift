@@ -175,12 +175,16 @@ public final class PPOCROCR {
         // 画到 RGB 缓冲（先缩放，再转 CHW）
         let bytesPerRow = resizedW * 4
         var rgba = [UInt8](repeating: 0, count: bytesPerRow * inputHeight)
-        guard let ctx = CGContext(data: &rgba, width: resizedW, height: inputHeight,
-                                  bitsPerComponent: 8, bytesPerRow: bytesPerRow,
-                                  space: CGColorSpaceCreateDeviceRGB(),
-                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        ctx.interpolationQuality = .high
-        ctx.draw(image, in: CGRect(x: 0, y: 0, width: resizedW, height: inputHeight))
+        let drawn = rgba.withUnsafeMutableBytes { buffer in
+            guard let ctx = CGContext(data: buffer.baseAddress, width: resizedW, height: inputHeight,
+                                      bitsPerComponent: 8, bytesPerRow: bytesPerRow,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.interpolationQuality = .high
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: resizedW, height: inputHeight))
+            return true
+        }
+        guard drawn else { return nil }
         var out = [Float](repeating: 0, count: inputHeight * resizedW * 3)
         for y in 0..<inputHeight {
             for x in 0..<resizedW {

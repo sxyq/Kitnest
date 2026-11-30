@@ -1,4 +1,4 @@
-# NotchNook、DynamicLake、TopNotch 结构化对比
+# 刘海工作区竞品结构化对比
 
 > 访问日期：2026-11-29（Asia/Taipei）。本页只记录公开资料；未获得安装版独占操作时段，因此不把网页宣传当成本地体验。
 
@@ -90,3 +90,48 @@ Kitnest 的本地源码证据如下：
 - TopNotch 官方 Sparkle 更新订阅：<https://updates.topnotch.app/appcast.xml>（访问日期：2026-11-29；版本与发布日期读取 XML 字段）
 - 两段官网内嵌视频及第三方候选见 §3，分别标注抽帧观察和页面元数据
 - Kitnest 本地源码：`apps/FrsetNext/Sources/Features/Audio/NowPlayingController.swift`、`apps/FrsetNext/Sources/Features/FloatingBall/DesktopPetView.swift`
+
+## 7. Boring Notch、NotchDrop 与 Alcove 补充
+
+访问日期：2026-11-29。Boring Notch 与 NotchDrop 使用维护者仓库的 README；版本日期另取 GitHub 发布元数据，Alcove 使用官网功能页。
+
+| 产品 / 明确来源 | 公开功能与交互 | 版本或资料日期 | Kitnest 后续对照点 |
+|---|---|---|---|
+| Boring Notch：[TheBoredTeam/boring.notch](https://github.com/TheBoredTeam/boring.notch) · [发布列表](https://github.com/TheBoredTeam/boring.notch/releases) | 悬停展开；媒体、日历、提醒事项、带 AirDrop 的 Shelf，以及音量/亮度/键盘背光 HUD；README 将自定义布局、锁屏组件、扩展系统列为规划项 | 正式版 v2.7.3，2025-11-24 08:07:43 UTC；预览版 v2.8-rc.2，2026-10-10 02:37:35 UTC；另有 nightly。README 的运行要求为 macOS 14+，构建要求另列 macOS 15.6+ / Xcode 26+ | 悬停进入与退出、文件拖放结束后的保留方式、HUD 与常驻工作区的切换 |
+| NotchDrop（Lakr233）：[维护者仓库](https://github.com/Lakr233/NotchDrop) | 将文件拖入刘海；直接打开 AirDrop；文件默认保存一天且可配置；点击打开，按住 Option 点击删除 | main README，访问日期 2026-11-29；本行以仓库作者限定研究对象 | 文件拖入、拖出、打开和删除的完整路径，以及与菜单栏管理工具并用时的入口 |
+| Alcove：[官方产品页](https://tryalcove.com/) | 官网列出通知、Live Activities、滑动手势、可定制 HUD、锁屏组件与过渡动画 | 官网功能页未标示版本号 | 临时通知和 HUD 的进入/退出、手势切换，以及恢复工作区内容的位置 |
+
+Boring Notch 仓库标示 GPL-3.0，NotchDrop 仓库标示 MIT。上述功能来自官方描述；后续同机观察记录触发方式、内容时序、拖放结束、全屏和显示器切换，具体动画与资源数据留待独占交互时段。
+
+补充来源：
+
+- Boring Notch README：<https://github.com/TheBoredTeam/boring.notch#readme>
+- Boring Notch 发布元数据：<https://api.github.com/repos/TheBoredTeam/boring.notch/releases?per_page=5>（分别读取 `prerelease`、`tag_name` 与 `published_at`，访问日期：2026-11-29）
+- NotchDrop README：<https://github.com/Lakr233/NotchDrop#readme>
+- Alcove 官方产品页：<https://tryalcove.com/>
+
+### 7.1 NotchDrop 源码中的交互时序
+
+2026-11-29 读取维护者仓库 `main` 分支的官方源码归档，获取方式为 GitHub archive。以下记录源码声明与调用顺序；安装版的动画观感、交互耗时及资源数据仍待独占时段观察。
+
+| 对照点 | NotchDrop 当前源码 | Kitnest 性能工作区当前源码 |
+|---|---|---|
+| 指针悬停与焦点 | `NotchViewModel+Events.setupCancellables` 在指针进入硬件刘海热区时，将 closed 切为 popping，离开恢复 closed；`NotchView.notchSize` 的 popping 高度为硬件刘海高度加4pt。点击及拖入调用 `notchOpen`，其中统一执行 `NSApp.activate` | `IslandController.updatePointer` 按 `hoverEnabled`、`hoverDelay` 排可取消的展开任务；普通悬停调用 `expand(takeFocus:false)`，只抬窗，明确点击等入口才请求键盘焦点 |
+| 拖入唤起 | `NotchView.dragDetector` 的范围在主体宽、高上各增加32pt；`.onDrop(.data)` 的目标状态变为 true 且当前 closed 时，直接 `notchOpen(.drag)` 并发出触感。文件实际由 `TrayView` 的落点转交后台 `TrayDrop.load` | 岛通过 `.leftMouseDragged → updatePointer` 进入现有悬停链；展开后中转工具页的 `.onDrop(.fileURL)` 走 `TransferDockContent.urls → handleLocalDrop → local.add`。外部拖动与普通指针共用当前悬停偏好和延时 |
+| 离开与收起 | 普通悬停只改变 closed/popping；opened 态由点外或再次点击硬件刘海收起。拖放目标离开时，另读实际指针，只有落在展开矩形外才收起；closed 状态稳定0.5秒后降低外壳可见度 | `updatePointer` 在指针离开后按 `collapseDelay` 排收起任务；明确打开、鼠标按下保护、编辑、菜单和预览区域参与判定，`endInteraction` 释放普通点击保护后重新判定 |
+| 常规动效声明 | `vm.animation` 共用 `interactiveSpring(duration:0.5, extraBounce:0.25, blendDuration:0.125)`；外壳状态与正文过渡都引用该值 | 外壳展开为 `spring(response:0.42, dampingFraction:0.80)`，收起为 `smooth(duration:0.30)`；正文延后80ms再淡入220ms，收起淡出120ms。上述字段分别保留 duration 与 response 各自的含义 |
+| 文件拖出 | `DropItemView.draggable(item)` 使用 `DropItem.transferRepresentation`，导出时把暂存文件再复制到本次临时目录，然后返回 `SentTransferredFile` | `IslandFileDragView.mouseDragged` 以现有 URL 建立 `NSDraggingItem`；结束回调解除交互保护，并区分取消与结束反馈。该拖出方法内没有再次复制文件 |
+| 外部操作交接 | 文件点击先 `notchClose`，固定0.5秒后交给 `NSWorkspace.open`；分享落点在0.25秒后发起收起，文件准备完成后再延后0.5秒开始分享 | `performOutside` 将操作存入 `afterCollapse`；`surfaceDidChange` 收到目标收起尺寸后，再交接给外部操作，关联当前外壳几何完成状态 |
+
+本轮保留 Kitnest 的悬停焦点策略、按外壳回收完成交接及现有 URL 拖出路径。拖动相关的源码改动位于悬浮精灵：`FloatingBallController.dragOffset` 改用 `@Published`，将开始与结束拖动及时传给静态单帧/动画时钟分支；定向类型编译已通过，实际视觉结果待实测。
+
+源码来源：
+
+- [NotchDrop 状态与动画参数](https://github.com/Lakr233/NotchDrop/blob/main/NotchDrop/NotchViewModel.swift)、[指针与点击事件](https://github.com/Lakr233/NotchDrop/blob/main/NotchDrop/NotchViewModel%2BEvents.swift)、[外壳与拖入探测](https://github.com/Lakr233/NotchDrop/blob/main/NotchDrop/NotchView.swift)
+- [文件落点](https://github.com/Lakr233/NotchDrop/blob/main/NotchDrop/TrayDrop%2BView.swift)、[后台入库](https://github.com/Lakr233/NotchDrop/blob/main/NotchDrop/TrayDrop.swift)、[提供方文件读取](https://github.com/Lakr233/NotchDrop/blob/main/NotchDrop/Ext%2BFileProvider.swift)
+- [文件导出](https://github.com/Lakr233/NotchDrop/blob/main/NotchDrop/TrayDrop%2BDropItem.swift)、[点击与拖出入口](https://github.com/Lakr233/NotchDrop/blob/main/NotchDrop/TrayDrop%2BDropItemView.swift)、[分享交接](https://github.com/Lakr233/NotchDrop/blob/main/NotchDrop/Share%2BView.swift)
+- Kitnest：`Features/Island/IslandController.swift`、`IslandFileDrag.swift`、`Features/TransferDock/UI/TransferDockView.swift`、`Features/FloatingBall/FloatingBallController.swift` 与 `DesktopPetView.swift`。
+
+## 8. 压缩工具材料定位
+
+现有材料为[ArcZip 1.2.5 UI逆向与增量对齐报告](../ArcZip/ArcZip-1.2.5-UI逆向与增量对齐报告.md)，日期2026-11-22；样本`ArcZip-1.2.5-384.dmg`，包标识`com.maczhang.ArcZip`，版本1.2.5（384）。「AIC ZIP」对应的文件名、样本名或包标识仍缺。

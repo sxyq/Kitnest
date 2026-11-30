@@ -2,6 +2,8 @@ import AppKit
 import SwiftUI
 
 extension Notification.Name {
+    /// 显式重开时刷新容量，隐藏窗口不再跟随应用激活读取磁盘。
+    static let storageWindowDidShow = Notification.Name("frsetnext.storage.windowDidShow")
     /// v212 排障深链：按名字下钻到某一层（kitnest://storage?drill=Users）
     static let storageDrillTo = Notification.Name("frsetnext.storage.drillTo")
     /// v212 排障深链：直接打开「让 Agent 清理」弹窗（kitnest://storage?agent=1）
@@ -60,6 +62,7 @@ public final class StorageManagerWindowController: NSWindowController, NSWindowD
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
         }
+        NotificationCenter.default.post(name: .storageWindowDidShow, object: window)
         let f = window.frame
         Log.info("Storage", "show：\(Int(f.width))x\(Int(f.height)) @\(Int(f.minX)),\(Int(f.minY)) visible=\(window.isVisible)")
         // v211 排障：kitnest://storage?scan=1 —— 无人值守触发一次扫描（验证全盘索引/进度/截断提示）
@@ -524,6 +527,10 @@ struct StorageManagerRootView: View {
             store.loadIfNeeded()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            guard StorageManagerWindowController.shared.window?.isVisible == true else { return }
+            refreshDiskSpace()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .storageWindowDidShow)) { _ in
             refreshDiskSpace()
         }
         .onReceive(NotificationCenter.default.publisher(for: .storageDrillTo)) { note in

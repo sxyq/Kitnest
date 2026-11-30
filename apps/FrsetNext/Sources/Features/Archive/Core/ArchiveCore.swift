@@ -636,7 +636,7 @@ public enum ArchiveCore {
         func feed(_ data: Data) -> Int {
             lock.lock()
             defer { lock.unlock() }
-            buf.append(contentsOf: [UInt8](data))
+            buf.append(contentsOf: data)
             let before = entries.count
             while let idx = buf[scan...].firstIndex(of: 0x0A) {
                 let line = decode(buf[scan..<idx])
@@ -1238,13 +1238,15 @@ public enum ArchiveCore {
                                                output: archiveURL,
                                                onCancel: { completion(false, "已取消") }) {
             taskID, done in
+            // 2026-11-30：已有目标只报错，不能按本次创建的半成品删除。
+            let outputExisted = FileManager.default.fileExists(atPath: archiveURL.path)
             func both(_ ok: Bool, _ msg: String) {
                 // v127：取消传播的统一收尾——被 terminate 的 7zz 可能报空错，
                 // 对外一律回「已取消」，别把取消显示成失败
                 let cancelled = !ok && ArchiveTaskQueue.shared.isCancelled(taskID)
                 // 2026-11-25（二轮复核 medium）：失败/取消时 7zz 可能已经写出半截归档，
                 // 旧实现留在原地——用户得到一个打不开的包，还以为创建成功过。
-                if !ok { try? FileManager.default.removeItem(at: archiveURL) }
+                if !ok && !outputExisted { try? FileManager.default.removeItem(at: archiveURL) }
                 done(ok, msg)
                 // 保持原 API 语义：结果回主线程（run 的回调本在主线程，这里兜底早期返回路径）
                 DispatchQueue.main.async { completion(ok, cancelled ? "已取消" : msg) }
@@ -1255,7 +1257,7 @@ public enum ArchiveCore {
             }
             // 2026-11-25（二轮复核 medium）：目标已存在时 `7zz a` 是**追加/合并**而非覆盖，
             // 新包会混入旧内容且无任何提示。明确拒绝，让用户自己删或改名。
-            if FileManager.default.fileExists(atPath: archiveURL.path) {
+            if outputExisted {
                 both(false, "目标已存在：\(archiveURL.lastPathComponent)（请先删除或改名，避免新旧内容混在一起）")
                 return
             }

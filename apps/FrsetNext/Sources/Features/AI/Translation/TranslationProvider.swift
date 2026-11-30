@@ -198,6 +198,7 @@ enum TranslationPrivacyConsent {
         let deniedKey = "ai.translation.online.denied.\(provider.id)"
         guard !UserDefaults.standard.bool(forKey: deniedKey) else { return false }
         return await MainActor.run {
+            guard !Task.isCancelled else { return false }
             let alert = NSAlert()
             alert.alertStyle = .informational
             alert.messageText = "在线翻译会发送所选文字"

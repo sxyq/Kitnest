@@ -125,7 +125,7 @@ struct IslandToolboxContent: View {
                 .font(.system(size: Theme.TextSize.small))
                 .onSubmit {
                     if let tool = visible.first { selectedTool = tool.id }
-                    else if let page = visiblePages.first { controller.selectPage(page) }
+                    else if let page = visiblePages.first { controller.selectDeepLinkPage(page) }
                 }
             Picker("分类", selection: $controller.toolCategory) {
                 Text("全部工具").tag(Optional<ToolCategory>.none)
@@ -138,7 +138,7 @@ struct IslandToolboxContent: View {
                     Text("功能目录").font(.system(size: Theme.TextSize.caption)).foregroundStyle(.secondary)
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Theme.Space.xs) {
                         ForEach(visiblePages) { page in
-                            Button { controller.selectPage(page) } label: {
+                            Button { controller.selectDeepLinkPage(page) } label: {
                                 Text(page.title).font(.system(size: Theme.TextSize.caption)).lineLimit(1)
                                     .frame(maxWidth: .infinity).padding(.vertical, Theme.Space.sm)
                                     .background(Theme.rowHoverFill, in: RoundedRectangle(cornerRadius: Theme.Radius.chip))

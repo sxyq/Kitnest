@@ -125,6 +125,7 @@ final class MonitorWidgetsSettingsDraft: SettingsEditableDraft {
         if let reason = FSBarSaveConfiguration(changed, removed) { return reason }
         saved = configuration
         FSBarReloadFromStore()
+        objectWillChange.send()
         return nil
     }
 

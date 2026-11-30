@@ -8,11 +8,13 @@ extension Notification.Name {
 
 public struct ManualPaneView: View {
     // 注：本机工具链缺 SwiftUIMacros 插件，@State 宏不可用 → 项目统一用 @Stored（StateCompat）
-    @Stored private var doc = ManualDocument.load()
+    @StateObject private var document = StoredBox(ManualDocument.load())
     @Stored private var selection: String?
     @Stored private var expanded: Set<String> = []
     @Stored private var query: String = ""
     private let quickStartID = "manual:quick-start"
+
+    private var doc: ManualDocument.Doc { document.value }
 
     public init() {}
 
@@ -335,7 +337,8 @@ public struct ManualPaneView: View {
     private var searchIndex: (matched: Set<String>, visible: Set<String>) {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else {
-            return (Set(doc.index.keys), Set(doc.index.keys))
+            let all = Set(doc.index.keys)
+            return (all, all)
         }
         var matched: Set<String> = []
         for (id, node) in doc.index where node.searchText.localizedCaseInsensitiveContains(q) {

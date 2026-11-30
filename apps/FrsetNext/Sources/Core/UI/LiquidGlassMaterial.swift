@@ -329,9 +329,11 @@ final class GlassHost: NSView {
         super.init(frame: frame)
         wantsLayer = true
         autoresizingMask = [.width, .height]
+        // 2026-11-30：复用初建后端，首轮布局前仍铺满宿主。
+        backendView.frame = bounds
         addSubview(backendView)
         addSubview(tintView)
-        apply(style, force: true)
+        apply(style)
     }
 
     required init?(coder: NSCoder) { fatalError("GlassHost 不支持 NSCoder") }
@@ -360,14 +362,14 @@ final class GlassHost: NSView {
     }
 
     /// 唯一状态入口。幂等：签名没变时只补必要的颜色解析，不碰材质。
-    func apply(_ newStyle: LiquidGlass.Style, force: Bool = false) {
+    func apply(_ newStyle: LiquidGlass.Style) {
         let r = LiquidGlass.resolve(newStyle, appearance: effectiveAppearance)
         let signature = r.signature
-        if !force, signature == appliedSignature, newStyle.cornerRadius == resolved.cornerRadius {
+        if signature == appliedSignature, newStyle.cornerRadius == resolved.cornerRadius {
             style = newStyle
             return
         }
-        let backendChanged = r.backend != resolved.backend || force
+        let backendChanged = r.backend != resolved.backend
         style = newStyle
         resolved = r
         appliedSignature = signature
@@ -453,9 +455,6 @@ final class GlassHost: NSView {
         style.cornerRadius = radius
         resolved.cornerRadius = radius
         applyCorner(radius)
-        if #available(macOS 26.0, *), let glass = backendView as? NSGlassEffectView {
-            glass.cornerRadius = radius
-        }
         appliedSignature = resolved.signature
     }
 

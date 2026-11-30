@@ -37,7 +37,6 @@ public final class StatisticsWindowController: NSWindowController, NSWindowDeleg
         window.isReleasedWhenClosed = false                 // setReleasedWhenClosed:（控制器复用同一窗）
         window.hidesOnDeactivate = false                    // setHidesOnDeactivate: 调用存在，取值 ⬜（统计窗取不隐藏）
         window.delegate = self
-        installContent(in: window)
     }
 
     private func installContent(in window: NSWindow) {

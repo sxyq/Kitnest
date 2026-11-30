@@ -10,7 +10,12 @@ import SwiftUI
 /// 因此标注坐标在整个编辑器里始终是同一套，落盘时交给 AnnotationCompositor。
 final class AnnotationCanvasView: NSView {
     /// 底图（抹除工具会原地替换为修复结果）
-    var image: CGImage
+    var image: CGImage {
+        didSet {
+            // 2026-11-30：抹除及撤销会替换底图，旧图的全局识别缓存随替换释放。
+            if image !== oldValue { MosaicTextOnly.clearCache(for: oldValue) }
+        }
+    }
     /// 已确认的标注
     private(set) var annotations: [Annotation] = []
     /// 当前工具与样式

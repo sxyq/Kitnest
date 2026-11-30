@@ -45,22 +45,18 @@ public enum Stitcher {
         guard images.count <= maxStitchFrames else { return nil }
 
         let width = images[0].width
-        // ① 统一宽度并解码成像素缓冲
-        // v128（内存优化）：原 buffers 数组整段驻留每帧 RGBA 像素（w×h×4 字节/帧），
-        // 但后续只读 buffers[i].height（③④ 的行高）——像素数据纯属白占。
-        // 改为只留 height；解码缓冲逐帧释放（guard 保留「解码失败 → nil」语义）。
+        // ① 统一宽度。2026-11-30：后续只用高度，不再为每张图生成并丢弃整帧 RGBA。
         var heights: [Int] = []
         var normalized: [CGImage] = []
         for image in images {
             if image.width == width {
-                guard let buf = ImageProcessor.rgbaBuffer(image) else { return nil }
-                heights.append(buf.height)
+                heights.append(image.height)
                 normalized.append(image)
             } else {
-                guard let buf = ImageProcessor.rgbaBuffer(image, targetWidth: width) else { return nil }
-                heights.append(buf.height)
-                if buf.height != image.height {
-                    normalized.append(ImageProcessor.resized(image, to: CGSize(width: width, height: buf.height)))
+                let height = max(Int((CGFloat(image.height) * CGFloat(width) / CGFloat(image.width)).rounded()), 1)
+                heights.append(height)
+                if height != image.height {
+                    normalized.append(ImageProcessor.resized(image, to: CGSize(width: width, height: height)))
                 } else {
                     normalized.append(image)
                 }

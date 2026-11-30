@@ -38,9 +38,8 @@ enum VoronoiTreemap {
         let unit = CGRect(x: 0, y: 0, width: 1, height: 1)
         // v286：调用方（StorageTreemap）总是显式传几何推导的轮廓；
         // 这里只做兜底——圆角矩形，绝不再用旧的列内矩形轮廓。
-        let fallback = Path(roundedRect: CGRect(x: 0, y: 0, width: 1, height: 1),
-                            cornerRadius: 0.045)
-        let outline = override ?? fallback
+        let outline = override ?? Path(roundedRect: CGRect(x: 0, y: 0, width: 1, height: 1),
+                                       cornerRadius: 0.045)
         // 空/退化轮廓直接放弃本次布局（调用方会显示占位），绝不让后续 contains 无解
         let ob = outline.boundingRect
         guard ob.width > 0.001, ob.height > 0.001, !ob.isNull, !ob.isInfinite else { return [] }
@@ -367,7 +366,7 @@ enum VoronoiTreemap {
 
             while current != first.start {
                 contour.append(current.point)
-                let candidates = (outgoing[current] ?? []).filter { !used.contains($0) }
+                let candidates = (outgoing[current] ?? []).lazy.filter { !used.contains($0) }
                 guard let next = candidates.min(by: {
                     clockwiseTurn(from: previous, through: current, to: edges[$0].end)
                         < clockwiseTurn(from: previous, through: current, to: edges[$1].end)

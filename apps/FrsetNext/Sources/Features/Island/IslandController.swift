@@ -89,7 +89,7 @@ final class IslandController: NSObject, ObservableObject {
     /// v292 A2：选区结果改为 @Published——异步读取完成时可能没有其他状态变化，
     /// 必须靠它自身触发岛视图刷新（原同步赋值搭 expanded/showingContent 的顺风车）。
     @Published private(set) var selection: AppBootstrap.SelectionResult?
-    /// v292 A2：选区异步读取的代次（每次展开递增；旧代次结果回到主线程时直接丢弃）
+    /// v292 A2：每次真实展开递增，隔离旧选区结果和旧正文淡入回调。
     private var selectionGeneration = 0
 
     init(configuration: IslandConfiguration = .load(), previewOnly: Bool = false) {
@@ -540,6 +540,8 @@ final class IslandController: NSObject, ObservableObject {
                 ?? displays.first?.id
         }
         guard activeDisplayID != nil else {
+            collapse()
+            showingContent = false
             panel?.orderOut(nil)
             for entry in entries.values { entry.orderOut(nil) }
             return
@@ -573,8 +575,9 @@ final class IslandController: NSObject, ObservableObject {
         if let target = displays.first(where: { $0.id == activeDisplayID }) ?? displays.first {
             move(to: target)
         } else {
-            hoverWork?.cancel(); hoverWork = nil
-            entryHoverWork?.cancel(); entryHoverWork = nil
+            activeDisplayID = nil
+            collapse()
+            showingContent = false
             panel?.orderOut(nil)
         }
         refreshEntries()
@@ -802,7 +805,7 @@ final class IslandController: NSObject, ObservableObject {
 
     /// v292（性能第二轮 A2）：岛展开的选区读取移到后台——外壳展开不再阻塞在三次同步 AX IPC 上。
     /// 触发时先固定前台应用上下文（纯本地查询）；完成后回主线程，代次不匹配就丢弃。
-    /// 命令面板 / 划词路径仍走 AppBootstrap.readSelection() 同步读取，语义不变。
+    /// 命令面板也沿共享实现后台读取；划词热键保留 1.2s 有界同步读取。
     private func beginSelectionRefresh() {
         selectionGeneration &+= 1
         let generation = selectionGeneration
@@ -833,11 +836,12 @@ final class IslandController: NSObject, ObservableObject {
         Log.info("Island", "岛展开分段（\(mode)）：\(parts.joined(separator: " · ")) · 合计 \(String(format: "%.1f", total))ms")
     }
 
-    /// 延后淡入正文；期间再次收起会被 guard 拦下，不会把已收起的正文又点亮。
+    /// 延后淡入本轮正文；快速收起再展开时，不让旧回调提前启动新一轮淡入。
     private func revealContent(after delay: TimeInterval) {
         guard !previewOnly else { contentOpacity = 1; return }
+        let generation = selectionGeneration
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-            guard let self, self.expanded else { return }
+            guard let self, self.expanded, self.selectionGeneration == generation else { return }
             withAnimation(.easeOut(duration: 0.22)) { self.contentOpacity = 1 }
         }
     }
@@ -871,6 +875,7 @@ final class IslandController: NSObject, ObservableObject {
     }
 
     func stop() {
+        disarmFirstUpdateProbe()
         entryHoverWork?.cancel(); entryHoverWork = nil; entryHoverID = nil; revealedEntryID = nil
         for entry in entries.values { entry.orderOut(nil) }
         entries.removeAll()
@@ -880,6 +885,10 @@ final class IslandController: NSObject, ObservableObject {
         releaseRecordScroll()
         layoutDraft = nil
         collapse()
+        showingContent = false
+        interacting = false
+        menuTracking = false
+        activeDisplayID = nil
         panel?.orderOut(nil)
         for token in monitors { NSEvent.removeMonitor(token) }
         monitors.removeAll()
@@ -887,6 +896,7 @@ final class IslandController: NSObject, ObservableObject {
         for observer in menuObservers { NotificationCenter.default.removeObserver(observer) }
         menuObservers.removeAll()
         screenObserver = nil
+        panel?.contentView = nil
         panel = nil
     }
 
@@ -1038,7 +1048,8 @@ final class IslandController: NSObject, ObservableObject {
         hoverWork?.cancel()
         hoverWork = nil
         if !hoverInside && pointerMoved { hoverArmed = true }
-        if hoverInside, !expanded, hoverArmed, configuration.hoverEnabled, pointerMoved {
+        if hoverInside, !expanded, hoverArmed, configuration.hoverEnabled, pointerMoved,
+           configuration.entryTriggers[activeDisplayID ?? ""] != .clickOnly {
             let work = DispatchWorkItem { [weak self] in self?.expand() }
             hoverWork = work
             DispatchQueue.main.asyncAfter(deadline: .now() + configuration.hoverDelay, execute: work)

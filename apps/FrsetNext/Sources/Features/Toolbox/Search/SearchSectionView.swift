@@ -111,8 +111,8 @@ public enum ToolboxSearchSource {
         }
         return tools.compactMap { id, keyword, name, description, category, icon in
             let nameMatch = FuzzyMatcher.match(query, in: name)
-            let haystack = [name, id, keyword, description, category].joined(separator: " ")
-            guard nameMatch != nil || FuzzyMatcher.isMatch(query, in: haystack) else { return nil }
+            guard nameMatch != nil || FuzzyMatcher.isMatch(query, in:
+                [name, id, keyword, description, category].joined(separator: " ")) else { return nil }
             return SearchResultItem(id: "tool-\(id)", title: name,
                                     subtitle: "工具箱 · \(category)", icon: icon,
                                     match: nameMatch) {
@@ -205,7 +205,7 @@ enum FileSearchSource {
     }
 
     /// FSearch 式模糊搜索（子序列模糊匹配 + 评分排序 + 命中区间）
-    static func search(_ query: String, limit: Int = 8, kind: Kind = .all) -> [FuzzyFileResult] {
+    static func search(_ query: String, limit: Int = 8, kind: Kind = .all) async -> [FuzzyFileResult] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
 
@@ -213,7 +213,8 @@ enum FileSearchSource {
         let pathURL = Self.pathURL(for: trimmed)
         let key = pathURL?.path ?? trimmed.split(whereSeparator: { $0.isWhitespace }).joined()
 
-        var candidates = runMdfind(fuzzySpotlightPattern(key), kind: kind)
+        var candidates = await runMdfind(fuzzySpotlightPattern(key), kind: kind)
+        guard !Task.isCancelled else { return [] }
         var seen = Set(candidates.map { $0.standardizedFileURL.path })
         if let pathURL, FileManager.default.fileExists(atPath: pathURL.path), kind.includes(pathURL),
            seen.insert(pathURL.path).inserted {
@@ -226,6 +227,7 @@ enum FileSearchSource {
         // 这几处恰好是开发者文件最密集的地方，所以补一层自建的全盘文件名索引。
         // 索引是 mmap 的，查询只是顺序扫一遍字节池，几十毫秒。
         let extra = FileNameIndex.shared.search(key, limit: candidateLimit, kind: kind)
+        guard !Task.isCancelled else { return [] }
         for p in extra {
             let url = URL(fileURLWithPath: p)
             if seen.insert(url.standardizedFileURL.path).inserted { candidates.append(url) }
@@ -271,7 +273,7 @@ enum FileSearchSource {
 
     /// 执行 mdfind（通配查询 + 类型谓词），输出读满 readCapBytes 或 EOF 即止，
     /// 返回最多 candidateLimit 条文件 URL
-    private static func runMdfind(_ pattern: String, kind: Kind) -> [URL] {
+    private static func runMdfind(_ pattern: String, kind: Kind) async -> [URL] {
         let escaped = pattern
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "\"", with: "\\\"")
@@ -283,18 +285,34 @@ enum FileSearchSource {
         let pipe = Pipe()
         process.standardOutput = pipe
         process.standardError = Pipe()
-        do { try process.run() } catch { return [] }
-
-        // 容量封顶读取：避免单字符查询命中十万级结果时全量搬运
-        let handle = pipe.fileHandleForReading
-        var data = Data()
-        while data.count < readCapBytes {
-            let chunk = handle.availableData
-            if chunk.isEmpty { break }
-            data.append(chunk)
+        // 换词或离页时终止实际查询；启动与取消共用锁，避免取消先到、进程随后才启动。
+        let lock = NSLock()
+        let job = Task.detached(priority: .utility) { () -> Data in
+            let started = lock.withLock {
+                guard !Task.isCancelled else { return false }
+                do { try process.run(); return true } catch { return false }
+            }
+            guard started else { return Data() }
+            let handle = pipe.fileHandleForReading
+            var data = Data()
+            while data.count < readCapBytes && !Task.isCancelled {
+                let chunk = handle.availableData
+                if chunk.isEmpty { break }
+                data.append(chunk)
+            }
+            lock.withLock { if process.isRunning { process.terminate() } }
+            process.waitUntilExit()
+            return data
         }
-        if process.isRunning { process.terminate() }
-        process.waitUntilExit()
+        let data = await withTaskCancellationHandler {
+            await job.value
+        } onCancel: {
+            job.cancel()
+            DispatchQueue.global(qos: .utility).async {
+                lock.withLock { if process.isRunning { process.terminate() } }
+            }
+        }
+        guard !Task.isCancelled else { return [] }
 
         let output = String(data: data, encoding: .utf8) ?? ""
         return output.split(separator: "\n")
@@ -380,8 +398,8 @@ final class WebResultScraper: NSObject, WKNavigationDelegate {
         return wv
     }
 
-    /// 抓取链尾：仅用于取消在途抓取（2026-11-26 改为「最新请求优先」，不再排队）
-    private var fetchChain: Task<[WebSearchResult], Never>?
+    /// 当前抓取任务；新请求取消前一任务，不排队
+    private var fetchTask: Task<[WebSearchResult], Never>?
 
     /// 抓取某引擎的结果列表（失败/为空返回 []，由 UI 显示回落提示）
     ///
@@ -390,6 +408,7 @@ final class WebResultScraper: NSObject, WKNavigationDelegate {
     /// 被 generation 丢弃的结果也要跑完。改为「最新请求优先」：新请求顶掉在途抓取（唤醒其
     /// 续体 → superseded，并 stopLoading），旧请求在检查点发现代际过期就直接返回 []。
     func fetchResults(engine: SearchEngine, query: String) async -> [WebSearchResult] {
+        guard !Task.isCancelled else { return [] }
         fetchGeneration &+= 1
         let generation = fetchGeneration
 
@@ -400,14 +419,24 @@ final class WebResultScraper: NSObject, WKNavigationDelegate {
             webView?.stopLoading()
             waiter.continuation.resume(returning: .superseded)
         }
-        fetchChain?.cancel()
+        fetchTask?.cancel()
 
         let task = Task { [weak self] () -> [WebSearchResult] in
             guard let self else { return [] }
             return await self.performFetch(engine: engine, query: query, generation: generation)
         }
-        fetchChain = task
-        return await task.value
+        fetchTask = task
+        return await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
+            Task { @MainActor [weak self] in
+                guard let self, generation == self.fetchGeneration,
+                      let waiter = self.navWaiter else { return }
+                self.webView?.stopLoading()
+                self.resolveNavigation(waiter.navigation, outcome: .superseded)
+            }
+        }
     }
 
     private func performFetch(engine: SearchEngine, query: String, generation: UInt64) async -> [WebSearchResult] {
@@ -618,6 +647,8 @@ public struct SearchSectionView: View {
     @Stored private var fileResults: [FuzzyFileResult] = []
     @Stored private var isSearching = false
     @Stored private var generation = 0
+    @Stored private var searchTask: Task<Void, Never>? = nil
+    @Stored private var webSearchTask: Task<Void, Never>? = nil
     @Stored private var toolLanguageGeneration = 0
     @Stored private var webGeneration = 0
     @Stored private var hasSearched = false
@@ -698,10 +729,6 @@ public struct SearchSectionView: View {
     }
 
     public var body: some View {
-        // 2026-11-26 修复（二轮 low）：剪贴板匹配在一次渲染里被 4 处读取（预览计数 / 分类行 /
-        // 空态判定 / 预览详情），旧实现每次都全量模糊过滤一遍。此处求值一次写入盒子里，
-        // 其余读取直接复用；盒子随视图创建、每次 body 都刷新，不会跨渲染留陈旧值。
-        clipMatchBox.value = filteredClipboardMatches
         return VStack(alignment: .leading, spacing: 6) {
             searchField
             if isSettingsPreview { previewStatus }
@@ -749,23 +776,42 @@ public struct SearchSectionView: View {
                 }
             }
         }
+        .onAppear { refreshClipboardMatches() }
         .onChange(of: query) { _ in
+            clipMatchBox.invalidate()
+            refreshClipboardMatches()
             if isSettingsPreview { previewFeedback = nil }
             toolLanguageGeneration += 1
             scheduleSearch()
         }
+        .onChange(of: clipboardKind) { _ in
+            clipMatchBox.invalidate()
+            refreshClipboardMatches()
+        }
+        .onChange(of: isSettingsPreview) { _ in
+            clipMatchBox.invalidate()
+            refreshClipboardMatches()
+        }
+        .onChange(of: selectedCategory) { _ in refreshClipboardMatches() }
         // v50：文件类型筛选变化 → 重跑文件检索（仅关键词非空时）
         .onChange(of: fileKind) { _ in
             scheduleSearch()
         }
         .onChange(of: showWeb) { _ in updatePreviewCategories() }
-        .onChange(of: showClipboard) { _ in updatePreviewCategories() }
+        .onChange(of: showClipboard) { _ in
+            refreshClipboardMatches()
+            updatePreviewCategories()
+        }
         .onChange(of: showFiles) { _ in updatePreviewCategories() }
         .onChange(of: service.activeBarItems) { _ in
             if isSettingsPreview, let id = previewEngineID, !service.activeBarItems.contains(id) { previewEngineID = nil }
         }
         .onChange(of: settingsPreviewClipboardQuery) { value in
             if isSettingsPreview && draftQuery == nil { query = value }
+        }
+        .onChange(of: settingsPreviewClipboardItems) { _ in
+            clipMatchBox.invalidate()
+            refreshClipboardMatches()
         }
         .onReceive(NotificationCenter.default.publisher(for: .frsetFocusPanelSearch)) { _ in
             if isSettingsPreview { return }
@@ -788,6 +834,11 @@ public struct SearchSectionView: View {
         .onReceive(FileNameIndex.shared.$state) { value in
             if !isSettingsPreview { fileIndexState = value }
         }
+        .onReceive(clipboard.$items.dropFirst()) { items in
+            guard !isSettingsPreview else { return }
+            clipMatchBox.invalidate()
+            refreshClipboardMatches(items: items)
+        }
         .onChange(of: fileIndexState) { value in
             // 索引第一次建完 → 自动重跑当前查询。
             // 否则用户搜「image html deck」时索引还在建、只看到"没有匹配的文件"就走了，
@@ -804,6 +855,8 @@ public struct SearchSectionView: View {
                 scheduleSearch()
                 return
             }
+            if isSearching { scheduleSearch() }
+            else if fetchingEngineID != nil { fetchWebResults() }
             // v264：面板一出现就把已有索引 mmap 进来（毫秒级），这样状态行能直接
             // 显示「全盘索引 124 万项」而不是每次都问用户要不要建。
             // 只读缓存，不会在这里触发建索引。
@@ -862,8 +915,24 @@ public struct SearchSectionView: View {
             }
         }
         .onDisappear {
+            searchTask?.cancel()
+            searchTask = nil
+            webSearchTask?.cancel()
+            webSearchTask = nil
+            clipMatchBox.invalidate()
             generation += 1
         }
+    }
+
+    private func refreshClipboardMatches(items: [ClipboardItem]? = nil) {
+        clipMatchBox.updateIfNeeded(
+            query: trimmedQuery,
+            kind: clipboardKind,
+            // @Published 在赋值前发送；数据通知直接使用本次发布的快照。
+            items: isSettingsPreview ? settingsPreviewClipboardItems : (items ?? clipboard.items),
+            isSettingsPreview: isSettingsPreview,
+            isEnabled: showClipboard
+                && (selectedCategory == .all || selectedCategory == .clipboard))
     }
 
     // MARK: 搜索框
@@ -987,7 +1056,7 @@ public struct SearchSectionView: View {
                         // 切回网页类时若列表为空且未抓取过，重新触发防抖抓取
                         if !isSettingsPreview, category == .web, webResults.isEmpty, !previewQuery.isEmpty {
                             fetchingEngineID = previewEngine?.id
-                            Task { await fetchWebResults() }
+                            fetchWebResults()
                         }
                     } label: {
                         HStack(spacing: 4) {
@@ -1100,7 +1169,7 @@ public struct SearchSectionView: View {
     }
 
     private var nothingFound: Bool {
-        hasSearched && !isSearching && selectedCategory != .web
+        hasSearched && !isSearching && !clipMatchBox.isSearching && selectedCategory != .web
             && (toolResults.isEmpty && fileResults.isEmpty && clipboardMatches.isEmpty)
     }
 
@@ -1199,7 +1268,7 @@ public struct SearchSectionView: View {
                             if isSettingsPreview { previewFeedback = "已切换到 \(engine.name)，其他分类和所选内容保持原样" }
                             else {
                                 fetchingEngineID = engine.id
-                                Task { await fetchWebResults() }
+                                fetchWebResults()
                             }
                         } else {
                             performWebSearch(engine)
@@ -1429,7 +1498,7 @@ public struct SearchSectionView: View {
     // MARK: 分类② 剪贴板历史
 
     /// v50 剪贴板条目类型筛选
-    enum ClipboardFilterKind: String, CaseIterable, Identifiable {
+    enum ClipboardFilterKind: String, CaseIterable, Identifiable, Sendable {
         case all, text, link, image
         var id: String { rawValue }
         var title: String {
@@ -1455,33 +1524,96 @@ public struct SearchSectionView: View {
     /// 对常规条目零差异，超长条目只损失尾部命中）。
     private static let matchContentLimit = 4096
 
-    private var filteredClipboardMatches: [(item: ClipboardItem, match: FuzzyMatch?)] {
-        let keyword = trimmedQuery
-        guard !keyword.isEmpty else { return [] }
-        if isSettingsPreview {
-            return settingsPreviewClipboardItems.compactMap { item in
-                guard clipboardKind.matches(item.type),
-                      FuzzyMatcher.isMatch(keyword, in: [item.displayTitle, item.subtitle, item.content].compactMap { $0 }.joined(separator: " ")) else { return nil }
-                return (item, FuzzyMatcher.match(keyword, in: item.displayTitle))
+    /// 缓存剪贴板匹配，直到关键词、筛选或条目源变化。
+    @MainActor
+    private final class ClipboardMatchBox: ObservableObject {
+        @Published private var revision = 0
+        var value: [(item: ClipboardItem, match: FuzzyMatch?)] = []
+        var isValid = false
+        var isSearching = false
+        private var generation = 0
+        private var job: Task<[(item: ClipboardItem, match: FuzzyMatch?)], Never>?
+
+        func updateIfNeeded(query: String, kind: ClipboardFilterKind,
+                            items: [ClipboardItem], isSettingsPreview: Bool,
+                            isEnabled: Bool) {
+            guard isEnabled else {
+                guard job != nil || !value.isEmpty || isSearching else { return }
+                generation += 1
+                job?.cancel()
+                job = nil
+                value = []
+                isSearching = false
+                isValid = false
+                revision += 1
+                return
+            }
+            guard !isValid else { return }
+            isValid = true
+            generation += 1
+            let current = generation
+            guard !query.isEmpty else {
+                value = []
+                isSearching = false
+                revision += 1
+                return
+            }
+
+            let contentLimit = SearchSectionView.matchContentLimit
+            isSearching = true
+            revision += 1
+            let job = Task.detached(priority: .utility) {
+                var matches: [(item: ClipboardItem, match: FuzzyMatch?)] = []
+                matches.reserveCapacity(items.count)
+                for item in items {
+                    guard !Task.isCancelled else { return [] as [(item: ClipboardItem, match: FuzzyMatch?)] }
+                    guard kind.matches(item.type) else { continue }
+                    if isSettingsPreview {
+                        let haystack = [item.displayTitle, item.subtitle, item.content]
+                            .compactMap { $0 }.joined(separator: " ")
+                        guard FuzzyMatcher.isMatch(query, in: haystack) else { continue }
+                        matches.append((item, FuzzyMatcher.match(query, in: item.displayTitle)))
+                    } else {
+                        let titleMatch = FuzzyMatcher.match(query, in: item.displayTitle)
+                        if let titleMatch {
+                            matches.append((item, titleMatch))
+                            continue
+                        }
+                        let content = item.content.map {
+                            let prefix = $0.prefix(contentLimit)
+                            return prefix.endIndex == $0.endIndex ? $0 : String(prefix)
+                        }
+                        let haystack = [item.displayTitle, item.title, item.subtitle, content]
+                            .compactMap { $0 }.joined(separator: " ")
+                        if FuzzyMatcher.isMatch(query, in: haystack) {
+                            matches.append((item, nil))
+                        }
+                    }
+                }
+                return matches
+            }
+            self.job = job
+            Task { [weak self] in
+                let matches = await job.value
+                guard let self, self.generation == current else { return }
+                self.value = matches
+                self.job = nil
+                self.isSearching = false
+                self.revision += 1
             }
         }
-        let limit = Self.matchContentLimit
-        return clipboard.items.compactMap { item in
-            guard clipboardKind.matches(item.type) else { return nil }
-            let content = item.content.map { $0.count > limit ? String($0.prefix(limit)) : $0 }
-            let haystack = [item.displayTitle, item.title, item.subtitle, content]
-                .compactMap { $0 }.joined(separator: " ")
-            guard FuzzyMatcher.isMatch(keyword, in: haystack) else { return nil }
-            let titleMatch = FuzzyMatcher.match(keyword, in: item.displayTitle)
-            return (item, titleMatch)
+
+        func invalidate() {
+            generation += 1
+            job?.cancel()
+            job = nil
+            value = []
+            isSearching = false
+            isValid = false
+            revision += 1
         }
     }
-
-    /// 剪贴板匹配结果的单次求值盒子（2026-11-26 修复，见 body 开头）
-    private final class ClipboardMatchBox {
-        var value: [(item: ClipboardItem, match: FuzzyMatch?)] = []
-    }
-    private let clipMatchBox = ClipboardMatchBox()
+    @StateObject private var clipMatchBox = ClipboardMatchBox()
 
     private var clipboardMatches: [(item: ClipboardItem, match: FuzzyMatch?)] { clipMatchBox.value }
 
@@ -1509,10 +1641,7 @@ public struct SearchSectionView: View {
     }
 
     private func clipboardCategory(maxRows: Int, compact: Bool) -> some View {
-        // v126（性能审计 F1423）：filteredClipboardMatches 是全量模糊过滤（对每个剪贴板
-        // 条目做 FuzzyMatcher），原实现对 count / rows 各求值一次 = 每次渲染两遍全量过滤，
-        // 且行内用 matches.first(where:) 反查 match 是 O(n²)。改为一次求值 + 枚举直取。
-        // 2026-11-26 修复：改用 body 开头算好的结果（本函数在 body 求值链内，盒子已刷新）
+        // 匹配工作在后台完成；列表只截取当前可见行，并直接携带各自行内匹配结果。
         let all = clipboardMatches
         let matches = Array(all.prefix(maxRows))
         return VStack(alignment: .leading, spacing: 3) {
@@ -1523,7 +1652,7 @@ public struct SearchSectionView: View {
                 filterChips(ClipboardFilterKind.allCases, selection: $clipboardKind) { $0.title }
             }
             if matches.isEmpty {
-                Text("没有匹配的剪贴板条目")
+                Text(clipMatchBox.isSearching ? "正在搜索剪贴板…" : "没有匹配的剪贴板条目")
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.tertiaryText)
                     .padding(.leading, 4)
@@ -2031,14 +2160,17 @@ public struct SearchSectionView: View {
     /// v50 抓取当前引擎的结果列表（后台任务；generation 防串台）
     private func fetchWebResults() {
         if isSettingsPreview { scheduleSearch(); return }
+        webSearchTask?.cancel()
         guard !isLocalPathQuery, let engine = previewEngine, !previewQuery.isEmpty else { return }
         let engineID = engine.id
         let text = previewQuery
         let current = generation
         webGeneration += 1
         let webRequest = webGeneration
-        Task {
+        webSearchTask = Task {
             var results = await WebResultScraper.shared.fetchResults(engine: engine, query: text)
+            guard !Task.isCancelled, current == generation, webRequest == webGeneration,
+                  engineID == previewEngine?.id else { return }
             var fallbackName: String?
 
             // v174：首选引擎空手而归时兜底。
@@ -2064,6 +2196,10 @@ public struct SearchSectionView: View {
 
     /// 简单防抖（250ms），避免每敲一个字都触发全部检索源
     private func scheduleSearch() {
+        searchTask?.cancel()
+        searchTask = nil
+        webSearchTask?.cancel()
+        webSearchTask = nil
         generation += 1
         let current = generation
         let text = query
@@ -2081,28 +2217,21 @@ public struct SearchSectionView: View {
         }
         isSearching = true
         let languageVersion = toolLanguageGeneration
-        Task {
+        searchTask = Task {
             try? await Task.sleep(nanoseconds: 250_000_000)
             guard !Task.isCancelled, current == generation else { return }
             let items = await SearchHookRegistry.search(text)
+            guard !Task.isCancelled, current == generation else { return }
             let kind = fileKind
             let wantsFiles = showFiles || selectedCategory == .files
             // 第一次搜文件时才把索引准备好（有缓存就 mmap，没有就后台建）；
             // 平时不搜文件的话这里一次都不会执行，零常驻。
             if wantsFiles { FileNameIndex.shared.ensureReady() }
-            // v292：detached 任务**不继承**父任务取消——查询换了词，上一次全扫仍会跑到底
-            // （实测单次 0.3-1.9s，很容易叠两三轮）。这里显式把取消传给它，
-            // FileNameIndex.search 每 8192 条检查一次 Task.isCancelled 就能提前收工。
+            // 文件源在通用执行器计算；内部取消处理终止 mdfind，
+            // 盲区索引沿原每 8192 条的 Task.isCancelled 判定提前结束。
             let files: [FuzzyFileResult]
             if wantsFiles {
-                let job = Task.detached(priority: .utility) {
-                    FileSearchSource.search(trimmed, kind: kind)
-                }
-                files = await withTaskCancellationHandler {
-                    await job.value
-                } onCancel: {
-                    job.cancel()
-                }
+                files = await FileSearchSource.search(trimmed, kind: kind)
             } else {
                 files = []
             }
@@ -2163,7 +2292,7 @@ private struct WebPreviewRepresentable: NSViewRepresentable {
         }
     }
 
-    static func dismantleNSView(_ webView: WKWebView, coordinator: ()) {
+    static func dismantleNSView(_ webView: WKWebView, coordinator: Coordinator) {
         webView.stopLoading()
     }
 }

@@ -85,12 +85,12 @@ public final class AudioMixerController: ObservableObject {
 
     private var refreshTimer: Timer?
     private var readingOutput = false
-    private var settingsVisible = false
+    private var settingsConsumers = Set<UUID>()
     private var islandConsumers = Set<UUID>()
     private var outputListeners: [(AudioObjectID, AudioObjectPropertyAddress)] = []
     private var listenedOutput: AudioObjectID = 0
     private lazy var outputListener: AudioObjectPropertyListenerBlock = { [weak self] count, addresses in
-        guard let self, self.settingsVisible || !self.islandConsumers.isEmpty else { return }
+        guard let self, !self.settingsConsumers.isEmpty || !self.islandConsumers.isEmpty else { return }
         let outputChanged = self.listenedOutput != self.defaultOutputID
         if outputChanged { self.removeOutputListeners(); self.addOutputListeners() }
         let devicesChanged = UnsafeBufferPointer(start: addresses, count: Int(count)).contains {
@@ -111,8 +111,8 @@ public final class AudioMixerController: ObservableObject {
 
     // MARK: 定时刷新（窗口可见期间）
 
-    public func startRefreshing() {
-        settingsVisible = true
+    public func startRefreshing(consumer: UUID) {
+        settingsConsumers.insert(consumer)
         if outputListeners.isEmpty { addOutputListeners() }
         refreshOutputState(refreshDevices: true)
         guard refreshTimer == nil else { return }
@@ -127,8 +127,9 @@ public final class AudioMixerController: ObservableObject {
         }
     }
 
-    public func stopRefreshing() {
-        settingsVisible = false
+    public func stopRefreshing(consumer: UUID) {
+        settingsConsumers.remove(consumer)
+        guard settingsConsumers.isEmpty else { return }
         refreshTimer?.invalidate()
         refreshTimer = nil
         if islandConsumers.isEmpty { removeOutputListeners() }
@@ -140,7 +141,7 @@ public final class AudioMixerController: ObservableObject {
         if visible {
             if outputListeners.isEmpty { addOutputListeners() }
             refreshOutputState(refreshDevices: true)
-        } else if islandConsumers.isEmpty && !settingsVisible { removeOutputListeners() }
+        } else if islandConsumers.isEmpty && settingsConsumers.isEmpty { removeOutputListeners() }
     }
 
     private func addOutputListeners() {
@@ -367,6 +368,7 @@ public final class AudioMixerController: ObservableObject {
 
 public struct AudioMixerPane: View {
     @ObservedObject private var mixer = AudioMixerController.shared
+    @Stored private var consumer = UUID()
 
     public init() {}
 
@@ -429,7 +431,7 @@ public struct AudioMixerPane: View {
         }
         .formStyle(.grouped)
         .frame(minWidth: 460)
-        .onAppear { mixer.startRefreshing() }
-        .onDisappear { mixer.stopRefreshing() }
+        .onAppear { mixer.startRefreshing(consumer: consumer) }
+        .onDisappear { mixer.stopRefreshing(consumer: consumer) }
     }
 }

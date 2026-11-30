@@ -40,7 +40,7 @@ public class PanelController: NSObject, PanelControlling, NSWindowDelegate {
     /// （同）、收起动画跑完前 orderOut 已生效（isVisible=false 但正在收）。读它决定方向，
     /// 就会出现「该开却收」「该收却开」——抽搐与点了没反应都从这里长出来。
     /// 现在方向只看这个意图位，窗口的物理状态只用于决定**怎么**播这一腿。
-    private var intendedVisible = false
+    private(set) var intendedVisible = false
     /// v282：收起途中到达的「收起后要做的事」（截图等）——以前 `guard !isHiding else { return }`
     /// 直接把 completion 丢了，调用方永远等不到，表现就是「点了没反应」。
     private var pendingHideCompletions: [() -> Void] = []
@@ -339,6 +339,7 @@ public class PanelController: NSObject, PanelControlling, NSWindowDelegate {
             allowsClickIn: { win in
                 // 自家 sheet / 预览窗取得 key 时保持面板（原先散落在 resignKey 里的三条例外）
                 if win.isSheet || win.sheetParent != nil { return true }
+                if PanelChildWindow.isPanelChild(win) { return true }
                 let id = win.identifier?.rawValue
                 return id == "frset.clipboardPreview" || id == "frset.panelPreviewPopover"
             },

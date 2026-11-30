@@ -93,6 +93,9 @@ public struct CalendarSectionView: View {
         }
         .onChange(of: firstWeekday) { _ in reload() }
         .onChange(of: showLunar) { _ in cachedDays = []; reload() }
+        .onChange(of: service.isAuthorized) { _ in
+            if !isSettingsPreview { cachedDays = []; reload() }
+        }
         .onDisappear { removeScrollMonitor() }
     }
 
@@ -213,21 +216,20 @@ public struct CalendarSectionView: View {
         let day = index < days.count ? days[index] : nil
         let isToday = day?.isToday ?? false
         let hasHoliday = day?.holidayText?.isEmpty == false
-        let solarTerm: String?
-        if showLunar || !hasHoliday {
-            solarTerm = day.flatMap { LunarCalendar.solarTerm($0.date) }
+        let isFestival: Bool
+        if let cached = day?.isFestival {
+            isFestival = cached
         } else {
-            solarTerm = nil
+            let solarTerm = showLunar || !hasHoliday
+                ? day.flatMap { LunarCalendar.solarTerm($0.date) }
+                : nil
+            let lunar = showLunar || (!hasHoliday && solarTerm == nil)
+                ? day.flatMap { LunarCalendar.lunarDate($0.date) }
+                : nil
+            isFestival = hasHoliday || solarTerm != nil
+                || lunar.flatMap { LunarCalendar.lunarFestival($0) } != nil
         }
-        let lunar: LunarDate?
-        if showLunar || (!hasHoliday && solarTerm == nil) {
-            lunar = day.flatMap { LunarCalendar.lunarDate($0.date) }
-        } else {
-            lunar = nil
-        }
-        let lunarFestival = lunar.flatMap { LunarCalendar.lunarFestival($0) }
-        let isFestival = hasHoliday || solarTerm != nil || lunarFestival != nil
-        let lunarDisplay = showLunar ? day?.lunarDisplay(lunar, solarTerm: solarTerm, festival: lunarFestival) : nil
+        let lunarDisplay = showLunar ? day?.lunarDisplay() : nil
         // v132：点选态（今天有蓝底胶囊，其余选中日用描边环）
         let isSelected: Bool = {
             guard let date = day?.date, let selected = selectedDay else { return false }
@@ -359,11 +361,7 @@ private extension CalendarDay {
         text.hasSuffix("节") && text.count > 2 ? String(text.dropLast()) : text
     }
 
-    func lunarDisplay(_ lunar: LunarDate?, solarTerm: String?, festival: String?) -> String {
-        if let lunar {
-            if let festival { return Self.shortName(festival) }
-            if let solarTerm { return solarTerm }
-        }
+    func lunarDisplay() -> String {
         if let text = lunarText, !text.isEmpty { return Self.shortName(text) }
         if let holiday = holidayText, !holiday.isEmpty { return Self.shortName(holiday) }
         return ""

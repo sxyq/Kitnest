@@ -362,7 +362,7 @@ public final class CaptureWorkflowRunner {
         let sem = DispatchSemaphore(value: 0)
         var result = ""
         var failure: Error?
-        Task {
+        let task = Task {
             do {
                 result = try await OCRService.shared.recognizeText(imageData: data, quality: .fast)
             } catch {
@@ -371,6 +371,7 @@ public final class CaptureWorkflowRunner {
             sem.signal()
         }
         if sem.wait(timeout: .now() + 20) == .timedOut {
+            task.cancel()
             throw NSError(domain: "Workflow", code: 1,
                           userInfo: [NSLocalizedDescriptionKey: "识别超时"])
         }
@@ -513,12 +514,14 @@ public final class CaptureWorkflowRunner {
         var result: (Data, URLResponse)?
         var failure: Error?
         let sem = DispatchSemaphore(value: 0)
-        URLSession.shared.dataTask(with: request) { data, response, error in
+        let task = URLSession.shared.dataTask(with: request) { data, response, error in
             if let error { failure = error }
             if let data, let response { result = (data, response) }
             sem.signal()
-        }.resume()
+        }
+        task.resume()
         if sem.wait(timeout: .now() + 30) == .timedOut {
+            task.cancel()
             throw NSError(domain: "Workflow", code: 3,
                           userInfo: [NSLocalizedDescriptionKey: "网络请求超时"])
         }

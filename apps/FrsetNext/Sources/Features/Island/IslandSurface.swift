@@ -108,14 +108,16 @@ struct IslandSurface<Content: View>: View {
             Text(pagerHint).font(.system(size: Theme.TextSize.caption)).foregroundStyle(.secondary).lineLimit(1)
             Spacer(minLength: 0)
                 Button {
-                    if (controller.page == .home || controller.page == .custom) && controller.componentPageCount > 1 { controller.turnComponentPage(-1) }
+                    if controller.page == .monitor { controller.stepMonitorDetail(-1) }
+                    else if (controller.page == .home || controller.page == .custom) && controller.componentPageCount > 1 { controller.turnComponentPage(-1) }
                     else { controller.turnPage(-1) }
                 } label: { Image(systemName: "chevron.left").frame(width: 24, height: 22) }
                 .buttonStyle(IslandButtonStyle()).accessibilityLabel("上一页")
             Text(pagerLabel)
                 .font(.system(size: Theme.TextSize.caption)).monospacedDigit().foregroundStyle(.secondary)
                 Button {
-                    if (controller.page == .home || controller.page == .custom) && controller.componentPageCount > 1 { controller.turnComponentPage(1) }
+                    if controller.page == .monitor { controller.stepMonitorDetail(1) }
+                    else if (controller.page == .home || controller.page == .custom) && controller.componentPageCount > 1 { controller.turnComponentPage(1) }
                     else { controller.turnPage(1) }
                 } label: { Image(systemName: "chevron.right").frame(width: 24, height: 22) }
                 .buttonStyle(IslandButtonStyle()).accessibilityLabel("下一页")
@@ -618,6 +620,10 @@ private struct IslandPeekMediaValue: View {
     @ObservedObject private var player = NowPlayingController.shared
     @Stored private var consumer = UUID()
     private var playing: Bool { controller.previewOnly ? controller.playing : player.snapshot.isPlaying }
+    private var visible: Bool {
+        !controller.expanded && controller.configuration.enabled && controller.activeDisplayID != nil
+            && controller.displayScreen.safeAreaInsets.top > 0
+    }
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: playing ? "pause.fill" : "music.note")
@@ -629,11 +635,11 @@ private struct IslandPeekMediaValue: View {
         }.font(.system(size: Theme.TextSize.small))
             .frame(width: controller.peeksShowValues ? 72 : 38, height: controller.notchHeight)
             .onAppear { updateVisibility() }
-            .onChange(of: controller.expanded) { _ in updateVisibility() }
+            .onChange(of: visible) { _ in updateVisibility() }
             .onDisappear { if !controller.previewOnly { player.setVisible(false, consumer: consumer) } }
     }
     private func updateVisibility() {
-        if !controller.previewOnly { player.setVisible(!controller.expanded, consumer: consumer) }
+        if !controller.previewOnly { player.setVisible(visible, consumer: consumer) }
     }
 }
 
