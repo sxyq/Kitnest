@@ -358,7 +358,7 @@ public final class HoverPreviewWindow: NSWindow {
 
 struct ClipboardPreviewWindowView: View {
 
-    let item: ClipboardItem
+    private var item: ClipboardItem { model.item }
     var showsHint: Bool = false
     /// hover 态：内容自裁圆角（窗口透明，系统阴影跟随圆角形状）
     var hoverStyle: Bool = false
@@ -381,7 +381,6 @@ struct ClipboardPreviewWindowView: View {
 
     init(model: PreviewPopoverContentModel, showsHint: Bool = false, hoverStyle: Bool = false,
          onEditingChanged: ((Bool) -> Void)? = nil) {
-        self.item = model.item
         self.showsHint = showsHint
         self.hoverStyle = hoverStyle
         self.onEditingChanged = onEditingChanged
@@ -594,7 +593,7 @@ struct ClipboardPreviewWindowView: View {
                 return
             }
             model = Self.makeModel(item: saved, editedText: content)
-            isEditing = false
+            if draft == content { isEditing = false }
             Toast.show("已保存", icon: "checkmark.circle")
         }
     }
