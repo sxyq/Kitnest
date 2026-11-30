@@ -34,13 +34,14 @@ enum QRCodeRecognizer {
             }
             let joined = payloads.joined(separator: "\n")
             NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(joined, forType: .string)
-            Toast.show(payloads.count == 1 ? "已识别并复制" : "已识别 \(payloads.count) 条并复制",
-                       icon: "qrcode.viewfinder")
+            let copied = NSPasteboard.general.setString(joined, forType: .string)
+            Toast.show(copied ? (payloads.count == 1 ? "已识别并复制" : "已识别 \(payloads.count) 条并复制") : "已识别，复制失败",
+                       icon: "qrcode.viewfinder", isWarning: !copied)
 
             let alert = NSAlert()
             alert.alertStyle = .informational
-            alert.messageText = payloads.count == 1 ? "识别到内容（已复制）" : "识别到 \(payloads.count) 条（已复制）"
+            let copyStatus = copied ? "已复制" : "复制失败"
+            alert.messageText = payloads.count == 1 ? "识别到内容（\(copyStatus)）" : "识别到 \(payloads.count) 条（\(copyStatus)）"
             alert.informativeText = String(joined.prefix(600))
             let firstURL = payloads.first { $0.lowercased().hasPrefix("http://") || $0.lowercased().hasPrefix("https://") }
             if firstURL != nil { alert.addButton(withTitle: "打开链接") }
