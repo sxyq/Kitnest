@@ -1,13 +1,13 @@
 ---
 name: frset-release
-description: Kitnest 完整发布闭环 + 在线发版。当用户在 Kitnest 项目里完成一次代码/功能更改、要求"发布/更新/改完/出包/看效果"时使用。本地闭环固定顺序：构建部署 → 验证 → 函数表/台账对账 → CodeGraph 同步 → git 提交（需求+文件）→ 推送 origin → 重打**完整版** DMG（版本固定 1.0.0，不是 Lite 变体）→ 本地重启 App → 复核 skill/AGENTS.md；要给用户推新版时再走 publish_update.sh 发版。**零打扰优先（2026-11-24）**：用户在用电脑时，本 Skill 的部署/重启/冷启动闸门/DMG/深链验证一律不自动执行——默认只做无 UI 编译、静态检查、读日志与 git 提交，交付时报告「已准备好构建、未部署」；涉及打断的步骤须用户明确授权后执行。每步的命令、提交格式与验收标准见正文。
+description: Kitnest 外置完整版的本地收尾与明确要求的发布操作。默认在 /Volumes/Lexar/Project/kitnest-performance 工作，只做本次需要的无 UI 编译、源码与现有日志阅读和本地提交；不自动创建、重建或同步 Lite 工作树。部署、重启、窗口验证、DMG 与远端操作按用户当前明确要求执行，版本固定 1.0.0。
 agent_created: true
 ---
 
 # Kitnest 发布闭环
 
-Kitnest（原名 FrsetNext，macOS 菜单栏工具）每次更改的固定收尾流程。顺序不可省：
-**改代码 → 构建部署 → 验证 → 函数表/台账对账 → CodeGraph 同步 → git 提交 → 推送 → 重打完整版 DMG → 本地重启 App → 复核 skill/AGENTS.md**。
+Kitnest（原名 FrsetNext，macOS 菜单栏工具）默认使用 `/Volumes/Lexar/Project/kitnest-performance` 完整版。
+日常收尾按本次范围完成必要的无 UI 验证与资料同步，再保存本地提交；下面的部署、冷启动、DMG、重启和远端操作只用于用户明确要求的发布任务。
 
 > **零打扰优先（2026-11-24 修订）**：用户正在使用电脑时，第 1 步部署、第 2 步冷启动闸门、
 > 第 5 步 DMG、第 6 步重启、任何会开窗口的验证**都不自动执行**——它们会杀运行实例、覆盖
@@ -20,7 +20,8 @@ Kitnest（原名 FrsetNext，macOS 菜单栏工具）每次更改的固定收尾
 - 更新包解压后由 `AppUpdateChecker.installUpdate` 核验同一 FrsetDev 证书与应用标识，成功才准备替换。`codesign` 内联表达式参数写为 `--test-requirement==<表达式>`；第一个等号分隔命令选项，第二个表示表达式内容。本机既有 Kitnest 通过，系统计算器因身份不同返回 3。
 - v30/v32 历史结论：从旧签名身份迁移后，TCC 不会自动改写旧授权记录，最终安装版需重新授权一次；此后保持同一身份，不能每次部署都要求用户授权。不要运行 `tccutil reset`。
 - 构建固定 no-WMO、Swift 并发 2、`nice -n 10`。本机 16GB 内存下完整构建不与其他完整构建并发；不得通过环境变量恢复 WMO 或提高并发。
-- 外置源码构建用 `KITNEST_BUILD_ROOT` 把中间产物放在 APFS 临时目录，日常只部署 `/Applications/Kitnest.app`。必须并存的短期前后对照结束即删除额外 App；生成资料和 CodeGraph 同步后及时合入本地主线，移除已完成的工作树，继续审阅只保留一棵活动外置树。本地构建不创建备份，收尾清理本次临时包和目录。
+- 外置源码构建用 `KITNEST_BUILD_ROOT` 把中间产物放在 APFS 临时目录，只部署 `/Applications/Kitnest.app`。全部源码与记录稳定后统一合并与归整：公共 `.git` 留原址，原主 checkout 转为 bare 历史库，只保留默认完整版 linked worktree；保全全部 Git 元数据及用户未跟踪、忽略的数据，原目录的用户数据留原址。本地构建不创建备份，收尾清理本次临时包和目录。
+- 保留 `variant/without-transfer-cast` 分支，日常收尾不调用 `tools/sync_variant.sh`。用户明确需要 Lite 时才对已有 Lite 工作树执行 `bash tools/sync_variant.sh --sync`；脚本不自动创建、重建或清理工作树。
 - `build.sh` 从暂存包直接部署，结束时自动删除暂存 App 与 OCR 目标文件，不在 `build.noindex` 常留第二个 App；打包仍读取唯一正式安装。
 - 部署后查看 `ScreenshotManager` 启动日志中的屏幕录制权限状态；“已获得”且抓帧成功时保持授权状态，不再要求用户重复授权。
 
@@ -28,13 +29,13 @@ Kitnest（原名 FrsetNext，macOS 菜单栏工具）每次更改的固定收尾
 
 1. **构建部署**（按本机负载约 3–9 分钟，串行运行）：
    ```bash
-   /Users/sunyiyang/Desktop/Project/frset-rebuild/apps/FrsetNext/build.sh 2>&1 | grep -E "error:|✗|已部署" | head -6
+   /Volumes/Lexar/Project/kitnest-performance/apps/FrsetNext/build.sh 2>&1 | grep -E "error:|✗|已部署" | head -6
    ```
    验收：输出含「已部署(原子)」且签名 requirement 与 `build.sh` 固定值一致。失败则看 /tmp/frsetnext_build.log 的首个 error。构建期间不要并行编辑源文件（build/ 清理可能打断）。
 
 2. **冷启动闸门（仅用户明确授权可打断时执行；默认跳过并如实标注「未跑」）**：
    ```bash
-   bash /Users/sunyiyang/Desktop/Project/frset-rebuild/tools/launch_smoke.sh 25
+   bash /Volumes/Lexar/Project/kitnest-performance/tools/launch_smoke.sh 25
    ```
    它先 `pkill -9 -x Kitnest` 再冷启动，只认**本次新增**的日志行。验收：输出
    「✓ 冷启动通过」且能看到 `获得实例锁` + `启动完成`。
@@ -58,19 +59,19 @@ Kitnest（原名 FrsetNext，macOS 菜单栏工具）每次更改的固定收尾
 
 4. **git 提交**（格式必须含需求与文件）：
    ```bash
-   git -C /Users/sunyiyang/Desktop/Project/frset-rebuild add -A apps/FrsetNext/Sources apps/FrsetNext/Resources docs .agent/skills
-   git -C /Users/sunyiyang/Desktop/Project/frset-rebuild commit -q -m "<type>(<scope>): <结论>
+   git -c gc.auto=0 -c maintenance.auto=false -C /Volumes/Lexar/Project/kitnest-performance add -- <本次改动文件>
+   git -c gc.auto=0 -c maintenance.auto=false -C /Volumes/Lexar/Project/kitnest-performance commit -q -m "<type>(<scope>): <结论>
 
    需求（日期 用户原话）：「……」
    改动文件：<路径>
    - 改动 1（含数值）
    实测：<验证方式>"
    ```
-   验收：`git log --oneline -1` 可见；`git status --short` 为空。
+   读回：`git log --oneline -1` 与提交文件范围；其他任务和用户的工作区内容按归属保留。
 
 5. **重打 DMG**（版本固定 1.0.0，用户分发用）：
    ```bash
-   /Users/sunyiyang/Desktop/Project/frset-rebuild/apps/FrsetNext/package_dmg.sh
+   /Volumes/Lexar/Project/kitnest-performance/apps/FrsetNext/package_dmg.sh
    ```
    验收：输出「✓ DMG 已打包」且签名校验通过。
 
@@ -88,7 +89,7 @@ Kitnest（原名 FrsetNext，macOS 菜单栏工具）每次更改的固定收尾
 上面的闭环只影响本机。要让**已装 Kitnest 的用户**收到更新通知，走 `tools/publish_update.sh`（它会自动 +1 内部 build 号、重新构建打包、上传 124）：
 
 ```bash
-cd /Users/sunyiyang/Desktop/Project/frset-rebuild
+cd /Volumes/Lexar/Project/kitnest-performance
 bash tools/publish_update.sh $'[新增] 一句话\n[改进] 一句话\n[修复] 一句话'
 ```
 
