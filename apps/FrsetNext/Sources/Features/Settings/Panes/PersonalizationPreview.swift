@@ -226,6 +226,7 @@ struct AppearancePreviewBlock: View {
                 let width = min(size.width, max(0, viewport.size.width - 12))
                 // 2026-11-14：正式组件按可用宽度排版，壁纸只沿边保留 6pt，不整窗缩放。
                 previewContent
+                    .frsetAppearanceTheme()
                     .frame(width: width, height: size.height)
                     .environment(\.isSettingsPreview, true)
                     .environment(\.settingsPreviewClipboardItems, previewItems)
