@@ -60,7 +60,8 @@ public enum CaptureFileName {
         let expanded = expand(template: template, pixelSize: CGSize(width: 2560, height: 1664),
                               mode: "area", date: date, consumeSequence: false)
         let clean = sanitize(expanded)
-        return (clean.isEmpty ? "Screenshot" : clean) + ".png"
+        let name = clean.isEmpty ? "Screenshot" : clean
+        return name.lowercased().hasSuffix(".png") ? name : name + ".png"
     }
 
     // MARK: 展开
