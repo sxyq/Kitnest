@@ -12,7 +12,7 @@ Kitnest（原名 FrsetNext）：macOS 菜单栏效率工具（arm64，macOS 13+�
 - 构建：`apps/FrsetNext/build.sh`（约 3 分钟，产物部署到 `/Applications/Kitnest.app`）
 - 打包：`apps/FrsetNext/package_dmg.sh` → `~/Desktop/Kitnest-1.0.0.dmg`
 - 详细工作流：`docs/00-总览/开发工作流.md`（Git 规范 / 打包 / 安装测试 / 排障速查）
-- 默认源码与命令入口：`/Volumes/Lexar/Project/kitnest-performance`（完整功能版）。公共 Git 目录保留在 `/Users/sunyiyang/Desktop/Project/frset-rebuild/.git`；全部源码与记录稳定后，将原主 checkout 转为 bare 历史库，保留唯一外置 linked worktree。原目录的用户数据留原址。
+- 唯一源码与命令入口：`/Volumes/Lexar/Project/kitnest-performance`（完整功能版，`main`）。
 
 ## 铁律（每次改动必走）
 
@@ -65,9 +65,7 @@ Kitnest（原名 FrsetNext）：macOS 菜单栏效率工具（arm64，macOS 13+�
    `docs/00-总览/数据表/预览窗口排查.csv`。每个窗口或呈现入口单独一行，记录源码定位、尺寸约束、关闭与状态保留、日期及问题处理；同一窗口沿用编号，移除后保留历史记录，不另建平行目录。源码结论与实际运行结果分开填写，尚未实测就标记待实测。
 8. **屏幕录制授权身份固定**：本机部署只用 `build.sh` 声明的 FrsetDev 身份和指定 requirement；缺证书或身份不符就停止，不得退回临时签名。旧身份迁移后，macOS 不会把已有 TCC 记录自动改绑，需对最终安装版重新授权一次；身份固定后构建不得再要求重复授权。勿用 `tccutil reset` 清权限。
 9. **整机编译负载有上限**：本机 16GB 内存环境固定 no-WMO、Swift 并发 2、`nice -n 10`；不叠加多个完整构建，不用环境变量恢复全模块优化或无限并发。
-10. **默认只维护外置完整版工作树**：保留 `variant/without-transfer-cast` 分支及 Git 历史，日常收尾不创建、重建或同步 Lite 工作树。
-    `tools/sync_variant.sh` 无参数只显示用法；仅用户明确需要 Lite 时运行 `--sync`，将完整版当前提交合入已经存在的 Lite 工作树。
-    脚本不执行 `worktree add` 或 `worktree prune`；需要临时 Lite 工作树时显式使用保留分支创建。`--build` 另含构建部署，仍遵守用户对打断操作的授权。
+10. **Git 仓库位置、工作树、分支与分包提交推送规则统一见 `docs/00-总览/开发工作流.md`。**
 
 ## 项目级 Skill（可复用操作，`.agent/skills/`）
 

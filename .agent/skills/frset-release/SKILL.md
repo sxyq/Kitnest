@@ -20,8 +20,8 @@ Kitnest（原名 FrsetNext，macOS 菜单栏工具）默认使用 `/Volumes/Lexa
 - 更新包解压后由 `AppUpdateChecker.installUpdate` 核验同一 FrsetDev 证书与应用标识，成功才准备替换。`codesign` 内联表达式参数写为 `--test-requirement==<表达式>`；第一个等号分隔命令选项，第二个表示表达式内容。本机既有 Kitnest 通过，系统计算器因身份不同返回 3。
 - v30/v32 历史结论：从旧签名身份迁移后，TCC 不会自动改写旧授权记录，最终安装版需重新授权一次；此后保持同一身份，不能每次部署都要求用户授权。不要运行 `tccutil reset`。
 - 构建固定 no-WMO、Swift 并发 2、`nice -n 10`。本机 16GB 内存下完整构建不与其他完整构建并发；不得通过环境变量恢复 WMO 或提高并发。
-- 外置源码构建用 `KITNEST_BUILD_ROOT` 把中间产物放在 APFS 临时目录，只部署 `/Applications/Kitnest.app`。全部源码与记录稳定后统一合并与归整：公共 `.git` 留原址，原主 checkout 转为 bare 历史库，只保留默认完整版 linked worktree；保全全部 Git 元数据及用户未跟踪、忽略的数据，原目录的用户数据留原址。本地构建不创建备份，收尾清理本次临时包和目录。
-- 保留 `variant/without-transfer-cast` 分支，日常收尾不调用 `tools/sync_variant.sh`。用户明确需要 Lite 时才对已有 Lite 工作树执行 `bash tools/sync_variant.sh --sync`；脚本不自动创建、重建或清理工作树。
+- 外置源码构建用 `KITNEST_BUILD_ROOT` 把中间产物放在 APFS 临时目录，只部署 `/Applications/Kitnest.app`。本地构建不创建备份，收尾清理本次临时包和目录。
+- Git 仓库位置、工作树与分支政策及提交流程统一见 `docs/00-总览/开发工作流.md`。
 - `build.sh` 从暂存包直接部署，结束时自动删除暂存 App 与 OCR 目标文件，不在 `build.noindex` 常留第二个 App；打包仍读取唯一正式安装。
 - 部署后查看 `ScreenshotManager` 启动日志中的屏幕录制权限状态；“已获得”且抓帧成功时保持授权状态，不再要求用户重复授权。
 
@@ -57,17 +57,7 @@ Kitnest（原名 FrsetNext，macOS 菜单栏工具）默认使用 `/Volumes/Lexa
    让 App 启动 4s 后自动开面板（验完 `defaults delete`）。
    该验证会打开窗口并需重启实例，**同样只在用户授权的独占验证时段执行**。
 
-4. **git 提交**（格式必须含需求与文件）：
-   ```bash
-   git -c gc.auto=0 -c maintenance.auto=false -C /Volumes/Lexar/Project/kitnest-performance add -- <本次改动文件>
-   git -c gc.auto=0 -c maintenance.auto=false -C /Volumes/Lexar/Project/kitnest-performance commit -q -m "<type>(<scope>): <结论>
-
-   需求（日期 用户原话）：「……」
-   改动文件：<路径>
-   - 改动 1（含数值）
-   实测：<验证方式>"
-   ```
-   读回：`git log --oneline -1` 与提交文件范围；其他任务和用户的工作区内容按归属保留。
+4. **Git 提交与推送**：统一按 `docs/00-总览/开发工作流.md` 第一节执行。
 
 5. **重打 DMG**（版本固定 1.0.0，用户分发用）：
    ```bash
