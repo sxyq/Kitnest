@@ -754,7 +754,7 @@ public struct FloatingClipboardDeskView: View {
             // 2026-11-23：结构面描边统一 cardStroke（跟随「描边」滑块可调）+ hairline，
             // 不再手写 primary 0.045 / 0.5 字面量。
             RoundedRectangle(cornerRadius: appearance.cornerRadius, style: .continuous)
-                .stroke(Theme.cardStroke, lineWidth: Theme.Stroke.hairline)
+                .stroke(appearance.cardStroke, lineWidth: Theme.Stroke.hairline)
         )
         .tint(appearance.accent)
         .environment(\.settingsPreviewPersonalization, personalization)
@@ -1678,8 +1678,7 @@ public struct FloatingClipboardDeskView: View {
     ///   · 右侧预览栏   → `readingBase` 不透明阅读底 + `insetFill` 暗度
     /// 新增区域请沿用这三类，不要再引一层玻璃——两层采样既掉帧又会糊内容。
     private var panelBackground: some View {
-        GlassSurface(cornerRadius: appearance.cornerRadius,
-                     tint: Color(NSColor.windowBackgroundColor).opacity(0.72))
+        GlassSurface(cornerRadius: appearance.cornerRadius)
     }
 
     private var footerBackground: some View {

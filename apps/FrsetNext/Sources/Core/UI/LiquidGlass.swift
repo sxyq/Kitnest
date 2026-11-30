@@ -476,6 +476,7 @@ struct SpringyIconButtonStyle: ButtonStyle {
 struct GlassPlate: ViewModifier {
     var radius: CGFloat = Theme.Radius.window
     var bordered: Bool = true
+    @Environment(\.settingsPreviewPersonalization) private var previewPersonalization
 
     func body(content: Content) -> some View {
         content
@@ -491,7 +492,8 @@ struct GlassPlate: ViewModifier {
                     // 会变成一道显眼「线框」（用户反馈的四周曲线 + 外部线框）。
                     // 改用跟随「玻璃质感 → 描边」滑块的 cardStroke，深浅一致且可调。
                     RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .strokeBorder(Theme.cardStroke, lineWidth: Theme.Stroke.hairline)
+                        .strokeBorder(Theme.cardStroke(for: previewPersonalization ?? .shared),
+                                      lineWidth: Theme.Stroke.hairline)
                         .allowsHitTesting(false)
                 }
             }

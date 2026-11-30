@@ -130,11 +130,10 @@ enum LiquidGlass {
         /// 真正影响渲染的签名。少一项会漏更新，多一项会让数据刷新误触发整窗重采样。
         var signature: String {
             var s = "\(backend.rawValue)|\(material.rawValue)|\(blending.rawValue)|\(state.rawValue)"
-            s += "|r\(Int(cornerRadius * 100))|s\(solid ? 1 : 0)|a\(appearanceName)"
+            s += "|r\(cornerRadius)|s\(solid ? 1 : 0)|a\(appearanceName)"
             if let tint {
                 let c = tint.usingColorSpace(.sRGB) ?? tint
-                s += String(format: "|t%.3f,%.3f,%.3f,%.3f",
-                            c.redComponent, c.greenComponent, c.blueComponent, c.alphaComponent)
+                s += "|t\(c.redComponent),\(c.greenComponent),\(c.blueComponent),\(c.alphaComponent)"
             } else {
                 s += "|t-"
             }
@@ -310,13 +309,28 @@ final class GlassHost: NSView {
             guard let self else { return }
             self.apply(self.style)
         }
+        // 2026-12-01：单键 KVO 也接收外部 defaults 修改，普通变更通知只覆盖当前进程。
+        UserDefaults.standard.addObserver(self, forKeyPath: "uiUseSystemGlass", options: [], context: nil)
     }
 
     required init?(coder: NSCoder) { fatalError("GlassHost 不支持 NSCoder") }
 
     deinit {
+        UserDefaults.standard.removeObserver(self, forKeyPath: "uiUseSystemGlass")
         if let accessibilityObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(accessibilityObserver)
+        }
+    }
+
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?,
+                               change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+        guard keyPath == "uiUseSystemGlass" else {
+            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
+            return
+        }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.apply(self.style)
         }
     }
 
@@ -347,7 +361,7 @@ final class GlassHost: NSView {
     func apply(_ newStyle: LiquidGlass.Style) {
         let r = LiquidGlass.resolve(newStyle, appearance: effectiveAppearance)
         let signature = r.signature
-        if signature == appliedSignature, newStyle.cornerRadius == resolved.cornerRadius {
+        if signature == appliedSignature {
             style = newStyle
             return
         }
@@ -396,12 +410,10 @@ final class GlassHost: NSView {
     /// 旧实现毛玻璃分支把 tint 丢掉，岛的「外壳通透度」在默认后端上完全无效，
     /// 设置页却显示 68% 通透（用户点名的「参数与实际效果不一致」）。
     private func applyTint(_ tint: NSColor?) {
-        if #available(macOS 26.0, *), backendView is NSGlassEffectView {
-            tintView.isHidden = true
-            return
-        }
-        tintView.isHidden = tint == nil
-        tintView.apply(tint)
+        let isSystem = resolved.backend == .systemLiquid
+        let hidden = isSystem || tint == nil
+        if tintView.isHidden != hidden { tintView.isHidden = hidden }
+        if !isSystem { tintView.apply(tint) }
     }
 
     /// 圆角只作用在**底层材质与着色层**上，不给宿主开 masksToBounds。

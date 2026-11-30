@@ -118,13 +118,6 @@ public struct CodePreviewView: View {
             statusBar
         }
         .background(bg)
-        // 切主题时让宿主窗口的 appearance / 底色跟着变（否则标题栏停在旧主题的明暗上）
-        .background {
-            if !isSettingsPreview {
-                WindowThemeSync(isDark: theme.isDark, background: theme.background)
-                    .allowsHitTesting(false)
-            }
-        }
         .task(id: renderKey) { await rebuild() }
         .onChange(of: renderKey) { _ in persist() }
         .onChange(of: showsLineNumbers) { _ in persist() }
@@ -700,72 +693,6 @@ final class CodeLineNumberRuler: NSRulerView {
             let y = fragment.minY - visible.minY + textView.textContainerInset.height
             ("\(i + 1)" as NSString).draw(in: NSRect(x: inset, y: y, width: labelWidth, height: fragment.height),
                                         withAttributes: attributes)
-        }
-    }
-}
-
-// MARK: - 窗口外观跟随主题（v192.1）
-
-/// 让宿主窗口的 appearance / 底色跟随代码主题。
-///
-/// 为什么需要：窗口打开时只在当时保存的主题上设一次 `window.appearance`。
-/// 用户随后在工具条里换主题时，代码区背景会重画，
-/// 但窗口外观不会——于是出现「上黑下白」：深色主题打开、切成浅色主题后，
-/// 标题栏还是深色（用户截图 2026-11-03）。
-///
-/// 这里把同步挂到视图树上：themeID 变化 → body 重算 → updateNSView → 改窗口外观。
-/// 用 alphaValue=0 而不是 isHidden，保证视图确实在层级里（能拿到 window）。
-private struct WindowThemeSync: NSViewRepresentable {
-    let isDark: Bool
-    let background: NSColor
-
-    /// 记住宿主窗口的原始外观状态；代码预览移出视图树时按此还原。
-    final class Coordinator {
-        weak var window: NSWindow?
-        var saved: (appearance: NSAppearance?, isOpaque: Bool, backgroundColor: NSColor)?
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView(frame: .zero)
-        view.alphaValue = 0
-        return view
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {
-        DispatchQueue.main.async {
-            guard let window = nsView.window else { return }
-            if context.coordinator.saved == nil {
-                context.coordinator.saved = (window.appearance, window.isOpaque, window.backgroundColor)
-            }
-            context.coordinator.window = window
-            let name: NSAppearance.Name = isDark ? .darkAqua : .aqua
-            if window.appearance?.name != name {
-                window.appearance = NSAppearance(named: name)
-            }
-            // 窗口必须是"不透明"的：主题底色是完整色值，半透明会让标题栏与内容区
-            // 采样到不同底衬，出现上下色差
-            if window.isOpaque == false { window.isOpaque = true }
-            if window.backgroundColor != background {
-                window.backgroundColor = background
-            }
-        }
-    }
-
-    /// 代码预览移出视图树（切换到其他类型 / 关闭条目）时，把宿主窗口的外观、
-    /// 不透明度与底色还原。否则玻璃窗（悬浮剪贴板工作台、面板预览）会一直停在
-    /// 代码主题的暗色不透明底上——2026-11-24 工作台实测：选中代码卡整窗翻暗
-    /// 属 f85643d7 的设计（标题栏跟随代码主题），但切回富文本后窗口停在
-    /// (26,26,29) 不透明底、无人恢复，玻璃材质被永久覆盖。
-    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
-        DispatchQueue.main.async {
-            guard let window = coordinator.window,
-                  let saved = coordinator.saved else { return }
-            window.appearance = saved.appearance
-            window.isOpaque = saved.isOpaque
-            window.backgroundColor = saved.backgroundColor
-            coordinator.saved = nil
         }
     }
 }
