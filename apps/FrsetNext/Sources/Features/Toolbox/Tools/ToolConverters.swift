@@ -46,7 +46,7 @@ public enum TimestampConverter {
         guard let value = Int64(raw.trimmingCharacters(in: .whitespacesAndNewlines)) else {
             return "无法识别的时间戳：\(raw)（请输入整数，如 1700000000 或 1700000000000）"
         }
-        let digits = (value < 0 ? String(-value) : String(value)).count
+        let digits = String(value.magnitude).count
         let seconds: Double
         let guessed: String
         switch digits {
