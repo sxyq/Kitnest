@@ -458,7 +458,7 @@ static void FSRecBarHide(void) {
         NSUInteger i = [v indexOfObject:@(s.resScale)];
         return i == NSNotFound ? 0 : (NSInteger)i;
     }
-    if ([key isEqualToString:@"areaMode"]) return s.areaMode;
+    if ([key isEqualToString:@"areaMode"]) return s.areaMode == 1 && !CGRectIsEmpty(s.region) ? 1 : 0;
     if ([key isEqualToString:@"audioMode"]) return s.audioMode;
     if ([key isEqualToString:@"format"]) return s.format;
     return 0;
@@ -591,11 +591,11 @@ static void FSRecBarHide(void) {
             if (idx >= items.count) idx = items.count - 1;
             NSArray *keys = @[@"fps", @"resScale", @"areaMode", @"audioMode", @"format"];
             NSUInteger gi = [self.segGroups indexOfObject:g];
-            [self segSet:keys[MIN(gi, keys.count - 1)] index:(NSInteger)idx];
-            if ([keys[gi] isEqualToString:@"areaMode"]) {
-                if (idx == 1 && CGRectIsEmpty(s.region)) {   // 选「选择区域」且未选过 → 直接进选区
-                    [self pickRegion];
-                }
+            // 选区确认后才保存区域模式；取消沿用原范围。
+            if ([keys[gi] isEqualToString:@"areaMode"] && idx == 1 && CGRectIsEmpty(s.region)) {
+                [self pickRegion];
+            } else {
+                [self segSet:keys[MIN(gi, keys.count - 1)] index:(NSInteger)idx];
             }
             [self setNeedsDisplay:YES];
             return;
