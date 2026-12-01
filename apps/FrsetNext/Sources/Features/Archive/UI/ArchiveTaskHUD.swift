@@ -329,6 +329,10 @@ enum ArchiveTaskDemo {
                 let total = 24
                 var step = 0
                 func tick() {
+                    guard !ArchiveTaskQueue.shared.isCancelled(taskID) else {
+                        done(false, "已取消")
+                        return
+                    }
                     step += 1
                     if step > total {
                         done(true, "压缩完成")
