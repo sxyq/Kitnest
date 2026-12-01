@@ -164,7 +164,9 @@ public struct ToolRunnerView: View {
         }
         .onChange(of: input) { onInputChange?($0) }
         .onDisappear {
-            if compact { runTask?.cancel(); runTask = nil; isRunning = false }
+            runTask?.cancel()
+            runTask = nil
+            isRunning = false
         }
     }
 
@@ -370,29 +372,27 @@ public struct ToolRunnerView: View {
         if compact {
             runTask?.cancel()
             isRunning = false
-            runTask = Task { @MainActor in await run() }
-        } else {
-            Task { @MainActor in await run() }
-        }
+        } else if isRunning { return }
+        runTask = Task { @MainActor in await run() }
     }
 
     @MainActor
     private func run() async {
-        guard !isRunning, !compact || !Task.isCancelled else { return }
+        guard !isRunning, !Task.isCancelled else { return }
         isRunning = true
         statusText = ""
         let result = await ToolRegistry.run(tool, input: input, options: options)
         let shouldApplyDefault = await MainActor.run { () -> Bool in
-            // 被切换或关闭的刘海工具不再发布结果、自动复制或保存。
-            guard !compact || !Task.isCancelled else { return false }
+            guard !Task.isCancelled else { return false }
             withAnimation(.easeOut(duration: reduceMotion ? 0.08 : 0.12)) { output = result }
             outputDraft = result.text
             if tool.identifier == "deduplicate" { showOriginal = false }
             isRunning = false
-            if compact { runTask = nil }
+            runTask = nil
             return intent == .standard && tool.identifier != "deduplicate"
         }
-        if shouldApplyDefault { await applyDefaultAction(result) }
+        guard shouldApplyDefault, !Task.isCancelled else { return }
+        await applyDefaultAction(result)
     }
 
     /// 按设置中的"默认输出行为"自动处理结果
