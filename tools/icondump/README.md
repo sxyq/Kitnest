@@ -26,3 +26,5 @@ CLASSPATH=/data/local/tmp/frset-icons.dex app_process /system/bin IconDump <输�
 ```
 
 输出：目录下 `<pkg>.png`（192×192），stdout 每行 `pkg<TAB>label`。
+
+每个应用的 PNG 输出流在编码成功或抛出异常时都会关闭；单包失败仍输出 `pkg<TAB>label<TAB>ICON_FAIL` 并继续下一包。Java 源码修改后，沿上方命令重编 `icons.dex` 才生效。

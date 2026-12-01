@@ -38,9 +38,9 @@ public class IconDump {
                     Canvas c = new Canvas(bmp);
                     d.setBounds(0, 0, size, size);
                     d.draw(c);
-                    FileOutputStream fos = new FileOutputStream(new File(outDir, pkg + ".png"));
-                    bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
-                    fos.close();
+                    try (FileOutputStream fos = new FileOutputStream(new File(outDir, pkg + ".png"))) {
+                        bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+                    }
                     System.out.println(pkg + "\t" + label);
                 } catch (Throwable t) {
                     System.out.println(pkg + "\t" + label + "\tICON_FAIL");
