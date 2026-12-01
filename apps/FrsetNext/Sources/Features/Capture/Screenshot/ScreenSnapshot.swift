@@ -440,7 +440,12 @@ enum ScreenSnapshot {
         return .legacyBackground
     }
 
-    private static var channelLogged = false
+    private static let channelLogged: Void = {
+        let channel = preferredChannel
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        Log.info("Capture", "抓屏通道自适应：macOS \(v.majorVersion).\(v.minorVersion) → \(channel.rawValue)"
+            + (channel == .sckAsync ? "（legacy 仅后台兜底）" : "（无 SCK，legacy 后台直抓）"))
+    }()
 
     /// 自适应抓屏总入口（异步，主线程安全）：截图族所有 UI 快照统一走这里
     /// 2026-11-26 修复：透传本轮预算与取消判定给 SCK 段（旧实现这里不接受预算，
@@ -453,12 +458,7 @@ enum ScreenSnapshot {
         }
         if shouldCancel() || budget.expired { return nil }
         let channel = preferredChannel
-        if !channelLogged {
-            channelLogged = true
-            let v = ProcessInfo.processInfo.operatingSystemVersion
-            Log.info("Capture", "抓屏通道自适应：macOS \(v.majorVersion).\(v.minorVersion) → \(channel.rawValue)"
-                + (channel == .sckAsync ? "（legacy 仅后台兜底）" : "（无 SCK，legacy 后台直抓）"))
-        }
+        _ = channelLogged
         switch channel {
         case .sckAsync:
             if #available(macOS 14.0, *), let displayID = displayID(of: screen) {
