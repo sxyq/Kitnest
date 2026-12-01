@@ -23,11 +23,11 @@ OUT = os.path.join(ROOT, "docs", "00-总览", "数据表", "FrsetNext-函数清�
 LANGUAGES = {".m": "objc", ".mm": "objc", ".c": "c", ".h": "c",
              ".py": "python", ".sh": "shell", ".js": "javascript",
              ".mjs": "javascript", ".java": "java", ".swift": "swift"}
-FIELDS = ["language", "file", "owner", "kind", "name", "signature", "has_body", "line", "lines",
+FIELDS = ["language", "file", "owner", "kind", "name", "signature", "has_body", "property_kind", "accessors", "line", "lines",
           "module", "source_scope", "feature_id", "doc_path", "perf_priority"] + REVIEW_FIELDS
 LITERALS = re.compile(r'/\*[\s\S]*?\*/|//[^\n]*|@?"(?:\\.|[^"\\])*"|'
                       r"'(?:\\.|[^'\\])*'|" + chr(96) + r"(?:\\.|[^" + chr(96) + r"\\])*" + chr(96))
-OBJC_TYPE = re.compile(r"^[ \t]*@(implementation|end)\b[ \t]*([A-Za-z_]\w*)?", re.M)
+OBJC_TYPE = re.compile(r"^[ \t]*@(implementation|interface|protocol|end)\b[ \t]*([A-Za-z_]\w*)?", re.M)
 OBJC_METHOD = re.compile(r"^[ \t]*[-+]\s*\([^)]*\)\s*[A-Za-z_]\w*", re.M)
 C_FUNC = re.compile(r"^[ \t]*(?:[A-Za-z_]\w*(?:<[^;{}()\n]+>)?[\s*]+)+([A-Za-z_]\w*)[ \t]*\(", re.M)
 
@@ -125,6 +125,8 @@ def scan_braced(text, language):
     for start, match, arrow_end in sorted(candidates, key=lambda item: item[0]):
         while code[start].isspace():
             start += 1
+        if language == "c" and re.match(r"return\b", code[start:]):
+            continue
         if language == "shell":
             opening = code.find("{", start, match.end())
             name = match.group(1) or match.group(2)
@@ -154,12 +156,14 @@ def scan_braced(text, language):
                 end = ends[end] + 1 if end in ends else end + 1
         elif code[opening:opening + 1] == "{" and opening in ends:
             end = ends[opening]
+        elif language in ("objc", "java") and code[opening:opening + 1] == ";":
+            end = opening
         else:
             continue
         owner = "-"
         if language == "objc":
             types = list(OBJC_TYPE.finditer(code, 0, start))
-            if types and types[-1].group(1) == "implementation":
+            if types and types[-1].group(1) != "end":
                 owner = types[-1].group(2)
         elif language == "java":
             types = list(re.finditer(r"\bclass\s+(\w+)", code[:start]))
@@ -174,8 +178,10 @@ def scan_braced(text, language):
                 name = assigned.group(1) if assigned else f"<callback@{line}:{column}>"
         if name in ("if", "for", "while", "switch", "return", "sizeof", "NS_ENUM", "NS_OPTIONS"):
             continue
-        rows.append(entry(text, start, end, name, text[start:opening], owner,
-                          "method" if language == "objc" else "func"))
+        row = entry(text, start, end, name, text[start:opening], owner,
+                    "method" if language == "objc" else "func")
+        row["has_body"] = int(code[opening:opening + 1] != ";")
+        rows.append(row)
         spans.append((opening, end, name if owner == "-" else owner + "." + name))
     return rows
 
@@ -197,7 +203,7 @@ def scope_of(rel):
         return "historical_tool"
     if rel.startswith(("apps/FrsetNext/Sources/", "tools/icondump/", "FRONT/assets/")):
         return "runtime"
-    if os.path.basename(rel) in {"build.sh", "package_dmg.sh", "bundle_scrcpy.sh"}:
+    if os.path.basename(rel) in {"build.sh", "package_dmg.sh", "bundle_scrcpy.sh", "publish_update.sh", "sync_variant.sh"}:
         return "build"
     return "tool"
 
@@ -208,13 +214,20 @@ def scan(path, rel, language):
     if language == "python":
         rows = scan_py(lines)
     elif language == "swift":
-        rows = [r for r in scan_file(path, rel) if r["kind"] in ("func", "init", "deinit", "subscript")]
+        rows = [r for r in scan_file(path, rel) if r["kind"] in ("func", "init", "deinit", "subscript")
+                or r.get("property_kind") in ("computed", "observed", "stored_closure", "stored", "requirement")]
     else:
         rows = scan_braced(text, language)
         if language == "objc":
             rows += scan_c(lines)
     if language not in ("c", "objc"):
         rows.append(entry(text, 0, len(text.rstrip("\n")), "<top-level>", "<top-level>", kind="script"))
+    unique = {}
+    for row in rows:
+        key = (row["owner"], row["kind"], row["name"], row["signature"])
+        if key not in unique or int(row["has_body"]) > int(unique[key]["has_body"]):
+            unique[key] = row
+    rows = list(unique.values())
     for row in rows:
         row.update(language=language, file=rel, module=rel.split("/")[0], source_scope=scope_of(rel))
         row.pop("complexity", None)
@@ -254,6 +267,8 @@ def main():
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--files", nargs="+", help="定向更新原表中的仓库相对文件路径")
     args = parser.parse_args()
+    previous = {(r["file"], r["owner"], r["name"], r["signature"]): r
+                for r in read_csv(OUT)} if os.path.exists(OUT) else {}
     if args.files:
         targets = set(args.files)
         rows = [r for r in read_csv(OUT) if r["file"] not in targets]
@@ -269,12 +284,17 @@ def main():
         row["source_scope"] = scope_of(row["file"])
         row["feature_id"], row["doc_path"] = map_decl(
             row["file"], row["owner"], row["name"], rules, repo_relative=True)
-        row["perf_priority"] = ""
+        old = previous.get((row["file"], row["owner"], row["name"], row["signature"]), {})
+        row["perf_priority"] = old.get("perf_priority", "")
+        for field in REVIEW_FIELDS:
+            if field != "review_status" and old.get(field):
+                row[field] = old[field]
     states = apply_reviews(rows)
-    functions = Counter(r["language"] for r in rows if r["kind"] != "script")
-    bodies = Counter(str(r.get("has_body", "")) for r in rows if r["kind"] != "script")
+    function_rows = [r for r in rows if r["kind"] in ("func", "method", "init", "deinit", "subscript")]
+    functions = Counter(r["language"] for r in function_rows)
+    bodies = Counter(str(r.get("has_body", "")) for r in function_rows)
     print(f"文件 {files}；索引条目 {len(rows)}；函数类条目 {sum(functions.values())}；"
-          f"脚本顶层 {len(rows) - sum(functions.values())}；语言 {dict(functions)}；状态 {dict(states)}")
+          f"脚本顶层 {sum(r['kind'] == 'script' for r in rows)}；语言 {dict(functions)}；状态 {dict(states)}")
     print(f"函数体标记 {bodies['1']}；无体声明 {bodies['0']}；"
           f"旧行待分类 {sum(v for k, v in bodies.items() if k not in ('0', '1'))}")
     if not args.check:

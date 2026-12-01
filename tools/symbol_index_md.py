@@ -57,8 +57,8 @@ def main():
     lines.append('> 「体行数」= 声明占用行数（含签名行与右花括号），用于判断复杂度，不是 LOC 统计。')
     lines.append('>')
     lines.append('> **口径**：① 只扫 `.swift`，`FrsetStatsBar/` 的 1 万行 C/ObjC 不在其中（见 A2-statsbar.md）；')
-    lines.append('> ② 属性访问器 / 闭包初始化器的**体已被跳过**，getter 内的局部 `let` 不再记成成员'
-                 '（v259 修，旧表 470 条误记）；')
+    lines.append('> ② 属性执行体按 computed/observed/stored_closure 单列；体内局部变量不记成类型成员，'
+                 '局部函数以父声明完整签名保留实际作用域；')
     lines.append('> ③ 多行字符串与块注释按跨行状态剥离，SQL 里的 `{` 不再污染括号深度'
                  '（v259 修，旧表漏了 ClipboardRepository 16 条）。')
     property_kinds = defaultdict(int)

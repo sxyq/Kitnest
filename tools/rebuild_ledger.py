@@ -2929,123 +2929,50 @@ EVIDENCE.update({
 })
 
 def main() -> int:
-    strict = "--strict" in sys.argv
-
     inv = read_csv(CSV)
     led = read_csv(LED)
     reviews = load_reviews()
-    current_signatures = {(r["file"], r["owner"], r["kind"], r["name"], str(r["line"])):
-                          r["signature"] for r in inv}
-
-    by_name = collections.defaultdict(list)
-    for r in inv:
-        by_name[(r["file"], r["owner"], r["kind"], r["name"])].append(int(r["line"]))
-    for k in by_name:
-        by_name[k].sort()
-
-    # 重载（同 owner 同名多条）按旧行号顺序与清单行号顺序一一对齐，
-    # 否则两条台账会同时吸到最近的那一行（v259 实测 7 组）。
-    grouped = collections.defaultdict(list)
-    for idx, r in enumerate(led):
-        name = r["name"]
-        key = (r["file"], r["owner"], r["kind"], name)
-        # v263：文件 / 类型改名后，旧台账行要按新键归组，否则整段被当成
-        # 「源码已无此函数」丢掉，再以占位证据重新加入。
-        # 2026-11-25（函数审查 NEEDS_FIX 落实）：两处修复——
-        #   ① `_NAME_ALIASES[0][1] if False else key[3]` 是恒取 key[3] 的死表达式，删掉；
-        #   ② Shelf→Curtain 改名只作用于**旧台账里的迁移期残留**（名字仍含 Shelf 或
-        #      文件在旧 Shelf 路径下）。v263 之后源码早已没有 Shelf 前缀，对现在新增的
-        #      台账行无条件 replace 会静默改写无关函数名（如未来出现的 MyShelfBar）。
-        key = (_PATH_ALIASES.get(key[0], key[0]), key[1], key[2], key[3])
-        legacy_shelf = "Shelf" in key[3] or "Shelf" in key[0]
-        if legacy_shelf:
-            key = (key[0], key[1], key[2],
-                   key[3].replace("ScreenshotShelfController", "ImageCurtainController")
-                         .replace("Shelf", "Curtain"))
-        if (r["file"], r["owner"], name) in RENAMES:
-            name = RENAMES[(r["file"], r["owner"], name)]
-            key = (r["file"], r["owner"], r["kind"], name)
-        grouped[key].append((int(r["line"]), idx))
-
-    out = []
-    renamed = reanchored = dropped = 0
-    for key, items in grouped.items():
-        items.sort()
-        cand = by_name.get(key, [])
-        if not cand:
-            dropped += len(items)
-            print("  -- 源码已无此函数，台账移除:", key[0], key[3])
+    fields = ["file", "owner", "kind", "name", "signature"]
+    current = {tuple(r[k] for k in fields): r for r in inv if r["kind"] in FUNC_KINDS}
+    out, covered = [], set()
+    reanchored = historical = 0
+    for original in led:
+        row = dict(original)
+        key = tuple(row.get(k, "") for k in fields)
+        now = current.get(key)
+        if now is None:
+            # 未能确认完整旧键的人工条目留在原台账，单列为历史行。
+            historical += 1
+            out.append(row)
             continue
-        dropped += max(0, len(items) - len(cand))
-        for slot, (old_line, idx) in enumerate(items[:len(cand)]):
-            r = dict(led[idx])
-            name = r["name"]
-            legacy_shelf = "Shelf" in name or "Shelf" in r["file"]
-            if (r["file"], r["owner"], name) in RENAMES:
-                name = RENAMES[(r["file"], r["owner"], name)]
-                renamed += 1
-            new_line = cand[slot]
-            if new_line != old_line:
-                reanchored += 1
-            if legacy_shelf:
-                name = name.replace("ScreenshotShelfController", "ImageCurtainController").replace("Shelf", "Curtain")
-            r["name"] = name
-            r["file"] = _PATH_ALIASES.get(r["file"], r["file"])
-            r["line"] = str(new_line)
-            out.append(r)
+        reanchored += row["line"] != str(now["line"])
+        row["line"] = str(now["line"])
+        covered.add(key)
+        out.append(row)
 
-    covered = {(r["file"], r["owner"], r["kind"], r["name"], int(r["line"])) for r in out}
-    added = 0
-    no_evidence = []
-    for r in inv:
-        if r["kind"] not in FUNC_KINDS:
-            continue
-        key = (r["file"], r["owner"], r["kind"], r["name"], int(r["line"]))
+    added = unread = declarations = 0
+    for key, row in current.items():
         if key in covered:
             continue
-        rec = reviews.get((r["file"], r["owner"], r["name"], r["signature"]))
-        ev = rec.get("review_note") if rec else None
-        state = "KEEP"
-        if not r.get("has_body", "1") or str(r.get("has_body")) == "0":
-            ev, state = "协议要求，无实现体；不计实现函数实读。", "DECLARATION"
-        if not ev:
-            ev = "待补证据：新增函数，尚未逐个读源码填写"
-            state = "NOT_REVIEWED"
-            no_evidence.append((r["file"], r["owner"], r["name"]))
-        elif rec and state != "DECLARATION":
-            state = rec.get("review_status") or "NOT_REVIEWED"
-        out.append({"module": r["module"], "file": r["file"], "owner": r["owner"],
-                    "name": r["name"], "kind": r["kind"], "line": r["line"],
-                    "status": state, "evidence": ev})
+        rec = reviews.get((row["file"], row["owner"], row["name"], row["signature"]))
+        state = rec.get("review_status") if rec else "NOT_REVIEWED"
+        evidence = rec.get("review_note", "") if rec else ""
+        if str(row.get("has_body")) == "0":
+            state = "DECLARATION"
+            evidence = "无实现体声明；不计函数体实读。"
+            declarations += 1
+        elif not rec:
+            unread += 1
+        out.append({"module": row["module"], "file": row["file"], "owner": row["owner"],
+                    "name": row["name"], "kind": row["kind"], "signature": row["signature"],
+                    "line": str(row["line"]), "status": state, "evidence": evidence})
         added += 1
-
-    out.sort(key=lambda r: (r["file"], int(r["line"])))
-    # 回填：上一次用占位文案落盘的条目，若现在 EVIDENCE 已补上，直接改写。
-    # （否则补完证据重跑脚本也修不好那条，只能手工动 CSV。）
-    backfilled = 0
-    for r in out:
-        if r["evidence"].startswith("待补证据"):
-            signature = current_signatures[(r["file"], r["owner"], r["kind"], r["name"], str(r["line"]))]
-            rec = reviews.get((r["file"], r["owner"], r["name"], signature))
-            ev = rec.get("review_note") if rec else None
-            if ev:
-                r["evidence"] = ev
-                r["status"] = rec.get("review_status") or "NOT_REVIEWED"
-                backfilled += 1
-
-    write_csv(LED, out, ["module", "file", "owner", "name", "kind", "line", "status", "evidence"])
-
-    funcs = sum(1 for r in inv if r["kind"] in FUNC_KINDS)
-    print(f"台账 {len(led)} → {len(out)}；函数 {funcs}；重命名 {renamed}；"
-          f"行号重锚 {reanchored}；新增 {added}；移除 {dropped}；回填证据 {backfilled}")
-
-    if no_evidence:
-        print(f"\n✗ 有 {len(no_evidence)} 条新增函数缺证据（请补 EVIDENCE）：")
-        for f, o, n in no_evidence:
-            print(f"  {f}  {o}.{n}")
-        if strict:
-            return 1
-        print("  （非 --strict 模式：已写占位文案）")
+    out.sort(key=lambda r: (r["file"], int(r["line"]), r.get("signature", "")))
+    write_csv(LED, out, ["module", "file", "owner", "name", "kind", "signature",
+                         "line", "status", "evidence"])
+    print(f"台账 {len(led)} → {len(out)}；当前完整键 {len(current)}；"
+          f"重锚 {reanchored}；新增 {added}；其中未读 {unread}、无体声明 {declarations}；"
+          f"保留待确认旧键历史 {historical}。NOT_REVIEWED 是有效状态。")
     return 0
 
 

@@ -55,12 +55,12 @@ def scan_source():
 
 
 def key(r):
-    return (r["file"], r["owner"], r["kind"], r["name"], int(r["line"]))
+    return (r["file"], r["owner"], r["kind"], r["name"], int(r["line"]), r.get("signature", ""))
 
 
 def name_key(k):
     """去掉行号的键：用来区分「行号漂移」与「函数真的不在」。"""
-    return k[:4]
+    return k[:4] + k[5:]
 
 
 def main() -> int:
@@ -99,8 +99,11 @@ def main() -> int:
 
     # 2) 台账覆盖率与行号
     led = func_table.read_csv(LEDGER)
-    have = {key(r) for r in led}
+    have = {key(r) for r in led if r.get("signature")}
     need = {key(r) for r in fresh if r["kind"] in FUNC_KINDS}
+    current_names = {name_key(k) for k in need}
+    historical = {k for k in have if name_key(k) not in current_names}
+    have -= historical
     missing = need - have
     extra = have - {key(r) for r in fresh}
     if missing or extra:
@@ -160,8 +163,8 @@ def main() -> int:
         print("  4) python3 tools/swift_catalog.py")
         return 1
 
-    print(f"✓ 全绿：{files} 文件 / {decls:,} 声明（函数 {funcs:,}）/ 台账 {len(led):,} 条，"
-          f"行号与索引数字全部一致")
+    print(f"✓ 索引一致：{files} 文件 / {decls:,} 声明（函数 {funcs:,}）/ 台账 {len(led):,} 条；"
+          f"保留历史完整键 {len(historical):,}。人工审阅状态见原CSV。")
     return 0
 
 

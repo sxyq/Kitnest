@@ -401,12 +401,20 @@ def scan_file(path: str, rel: str):
     rows = []
     # 栈元素：(类型名, 进入时的深度)
     stack: list[tuple[str, int]] = []
+    executable_scopes = []
     depth = 0
     i = 0
     n = len(lines)
 
     while i < n:
         code = codes[i]
+        while executable_scopes and i > executable_scopes[-1][0]:
+            executable_scopes.pop()
+        owner = stack[-1][0] if stack else "-"
+        if executable_scopes:
+            _, owner, type_depth = executable_scopes[-1]
+            if len(stack) > type_depth:
+                owner += "." + ".".join(name for name, _ in stack[type_depth:])
 
         mtype = TYPE_RE.match(code)
         if mtype:
@@ -430,30 +438,33 @@ def scan_file(path: str, rel: str):
             for bc in body_lines:
                 complexity += sum(bc.count(w) for w in BRANCH_WORDS)
             rows.append({
-                "module": module_of(rel), "file": rel, "owner": stack[-1][0] if stack else "-",
+                "module": module_of(rel), "file": rel, "owner": owner,
                 "kind": "func" if kind == "func" else kind,
                 "name": name, "line": start + 1, "lines": len(body_lines),
                 "complexity": complexity, "signature": signature, "has_body": int(has_body),
             })
-            # 跳过函数体，避免把体内嵌套闭包/局部声明记成成员
-            if has_body and j > start:
-                depth += sum(codes[k].count("{") - codes[k].count("}")
-                             for k in range(start, j + 1))
-                while stack and depth <= stack[-1][1]:
-                    stack.pop()
-                i = j + 1
-                continue
+            # 局部函数保留父声明完整签名；函数内变量不作为类型属性。
+            if has_body:
+                scope = signature if owner == "-" else owner + "::" + signature
+                executable_scopes.append((j, scope, len(stack)))
+            depth += code.count("{") - code.count("}")
             i += 1
             continue
 
         mprop = PROP_RE.match(code)
+        if mprop and executable_scopes and len(stack) == executable_scopes[-1][2]:
+            depth += code.count("{") - code.count("}")
+            while stack and depth <= stack[-1][1]:
+                stack.pop()
+            i += 1
+            continue
         if mprop:
             start = i
             end, category, signature, accessors = property_details(codes, start)
             executable = category in ("computed", "observed", "stored_closure")
             body_lines = codes[start:end + 1]
             rows.append({
-                "module": module_of(rel), "file": rel, "owner": stack[-1][0] if stack else "-",
+                "module": module_of(rel), "file": rel, "owner": owner,
                 "kind": mprop.group(1), "name": mprop.group(2),
                 "line": start + 1, "lines": len(body_lines) if executable else 0,
                 "complexity": 1 + sum(bc.count(w) for bc in body_lines for w in BRANCH_WORDS)
@@ -461,14 +472,15 @@ def scan_file(path: str, rel: str):
                 "signature": signature, "has_body": int(executable),
                 "property_kind": category, "accessors": accessors,
             })
-            # v259：计算属性 / 观察器 / `= { … }()` 初始化闭包也要跳体。
-            # 旧版只记属性、不跳体，于是 getter 里的 `let opacity` / 闭包里的
-            # `let df` 全被当成类型成员记了一行（实测 478 条，占属性行 8.6%，
-            # 例：Theme.opacity 实际是 windowSurface 的局部量）。
-            depth += sum(bc.count("{") - bc.count("}") for bc in body_lines)
+            # 执行属性建立作用域，只保留其中真正声明的局部函数。
+            if executable:
+                scope = signature if owner == "-" else owner + "::" + signature
+                executable_scopes.append((end, scope, len(stack)))
+            depth += code.count("{") - code.count("}") if executable else sum(
+                bc.count("{") - bc.count("}") for bc in body_lines)
             while stack and depth <= stack[-1][1]:
                 stack.pop()
-            i = end + 1
+            i = i + 1 if executable else end + 1
             continue
 
         depth += code.count("{") - code.count("}")
@@ -509,21 +521,12 @@ def apply_reviews(rows: list) -> Counter:
     """把审查记录合并进清单行；返回各状态计数（全部来自真实记录）。"""
     reviews = load_reviews()
     stats = Counter()
-    func_kinds = ("func", "init", "deinit", "subscript", "method", "script")
     for r in rows:
-        executable_property = r.get("property_kind") in ("computed", "observed", "stored_closure")
-        if r["kind"] not in func_kinds and not executable_property:
-            # 存储属性、协议要求不借用同名函数或访问器的结论。
-            r["review_status"] = "NOT_REVIEWED"
-            for f in REVIEW_FIELDS[1:]:
-                r[f] = ""
-            stats["NOT_REVIEWED"] += 1
-            continue
         rec = reviews.get((r["file"], r["owner"], r["name"], r["signature"])) if r.get("signature") else None
         if rec is None:
             for f in REVIEW_FIELDS:
-                r[f] = "NOT_REVIEWED" if f == "review_status" else ""
-            stats["NOT_REVIEWED"] += 1
+                r[f] = r.get(f, "") or ("NOT_REVIEWED" if f == "review_status" else "")
+            stats[r["review_status"]] += 1
             continue
         for f in REVIEW_FIELDS:
             r[f] = rec.get(f, "")
@@ -541,6 +544,9 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="只统计不写文件")
     ap.add_argument("--out", default=OUT)
     args = ap.parse_args()
+
+    previous = {(r["file"], r["owner"], r["name"], r["signature"]): r
+                for r in read_csv(args.out)} if os.path.exists(args.out) else {}
 
     all_rows = []
     files = 0
@@ -560,6 +566,10 @@ def main() -> int:
     for r in all_rows:
         fid, doc = map_decl(r["file"], r["owner"], r["name"], rules)
         r["feature_id"], r["doc_path"] = fid, doc
+        old = previous.get((r["file"], r["owner"], r["name"], r["signature"]), {})
+        for field in REVIEW_FIELDS:
+            if old.get(field):
+                r[field] = old[field]
         if fid == "未映射":
             unmapped[r["file"]] += 1
     review_stats = apply_reviews(all_rows)
@@ -571,8 +581,8 @@ def main() -> int:
     function_bodies = Counter(str(r["has_body"]) for r in funcs)
     property_kinds = Counter(r["property_kind"] for r in all_rows if "property_kind" in r)
     print(f"实现函数 {function_bodies['1']}；无体方法声明 {function_bodies['0']}；"
-          f"可执行属性 {property_kinds['computed'] + property_kinds['observed']}；"
-          f"存储属性 {property_kinds['stored'] + property_kinds['stored_closure']}；"
+          f"可执行属性 {property_kinds['computed'] + property_kinds['observed'] + property_kinds['stored_closure']}；"
+          f"存储属性 {property_kinds['stored']}；"
           f"无体属性声明 {property_kinds['requirement']}")
     func_review = Counter()
     for r in funcs:
@@ -593,7 +603,8 @@ def main() -> int:
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     for r in all_rows:
-        r["perf_priority"] = PERF_HOTSPOTS.get((r["file"], r["owner"], r["name"]), "")
+        old = previous.get((r["file"], r["owner"], r["name"], r["signature"]), {})
+        r["perf_priority"] = old.get("perf_priority") or PERF_HOTSPOTS.get((r["file"], r["owner"], r["name"]), "")
     write_csv(args.out, all_rows, ["module", "file", "owner", "kind",
                                                 "name", "signature", "has_body", "property_kind", "accessors", "line", "lines",
                                                 "complexity", "feature_id", "doc_path",
