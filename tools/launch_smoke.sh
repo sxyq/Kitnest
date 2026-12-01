@@ -29,13 +29,13 @@ echo "== 冷启动冒烟 =="
 echo "  日志起点：第 $BEFORE 行"
 echo "  结束全部 Kitnest 进程（含卡死/僵尸，这正是要验证的场景）"
 # pkill 在受限环境（沙箱/无辅助功能）里可能枚举不到别的进程，
-# 所以再补一条：直接按 instance.lock 里记录的 pid 杀，直到锁真能抢到为止。
+# 所以再补一条：辨认 instance.lock 记录的 pid，仅终止进程名仍为 Kitnest 的实例。
 pkill -9 -x Kitnest 2>/dev/null
 LOCK="$HOME/Library/Application Support/FrsetNext/instance.lock"
 for _ in 1 2 3 4 5 6 7 8 9 10; do
   sleep 0.3
   PID=$(head -1 "$LOCK" 2>/dev/null | tr -dc '0-9')
-  [ -n "$PID" ] && kill -9 "$PID" 2>/dev/null
+  [ -n "$PID" ] && [ "$(ps -p "$PID" -o ucomm= 2>/dev/null)" = Kitnest ] && kill -9 "$PID" 2>/dev/null
   if python3 - "$LOCK" <<'PY'
 import fcntl, sys, os
 p = sys.argv[1]
