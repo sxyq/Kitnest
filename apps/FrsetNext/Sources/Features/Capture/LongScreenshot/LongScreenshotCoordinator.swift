@@ -363,19 +363,23 @@ final class LongScreenshotCoordinator: NSObject {
         let displayID = NSScreen.main.flatMap { ScreenSnapshot.displayID(of: $0) } ?? CGMainDisplayID()
         startSession(appKit: rect, displayID: displayID)
 
+        weak var checkedSession = session
+        weak var checkedPreview = livePreview
         let src = Self.makeLiveCardSource(width: Int(rect.width), height: growTo)
         var report = ["selection = \(Int(rect.width))×\(Int(rect.height)) @ (\(Int(rect.minX)),\(Int(rect.minY))) anchor=\(anchor)"]
 
         var step = 1
         func feed() {
-            guard let panel = self.livePreview, let src else { return }
+            guard let checkedSession, self.session === checkedSession,
+                  let panel = checkedPreview, let src else { return }
             let order = [0.28, 0.45, 0.62, 0.80, 1.0]
             if step > order.count {
                 // 全部喂完 → 1.6s 后走真实的取消收尾，验证「采集中止时卡片自动关掉」
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-                    self.cancelCurrentSession()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        let still = self.livePreview != nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak checkedSession] in
+                    guard let checkedSession, self.session === checkedSession else { return }
+                    checkedSession.cancel()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak panel] in
+                        let still = panel.map { self.livePreview === $0 } ?? false
                         report.append("after cancel: livePreview=\(still ? "仍在（异常）" : "已释放 ✓")")
                         try? report.joined(separator: "\n").write(toFile: "/tmp/livecard.txt",
                                                                  atomically: true, encoding: .utf8)
