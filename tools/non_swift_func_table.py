@@ -5,7 +5,7 @@
 source_scope 区分实际运行、构建、工具、历史工具、第三方、现有测试；
 script 行是顶层入口，不计入函数数。生成网页/字节码不重复计数。
 签名未精确命中函数审查记录.csv 时保持 NOT_REVIEWED。
-默认写回原非Swift表；--check 只输出统计。
+默认写回原非Swift表；--check 只输出统计；--files 只更新指定文件。
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import sys
 from collections import Counter
 
 from func_table import (REVIEW_FIELDS, ROOT, SRC, apply_reviews, load_mapping,
-                        map_decl, read_text, scan_file, write_csv)
+                        map_decl, read_csv, read_text, scan_file, write_csv)
 
 OUT = os.path.join(ROOT, "docs", "00-总览", "数据表", "FrsetNext-函数清单-非Swift.csv")
 LANGUAGES = {".m": "objc", ".mm": "objc", ".c": "c", ".h": "c",
@@ -252,10 +252,21 @@ def collect():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--files", nargs="+", help="定向更新原表中的仓库相对文件路径")
     args = parser.parse_args()
-    rows, files = collect()
+    if args.files:
+        targets = set(args.files)
+        rows = [r for r in read_csv(OUT) if r["file"] not in targets]
+        for rel in sorted(targets):
+            language = LANGUAGES[os.path.splitext(rel)[1]]
+            rows.extend(scan(os.path.join(ROOT, rel), rel, language))
+        files = len(targets)
+        rows.sort(key=lambda r: (r["language"], r["file"], int(r["line"]), r["name"]))
+    else:
+        rows, files = collect()
     rules = load_mapping()
     for row in rows:
+        row["source_scope"] = scope_of(row["file"])
         row["feature_id"], row["doc_path"] = map_decl(
             row["file"], row["owner"], row["name"], rules, repo_relative=True)
         row["perf_priority"] = ""

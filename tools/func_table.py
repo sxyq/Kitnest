@@ -518,7 +518,7 @@ def apply_reviews(rows: list) -> Counter:
                 r[f] = ""
             stats["NOT_REVIEWED"] += 1
             continue
-        rec = reviews.get((r["file"], r["owner"], r["name"], r.get("signature", "")))
+        rec = reviews.get((r["file"], r["owner"], r["name"], r["signature"])) if r.get("signature") else None
         if rec is None:
             for f in REVIEW_FIELDS:
                 r[f] = "NOT_REVIEWED" if f == "review_status" else ""
