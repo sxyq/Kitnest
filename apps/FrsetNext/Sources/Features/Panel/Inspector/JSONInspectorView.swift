@@ -873,7 +873,7 @@ private struct JSONTableView: View {
             for row in document.root.children.prefix(500) {
                 if row.children.isEmpty { row.ensureChildren() }
                 for child in row.children {
-                    let key = child.key ?? ""
+                    let key = child.key ?? String(child.index!)
                     if maxLength[key] == nil {
                         order.append(key)
                         maxLength[key] = key.count
@@ -918,7 +918,7 @@ private struct JSONTableView: View {
             return document.root.children.prefix(Self.maxTableRows).enumerated().map { index, row in
                 row.ensureChildren()
                 var map: [String: String] = [:]
-                for child in row.children { if let key = child.key { map[key] = child.preview } }
+                for child in row.children { map[child.key ?? String(child.index!)] = child.preview }
                 return Row(index: index, cells: cols.map { displayValue(map[$0] ?? "—") })
             }
         case .unsupported:
@@ -1079,7 +1079,7 @@ private struct JSONTableView: View {
                                         if shape == .keyValue {
                                             fullValue = colIndex == 0 ? (node.key ?? "") : node.fullValue
                                         } else if shape == .objectRows {
-                                            fullValue = node.children.first { $0.key == column }?.fullValue ?? "—"
+                                            fullValue = node.children.first { ($0.key ?? String($0.index!)) == column }?.fullValue ?? "—"
                                         } else {
                                             fullValue = node.fullValue
                                         }
