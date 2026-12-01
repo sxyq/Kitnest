@@ -986,7 +986,7 @@ public final class ScreenshotManager: ObservableObject {
         ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
         ctx.interpolationQuality = .high
 
-        var y = CGFloat(height) - pad
+        var y = CGFloat(height) - pad * scale
         for image in images {
             guard !Task.isCancelled else { return nil }
             let w = CGFloat(image.width) * scale
