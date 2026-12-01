@@ -384,6 +384,7 @@ void FSStatsTickStart(void) {
     }
     pthread_mutex_unlock(&s_sensorLock);
     frset_conn_start();          // Net 面板连通性历史（ICMP 后台线程，幂等）
+    s_tickCount = 0;             // 新会话首采须刷新隔拍数据
     statsTick();                 // 立即采一次，避免首帧空值
     s_tickTimer = [NSTimer timerWithTimeInterval:kSampleInterval repeats:YES block:^(NSTimer *t) {
         /* v128（CPU 优化）：tick 体包 @autoreleasepool——C 引擎→ObjC/Swift 的桥接
