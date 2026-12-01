@@ -108,7 +108,7 @@ public final class AppUpdateChecker {
         request.cachePolicy = .reloadIgnoringLocalCacheData
         URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard let self, self.feedURL == feed else { return }
                 Preferences.shared.set(Keys.lastCheckAt, Date().timeIntervalSince1970)
                 if let error {
                     if manual {
@@ -151,7 +151,7 @@ public final class AppUpdateChecker {
                     // 轮询不反复打扰：同一 build 只主动提示一次；手动检查永远可看
                     guard manual || (ignored != latestBuild && !alreadyNotified) else { return }
                     Preferences.shared.set(Keys.notifiedBuild, latestBuild)
-                    self.notifyUpdate(build: latestBuild, notes: notes)
+                    self.notifyUpdate(build: latestBuild, notes: notes, feed: feed)
                     self.presentUpdate(build: latestBuild,
                                        versionName: (obj["versionName"] as? String) ?? self.currentVersion,
                                        pageURL: pageURL, notes: notes,
@@ -179,10 +179,11 @@ public final class AppUpdateChecker {
     // MARK: - 通知
 
     /// 本地通知优先；未授权 / 菜单栏环境不弹横幅时降级为 Toast + 状态栏红点
-    private func notifyUpdate(build: Int, notes: String) {
+    private func notifyUpdate(build: Int, notes: String, feed: String) {
         let center = UNUserNotificationCenter.current()
-        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+        center.requestAuthorization(options: [.alert, .sound]) { [weak self] granted, _ in
             DispatchQueue.main.async {
+                guard let self, self.feedURL == feed else { return }
                 if granted {
                     let content = UNMutableNotificationContent()
                     content.title = "Kitnest 有新版本（build \(build)）"
