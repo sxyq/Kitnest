@@ -90,8 +90,20 @@ public class PanelController: NSObject, PanelControlling, NSWindowDelegate {
                                                object: nil, queue: .main) { [weak self] _ in
             self?.syncPanelFrameToPersonalization()
         }
+        for name in [NSApplication.didHideNotification, NSApplication.didUnhideNotification] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                self?.refreshPanelVisibility()
+            }
+        }
         scheduleWarmup()
         Log.info("Panel", "prepared \(Int(width))x\(Int(height))")
+    }
+
+    /// 应用隐藏保留窗口与打开意图，只暂停主面板的可见消费。
+    private func refreshPanelVisibility() {
+        let visible = intendedVisible && panel?.isVisible == true && !NSApp.isHidden
+        presentation.visible = visible
+        MonitorSampler.shared.setHomePanelActive(visible)
     }
 
     /// 按当前个性化（字号缩放 + 面板宽度键）校准面板尺寸（顶边不动）。
@@ -351,14 +363,15 @@ public class PanelController: NSObject, PanelControlling, NSWindowDelegate {
         Log.info("Panel", "show: frame=\(Int(p.frame.width))x\(Int(p.frame.height)) anchored=\(presentation.anchored) origin=\(Int(origin.x)),\(Int(origin.y)) 布局=\(Int(layoutMs))ms")
         RenderProbe.snapshot(p, name: "panel", reason: "show")
         let finishShow: () -> Void = { [weak self] in
-            guard let self, let p = self.panel, !self.isHiding else { return }
+            guard let self, let p = self.panel, self.intendedVisible,
+                  !self.isHiding, !NSApp.isHidden else { return }
             // v280：连点收尾时，上一腿的收起可能刚好把窗口 orderOut；这里兜底补回，
             // 避免「漏斗播完面板却不见了」。
             if !p.isVisible {
                 p.alphaValue = 1
                 p.orderFront(nil)
             }
-            MonitorSampler.shared.setHomePanelActive(true)
+            self.refreshPanelVisibility()
         }
         guard !wasVisible else {
             // 面板已在屏上（含「收起动画没跑完又被重新打开」）：取消在途的收回动画，
