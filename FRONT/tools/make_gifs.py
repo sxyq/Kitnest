@@ -211,7 +211,7 @@ def frame_select(p):
 
     sx0, sy0, sx1, sy1 = box
     # 选区随进度增长
-    gx = sx0 + int((sx1 - sx0) * p)
+    gx = sx1 - int((sx1 - sx0) * p)
     gy = sy1 - int((sy1 - sy0) * p)
     # 选区外压暗：遮罩在选区内为 0（透明），选区外为 255（压暗）
     mask = Image.new("L", (W, H), 255)
