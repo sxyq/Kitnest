@@ -532,8 +532,8 @@ final class LongScreenshotSession {
                     imageOption: CGWindowImageOption(rawValue: 8))
         }
         if img == nil, #available(macOS 14.0, *) {
-            img = ScreenSnapshot.sckCaptureSync(displayID: displayID, budget: budget,
-                                               isCancelled: { self.lock.withLock { self.isCancelled } })
+            img = try? ScreenSnapshot.sckCaptureSync(displayID: displayID, budget: budget,
+                                                    isCancelled: { self.lock.withLock { self.isCancelled } })?.get()
         }
         guard let img, !lock.withLock({ isCancelled }) else { return nil }
         let rect = captureRectCG

@@ -34,19 +34,26 @@ enum ScreenSnapshot {
 
     private final class SynchronousImageResult: @unchecked Sendable {
         private let lock = NSLock()
-        private var image: CGImage?
+        private var result: Result<CGImage, CaptureError>?
 
-        func store(_ image: CGImage?) {
+        func store(_ result: Result<CGImage, CaptureError>) {
             lock.lock()
-            self.image = image
+            self.result = result
             lock.unlock()
         }
 
-        func load() -> CGImage? {
+        func load() -> Result<CGImage, CaptureError>? {
             lock.lock()
             defer { lock.unlock() }
-            return image
+            return result
         }
+    }
+
+    @available(macOS 12.3, *)
+    static func captureError(for error: Error) -> CaptureError {
+        if let error = error as? CaptureError { return error }
+        if let error = error as? SCStreamError, error.code == .userDeclined { return .permissionDenied }
+        return .captureFailed
     }
 
     // MARK: 旧 API 兼容层（2026-10-18 修复「长截屏不可用 / 区域截图黑屏」）
@@ -279,7 +286,7 @@ enum ScreenSnapshot {
     /// 日志只记这些元数据，不记任何画面内容。
     static func captureScreenForScreenshot(_ screen: NSScreen,
                                            epoch: Int? = nil,
-                                           toast: ToastExclusion = .unknown) async -> CGImage? {
+                                           toast: ToastExclusion = .unknown) async -> Result<CGImage, CaptureError>? {
         let started = DispatchTime.now().uptimeNanoseconds
         let screenFrame = screen.frame
         let displayID = displayID(of: screen)
@@ -299,26 +306,29 @@ enum ScreenSnapshot {
             return false
         }
         var probeMs: Double = 0   // v292 B1：32×32 校验累计耗时（native + SCK 两段）
-        func finish(_ image: CGImage?, _ channel: String) -> CGImage? {
+        func finish(_ image: CGImage?, _ channel: String,
+                    error: CaptureError = .invalidImage) -> Result<CGImage, CaptureError> {
             let ms = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
             Log.info("Capture", String(format: "%@ D%@ %.0fms %@ · 校验 %.1fms", channel,
                                        displayID.map { String($0) } ?? "?",
                                        ms,
                                        image.map { "\($0.width)×\($0.height)px" } ?? "无可用图像",
                                        probeMs))
-            return image
+            if let image { return .success(image) }
+            return .failure(error)
         }
         if shouldCancel() { return nil }
         let nativeDisplayIndex = displayID.flatMap(screencaptureDisplayIndex(for:))
         // 此处已派出：执行预算从后台任务实际开始算，并带回给同屏后续通道。
         guard let captured = await captureInBackground({
             let budget = CaptureBudget.seconds(CaptureBudget.channelSeconds)
-            let image = nativeDisplayIndex.flatMap {
+            let result = nativeDisplayIndex.flatMap {
                 NativeRegionCapture.captureScreenOnDisplay(index: $0, isCancelled: shouldCancel, budget: budget)
             }
-            return (image: image, budget: budget)
+            return (result: result, budget: budget)
         }) else { return nil }
-        let native = captured.image
+        let nativeResult = captured.result
+        let native = try? nativeResult?.get()
         let captureBudget = captured.budget
         if shouldCancel() { return nil }
         let nativeProbeStart = DispatchTime.now().uptimeNanoseconds
@@ -330,22 +340,23 @@ enum ScreenSnapshot {
             return finish(usableNative, "冻结帧 screencapture")
         }
         if shouldCancel() { return nil }
-        let sck: CGImage?
+        let sckResult: Result<CGImage, CaptureError>?
         // SCK 沿用本屏实际执行的绝对截止时间，回退不重新获得完整等待时间。
         if captureBudget.expired {
-            sck = nil
+            sckResult = .failure(.captureFailed)
         } else if toastVisible {
             if #available(macOS 14.0, *), let displayID {
-                sck = await captureInBackground {
+                sckResult = await captureInBackground {
                     sckCaptureSync(displayID: displayID, budget: captureBudget, isCancelled: shouldCancel)
                 }
             } else {
-                sck = nil
+                sckResult = .failure(.captureFailed)
             }
         } else {
-            sck = await captureScreenAdaptive(screen: screen, budget: captureBudget, isCancelled: shouldCancel)
+            sckResult = await captureScreenAdaptive(screen: screen, budget: captureBudget, isCancelled: shouldCancel)
         }
         if shouldCancel() { return nil }
+        let sck = try? sckResult?.get()
         let sckProbeStart = DispatchTime.now().uptimeNanoseconds
         let sckProbe = sck.map { probe($0, size: screenFrame.size) }
         probeMs += Double(DispatchTime.now().uptimeNanoseconds - sckProbeStart) / 1_000_000
@@ -391,7 +402,17 @@ enum ScreenSnapshot {
             return finish(usableNative, "冻结帧 screencapture（回退）")
         }
         Log.error("Capture", "SCK 与原生整屏抓取均无可用图像，取消截图")
-        return finish(nil, "冻结帧失败")
+        var failure: CaptureError = .captureFailed
+        if case .failure(let error)? = nativeResult { failure = error }
+        if native != nil || sck != nil { failure = .invalidImage }
+        if case .failure(let error)? = sckResult {
+            switch error {
+            case .permissionDenied, .invalidImage: failure = error
+            default:
+                if case .captureFailed = failure { failure = error }
+            }
+        }
+        return finish(nil, "冻结帧失败", error: failure)
     }
 
     /// NSScreen → CGDirectDisplayID
@@ -450,31 +471,43 @@ enum ScreenSnapshot {
     /// 内部 sem.wait 硬等 4s，也不检查代次）。
     static func captureScreenAdaptive(screen: NSScreen,
                                       budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds),
-                                      isCancelled: (() -> Bool)? = nil) async -> CGImage? {
+                                      isCancelled: (() -> Bool)? = nil) async -> Result<CGImage, CaptureError>? {
         let shouldCancel: () -> Bool = {
             Task.isCancelled || isCancelled?() == true
         }
-        if shouldCancel() || budget.expired { return nil }
+        if shouldCancel() { return nil }
+        if budget.expired { return .failure(.captureFailed) }
+        var failure: CaptureError = .captureFailed
         let channel = preferredChannel
         _ = channelLogged
         switch channel {
         case .sckAsync:
             if #available(macOS 14.0, *), let displayID = displayID(of: screen) {
-                if let image = await captureInBackground({
+                if let result = await captureInBackground({
                     sckCaptureSync(displayID: displayID, budget: budget, isCancelled: shouldCancel)
-                }) { return shouldCancel() ? nil : image }
-                if shouldCancel() || budget.expired { return nil }
+                }) {
+                    switch result {
+                    case .success: return shouldCancel() ? nil : result
+                    case .failure(let error): failure = error
+                    }
+                }
+                if shouldCancel() { return nil }
+                if budget.expired { return .failure(failure) }
                 Log.warn("Capture", "SCK 整屏抓取失败或超时，回退同屏 legacy 通道")
             }
         case .legacyBackground:
             break
         }
-        guard !shouldCancel(), !budget.expired else { return nil }
-        return await captureInBackground {
+        guard !shouldCancel() else { return nil }
+        guard !budget.expired else { return .failure(failure) }
+        let image: CGImage? = await captureInBackground {
             guard !shouldCancel(), !budget.expired else { return nil }
             let image = cgCapture(screen: screen)
             return shouldCancel() ? nil : image
         }
+        guard !shouldCancel() else { return nil }
+        if let image { return .success(image) }
+        return .failure(failure)
     }
 
     /// v162：legacy 通道运行时存活探针（逐帧采捕等高频路径用）。nil=未探测；
@@ -521,19 +554,26 @@ enum ScreenSnapshot {
     @available(macOS 14.0, *)
     static func sckCaptureSync(displayID: CGDirectDisplayID,
                                budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds),
-                               isCancelled: (() -> Bool)? = nil) -> CGImage? {
-        guard !budget.expired, !Task.isCancelled, isCancelled?() != true else { return nil }
+                               isCancelled: (() -> Bool)? = nil) -> Result<CGImage, CaptureError>? {
+        guard !Task.isCancelled, isCancelled?() != true else { return nil }
+        guard !budget.expired else { return .failure(.captureFailed) }
         let deadline = DispatchTime(uptimeNanoseconds: budget.deadline)
         let sem = DispatchSemaphore(value: 0)
         let result = SynchronousImageResult()
         let task = Task.detached(priority: .userInitiated) {
             defer { sem.signal() }
-            guard !budget.expired else { return }
+            guard !budget.expired else {
+                result.store(.failure(.captureFailed))
+                return
+            }
             do {
                 let image = try await sckCapture(displayID: displayID)
-                if !Task.isCancelled { result.store(image) }
+                if !Task.isCancelled { result.store(.success(image)) }
             } catch {
-                if !Task.isCancelled { Log.warn("Capture", "SCK 整屏抓取错误：\(error)") }
+                if !Task.isCancelled {
+                    result.store(.failure(captureError(for: error)))
+                    Log.warn("Capture", "SCK 整屏抓取错误：\(error)")
+                }
             }
         }
         while true {
@@ -547,7 +587,7 @@ enum ScreenSnapshot {
             if DispatchTime.now() >= deadline {
                 task.cancel()
                 Log.warn("Capture", "ScreenCaptureKit 整屏抓取超时")
-                return nil
+                return .failure(.captureFailed)
             }
         }
     }
@@ -564,9 +604,12 @@ enum ScreenSnapshot {
             guard !budget.expired else { return }
             do {
                 let image = try await sckCapture(windowID: windowID, pixelScale: pixelScale)
-                if !Task.isCancelled { result.store(image) }
+                if !Task.isCancelled { result.store(.success(image)) }
             } catch {
-                if !Task.isCancelled { Log.warn("Capture", "SCK 窗口抓取错误：\(error)") }
+                if !Task.isCancelled {
+                    result.store(.failure(captureError(for: error)))
+                    Log.warn("Capture", "SCK 窗口抓取错误：\(error)")
+                }
             }
         }
         let deadline = DispatchTime(uptimeNanoseconds: budget.deadline)
@@ -575,7 +618,7 @@ enum ScreenSnapshot {
                 task.cancel()
                 return nil
             }
-            if sem.wait(timeout: min(.now() + 0.05, deadline)) == .success { return result.load() }
+            if sem.wait(timeout: min(.now() + 0.05, deadline)) == .success { return try? result.load()?.get() }
             if DispatchTime.now() >= deadline {
                 task.cancel()
                 Log.warn("Capture", "ScreenCaptureKit 窗口抓取超时")
@@ -666,7 +709,7 @@ enum ScreenSnapshot {
         let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
         try Task.checkCancellation()
         guard isUsableImage(image, size: CGSize(width: config.width, height: config.height), opaque: false) else {
-            throw CaptureError.captureFailed
+            throw CaptureError.invalidImage
         }
         return image
     }

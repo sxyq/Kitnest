@@ -309,8 +309,8 @@ public final class Eyedropper: ObservableObject {
         let cancellation = snapshotCancellation ?? DispatchWorkItem {}
         snapshotCancellation = cancellation
         Task { @MainActor in
-            let snapshot = await ScreenSnapshot.captureScreenAdaptive(
-                screen: screen, isCancelled: { cancellation.isCancelled })
+            let snapshot = try? (await ScreenSnapshot.captureScreenAdaptive(
+                screen: screen, isCancelled: { cancellation.isCancelled }))?.get()
             guard generation == self.sessionGeneration, !cancellation.isCancelled else { return }
             guard let snapshot else {
                 self.message = "屏幕快照失败，无法取色"

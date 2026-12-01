@@ -157,8 +157,8 @@ final class LongScreenshotCoordinator: NSObject {
         }
         guard !Task.isCancelled, ScreenSnapshot.isCurrentEpoch(epoch) else { return }
         var prepared: [(screen: NSScreen, window: ScreenshotOverlayWindow)] = []
-        for (screen, snapshot) in snapshots {
-            guard let snapshot else { continue }
+        for (screen, result) in snapshots {
+            guard case .success(let snapshot)? = result else { continue }
             let window = ScreenshotOverlayWindow(screen: screen, snapshot: snapshot, windowHits: hits)
             window.overlayView.onCommit = { [weak self, weak window] rect in
                 guard let self, let window else { return }
@@ -170,7 +170,9 @@ final class LongScreenshotCoordinator: NSObject {
             prepared.append((screen, window))
         }
         guard !prepared.isEmpty else {
-            Log.warn("Capture", "长截图：无法创建选区覆盖层")
+            let error = ScreenshotManager.captureFailure(in: snapshots)
+            Log.warn("Capture", "长截图：\(error.localizedDescription)")
+            Toast.show(error.localizedDescription, icon: "exclamationmark.triangle", isWarning: true)
             return
         }
         let frozenMs = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000

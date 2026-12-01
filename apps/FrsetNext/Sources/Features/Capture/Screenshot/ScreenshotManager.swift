@@ -184,10 +184,15 @@ public final class ScreenshotManager: ObservableObject {
     ///     报“已获得”、双击启动报“未获得”）。
     /// 直接拿 preflight 当硬闸门 → 用户明明授权了，app 却反复弹「需要屏幕录制权限」。
     ///
-    /// ScreenCaptureKit 的 `SCShareableContent` 只在系统**真正拒绝**录屏时抛错，
-    /// 因此用它做权威判据：能枚举到显示器 = 权限真实可用 → UI 不再提示授权。
+    /// 能枚举到显示器可确认权限；明确拒绝才引导授权，其他系统错误保留采集失败。
     @discardableResult
     public func probePermission() async -> Bool {
+        if case .success(_)? = await probePermissionResult() { return true }
+        return false
+    }
+
+    private func probePermissionResult() async -> Result<Void, CaptureError>? {
+        guard !Task.isCancelled else { return nil }
         // 2026-11-26 修复（二轮 low）：permissionProbing 是普通存储属性，本方法又是
         // 非隔离 async —— 两个并发调用可以在不同执行器上同时读到 false 一起过闸，
         // 造成重复的 SCShareableContent 往返与状态发布时序错乱。这里用锁做原子闸门；
@@ -197,7 +202,10 @@ public final class ScreenshotManager: ObservableObject {
         if !alreadyProbing { permissionProbing = true }
         permissionProbeLock.unlock()
         if alreadyProbing {
-            return await MainActor.run { self.hasPermission }
+            let result: Result<Void, CaptureError> = await MainActor.run {
+                self.hasPermission ? .success(()) : .failure(.captureFailed)
+            }
+            return Task.isCancelled ? nil : result
         }
         defer {
             permissionProbeLock.lock()
@@ -207,44 +215,68 @@ public final class ScreenshotManager: ObservableObject {
 
         if CGPreflightScreenCaptureAccess() {
             await MainActor.run {
+                guard !Task.isCancelled else { return }
                 self.hasPermission = true
                 self.permissionProbed = true
             }
             Log.info("Capture", "权限探测：preflight=已获得")
-            return true
+            return Task.isCancelled ? nil : .success(())
         }
 
-        var granted = false
-        if #available(macOS 14.0, *) {
+        let result: Result<Void, CaptureError>
+        if #available(macOS 12.3, *) {
             do {
                 let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
-                granted = !content.displays.isEmpty
+                result = content.displays.isEmpty ? .failure(.captureFailed) : .success(())
             } catch {
-                granted = false
+                guard !Task.isCancelled else { return nil }
+                result = .failure(ScreenSnapshot.captureError(for: error))
                 Log.info("Capture", "权限探测：SCK 失败 \(error.localizedDescription)")
             }
+        } else {
+            result = .failure(.permissionDenied)
         }
+        guard !Task.isCancelled else { return nil }
         await MainActor.run {
-            self.hasPermission = granted
-            self.permissionProbed = true
+            guard !Task.isCancelled else { return }
+            switch result {
+            case .success:
+                self.hasPermission = true
+                self.permissionProbed = true
+            case .failure(let error):
+                self.statusMessage = error.errorDescription
+                if case .permissionDenied = error {
+                    self.hasPermission = false
+                    self.permissionProbed = true
+                }
+            }
         }
-        Log.info("Capture", "权限探测：preflight=未获得 SCK=\(granted ? "可用" : "不可用")")
-        return granted
+        Log.info("Capture", "权限探测：preflight=未获得 结果=\(result)")
+        return Task.isCancelled ? nil : result
     }
 
     /// 本次启动是否已向系统发过录屏授权请求 / 已弹过说明
     private var didRequestScreenRecordingThisLaunch = false
     private var didShowPermissionAlertThisLaunch = false
 
-    /// 检查屏幕录制权限；只有「真实抓屏也不可用」时才请求并弹说明。
+    /// 检查屏幕录制权限；明确拒绝才请求并弹说明，其他错误保留原失败提示。
     /// v77：`CGRequestScreenCaptureAccess()` 每次调用都会让系统再弹一次授权，
     /// 用户在没授权成功时反复截图 → 无限弹窗。现在**每次启动只请求一次**，
     /// 后续失败只提示去系统设置（不再重复请求）。
     @discardableResult
     public func ensureScreenRecordingPermission() async -> Bool {
         guard !Task.isCancelled else { return false }
-        if hasPermission { return true }
-        if await probePermission() { return true }
+        if await MainActor.run(body: { self.hasPermission }) { return true }
+        guard let result = await probePermissionResult(), !Task.isCancelled else { return false }
+        guard case .failure(let error) = result else { return true }
+        guard case .permissionDenied = error else {
+            await MainActor.run {
+                guard !Task.isCancelled else { return }
+                self.statusMessage = error.errorDescription
+                Toast.show(error.localizedDescription, icon: "exclamationmark.triangle", isWarning: true)
+            }
+            return false
+        }
         await MainActor.run {
             guard !Task.isCancelled else { return }
             if !self.didRequestScreenRecordingThisLaunch {
@@ -408,7 +440,7 @@ public final class ScreenshotManager: ObservableObject {
             // 命中列表在**第一块抓完之后**再取：它只要几毫秒，而冻结不能被它拖慢。
             var hits: [ScreenshotOverlayView.WindowHit] = []
             var hitsReady = false
-            _ = await withTaskCancellationHandler {
+            let snapshots = await withTaskCancellationHandler {
                 await Self.streamScreenSnapshots(screens: screens,
                                                   priority: priority,
                                                   epoch: epoch) { screen, image in
@@ -427,11 +459,13 @@ public final class ScreenshotManager: ObservableObject {
             Log.info("Capture", String(format: "截图冻结完成 %.0fms · %d 块（抓帧前未改窗口状态、未激活）",
                                        frozenMs, prepared.count))
             guard !prepared.isEmpty else {
+                let failure = Self.captureFailure(in: snapshots)
                 self.closeOverlays()
                 self.isCapturing = false
-                self.statusMessage = CaptureError.captureFailed.errorDescription
+                self.statusMessage = failure.errorDescription
+                if case .permissionDenied = failure { self.hasPermission = false }
                 HapticService.shared.perform(.operationFailed)
-                Toast.show("截图失败：未取得可用屏幕图像", icon: "exclamationmark.triangle", isWarning: true)
+                Toast.show(failure.localizedDescription, icon: "exclamationmark.triangle", isWarning: true)
                 self.finishCaptureSession()
                 return
             }
@@ -529,7 +563,7 @@ public final class ScreenshotManager: ObservableObject {
                                       priority: NSScreen? = nil,
                                       epoch: Int? = nil,
                                       onReady: @MainActor @escaping (NSScreen, CGImage?) async -> Void)
-        async -> [(screen: NSScreen, image: CGImage?)] {
+        async -> [(screen: NSScreen, result: Result<CGImage, CaptureError>?)] {
         guard !screens.isEmpty, !Task.isCancelled,
               epoch.map({ ScreenSnapshot.isCurrentEpoch($0) }) ?? true else { return [] }
         let ordered = orderedScreens(screens, priority: priority)
@@ -540,12 +574,12 @@ public final class ScreenshotManager: ObservableObject {
         let exclusion: ScreenSnapshot.ToastExclusion = toastFrame.map { .visible($0) } ?? .none
         // 前置主线程信息已取得；此窗口只约束后续派屏，不传作每屏执行截止。
         let dispatchBudget = CaptureBudget.seconds(CaptureBudget.channelSeconds)
-        var collected: [(index: Int, image: CGImage?)] = []
+        var collected: [(index: Int, result: Result<CGImage, CaptureError>?)] = []
         // v292（性能第二轮 B1/B2）：
         // · 子任务实际完成耗时单独记（含通道选择），与主线程回调等待分开；
         // · 父任务取消或代次过期后不再为后续屏幕派发子任务；已派发的由 epoch 轮询快速终止，
         //   结果一律丢弃，不回主线程建覆盖层（旧实现取消后仍会 addTask 剩余屏幕）。
-        await withTaskGroup(of: (Int, CGImage?, Double).self) { group in
+        await withTaskGroup(of: (Int, Result<CGImage, CaptureError>?, Double).self) { group in
             var next = 0
             let limit = min(2, ordered.count)
             while next < limit {
@@ -556,23 +590,23 @@ public final class ScreenshotManager: ObservableObject {
                 let displayID = ScreenSnapshot.displayID(of: box.screens[index])
                 group.addTask {
                     let t0 = DispatchTime.now().uptimeNanoseconds
-                    let image = await ScreenSnapshot.captureScreenForScreenshot(box.screens[index],
+                    let result = await ScreenSnapshot.captureScreenForScreenshot(box.screens[index],
                                                                                 epoch: epoch,
                                                                                 toast: exclusion)
                     let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000
                     Log.info("Capture", String(format: "流式子任务 %@ 完成 %.0fms",
                                                displayID.map { "D\($0)" } ?? "?", ms))
-                    return (index, image, ms)
+                    return (index, result, ms)
                 }
             }
-            while let (index, image, taskMs) = await group.next() {
+            while let (index, result, taskMs) = await group.next() {
                 if Task.isCancelled || (epoch.map { !ScreenSnapshot.isCurrentEpoch($0) } ?? false) {
                     group.cancelAll()
                     continue
                 }
-                collected.append((index, image))
+                collected.append((index, result))
                 let waitStart = DispatchTime.now().uptimeNanoseconds
-                await onReady(box.screens[index], image)
+                await onReady(box.screens[index], try? result?.get())
                 let readyMs = Double(DispatchTime.now().uptimeNanoseconds - waitStart) / 1_000_000
                 let sinceStart = Double(DispatchTime.now().uptimeNanoseconds - streamStart) / 1_000_000
                 let idLabel = ScreenSnapshot.displayID(of: box.screens[index]).map { "D\($0)" } ?? "?"
@@ -589,20 +623,31 @@ public final class ScreenshotManager: ObservableObject {
                     let displayID = ScreenSnapshot.displayID(of: box.screens[index])
                     group.addTask {
                         let t0 = DispatchTime.now().uptimeNanoseconds
-                        let image = await ScreenSnapshot.captureScreenForScreenshot(box.screens[index],
+                        let result = await ScreenSnapshot.captureScreenForScreenshot(box.screens[index],
                                                                                     epoch: epoch,
                                                                                     toast: exclusion)
                         let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000
                         Log.info("Capture", String(format: "流式子任务 %@ 完成 %.0fms",
                                                    displayID.map { "D\($0)" } ?? "?", ms))
-                        return (index, image, ms)
+                        return (index, result, ms)
                     }
                 }
             }
         }
         guard !Task.isCancelled,
               epoch.map({ ScreenSnapshot.isCurrentEpoch($0) }) ?? true else { return [] }
-        return collected.sorted { $0.index < $1.index }.map { (ordered[$0.index], $0.image) }
+        return collected.sorted { $0.index < $1.index }.map { (ordered[$0.index], $0.result) }
+    }
+
+    static func captureFailure(in snapshots: [(screen: NSScreen, result: Result<CGImage, CaptureError>?)]) -> CaptureError {
+        var failure: CaptureError = .captureFailed
+        for (_, result) in snapshots {
+            guard case .failure(let error)? = result else { continue }
+            if case .permissionDenied = error { return error }
+            if case .invalidImage = error { failure = error }
+            else if case .captureFailed = failure { failure = error }
+        }
+        return failure
     }
 
     /// 光标所在屏优先，其余保持系统顺序
@@ -617,7 +662,8 @@ public final class ScreenshotManager: ObservableObject {
     }
 
     static func acquireScreenSnapshots() async -> [(screen: NSScreen, image: CGImage?)] {
-        await streamScreenSnapshots(screens: NSScreen.screens, priority: nil, epoch: nil) { _, _ in }
+        let snapshots = await streamScreenSnapshots(screens: NSScreen.screens, priority: nil, epoch: nil) { _, _ in }
+        return snapshots.map { ($0.screen, try? $0.result?.get()) }
     }
 
     private func commitRegion(rect: CGRect, window: ScreenshotOverlayWindow) {
@@ -774,19 +820,26 @@ public final class ScreenshotManager: ObservableObject {
             self.currentModeTag = "full"   // v130②：历史库模式标签
 
             // v166.7：优先原生像素（screencapture，后台）；失败才回退 1x 的 SCK/legacy
-            let image = await ScreenSnapshot.captureScreenForScreenshot(screen, epoch: epoch)
+            let result = await ScreenSnapshot.captureScreenForScreenshot(screen, epoch: epoch)
             guard !Task.isCancelled, generation == self.captureGeneration else { return }
-            guard let image = image else {
-                self.statusMessage = CaptureError.captureFailed.errorDescription
+            guard let result else {
+                self.finishCaptureSession()
+                return
+            }
+            switch result {
+            case .success(let image):
+                self.handle(image, action: action)
+            case .failure(let error):
+                self.statusMessage = error.errorDescription
+                if case .permissionDenied = error { self.hasPermission = false }
                 HapticService.shared.perform(.operationFailed)
                 Log.error("Capture", "全屏截图失败")
                 // v274：面板此刻没开，只写 statusMessage 用户什么也看不到；
                 // 与 commitFullScreen / commitWindow 的失败分支保持一致给 Toast。
-                Toast.show("截图失败，请重试", icon: "exclamationmark.triangle", isWarning: true)
+                Toast.show(error.localizedDescription, icon: "exclamationmark.triangle", isWarning: true)
                 self.finishCaptureSession()
                 return
             }
-            self.handle(image, action: action)
         }
     }
 

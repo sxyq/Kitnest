@@ -31,24 +31,26 @@ enum NativeRegionCapture {
     static func captureScreen(_ screen: NSScreen) -> CGImage? {
         guard let displayID = ScreenSnapshot.displayID(of: screen),
               let idx = ScreenSnapshot.screencaptureDisplayIndex(for: displayID) else { return nil }
-        return captureScreenOnDisplay(index: idx)
+        return try? captureScreenOnDisplay(index: idx)?.get()
     }
 
     /// 输出格式固定 BMP（2026-11-23 实测，见下方 `captureOnce` 注释）。
     /// 个别系统版本不认 bmp 时退回 png，行为与旧实现一致。
     static func captureScreenOnDisplay(index: Int, isCancelled: () -> Bool = { false },
-                                       budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds)) -> CGImage? {
+                                       budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds)) -> Result<CGImage, CaptureError>? {
         let deadline = budget.deadline
-        if let image = captureOnce(index: index, format: "bmp", isCancelled: isCancelled,
-                                   deadline: deadline) { return image }
+        let bmp = captureOnce(index: index, format: "bmp", isCancelled: isCancelled, deadline: deadline)
+        if case .success(_)? = bmp { return bmp }
         guard !Task.isCancelled, !isCancelled() else { return nil }
         // 预算已经用完就不再开第二条通道（旧实现无条件再等一个 4s）。
         let remaining = Double(deadline) - Double(DispatchTime.now().uptimeNanoseconds)
         guard remaining > 0 else {
             Log.warn("Capture", "原生像素截图：预算用尽，不再尝试 PNG 回退")
-            return nil
+            return bmp ?? .failure(.captureFailed)
         }
-        return captureOnce(index: index, format: "png", isCancelled: isCancelled, deadline: deadline)
+        let png = captureOnce(index: index, format: "png", isCancelled: isCancelled, deadline: deadline)
+        if case .failure(.invalidImage)? = bmp, case .failure(.captureFailed)? = png { return bmp }
+        return png
     }
 
     /// PNG → BMP（2026-11-23，用户：「高负载时按了截图要等好几秒」）。
@@ -62,7 +64,7 @@ enum NativeRegionCapture {
     /// 满载时 PNG 编码线程被饿死，这才是「好几秒」的来源，不是抓屏本身慢。
     /// 14.7MB 写在页面缓存里，读回比解 PNG 快（解码 42ms → 21ms）。
     private static func captureOnce(index: Int, format: String, isCancelled: () -> Bool,
-                                    deadline: UInt64) -> CGImage? {
+                                    deadline: UInt64) -> Result<CGImage, CaptureError>? {
         let tmp = FileManager.default.temporaryDirectory
             .appendingPathComponent("frset-capture-\(UUID().uuidString).\(format)")
         return run(arguments: ["-x", "-D\(index)", "-t", format, tmp.path],
@@ -80,7 +82,7 @@ enum NativeRegionCapture {
     }
 
     private static func run(arguments: [String], tmp: URL, isCancelled: () -> Bool,
-                            deadline: UInt64) -> CGImage? {
+                            deadline: UInt64) -> Result<CGImage, CaptureError>? {
         var removeOnReturn = true
         defer {
             if removeOnReturn { try? FileManager.default.removeItem(at: tmp) }
@@ -92,14 +94,15 @@ enum NativeRegionCapture {
         task.standardOutput = FileHandle.nullDevice
         task.standardError = FileHandle.nullDevice
 
-        guard !Task.isCancelled, !isCancelled(), DispatchTime.now().uptimeNanoseconds < deadline else { return nil }
+        guard !Task.isCancelled, !isCancelled() else { return nil }
+        guard DispatchTime.now().uptimeNanoseconds < deadline else { return .failure(.captureFailed) }
         let done = DispatchGroup()
         done.enter()
         task.terminationHandler = { _ in done.leave() }
         do { try task.run() } catch {
             done.leave()
             Log.warn("Capture", "原生像素截图：启动 screencapture 失败 \(error.localizedDescription)")
-            return nil
+            return .failure(.captureFailed)
         }
         // 30ms 一片地等：连续按快捷键时旧任务要能被立刻掐掉，
         // 不能留着和新的抢 WindowServer（用户：「连按几下反而更卡」）。
@@ -121,13 +124,13 @@ enum NativeRegionCapture {
                 }
                 task.terminate()
                 Log.warn("Capture", "原生像素截图：screencapture 超时（通道预算用尽）")
-                return nil
+                return .failure(.captureFailed)
             }
         }
         guard !Task.isCancelled, !isCancelled() else { return nil }
         guard task.terminationStatus == 0 else {
             Log.warn("Capture", "原生像素截图：screencapture 退出码 \(task.terminationStatus)")
-            return nil
+            return .failure(.captureFailed)
         }
         // v292（性能第二轮 B1）：拆开「进程退出 → 文件读取 → 解码」三段。
         // 旧日志把整段都算作抓取耗时，容易把 BMP 文件读取/解码误归因为 screencapture 本身。
@@ -144,7 +147,7 @@ enum NativeRegionCapture {
               let img = CGImageSourceCreateImageAtIndex(
                 src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary) else {
             Log.warn("Capture", "原生像素截图：输出图像解码失败")
-            return nil
+            return .failure(.invalidImage)
         }
         guard !Task.isCancelled, !isCancelled() else { return nil }
         let readMs = Double(decoded - readStart) / 1_000_000
@@ -153,6 +156,6 @@ enum NativeRegionCapture {
         let ms = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
         Log.info("Capture", String(format: "原生像素截图：%@ 进程 %.0fms · 文件 %.1fMB 元数据 %.1fms · 读取/解码 %.1fms · 总计 %.0fms %d×%dpx",
                                    (tmp.pathExtension), procMs, fileMB, readMs, decodeMs, ms, img.width, img.height))
-        return img
+        return .success(img)
     }
 }
