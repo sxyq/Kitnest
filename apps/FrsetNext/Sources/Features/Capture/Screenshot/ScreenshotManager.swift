@@ -334,15 +334,8 @@ public final class ScreenshotManager: ObservableObject {
 
     private func startCapture(flow: PendingFlow, completion: (() -> Void)? = nil) {
         let entered = DispatchTime.now().uptimeNanoseconds
-        captureSessionCompletion?()
-        captureSessionCompletion = completion
-        captureGeneration += 1
+        prepareCaptureSession(completion: completion)
         let generation = captureGeneration
-        snapshotTask?.cancel()
-        recognitionTask?.cancel()
-        recognitionTask = nil
-        isRecognizing = false
-        closeOverlays()
         let epoch = ScreenSnapshot.beginEpoch()
         let screens = NSScreen.screens
         let priority = currentScreen()
@@ -369,10 +362,6 @@ public final class ScreenshotManager: ObservableObject {
     private func beginCapture(flow: PendingFlow, generation: Int, epoch: Int,
                               screens: [NSScreen], priority: NSScreen?) {
         closeOverlays()
-        // 2026-11-25（二轮复核 medium）：上一轮的动作条是 .floating 独立面板，不属 overlays，
-        // closeOverlays 管不到。不收掉会被 screencapture 拍进冻结帧——用户拿到的截图里
-        // 带着自己的工具条；随后 present() 还会覆盖 onCaptureFinished，上一轮 completion 丢失。
-        CaptureActionChain.sharedPanel?.orderOut(nil)
         pendingFlow = flow
         // v267：历史库模式标签在**提交时**按真实结果写（窗口 / 选区 / 全屏），
         // 不再在打开覆盖层时就猜一个。
@@ -707,10 +696,22 @@ public final class ScreenshotManager: ObservableObject {
             switch flow {
             case .direct(let action):
                 self.apply(action, to: cropped, url: url, encodedPNG: data)
+                self.finishCaptureSession()
             case .toolbar:
                 CaptureActionChain.present(image: cropped, url: url, selectionAppKit: global,
                                            completion: self.takeCaptureSessionCompletion())
             }
+        }
+    }
+
+    private func prepareCaptureSession(completion: (() -> Void)? = nil) {
+        // 截图入口同步运行于主线程；显式承接动作条的 MainActor 隔离，不另排队。
+        MainActor.assumeIsolated {
+            // 旧动作条立即沿原清图路径结束；恢复悬浮球的回调移交本轮，避免采集前显示。
+            let completions = [takeCaptureSessionCompletion(),
+                               CaptureActionChain.sharedPanel?.finishDismissal(), completion].compactMap { $0 }
+            cancelCapture()
+            captureSessionCompletion = completions.isEmpty ? nil : { completions.forEach { $0() } }
         }
     }
 
@@ -755,18 +756,20 @@ public final class ScreenshotManager: ObservableObject {
     public func captureFullScreen() {
         let screen = currentScreen()
         let action = defaultAction
-        cancelCapture()
+        prepareCaptureSession()
         let generation = captureGeneration
         let epoch = ScreenSnapshot.beginEpoch()
         snapshotTask = Task { @MainActor in
             guard await ensureScreenRecordingPermission() else {
                 guard !Task.isCancelled, generation == self.captureGeneration else { return }
                 HapticService.shared.perform(.operationFailed)
+                self.finishCaptureSession()
                 return
             }
             guard !Task.isCancelled, generation == self.captureGeneration else { return }
             guard let screen else {
                 HapticService.shared.perform(.operationFailed)
+                self.finishCaptureSession()
                 return
             }
             self.currentModeTag = "full"   // v130②：历史库模式标签
@@ -781,6 +784,7 @@ public final class ScreenshotManager: ObservableObject {
                 // v274：面板此刻没开，只写 statusMessage 用户什么也看不到；
                 // 与 commitFullScreen / commitWindow 的失败分支保持一致给 Toast。
                 Toast.show("截图失败，请重试", icon: "exclamationmark.triangle", isWarning: true)
+                self.finishCaptureSession()
                 return
             }
             self.handle(image, action: action)

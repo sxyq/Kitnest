@@ -213,15 +213,9 @@ public enum CaptureActionChain {
     // MARK: 呈现
 
     /// 选区确认后弹出动作面板（固定屏幕居中，不再贴选区）
+    @MainActor
     static func present(image: CGImage, url: URL, selectionAppKit: CGRect,
                         completion: (() -> Void)? = nil) {
-        DispatchQueue.main.async {
-            presentOnMain(image: image, url: url, completion: completion)
-        }
-    }
-
-    @MainActor
-    private static func presentOnMain(image: CGImage, url: URL, completion: (() -> Void)?) {
         guard showToolbarAfterSelection else {
             ScreenshotManager.shared.apply(ScreenshotManager.shared.defaultAction, to: image, url: url)
             completion?()
@@ -315,6 +309,9 @@ final class CaptureActionToolbarPanel: NSPanel {
     }
 
     func present(image: CGImage, url: URL, completion: (() -> Void)? = nil) {
+        let previousCompletion = onCaptureFinished
+        onCaptureFinished = nil
+        previousCompletion?()
         isDismissing = false
         onCaptureFinished = completion
         currentImage = image
@@ -377,18 +374,24 @@ final class CaptureActionToolbarPanel: NSPanel {
             self.animator().alphaValue = 0
         } completionHandler: {
             guard token == self.model.presentToken else { return }
-            self.orderOut(nil)
-            TransientWindowCenter.shared.unregister(window: self)
-            self.alphaValue = 1
-            self.isDismissing = false
-            self.currentImage = nil
-            self.currentURL = nil
-            self.model.preview = nil
+            let captureFinished = self.finishDismissal()
             completion?()
-            let captureFinished = self.onCaptureFinished
-            self.onCaptureFinished = nil
             captureFinished?()
         }
+    }
+
+    func finishDismissal() -> (() -> Void)? {
+        model.presentToken += 1
+        orderOut(nil)
+        TransientWindowCenter.shared.unregister(window: self)
+        alphaValue = 1
+        isDismissing = false
+        currentImage = nil
+        currentURL = nil
+        model.preview = nil
+        let captureFinished = onCaptureFinished
+        onCaptureFinished = nil
+        return captureFinished
     }
 
     override func close() { dismiss() }

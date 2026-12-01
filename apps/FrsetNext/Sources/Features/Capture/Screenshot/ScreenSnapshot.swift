@@ -556,6 +556,7 @@ enum ScreenSnapshot {
 
     @available(macOS 14.0, *)
     static func sckCaptureWindowSync(windowID: CGWindowID,
+                                     pixelScale: CGSize?,
                                      budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds)) -> CGImage? {
         guard !Task.isCancelled, !budget.expired else { return nil }
         let sem = DispatchSemaphore(value: 0)
@@ -564,7 +565,7 @@ enum ScreenSnapshot {
             defer { sem.signal() }
             guard !budget.expired else { return }
             do {
-                let image = try await sckCapture(windowID: windowID)
+                let image = try await sckCapture(windowID: windowID, pixelScale: pixelScale)
                 if !Task.isCancelled { result.store(image) }
             } catch {
                 if !Task.isCancelled { Log.warn("Capture", "SCK 窗口抓取错误：\(error)") }
@@ -594,9 +595,12 @@ enum ScreenSnapshot {
         return await captureInBackground {
             let cropped = frozen.flatMap { ImageProcessor.crop($0, rectInPoints: windowRect, screenFrame: screenFrame) }
             guard !budget.expired else { return cropped }
-            guard let image = sckCaptureWindowSync(windowID: windowID, budget: budget), !Task.isCancelled,
-                  isUsableImage(image, size: cropped.map { CGSize(width: $0.width, height: $0.height) }
-                                ?? windowRect.size, opaque: false) else { return cropped }
+            let pixelScale = frozen.map {
+                CGSize(width: CGFloat($0.width) / screenFrame.width,
+                       height: CGFloat($0.height) / screenFrame.height)
+            }
+            guard let image = sckCaptureWindowSync(windowID: windowID, pixelScale: pixelScale,
+                                                   budget: budget), !Task.isCancelled else { return cropped }
             if let frozen, !windowImageMatchesFrozen(image, frozen: frozen, windowRect: windowRect,
                                                      clickPoint: clickPoint, screenFrame: screenFrame) {
                 return cropped
@@ -643,7 +647,7 @@ enum ScreenSnapshot {
     /// ScreenCaptureKit 窗口级抓取（v112 窗口截图用；desktopIndependentWindow
     /// 只含该窗口本身、自动排除遮挡在其上的其他窗口——区域裁剪做不到这点）
     @available(macOS 14.0, *)
-    static func sckCapture(windowID: CGWindowID) async throws -> CGImage {
+    static func sckCapture(windowID: CGWindowID, pixelScale: CGSize?) async throws -> CGImage {
         try Task.checkCancellation()
         let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
         try Task.checkCancellation()
@@ -652,13 +656,20 @@ enum ScreenSnapshot {
         }
         let filter = SCContentFilter(desktopIndependentWindow: window)
         let config = SCStreamConfiguration()
-        // 同上：window.frame 是点，乘 scale 只是放大，保持 1:1
-        config.width = max(1, Int(window.frame.width))
-        config.height = max(1, Int(window.frame.height))
+        // contentRect 是点；输出及可用性判断统一使用像素，完整窗口不按屏内裁剪尺寸缩小。
+        let nativeScale = CGFloat(filter.pointPixelScale)
+        let scaleX = max(nativeScale, pixelScale?.width ?? nativeScale)
+        let scaleY = max(nativeScale, pixelScale?.height ?? nativeScale)
+        config.width = max(1, Int((filter.contentRect.width * scaleX).rounded(.up)))
+        config.height = max(1, Int((filter.contentRect.height * scaleY).rounded(.up)))
+        config.captureResolution = .best
         config.pixelFormat = kCVPixelFormatType_32BGRA
         config.showsCursor = false
         let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
         try Task.checkCancellation()
+        guard isUsableImage(image, size: CGSize(width: config.width, height: config.height), opaque: false) else {
+            throw CaptureError.captureFailed
+        }
         return image
     }
 }

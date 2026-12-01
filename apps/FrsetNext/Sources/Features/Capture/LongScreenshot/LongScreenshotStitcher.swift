@@ -329,11 +329,15 @@ final class LongScreenshotStitcher {
             let jumpedFar = abs(scrollSinceAppend) > Double(frameH) * 0.7
             let stalledTooLong = sinceLastAppend > 2.5 && consecutiveFailures >= 6
             if (jumpedFar || stalledTooLong), resyncCount < 2, canvasHeight >= frameH {
+                let rows = frameH - skipTop
+                guard canvasHeight + rows <= Self.maxCanvasSide else {
+                    lastReason = "画布已达 \(Self.maxCanvasSide)px 上限"
+                    return .failed(lastReason)
+                }
                 resyncCount += 1
                 didDropContent = true
                 // 重同步也只追加「非吸顶层」：顶部 13% 可能是固定的导航栏，
                 // 整帧塞进画布会在图中间印出一条重复的导航。
-                let rows = frameH - skipTop
                 let strip = Self.strip(fb, startRow: skipTop, rows: rows, dx: 0, width: canvasWidth)
                 Self.appendStrip(&bytes, &gray, &rowMeans,
                                  strip: strip, rows: rows, width: canvasWidth)
