@@ -204,7 +204,7 @@
     el.style.opacity = isIn ? "1" : "0";
     el.style.transform = "none";
 
-    if (!el.animate) {
+    if (!el.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       if (!isIn && opts.hide) el.hidden = true;
       if (opts.complete) opts.complete();
       return null;

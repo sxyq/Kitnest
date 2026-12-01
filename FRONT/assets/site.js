@@ -467,21 +467,14 @@
     json: [], text: [], md: []
   };
 
-    function highlightLine(line, lang) {
-    var html = esc(line);
-    // 注释（# 与 //）
-    html = html.replace(/(#[^\n]*)$/g, '<span class="c-com">$1</span>');
-    html = html.replace(/(\/\/[^\n]*)$/g, '<span class="c-com">$1</span>');
-    // 字符串
-    html = html.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g, '<span class="c-str">$1</span>');
-    // 数字
-    html = html.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="c-num">$1</span>');
-    // 关键字
+  function highlightLine(line, lang) {
     var kws = CODE_KW[lang] || [];
-    kws.forEach(function (k) {
-      html = html.replace(new RegExp("\\b(" + k + ")\\b", "g"), '<span class="c-kw">$1</span>');
+    return line.replace(/(\/\/[^\n]*|#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)|[&<>"]/g, function (token, comment, string, number, word) {
+      var cls = comment ? "c-com" : string ? "c-str" : number ? "c-num"
+        : kws.indexOf(word) >= 0 ? "c-kw" : "";
+      var html = esc(token);
+      return cls ? '<span class="' + cls + '">' + html + "</span>" : html;
     });
-    return html;
   }
 
   function renderCode(text, lang) {
@@ -507,8 +500,8 @@
     var lines = String(text).split("\n");
     var body = "";
     var toc = [];
-    var inList = false, inQuote = false;
-    function closeList() { if (inList) { body += "</ul>"; inList = false; } }
+    var inList = "", inQuote = false;
+    function closeList() { if (inList) { body += "</" + inList + ">"; inList = ""; } }
     function closeQuote() { if (inQuote) { body += "</blockquote>"; inQuote = false; } }
     lines.forEach(function (ln) {
       var t = ln.trim();
@@ -532,14 +525,14 @@
       var li = t.match(/^[-*]\s+(.*)$/);
       if (li) {
         closeQuote();
-        if (!inList) { body += "<ul>"; inList = true; }
+        if (inList !== "ul") { closeList(); body += "<ul>"; inList = "ul"; }
         body += "<li>" + inlineMD(li[1]) + "</li>";
         return;
       }
       var oli = t.match(/^\d+\.\s+(.*)$/);
       if (oli) {
         closeQuote();
-        if (!inList) { body += "<ol>"; inList = true; }
+        if (inList !== "ol") { closeList(); body += "<ol>"; inList = "ol"; }
         body += "<li>" + inlineMD(oli[1]) + "</li>";
         return;
       }
@@ -616,19 +609,21 @@
     return '<div class="pv-text">' + esc(item.text || item.title) + "</div>";
   }
 
-  function showPreview(item, anchorEl, pinned) {
+  function showPreview(item, anchorEl, pinned, repositionOnly) {
     if (!pmPreview || !item) return;
     // 同一行且已显示 → 不重算（真机也有 hover 抑制，避免闪）
-    if (previewAnchorId === item.id && !pmPreview.hidden && !pinned) return;
+    if (previewAnchorId === item.id && !pmPreview.hidden && !pinned && !repositionOnly) return;
     var isSameItem = previewAnchorId === item.id && !pmPreview.hidden;
-    previewAnchorId = item.id;
-    previewPinned = !!pinned;
-    pmPreview.querySelector(".pm-preview-kind").textContent =
-      PREVIEW_KIND[item.view] || "内容";
-    pmPreview.querySelector(".pm-preview-title").textContent = item.title;
-    pmPreview.querySelector(".pm-preview-body").innerHTML = renderPreviewBody(item);
-    pmPreview.querySelector(".pm-preview-foot").innerHTML = renderPreviewFoot(item);
-    pmPreview.hidden = false;
+    if (!repositionOnly) {
+      previewAnchorId = item.id;
+      previewPinned = !!pinned;
+      pmPreview.querySelector(".pm-preview-kind").textContent =
+        PREVIEW_KIND[item.view] || "内容";
+      pmPreview.querySelector(".pm-preview-title").textContent = item.title;
+      pmPreview.querySelector(".pm-preview-body").innerHTML = renderPreviewBody(item);
+      pmPreview.querySelector(".pm-preview-foot").innerHTML = renderPreviewFoot(item);
+      pmPreview.hidden = false;
+    }
 
     // 预览像真机那样飘在**面板左侧**（真机是独立 NSWindow，网页版放在舞台里）：
     //   右缘贴着面板左缘，向左延伸 width；
@@ -665,7 +660,7 @@
     // 垂直：与行心对齐，箭头指向行
     var top = rowRect.top - stageRect.top + rowRect.height / 2 - 22;
     var maxTop = stageRect.height - h - 6 - padTop(stageCS);
-    if (top + h > maxTop) top = maxTop;
+    if (top > maxTop) top = maxTop;
     if (top < 6) top = 6;
 
     pmPreview.style.top = Math.round(top) + "px";
@@ -999,6 +994,7 @@
           if (row) {
             row.scrollIntoView({ behavior: "smooth", block: "center" });
             showPreview(item, row, true);
+            e.stopPropagation();
           }
         }
       }
@@ -1076,7 +1072,7 @@
       // 普通单击 = 开预览（真机 v182：单击走轻量预览路径）
       clipState.selected = [item.id];
       renderClipList();
-      showPreview(item, li, true);
+      showPreview(item, pmList.querySelector('[data-id="' + item.id + '"]'), true);
     });
 
     // 键盘：⌘A 全选、Esc 清空选择（真机表格支持的多选语义）
@@ -1274,10 +1270,10 @@
   // 预览是 fixed 浮层：面板滚动或窗口变化时要跟着重新定位
   window.addEventListener("resize", function () {
     if (!pmPreview || pmPreview.hidden) return;
-    var li = pmList && pmList.querySelector(".pm-item.open");
+    var li = pmList && pmList.querySelector('[data-id="' + previewAnchorId + '"]');
     if (!li) return;
     var item = findItem(li.getAttribute("data-id"));
-    if (item) showPreview(item, li, previewPinned);
+    if (item) showPreview(item, li, previewPinned, true);
   });
   if (pmBody) {
     pmBody.addEventListener("scroll", function () {
@@ -1962,10 +1958,14 @@
     var url = resolveUrl(data.zipUrl);
     if (!url) return false;
     if (!isReleaseZipPath(url.pathname)) return false;
-    if (!/^https?:$/.test(location.protocol)) return false;
+    return isDownloadUrlAllowed(url);
+  }
+
+  function isDownloadUrlAllowed(url) {
+    if (!/^https?:$/.test(location.protocol) || !/^https?:$/.test(url.protocol)) return false;
     if (location.protocol === "https:" && url.protocol !== "https:") return false;
     var h = url.hostname;
-    if (h === "127.0.0.1" || h === "localhost" || h === "0.0.0.0" || h === "::1") return false;
+    if (h === "127.0.0.1" || h === "localhost" || h === "0.0.0.0" || h === "[::1]") return false;
     return true;
   }
 
@@ -2043,7 +2043,7 @@
     var latest = $("#latestRelease");
     if (latest) {
       latest.innerHTML = "<div class=\"tl-head\"><h3>当前稳定版 · v" + escapeHtml(data.versionName) + "</h3>" +
-        "<span class=\"tl-date\">build " + data.build + (data.publishedAt ? " · " + formatDate(data.publishedAt) : "") + "</span>" +
+        "<span class=\"tl-date\">build " + data.build + (data.publishedAt ? " · " + escapeHtml(formatDate(data.publishedAt)) : "") + "</span>" +
         "<span class=\"tl-badge\">最新</span></div><div class=\"tl-body\">" +
         (whatsNewMarkup(data) || "<p class=\"tl-empty\">该版本未附条目。</p>") +
         "<p style=\"margin-top:14px;font-size:12.5px;color:#8A8A94\">完整安装包 " + sizeText +
@@ -2066,11 +2066,10 @@
 
     var dmgLink = $("#dmgLink");
     if (dmgLink) {
+      dmgLink.hidden = true;
       if (data.dmgUrl) {
         var du = resolveUrl(data.dmgUrl);
-        if (du) { dmgLink.href = du.href; dmgLink.hidden = false; }
-      } else {
-        dmgLink.hidden = true;
+        if (du && isDownloadUrlAllowed(du)) { dmgLink.href = du.href; dmgLink.hidden = false; }
       }
     }
   }
@@ -2082,11 +2081,11 @@
 
     fetch(MANIFEST_URL, { cache: "no-store", signal: controller.signal })
       .then(function (res) {
-        clearTimeout(timer);
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
       })
       .then(function (data) {
+        clearTimeout(timer);
         var problem = validateManifest(data);
         if (problem) {
           showManifestState("error", problem + " 未能取得有效版本信息前，下载暂不开放。");
@@ -2121,8 +2120,7 @@
     if (!dlModal) return;
     modalOpener = opener || null;
     dlModal.classList.add("open");
-    var box = $(".modal", dlModal);
-    if (box) box.focus();
+    dlCancel.focus();
   }
 
   function closeModal() {
@@ -2176,7 +2174,7 @@
           return;
         }
         setHint("通道已就绪，请确认下载须知。");
-        openModal(dlButton);
+        if (currentView() === "download") openModal(dlButton);
       }).catch(function (err) {
         checking = false;
         setButton("下载安装包<span class=\"btn-note\">（" + formatSize(manifest.size) + "）</span>", false);
@@ -2252,15 +2250,17 @@
         ta.style.cssText = "position:fixed;opacity:0";
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand("copy"); } catch (e) { /* 忽略 */ }
+        var copied;
+        try { copied = document.execCommand("copy"); } catch (e) { copied = false; }
         document.body.removeChild(ta);
+        if (copied) done();
+        else toast("复制失败，请手动复制");
       }
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, function () { fallback(); done(); });
+        navigator.clipboard.writeText(text).then(done, fallback);
       } else {
         fallback();
-        done();
       }
     });
   }
@@ -2327,6 +2327,7 @@
       a.addEventListener("click", function () {
         location.hash = "#home";
         setTimeout(function () {
+          if (currentView() !== "home") return;
           var st = $(".hero-stage");
           if (st) st.scrollIntoView({ behavior: "smooth", block: "center" });
           var li = $(".pm-item[data-id='c3']");
@@ -2347,6 +2348,7 @@
         var name = btn.getAttribute("data-demo-jump");
         location.hash = "#showcase";
         setTimeout(function () {
+          if (currentView() !== "showcase") return;
           var tab = $('.shot-tab[data-shot="' + name + '"]');
           if (tab) tab.click();
           var st = $("#shotStage");
