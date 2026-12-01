@@ -29,9 +29,9 @@ public final class ScreenshotManager: ObservableObject {
     @Published public private(set) var hasPermission: Bool = false
     /// 是否已完成一次「权威探测」（真实抓屏通道）
     private var permissionProbed = false
-    /// 探测进行中（防重入；读写都在 permissionProbeLock 内，见 probePermission）
-    private var permissionProbing = false
-    /// 防重入闸门的锁（2026-11-26 修复：probePermission 是非隔离 async，跨执行器并发）
+    /// 同一按需权限探测；句柄在 permissionProbeLock 内读写。
+    private var permissionProbeTask: Task<Result<Void, CaptureError>, Never>?
+    /// 保护跨执行器共享的在途探测句柄。
     private let permissionProbeLock = NSLock()
 
     // MARK: 私有
@@ -193,49 +193,43 @@ public final class ScreenshotManager: ObservableObject {
 
     private func probePermissionResult() async -> Result<Void, CaptureError>? {
         guard !Task.isCancelled else { return nil }
-        // 2026-11-26 修复（二轮 low）：permissionProbing 是普通存储属性，本方法又是
-        // 非隔离 async —— 两个并发调用可以在不同执行器上同时读到 false 一起过闸，
-        // 造成重复的 SCShareableContent 往返与状态发布时序错乱。这里用锁做原子闸门；
-        // 已在探测时也回主线程读 @Published 的 hasPermission（原来在非主线程直接读）。
+        let task: Task<Result<Void, CaptureError>, Never>
         permissionProbeLock.lock()
-        let alreadyProbing = permissionProbing
-        if !alreadyProbing { permissionProbing = true }
-        permissionProbeLock.unlock()
-        if alreadyProbing {
-            let result: Result<Void, CaptureError> = await MainActor.run {
-                self.hasPermission ? .success(()) : .failure(.captureFailed)
-            }
-            return Task.isCancelled ? nil : result
-        }
-        defer {
-            permissionProbeLock.lock()
-            permissionProbing = false
-            permissionProbeLock.unlock()
-        }
-
-        if CGPreflightScreenCaptureAccess() {
-            await MainActor.run {
-                guard !Task.isCancelled else { return }
-                self.hasPermission = true
-                self.permissionProbed = true
-            }
-            Log.info("Capture", "权限探测：preflight=已获得")
-            return Task.isCancelled ? nil : .success(())
-        }
-
-        let result: Result<Void, CaptureError>
-        if #available(macOS 12.3, *) {
-            do {
-                let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
-                result = content.displays.isEmpty ? .failure(.captureFailed) : .success(())
-            } catch {
-                guard !Task.isCancelled else { return nil }
-                result = .failure(ScreenSnapshot.captureError(for: error))
-                Log.info("Capture", "权限探测：SCK 失败 \(error.localizedDescription)")
-            }
+        if let current = permissionProbeTask {
+            task = current
         } else {
-            result = .failure(.permissionDenied)
+            task = Task { [self] in
+                defer {
+                    permissionProbeLock.lock()
+                    permissionProbeTask = nil
+                    permissionProbeLock.unlock()
+                }
+
+                if CGPreflightScreenCaptureAccess() {
+                    Log.info("Capture", "权限探测：preflight=已获得")
+                    return .success(())
+                }
+
+                let result: Result<Void, CaptureError>
+                if #available(macOS 12.3, *) {
+                    do {
+                        let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+                        result = content.displays.isEmpty ? .failure(.captureFailed) : .success(())
+                    } catch {
+                        result = .failure(ScreenSnapshot.captureError(for: error))
+                        Log.info("Capture", "权限探测：SCK 失败 \(error.localizedDescription)")
+                    }
+                } else {
+                    result = .failure(.permissionDenied)
+                }
+                Log.info("Capture", "权限探测：preflight=未获得 结果=\(result)")
+                return result
+            }
+            permissionProbeTask = task
         }
+        permissionProbeLock.unlock()
+
+        let result = await task.value
         guard !Task.isCancelled else { return nil }
         await MainActor.run {
             guard !Task.isCancelled else { return }
@@ -251,7 +245,6 @@ public final class ScreenshotManager: ObservableObject {
                 }
             }
         }
-        Log.info("Capture", "权限探测：preflight=未获得 结果=\(result)")
         return Task.isCancelled ? nil : result
     }
 
