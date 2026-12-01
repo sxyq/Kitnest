@@ -148,7 +148,7 @@ struct PreviewTextViewRepresentable: NSViewRepresentable {
     var initialScrollOffset: CGFloat? = nil
     var onScrollOffsetChanged: ((CGFloat) -> Void)? = nil
     /// 外部请求滚动到指定字符位置（左侧目录点击）；nil = 无请求
-    var scrollRequest: Int? = nil
+    var scrollRequest: (location: Int, id: UUID)? = nil
     /// 回源复制（v87）：Markdown 渲染正文丢了 `#`/表格竖线等标记，
     /// ⌘C 时按「渲染区间 ↔ 源区间」映射回源文本，与纯文本预览的复制口径统一
     var sourceText: String? = nil
@@ -239,10 +239,10 @@ struct PreviewTextViewRepresentable: NSViewRepresentable {
         if textView.textStorage?.isEqual(to: attributedText) == false {
             textView.textStorage?.setAttributedString(attributedText)
         }
-        // 左侧目录点击 → 滚动到对应标题（同一请求只执行一次）
-        if let request = scrollRequest, context.coordinator.lastScrollRequest != request {
-            context.coordinator.lastScrollRequest = request
-            context.coordinator.scrollToCharacter(request, in: textView)
+        // 按点击身份只消费一次；同一标题的新点击仍需跳转。
+        if let request = scrollRequest, context.coordinator.lastScrollRequest != request.id {
+            context.coordinator.lastScrollRequest = request.id
+            context.coordinator.scrollToCharacter(request.location, in: textView)
         }
     }
 
@@ -255,7 +255,7 @@ struct PreviewTextViewRepresentable: NSViewRepresentable {
     final class ScrollCoordinator: NSObject, NSTextViewDelegate {
         var onScroll: ((CGFloat) -> Void)?
         var lastText: String?
-        var lastScrollRequest: Int?
+        var lastScrollRequest: UUID?
         weak var textView: NSTextView?
 
         @objc func boundsDidChange(_ note: Notification) {
@@ -338,7 +338,7 @@ struct MarkdownFilePreviewBody: View {
     @Stored private var rendered: NSAttributedString? = nil
     @Stored private var headings: [MarkdownHeading] = []
     @Stored private var source: (text: String, segments: [(rendered: NSRange, source: NSRange)]) = ("", [])
-    @Stored private var scrollRequest: Int? = nil
+    @Stored private var scrollRequest: (location: Int, id: UUID)? = nil
     @Stored private var activeHeading: Int? = nil
 
     init(text: String, restoreKey: String, showsTOC: Bool = true) {
@@ -467,7 +467,7 @@ struct PreviewMarkdownTextView: View {
     @Stored private var rendered: NSAttributedString?
     @Stored private var headings: [MarkdownHeading] = []
     @Stored private var source: (text: String, segments: [(rendered: NSRange, source: NSRange)]) = ("", [])
-    @Stored private var scrollRequest: Int? = nil
+    @Stored private var scrollRequest: (location: Int, id: UUID)? = nil
     @Stored private var activeHeading: Int? = nil
 
     init(model: PreviewPopoverContentModel, showsTOC: Bool = true) {
@@ -517,7 +517,7 @@ struct MarkdownPreviewBody: View {
     let headings: [MarkdownHeading]
     /// 渲染区间 ↔ 源文本区间（⌘C 回源复制）
     let sourceSegments: [(rendered: NSRange, source: NSRange)]
-    @Binding var scrollRequest: Int?
+    @Binding var scrollRequest: (location: Int, id: UUID)?
     @Binding var activeHeading: Int?
     /// v181：是否显示左侧目录。窄容器（如归档窗口右栏被挤窄时）关掉，
     /// 否则 180pt 目录会把正文压成一条细缝。默认 true = 弹层里的原行为不变。
@@ -528,7 +528,7 @@ struct MarkdownPreviewBody: View {
             if showsTOC, headings.count >= 1 {
                 PreviewTOCSidebar(headings: headings, activeLocation: activeHeading) { heading in
                     activeHeading = heading.location
-                    scrollRequest = heading.location
+                    scrollRequest = (location: heading.location, id: UUID())
                 }
                 // 目录框宽度（用户需求 2026-10-18：比原来的 142 宽一些）
                 .frame(width: 180)
