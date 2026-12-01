@@ -62,6 +62,7 @@ final class PortInspector: ObservableObject {
     private let queue = DispatchQueue(label: "com.frset.monitor.ports", qos: .utility)
     private var timer: Timer?
     private var isRunning = false
+    private var consumers = Set<UUID>()
     private var lastScanUptime: TimeInterval = -1000
 
     /// 自动刷新间隔（页面可见时）
@@ -83,8 +84,9 @@ final class PortInspector: ObservableObject {
     // MARK: 生命周期
 
     /// 网络页出现：立即扫一次并开始 10s 轮询
-    func start() {
-        guard Thread.isMainThread else { DispatchQueue.main.async { self.start() }; return }
+    func start(consumer: UUID) {
+        guard Thread.isMainThread else { DispatchQueue.main.async { self.start(consumer: consumer) }; return }
+        consumers.insert(consumer)
         guard !isRunning else { return }
         isRunning = true
         scan(force: true)
@@ -97,8 +99,10 @@ final class PortInspector: ObservableObject {
     }
 
     /// 网络页消失：停止轮询（保留最后一次快照，切回时立即复用再刷新）
-    func stop() {
-        guard Thread.isMainThread else { DispatchQueue.main.async { self.stop() }; return }
+    func stop(consumer: UUID) {
+        guard Thread.isMainThread else { DispatchQueue.main.async { self.stop(consumer: consumer) }; return }
+        consumers.remove(consumer)
+        guard consumers.isEmpty else { return }
         isRunning = false
         timer?.invalidate()
         timer = nil

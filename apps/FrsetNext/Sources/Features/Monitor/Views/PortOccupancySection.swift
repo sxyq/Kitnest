@@ -12,6 +12,7 @@ import SwiftUI
 
 struct PortOccupancySection: View {
     @ObservedObject private var inspector = PortInspector.shared
+    @Stored private var consumer = UUID()
     @Stored private var showAll = false
     @Stored private var onlyExposed = false
     /// 减弱动态：刷新图标的无限旋转属于空间位移，直接停掉；但「停掉」不等于静止——
@@ -40,7 +41,7 @@ struct PortOccupancySection: View {
 
             summary
 
-            if inspector.bindings.isEmpty {
+            if visibleBindings.isEmpty {
                 emptyState
             } else {
                 MonitorCard {
@@ -59,8 +60,8 @@ struct PortOccupancySection: View {
 
             footer
         }
-        .onAppear { inspector.start() }
-        .onDisappear { inspector.stop() }
+        .onAppear { inspector.start(consumer: consumer) }
+        .onDisappear { inspector.stop(consumer: consumer) }
     }
 
     // MARK: 摘要徽标
