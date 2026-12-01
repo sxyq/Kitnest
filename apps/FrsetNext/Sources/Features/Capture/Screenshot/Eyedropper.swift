@@ -197,6 +197,11 @@ final class EyedropperWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
+    override func close() {
+        pickerView.onPick?(nil)
+        super.close()
+    }
+
     /// Esc 取消
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 53 { pickerView.onPick?(nil) }
