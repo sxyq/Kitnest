@@ -13,7 +13,7 @@
 #
 # 幂等性：
 #   · nginx 片段按标记 <!-- kitnest-site:start --> 定位，只插一次；
-#   · 每次部署前先备份 calorieai-updates.conf（带时间戳）；
+#   · 配置助手保留 calorieai-updates.conf 的单份上一版本；
 #   · nginx -t 不通过就回滚配置并退出，不 reload。
 
 set -euo pipefail
@@ -71,7 +71,6 @@ COPYFILE_DISABLE=1 tar -czf - \
   sudo -n rm -rf '$REMOTE_SITE.prev'; \
   if [ -d '$REMOTE_SITE' ]; then sudo -n mv '$REMOTE_SITE' '$REMOTE_SITE.prev'; fi; \
   sudo -n mv '$REMOTE_SITE.new' '$REMOTE_SITE'; \
-  sudo -n rm -rf '$REMOTE_SITE.prev'; \
   echo '  已部署：'\$(sudo -n du -sh '$REMOTE_SITE' | cut -f1)"
 
 if [ "$SKIP_NGINX" -eq 1 ]; then
@@ -81,10 +80,11 @@ else
   scp -q "$SNIPPET" "$REMOTE_HOST:/tmp/kitnest-site-locations.conf"
   scp -q "$ROOT/deploy/nginx/apply_site_locations.py" "$REMOTE_HOST:/tmp/apply_site_locations.py"
   ssh "$REMOTE_HOST" "set -e; \
-    TS=\$(date +%Y%m%d-%H%M%S); \
-    sudo -n cp '$REMOTE_CONF' '$REMOTE_CONF.bak-kitnest-'\"\$TS\"; \
     sudo -n python3 /tmp/apply_site_locations.py '$REMOTE_CONF' /tmp/kitnest-site-locations.conf; \
-    sudo -n nginx -t"
+    if ! sudo -n nginx -t; then \
+      sudo -n cp '$REMOTE_CONF.bak-before-kitnest-site' '$REMOTE_CONF'; \
+      exit 1; \
+    fi"
   ssh "$REMOTE_HOST" "sudo -n systemctl reload nginx && echo '  nginx 已 reload'"
 fi
 
