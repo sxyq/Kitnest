@@ -123,5 +123,5 @@ ssh "$REMOTE_HOST" "set -e; \
 
 echo "== 验证 =="
 curl -fsS "$FEED_URL" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("  feed build=%s zip=%s" % (d["build"], d["zipUrl"]))'
-curl -sS -o /dev/null -w '  zip HTTP %{http_code}\n' -r 0-0 "$FEED_HOST/releases/$BUILD/$ZIP_NAME"
+curl -fsS -o /dev/null -w '  zip HTTP %{http_code}\n' -r 0-0 "$FEED_HOST/releases/$BUILD/$ZIP_NAME"
 echo "✓ 发布完成：$FEED_URL"
