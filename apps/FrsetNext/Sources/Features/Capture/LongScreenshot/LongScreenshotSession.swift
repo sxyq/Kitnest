@@ -103,6 +103,9 @@ final class LongScreenshotSession {
     private var captureFailures = 0
     /// 上一次同步抓屏兜底的时间（限流：帧流停摆时最多 3 次/秒）
     private var lastSyncFallbackAt: CFAbsoluteTime = 0
+    /// 主线程暂忙时只保留最新预览；这两个字段共用会话状态锁。
+    private var pendingPreview: (image: CGImage, canvasSize: CGSize)?
+    private var previewDeliveryScheduled = false
 
     /// 内容缩放 = imgW / max(选区宽, 1)（诊断用）
     private(set) var contentScale: Double = 1.0
@@ -133,6 +136,7 @@ final class LongScreenshotSession {
                 guard currentState != newValue,
                       currentState == .idle || currentState.isActive else { return false }
                 currentState = newValue
+                if !newValue.isActive { pendingPreview = nil }
                 return true
             }
             if changed { onStateChange?(newValue) }
@@ -460,13 +464,31 @@ final class LongScreenshotSession {
         // v176：只有真的追加了内容才更新预览卡（unchanged/failed 不必重画）
         if case .appended = outcome, let preview = stitcher.preview {
             let canvasSize = CGSize(width: stitcher.canvasWidth, height: stitcher.canvasHeight)
-            DispatchQueue.main.async { [weak self] in
-                guard let self, self.state.isActive else { return }
-                self.onPreview?(preview, canvasSize)
-            }
+            enqueuePreview(preview, canvasSize: canvasSize)
         }
 
         if !lock.withLock({ isStopped }) { state = .running }
+    }
+
+    private func enqueuePreview(_ image: CGImage, canvasSize: CGSize) {
+        let shouldEnqueue = lock.withLock {
+            guard currentState.isActive else { return false }
+            pendingPreview = (image, canvasSize)
+            guard !previewDeliveryScheduled else { return false }
+            previewDeliveryScheduled = true
+            return true
+        }
+        guard shouldEnqueue else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            let pending = self.lock.withLock { () -> (image: CGImage, canvasSize: CGSize)? in
+                let pending = self.pendingPreview
+                self.pendingPreview = nil
+                self.previewDeliveryScheduled = false
+                return self.currentState.isActive ? pending : nil
+            }
+            if let pending { self.onPreview?(pending.image, pending.canvasSize) }
+        }
     }
 
     // MARK: 运动区检测（静止后台 → 只截滚动区）
