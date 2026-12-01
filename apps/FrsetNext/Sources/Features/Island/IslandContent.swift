@@ -429,7 +429,8 @@ struct IslandRootView: View {
     /// 独立近期查询，不改主剪贴板的搜索词、过滤条件或分页。
     private func reloadRecords(dataChanged: Bool = false) {
         if dataChanged { recordsNeedReload = true }
-        guard recordsNeedReload, !recordDragging, recentRecordsVisible else { return }
+        // 隐藏/拖动时也作废旧任务，读取条件留在 loadRecords。
+        guard recordsNeedReload else { return }
         recordsRevision += 1
     }
 
