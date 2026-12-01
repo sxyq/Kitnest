@@ -843,13 +843,13 @@ void FSScreenRecCloseSettings(void) {
     if (self.stopping || self.finished) return;
     if (!CMSampleBufferDataIsReady(sb)) return;
     if (type == SCStreamOutputTypeScreen) {
-        // 帧状态检查（丢弃 idle/dropped 帧；26 SDK 无 ValidValue 常量，用字符串键）
+        // 2026-12-01：按 SCK 公开状态键跳过没有完整图像的帧，不能把状态枚举当布尔值。
         CFArrayRef atts = CMSampleBufferGetSampleAttachmentsArray(sb, NO);
         if (atts && CFArrayGetCount(atts) > 0) {
             CFDictionaryRef a0 = CFArrayGetValueAtIndex(atts, 0);
             if (a0) {
-                CFTypeRef st = CFDictionaryGetValue(a0, CFSTR("ValidValue"));
-                if (st && CFGetTypeID(st) == CFBooleanGetTypeID() && !CFBooleanGetValue(st)) return;
+                NSNumber *status = (__bridge NSNumber *)CFDictionaryGetValue(a0, (__bridge const void *)SCStreamFrameInfoStatus);
+                if (status && status.integerValue != SCFrameStatusComplete) return;
             }
         }
         if (!self.sessionStarted) {
