@@ -7,15 +7,15 @@ import Foundation
 
 // MARK: - 屏幕快照来源
 
-/// 截图派发与单屏实际执行的时间预算（2026-11-24 v293）。
+/// 后台抓帧与后续通道共享的时间预算（2026-11-24 v293）。
 ///
 /// 旧实现每条通道各自写死 4s：原生 BMP 4s（超时）→ PNG 再 4s → SCK 再 4s，
 /// 极端情况下一次截图会在关键路径上串行等 12s，用户只看到「按了没反应」。
-/// 派发与每屏执行分别建立预算；同一屏的各通道只拿执行预算的剩余时间，绝不叠加。
+/// 目标列表有界补位；预算从后台实际开始时建立，后续通道只拿剩余时间，绝不叠加。
 struct CaptureBudget: Sendable {
     /// 单调时钟 deadline（uptimeNanoseconds）
     let deadline: UInt64
-    /// 沿用既有 4s 窗口；每屏在后台实际开始时建立，同屏通道共享。
+    /// 沿用既有 4s 执行窗口；异步入口在后台实际开始时建立，后续通道共享。
     static let channelSeconds: Double = 4.0
 
     static func seconds(_ seconds: Double) -> CaptureBudget {
@@ -32,17 +32,17 @@ struct CaptureBudget: Sendable {
 /// - CGWindowListCreateImage：低版本回退，同步，覆盖层快照（放大镜）也走这条路。
 enum ScreenSnapshot {
 
-    private final class SynchronousImageResult: @unchecked Sendable {
+    private final class SynchronousCaptureResult<Value>: @unchecked Sendable {
         private let lock = NSLock()
-        private var result: Result<CGImage, CaptureError>?
+        private var result: Value?
 
-        func store(_ result: Result<CGImage, CaptureError>) {
+        func store(_ result: Value) {
             lock.lock()
             self.result = result
             lock.unlock()
         }
 
-        func load() -> Result<CGImage, CaptureError>? {
+        func load() -> Value? {
             lock.lock()
             defer { lock.unlock() }
             return result
@@ -232,10 +232,26 @@ enum ScreenSnapshot {
     }
 
     /// 通知卡排除信息（由调用方在关键路径外查一次，避免每屏一次主线程往返）
-    enum ToastExclusion {
+    enum ToastExclusion: Sendable {
         case unknown
-        case none
-        case visible(CGRect)
+        case known(frame: CGRect?, windowID: CGWindowID?)
+    }
+
+    /// 后台同步回退先取得排除信息；准备等待不计入通道预算，并响应会话取消。
+    static func prepareToastExclusion(isCancelled: () -> Bool) -> ToastExclusion? {
+        guard !isCancelled() else { return nil }
+        let sem = DispatchSemaphore(value: 0)
+        let result = SynchronousCaptureResult<ToastExclusion>()
+        DispatchQueue.main.async {
+            let toast = MenuBarToastManager.shared
+            result.store(.known(frame: toast.captureExcludedWindowFrame,
+                                windowID: toast.captureExcludedWindowID))
+            sem.signal()
+        }
+        while sem.wait(timeout: .now() + 0.05) != .success {
+            if isCancelled() { return nil }
+        }
+        return isCancelled() ? nil : result.load()
     }
 
     private static func sameColor(_ lhs: SIMD3<Int>, _ rhs: SIMD3<Int>) -> Bool {
@@ -290,15 +306,18 @@ enum ScreenSnapshot {
         let started = DispatchTime.now().uptimeNanoseconds
         let screenFrame = screen.frame
         let displayID = displayID(of: screen)
-        let toastFrame: CGRect?
+        let exclusion: (frame: CGRect?, windowID: CGWindowID?)
         switch toast {
         case .unknown:
-            toastFrame = await MainActor.run { MenuBarToastManager.shared.captureExcludedWindowFrame }
-        case .none:
-            toastFrame = nil
-        case .visible(let rect):
-            toastFrame = rect
+            exclusion = await MainActor.run {
+                let toast = MenuBarToastManager.shared
+                return (toast.captureExcludedWindowFrame, toast.captureExcludedWindowID)
+            }
+        case .known(let frame, let windowID):
+            exclusion = (frame, windowID)
         }
+        let toastFrame = exclusion.frame
+        let resolvedToast = ToastExclusion.known(frame: toastFrame, windowID: exclusion.windowID)
         let toastVisible = toastFrame != nil
         let shouldCancel: () -> Bool = {
             if Task.isCancelled { return true }
@@ -347,13 +366,15 @@ enum ScreenSnapshot {
         } else if toastVisible {
             if #available(macOS 14.0, *), let displayID {
                 sckResult = await captureInBackground {
-                    sckCaptureSync(displayID: displayID, budget: captureBudget, isCancelled: shouldCancel)
+                    sckCaptureSync(displayID: displayID, toast: resolvedToast,
+                                   budget: captureBudget, isCancelled: shouldCancel)
                 }
             } else {
                 sckResult = .failure(.captureFailed)
             }
         } else {
-            sckResult = await captureScreenAdaptive(screen: screen, budget: captureBudget, isCancelled: shouldCancel)
+            sckResult = await captureScreenAdaptive(screen: screen, toast: resolvedToast,
+                                                   budget: captureBudget, isCancelled: shouldCancel)
         }
         if shouldCancel() { return nil }
         let sck = try? sckResult?.get()
@@ -470,44 +491,56 @@ enum ScreenSnapshot {
     /// 2026-11-26 修复：透传本轮预算与取消判定给 SCK 段（旧实现这里不接受预算，
     /// 内部 sem.wait 硬等 4s，也不检查代次）。
     static func captureScreenAdaptive(screen: NSScreen,
-                                      budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds),
+                                      toast: ToastExclusion = .unknown,
+                                      budget: CaptureBudget? = nil,
                                       isCancelled: (() -> Bool)? = nil) async -> Result<CGImage, CaptureError>? {
         let shouldCancel: () -> Bool = {
             Task.isCancelled || isCancelled?() == true
         }
         if shouldCancel() { return nil }
-        if budget.expired { return .failure(.captureFailed) }
-        var failure: CaptureError = .captureFailed
-        let channel = preferredChannel
-        _ = channelLogged
-        switch channel {
-        case .sckAsync:
-            if #available(macOS 14.0, *), let displayID = displayID(of: screen) {
-                if let result = await captureInBackground({
-                    sckCaptureSync(displayID: displayID, budget: budget, isCancelled: shouldCancel)
-                }) {
-                    switch result {
-                    case .success: return shouldCancel() ? nil : result
-                    case .failure(let error): failure = error
-                    }
-                }
-                if shouldCancel() { return nil }
-                if budget.expired { return .failure(failure) }
-                Log.warn("Capture", "SCK 整屏抓取失败或超时，回退同屏 legacy 通道")
+        let resolvedToast: ToastExclusion
+        switch toast {
+        case .unknown:
+            resolvedToast = await MainActor.run {
+                let toast = MenuBarToastManager.shared
+                return .known(frame: toast.captureExcludedWindowFrame, windowID: toast.captureExcludedWindowID)
             }
-        case .legacyBackground:
-            break
+        case .known:
+            resolvedToast = toast
         }
-        guard !shouldCancel() else { return nil }
-        guard !budget.expired else { return .failure(failure) }
-        let image: CGImage? = await captureInBackground {
-            guard !shouldCancel(), !budget.expired else { return nil }
+        if shouldCancel() { return nil }
+        return await captureInBackground { () -> Result<CGImage, CaptureError>? in
+            // 2026-12-02：默认预算从后台开工起算；已有同屏预算仍透传，回退不重新计时。
+            let budget = budget ?? .seconds(CaptureBudget.channelSeconds)
+            if shouldCancel() { return nil }
+            if budget.expired { return .failure(.captureFailed) }
+            var failure: CaptureError = .captureFailed
+            let channel = preferredChannel
+            _ = channelLogged
+            switch channel {
+            case .sckAsync:
+                if #available(macOS 14.0, *), let displayID = displayID(of: screen) {
+                    if let result = sckCaptureSync(displayID: displayID, toast: resolvedToast,
+                                                   budget: budget, isCancelled: shouldCancel) {
+                        switch result {
+                        case .success: return shouldCancel() ? nil : result
+                        case .failure(let error): failure = error
+                        }
+                    }
+                    if shouldCancel() { return nil }
+                    if budget.expired { return .failure(failure) }
+                    Log.warn("Capture", "SCK 整屏抓取失败或超时，回退同屏 legacy 通道")
+                }
+            case .legacyBackground:
+                break
+            }
+            guard !shouldCancel() else { return nil }
+            guard !budget.expired else { return .failure(failure) }
             let image = cgCapture(screen: screen)
-            return shouldCancel() ? nil : image
+            guard !shouldCancel() else { return nil }
+            if let image { return .success(image) }
+            return .failure(failure)
         }
-        guard !shouldCancel() else { return nil }
-        if let image { return .success(image) }
-        return .failure(failure)
     }
 
     /// v162：legacy 通道运行时存活探针（逐帧采捕等高频路径用）。nil=未探测；
@@ -553,13 +586,14 @@ enum ScreenSnapshot {
     /// 并按 50ms 切片轮询 isCancelled，代次失效/预算用尽立即返回。
     @available(macOS 14.0, *)
     static func sckCaptureSync(displayID: CGDirectDisplayID,
+                               toast: ToastExclusion,
                                budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds),
                                isCancelled: (() -> Bool)? = nil) -> Result<CGImage, CaptureError>? {
         guard !Task.isCancelled, isCancelled?() != true else { return nil }
         guard !budget.expired else { return .failure(.captureFailed) }
         let deadline = DispatchTime(uptimeNanoseconds: budget.deadline)
         let sem = DispatchSemaphore(value: 0)
-        let result = SynchronousImageResult()
+        let result = SynchronousCaptureResult<Result<CGImage, CaptureError>>()
         let task = Task.detached(priority: .userInitiated) {
             defer { sem.signal() }
             guard !budget.expired else {
@@ -567,7 +601,7 @@ enum ScreenSnapshot {
                 return
             }
             do {
-                let image = try await sckCapture(displayID: displayID)
+                let image = try await sckCapture(displayID: displayID, toast: toast)
                 if !Task.isCancelled { result.store(.success(image)) }
             } catch {
                 if !Task.isCancelled {
@@ -598,7 +632,7 @@ enum ScreenSnapshot {
                                      budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds)) -> CGImage? {
         guard !Task.isCancelled, !budget.expired else { return nil }
         let sem = DispatchSemaphore(value: 0)
-        let result = SynchronousImageResult()
+        let result = SynchronousCaptureResult<Result<CGImage, CaptureError>>()
         let task = Task.detached(priority: .userInitiated) {
             defer { sem.signal() }
             guard !budget.expired else { return }
@@ -631,23 +665,36 @@ enum ScreenSnapshot {
     static func captureWindowForScreenshot(windowID: CGWindowID, frozen: CGImage?,
                                            windowRect: CGRect, clickPoint: CGPoint,
                                            screenFrame: CGRect,
-                                           budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds)) async -> CGImage? {
+                                           budget: CaptureBudget? = nil) async -> CGImage? {
         guard !Task.isCancelled else { return nil }
         return await captureInBackground {
-            let cropped = frozen.flatMap { ImageProcessor.crop($0, rectInPoints: windowRect, screenFrame: screenFrame) }
-            guard !budget.expired else { return cropped }
-            let pixelScale = frozen.map {
-                CGSize(width: CGFloat($0.width) / screenFrame.width,
-                       height: CGFloat($0.height) / screenFrame.height)
-            }
-            guard let image = sckCaptureWindowSync(windowID: windowID, pixelScale: pixelScale,
-                                                   budget: budget), !Task.isCancelled else { return cropped }
-            if let frozen, !windowImageMatchesFrozen(image, frozen: frozen, windowRect: windowRect,
-                                                     clickPoint: clickPoint, screenFrame: screenFrame) {
-                return cropped
-            }
-            return image
+            captureWindowForScreenshotSync(windowID: windowID, frozen: frozen,
+                                           windowRect: windowRect, clickPoint: clickPoint,
+                                           screenFrame: screenFrame,
+                                           budget: budget ?? .seconds(CaptureBudget.channelSeconds))
         }
+    }
+
+    /// 后台窗口采集：单窗入口与多窗串行任务复用同一裁剪、校验及取消路径。
+    @available(macOS 14.0, *)
+    static func captureWindowForScreenshotSync(windowID: CGWindowID, frozen: CGImage?,
+                                               windowRect: CGRect, clickPoint: CGPoint,
+                                               screenFrame: CGRect, budget: CaptureBudget) -> CGImage? {
+        guard !Task.isCancelled else { return nil }
+        let cropped = frozen.flatMap { ImageProcessor.crop($0, rectInPoints: windowRect, screenFrame: screenFrame) }
+        guard !budget.expired else { return cropped }
+        let pixelScale = frozen.map {
+            CGSize(width: CGFloat($0.width) / screenFrame.width,
+                   height: CGFloat($0.height) / screenFrame.height)
+        }
+        let image = sckCaptureWindowSync(windowID: windowID, pixelScale: pixelScale, budget: budget)
+        guard !Task.isCancelled else { return nil }
+        guard let image else { return cropped }
+        if let frozen, !windowImageMatchesFrozen(image, frozen: frozen, windowRect: windowRect,
+                                                 clickPoint: clickPoint, screenFrame: screenFrame) {
+            return cropped
+        }
+        return image
     }
 
     /// ScreenCaptureKit 抓整屏（macOS 14+）
@@ -655,15 +702,22 @@ enum ScreenSnapshot {
     /// 实测 SCK 在这台机器上只能拿到 1x 源，把输出尺寸写成 2 倍只会插值放大
     /// （锐度 7.14 vs 真 2x 的 12.8）——所以这里保持 1x，宁小勿糊。
     @available(macOS 14.0, *)
-    static func sckCapture(displayID: CGDirectDisplayID) async throws -> CGImage {
+    static func sckCapture(displayID: CGDirectDisplayID,
+                           toast: ToastExclusion = .unknown) async throws -> CGImage {
+        try Task.checkCancellation()
+        let toastID: CGWindowID?
+        switch toast {
+        case .unknown:
+            toastID = await MainActor.run { MenuBarToastManager.shared.captureExcludedWindowID }
+        case .known(_, let windowID):
+            toastID = windowID
+        }
         try Task.checkCancellation()
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         try Task.checkCancellation()
         guard let display = content.displays.first(where: { $0.displayID == displayID }) else {
             throw CaptureError.captureFailed
         }
-        let toastID = await MainActor.run { MenuBarToastManager.shared.captureExcludedWindowID }
-        try Task.checkCancellation()
         let excluded = content.windows.filter { $0.windowID == toastID }
         let filter = SCContentFilter(display: display, excludingWindows: excluded)
         if #available(macOS 26.0, *), toastID != nil {

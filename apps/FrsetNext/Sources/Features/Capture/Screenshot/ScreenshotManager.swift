@@ -563,8 +563,12 @@ public final class ScreenshotManager: ObservableObject {
         let box = ScreenListBox(ordered)
         let streamStart = DispatchTime.now().uptimeNanoseconds
         let priorityLabel = priority.flatMap { ScreenSnapshot.displayID(of: $0) }.map { "D\($0)" } ?? "无"
-        let toastFrame = await MainActor.run { MenuBarToastManager.shared.captureExcludedWindowFrame }
-        let exclusion: ScreenSnapshot.ToastExclusion = toastFrame.map { .visible($0) } ?? .none
+        // 矩形和窗口 ID 在预算前同次读取，SCK 后续不再等待主线程补取 ID。
+        let exclusion = await MainActor.run {
+            let toast = MenuBarToastManager.shared
+            return ScreenSnapshot.ToastExclusion.known(frame: toast.captureExcludedWindowFrame,
+                                                       windowID: toast.captureExcludedWindowID)
+        }
         var collected: [(index: Int, result: Result<CGImage, CaptureError>?)] = []
         // v292（性能第二轮 B1/B2）：
         // · 子任务实际完成耗时单独记（含通道选择），与主线程回调等待分开；
@@ -948,40 +952,36 @@ public final class ScreenshotManager: ObservableObject {
         isCapturing = false
         currentModeTag = "window"
         guard !items.isEmpty else { finishCaptureSession(); return }
-        // 2026-11-26 修复：与 commitWindow 同源——逐个 await SCK 期间可能被新一轮截图覆盖，
+        // 2026-11-26 修复：与 commitWindow 同源——后台抓窗期间可能被新一轮截图覆盖，
         // 逐项收尾的分流与标签先用快照。
         let flow = pendingFlow
         let modeTag = "window"
         let generation = captureGeneration
         let dark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        let budget = CaptureBudget.seconds(CaptureBudget.channelSeconds)
 
         snapshotTask = Task { @MainActor in
-            var images: [CGImage] = []
-            for item in items {
-                guard !Task.isCancelled, generation == self.captureGeneration else { return }
-                var image: CGImage?
-                let global = item.rect.offsetBy(dx: screenFrame.origin.x, dy: screenFrame.origin.y)
-                if item.windowID != 0, #available(macOS 14.0, *) {
-                    image = await ScreenSnapshot.captureWindowForScreenshot(
-                        windowID: item.windowID, frozen: snapshot, windowRect: global,
-                        clickPoint: item.clickPoint, screenFrame: screenFrame, budget: budget)
-                } else {
-                    image = snapshot.flatMap {
-                        ImageProcessor.crop($0, rectInPoints: global, screenFrame: screenFrame)
+            let composeTask = Task.detached(priority: .userInitiated) { () -> (image: CGImage?, count: Int) in
+                // 2026-12-02：整批从后台开工起共用 4s，逐窗不再重复排队或重置预算。
+                let budget = CaptureBudget.seconds(CaptureBudget.channelSeconds)
+                var images: [CGImage] = []
+                for item in items {
+                    guard !Task.isCancelled else { return (nil, 0) }
+                    var image: CGImage?
+                    let global = item.rect.offsetBy(dx: screenFrame.origin.x, dy: screenFrame.origin.y)
+                    if item.windowID != 0, #available(macOS 14.0, *) {
+                        image = ScreenSnapshot.captureWindowForScreenshotSync(
+                            windowID: item.windowID, frozen: snapshot, windowRect: global,
+                            clickPoint: item.clickPoint, screenFrame: screenFrame, budget: budget)
+                    } else {
+                        image = snapshot.flatMap {
+                            ImageProcessor.crop($0, rectInPoints: global, screenFrame: screenFrame)
+                        }
                     }
+                    guard !Task.isCancelled else { return (nil, 0) }
+                    if let image { images.append(image) }
                 }
-                guard !Task.isCancelled, generation == self.captureGeneration else { return }
-                if let image { images.append(image) }
-            }
-            guard !images.isEmpty else {
-                HapticService.shared.perform(.operationFailed)
-                Toast.show("窗口截图失败，请重试", icon: "exclamationmark.triangle", isWarning: true)
-                self.finishCaptureSession()
-                return
-            }
-            let composeTask = Task.detached(priority: .userInitiated) {
-                Self.composeVertically(images, darkAppearance: dark)
+                guard !images.isEmpty else { return (nil, 0) }
+                return (Self.composeVertically(images, darkAppearance: dark), images.count)
             }
             let composed = await withTaskCancellationHandler {
                 await composeTask.value
@@ -989,16 +989,22 @@ public final class ScreenshotManager: ObservableObject {
                 composeTask.cancel()
             }
             guard !Task.isCancelled, generation == self.captureGeneration else { return }
-            guard let composed else {
+            guard composed.count > 0 else {
+                HapticService.shared.perform(.operationFailed)
+                Toast.show("窗口截图失败，请重试", icon: "exclamationmark.triangle", isWarning: true)
+                self.finishCaptureSession()
+                return
+            }
+            guard let image = composed.image else {
                 HapticService.shared.perform(.operationFailed)
                 Toast.show("窗口图片合成失败", icon: "exclamationmark.triangle", isWarning: true)
                 self.finishCaptureSession()
                 return
             }
-            Log.info("Capture", "窗口多选：\(images.count) 个窗口 → \(composed.width)×\(composed.height)px")
+            Log.info("Capture", "窗口多选：\(composed.count) 个窗口 → \(image.width)×\(image.height)px")
             self.lastSelectionAppKit = .zero
             // 2026-11-26：用 await 前快照的 flow / modeTag
-            self.finishRegion(composed, flow: flow, global: .zero, mode: modeTag, detectQR: false)
+            self.finishRegion(image, flow: flow, global: .zero, mode: modeTag, detectQR: false)
         }
     }
 
