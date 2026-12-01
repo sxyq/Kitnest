@@ -129,6 +129,7 @@ struct StatsProcTable: View {
                                 .foregroundStyle(Color.secondary.opacity(0.5))
                         }
                         .buttonStyle(.plain)
+                        .disabled(isSettingsPreview)
                         .help("退出 \(item.name)（\(item.pids.count) 个进程）")
                     }
                     .contentShape(Rectangle())
