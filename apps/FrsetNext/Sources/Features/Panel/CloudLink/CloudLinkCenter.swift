@@ -530,7 +530,7 @@ struct CloudLinkCenterView: View {
                 .disabled(engineRaw != CloudLinkSettings.Engine.aria2.rawValue)
             }
 
-            configRow(title: "失败重试", hint: "0–10 次，指数退避") {
+            configRow(title: "失败重试", hint: "0–10 次") {
                 HStack(spacing: 8) {
                     Slider(value: Binding(
                         get: { Double(retryCount) },
