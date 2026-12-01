@@ -2,7 +2,7 @@
    用法：node FRONT/tools/record_demos.mjs [BASE_URL] [OUT_DIR]
    输出：OUT_DIR/<name>/000.png ... 由 build_demo_gifs.py 合成统一节奏的 GIF。 */
 import { createRequire } from 'node:module';
-import { existsSync, readdirSync, mkdirSync } from 'node:fs';
+import { existsSync, readdirSync, mkdirSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 const require = createRequire(import.meta.url);
 const HOME = process.env.HOME || '';
@@ -65,6 +65,9 @@ async function seq(name, steps, mode) {
     await fn();
     await page.waitForTimeout(160);
     await shot(dir, i++, mode);
+  }
+  for (const file of readdirSync(dir)) {
+    if (/^\d+\.png$/.test(file) && Number(file.slice(0, -4)) >= i) unlinkSync(join(dir, file));
   }
   console.log(name, i, 'frames', mode);
 }
