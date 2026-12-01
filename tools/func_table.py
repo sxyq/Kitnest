@@ -458,7 +458,8 @@ def scan_file(path: str, rel: str):
                 "line": start + 1, "lines": len(body_lines) if executable else 0,
                 "complexity": 1 + sum(bc.count(w) for bc in body_lines for w in BRANCH_WORDS)
                 if executable else 1,
-                "signature": signature, "property_kind": category, "accessors": accessors,
+                "signature": signature, "has_body": int(executable),
+                "property_kind": category, "accessors": accessors,
             })
             # v259：计算属性 / 观察器 / `= { … }()` 初始化闭包也要跳体。
             # 旧版只记属性、不跳体，于是 getter 里的 `let opacity` / 闭包里的
@@ -566,7 +567,13 @@ def main() -> int:
     kinds = Counter(r["kind"] for r in all_rows)
     modules = Counter(r["module"] for r in all_rows if r["kind"] != "var" and r["kind"] != "let")
 
-    print(f"文件 {files}；声明 {len(all_rows)}；函数 {len(funcs)}")
+    print(f"文件 {files}；声明 {len(all_rows)}；方法类声明 {len(funcs)}")
+    function_bodies = Counter(str(r["has_body"]) for r in funcs)
+    property_kinds = Counter(r["property_kind"] for r in all_rows if "property_kind" in r)
+    print(f"实现函数 {function_bodies['1']}；无体方法声明 {function_bodies['0']}；"
+          f"可执行属性 {property_kinds['computed'] + property_kinds['observed']}；"
+          f"存储属性 {property_kinds['stored'] + property_kinds['stored_closure']}；"
+          f"无体属性声明 {property_kinds['requirement']}")
     func_review = Counter()
     for r in funcs:
         func_review[r.get("review_status", "NOT_REVIEWED")] += 1
@@ -574,7 +581,7 @@ def main() -> int:
     print("旧记录状态（仅函数类声明）：" + " · ".join(f"{k} {func_review.get(k, 0)}"
                                     for k in REVIEW_STATUSES)
           + f"（有状态记录 {total_reviewed}/{len(funcs)}；源码适用性另核）")
-    print("属性分类:", dict(Counter(r["property_kind"] for r in all_rows if "property_kind" in r)))
+    print("属性分类:", dict(property_kinds))
     print("kind:", dict(kinds))
     print("模块:", modules.most_common())
     if unmapped:

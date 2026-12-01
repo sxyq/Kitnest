@@ -272,7 +272,11 @@ def main():
         row["perf_priority"] = ""
     states = apply_reviews(rows)
     functions = Counter(r["language"] for r in rows if r["kind"] != "script")
-    print(f"文件 {files}；函数 {sum(functions.values())}；语言 {dict(functions)}；状态 {dict(states)}")
+    bodies = Counter(str(r.get("has_body", "")) for r in rows if r["kind"] != "script")
+    print(f"文件 {files}；索引条目 {len(rows)}；函数类条目 {sum(functions.values())}；"
+          f"脚本顶层 {len(rows) - sum(functions.values())}；语言 {dict(functions)}；状态 {dict(states)}")
+    print(f"函数体标记 {bodies['1']}；无体声明 {bodies['0']}；"
+          f"旧行待分类 {sum(v for k, v in bodies.items() if k not in ('0', '1'))}")
     if not args.check:
         write_csv(OUT, rows, FIELDS)
         print("已写入", os.path.relpath(OUT, ROOT))
