@@ -41,6 +41,7 @@ public final class ScreenshotManager: ObservableObject {
     /// 当前这轮冻结抓帧任务（连按时要能叫停，别让旧进程继续抢 WindowServer）
     private var snapshotTask: Task<Void, Never>?
     private var recognitionTask: Task<Void, Never>?
+    private var qrRecognitionTask: Task<Void, Never>?
     private var captureSessionCompletion: (() -> Void)?
     private var returnApplication: NSRunningApplication?
     // v128（内存优化）：原缩略图缓存无界，截图目录大时长期驻留只涨不落。
@@ -722,6 +723,8 @@ public final class ScreenshotManager: ObservableObject {
         snapshotTask = nil
         recognitionTask?.cancel()
         recognitionTask = nil
+        qrRecognitionTask?.cancel()
+        qrRecognitionTask = nil
         isRecognizing = false
         _ = ScreenSnapshot.beginEpoch()
         closeOverlays()
@@ -1421,8 +1424,12 @@ public final class ScreenshotManager: ObservableObject {
     /// 截图完成后自动检测二维码：命中 → 结果窗「二维码」页签展示 payload（可打开/复制）
     private func autoDetectQR(in image: CGImage, encodedPNG: Data) {
         let generation = captureGeneration
-        QRCodeRecognizer.recognize(image) { [weak self] payloads in
-            guard let self, generation == self.captureGeneration, !payloads.isEmpty else { return }
+        // 连续截图时终止旧 Vision 请求，不能只在完成后丢弃仍持有图片和 PNG 的旧回调。
+        qrRecognitionTask?.cancel()
+        qrRecognitionTask = QRCodeRecognizer.recognize(image) { [weak self] payloads in
+            guard let self, generation == self.captureGeneration else { return }
+            self.qrRecognitionTask = nil
+            guard !payloads.isEmpty else { return }
             self.qrPayloads = payloads
             Toast.show("识别到 \(payloads.count) 个二维码", icon: "qrcode.viewfinder")
             // 与 OCR 结果窗合并展示（同一面板加二维码页签）

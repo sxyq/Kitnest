@@ -11,17 +11,26 @@ import Vision
 enum QRCodeRecognizer {
 
     /// 识别图片中的所有条码（QR 优先）
-    static func recognize(_ image: CGImage, completion: @escaping ([String]) -> Void) {
-        let request = VNDetectBarcodesRequest { req, _ in
-            let payloads = (req.results as? [VNBarcodeObservation] ?? [])
-                .compactMap { $0.payloadStringValue }
-                .filter { !$0.isEmpty }
-            DispatchQueue.main.async { completion(Array(NSOrderedSet(array: payloads)) as? [String] ?? payloads) }
-        }
+    @discardableResult
+    static func recognize(_ image: CGImage, completion: @escaping ([String]) -> Void) -> Task<Void, Never> {
+        let request = VNDetectBarcodesRequest()
         // 优先二维码，再退到通用条码
         request.symbologies = [.qr, .aztec, .ean13, .ean8, .code128, .code39, .pdf417, .dataMatrix]
-        DispatchQueue.global(qos: .userInitiated).async {
-            try? VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+        return Task.detached(priority: .userInitiated) {
+            await withTaskCancellationHandler {
+                guard !Task.isCancelled else { return }
+                try? VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+                guard !Task.isCancelled else { return }
+                let payloads = (request.results ?? [])
+                    .compactMap { $0.payloadStringValue }
+                    .filter { !$0.isEmpty }
+                await MainActor.run {
+                    guard !Task.isCancelled else { return }
+                    completion(Array(NSOrderedSet(array: payloads)) as? [String] ?? payloads)
+                }
+            } onCancel: {
+                request.cancel()
+            }
         }
     }
 
