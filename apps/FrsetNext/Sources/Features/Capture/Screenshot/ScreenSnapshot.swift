@@ -7,15 +7,15 @@ import Foundation
 
 // MARK: - 屏幕快照来源
 
-/// 一轮截图的时间预算（2026-11-24 v293）。
+/// 截图派发与单屏实际执行的时间预算（2026-11-24 v293）。
 ///
 /// 旧实现每条通道各自写死 4s：原生 BMP 4s（超时）→ PNG 再 4s → SCK 再 4s，
 /// 极端情况下一次截图会在关键路径上串行等 12s，用户只看到「按了没反应」。
-/// 现在整轮共用一个 deadline，各通道只拿「剩余时间」，绝不叠加。
+/// 派发与每屏执行分别建立预算；同一屏的各通道只拿执行预算的剩余时间，绝不叠加。
 struct CaptureBudget: Sendable {
     /// 单调时钟 deadline（uptimeNanoseconds）
     let deadline: UInt64
-    /// 沿用既有 4s 等待窗口，由同轮通道共享；空闲耗时不能作为缩短压力预算的依据。
+    /// 沿用既有 4s 窗口；每屏在后台实际开始时建立，同屏通道共享。
     static let channelSeconds: Double = 4.0
 
     static func seconds(_ seconds: Double) -> CaptureBudget {
@@ -211,14 +211,14 @@ enum ScreenSnapshot {
     static func isCurrentEpoch(_ epoch: Int) -> Bool { epochCounter.isCurrent(epoch) }
 
     /// 2026-11-30 C4：调用方取消必须传到实际后台任务，而不只丢弃最终结果。
-    private static func captureInBackground(_ operation: @escaping () -> CGImage?) async -> CGImage? {
+    private static func captureInBackground<Value: Sendable>(_ operation: @escaping () -> Value?) async -> Value? {
         let task = Task.detached(priority: .userInitiated) {
-            guard !Task.isCancelled else { return nil as CGImage? }
+            guard !Task.isCancelled else { return nil as Value? }
             return operation()
         }
         return await withTaskCancellationHandler {
-            let image = await task.value
-            return Task.isCancelled ? nil : image
+            let result = await task.value
+            return Task.isCancelled ? nil : result
         } onCancel: {
             task.cancel()
         }
@@ -279,10 +279,8 @@ enum ScreenSnapshot {
     /// 日志只记这些元数据，不记任何画面内容。
     static func captureScreenForScreenshot(_ screen: NSScreen,
                                            epoch: Int? = nil,
-                                           toast: ToastExclusion = .unknown,
-                                           budget: CaptureBudget? = nil) async -> CGImage? {
+                                           toast: ToastExclusion = .unknown) async -> CGImage? {
         let started = DispatchTime.now().uptimeNanoseconds
-        let captureBudget = budget ?? .seconds(CaptureBudget.channelSeconds)
         let screenFrame = screen.frame
         let displayID = displayID(of: screen)
         let toastFrame: CGRect?
@@ -310,18 +308,18 @@ enum ScreenSnapshot {
                                        probeMs))
             return image
         }
-        if shouldCancel() || captureBudget.expired { return nil }
+        if shouldCancel() { return nil }
         let nativeDisplayIndex = displayID.flatMap(screencaptureDisplayIndex(for:))
-        let native: CGImage?
-        if let nativeDisplayIndex {
-            native = await captureInBackground {
-                NativeRegionCapture.captureScreenOnDisplay(index: nativeDisplayIndex,
-                                                           isCancelled: shouldCancel,
-                                                           budget: captureBudget)
+        // 此处已派出：执行预算从后台任务实际开始算，并带回给同屏后续通道。
+        guard let captured = await captureInBackground({
+            let budget = CaptureBudget.seconds(CaptureBudget.channelSeconds)
+            let image = nativeDisplayIndex.flatMap {
+                NativeRegionCapture.captureScreenOnDisplay(index: $0, isCancelled: shouldCancel, budget: budget)
             }
-        } else {
-            native = nil
-        }
+            return (image: image, budget: budget)
+        }) else { return nil }
+        let native = captured.image
+        let captureBudget = captured.budget
         if shouldCancel() { return nil }
         let nativeProbeStart = DispatchTime.now().uptimeNanoseconds
         let nativeProbe = native.map { probe($0, size: screenFrame.size) }
@@ -333,7 +331,7 @@ enum ScreenSnapshot {
         }
         if shouldCancel() { return nil }
         let sck: CGImage?
-        // SCK 沿用同一个绝对截止时间，后台排队不能重新获得等待时间。
+        // SCK 沿用本屏实际执行的绝对截止时间，回退不重新获得完整等待时间。
         if captureBudget.expired {
             sck = nil
         } else if toastVisible {
@@ -541,7 +539,7 @@ enum ScreenSnapshot {
         while true {
             if Task.isCancelled || isCancelled?() == true {
                 task.cancel()
-                Log.info("Capture", "ScreenCaptureKit 整屏抓取已取消（代次失效或预算用尽）")
+                Log.info("Capture", "ScreenCaptureKit 整屏抓取已取消（任务取消或代次失效）")
                 return nil
             }
             let slice = min(DispatchTime.now() + 0.05, deadline)

@@ -390,7 +390,6 @@ public final class ScreenshotManager: ObservableObject {
         snapshotTask = Task { @MainActor [weak self] in
             guard let self, !Task.isCancelled, self.isCapturing,
                   generation == self.captureGeneration, ScreenSnapshot.isCurrentEpoch(epoch) else { return }
-            let budget = CaptureBudget.seconds(CaptureBudget.channelSeconds)
             // 窗口命中列表：一轮只枚举一次（后台），双屏不再主线程枚举两遍。
             let hitsTask = Task.detached(priority: .userInitiated) { () -> [ScreenshotOverlayView.WindowHit] in
                 guard !Task.isCancelled else { return [] }
@@ -412,8 +411,7 @@ public final class ScreenshotManager: ObservableObject {
             _ = await withTaskCancellationHandler {
                 await Self.streamScreenSnapshots(screens: screens,
                                                   priority: priority,
-                                                  epoch: epoch,
-                                                  budget: budget) { screen, image in
+                                                  epoch: epoch) { screen, image in
                     if !hitsReady {
                         hitsReady = true
                         hits = await hitsTask.value
@@ -433,7 +431,7 @@ public final class ScreenshotManager: ObservableObject {
                 self.isCapturing = false
                 self.statusMessage = CaptureError.captureFailed.errorDescription
                 HapticService.shared.perform(.operationFailed)
-                Toast.show("截图失败：没有可用屏幕", icon: "exclamationmark.triangle", isWarning: true)
+                Toast.show("截图失败：未取得可用屏幕图像", icon: "exclamationmark.triangle", isWarning: true)
                 self.finishCaptureSession()
                 return
             }
@@ -530,18 +528,18 @@ public final class ScreenshotManager: ObservableObject {
     static func streamScreenSnapshots(screens: [NSScreen],
                                       priority: NSScreen? = nil,
                                       epoch: Int? = nil,
-                                      budget: CaptureBudget? = nil,
                                       onReady: @MainActor @escaping (NSScreen, CGImage?) async -> Void)
         async -> [(screen: NSScreen, image: CGImage?)] {
         guard !screens.isEmpty, !Task.isCancelled,
               epoch.map({ ScreenSnapshot.isCurrentEpoch($0) }) ?? true else { return [] }
-        let captureBudget = budget ?? .seconds(CaptureBudget.channelSeconds)
         let ordered = orderedScreens(screens, priority: priority)
         let box = ScreenListBox(ordered)
         let streamStart = DispatchTime.now().uptimeNanoseconds
         let priorityLabel = priority.flatMap { ScreenSnapshot.displayID(of: $0) }.map { "D\($0)" } ?? "无"
         let toastFrame = await MainActor.run { MenuBarToastManager.shared.captureExcludedWindowFrame }
         let exclusion: ScreenSnapshot.ToastExclusion = toastFrame.map { .visible($0) } ?? .none
+        // 前置主线程信息已取得；此窗口只约束后续派屏，不传作每屏执行截止。
+        let dispatchBudget = CaptureBudget.seconds(CaptureBudget.channelSeconds)
         var collected: [(index: Int, image: CGImage?)] = []
         // v292（性能第二轮 B1/B2）：
         // · 子任务实际完成耗时单独记（含通道选择），与主线程回调等待分开；
@@ -551,7 +549,7 @@ public final class ScreenshotManager: ObservableObject {
             var next = 0
             let limit = min(2, ordered.count)
             while next < limit {
-                guard !Task.isCancelled, !captureBudget.expired,
+                guard !Task.isCancelled, !dispatchBudget.expired,
                       epoch.map({ ScreenSnapshot.isCurrentEpoch($0) }) ?? true else { break }
                 let index = next
                 next += 1
@@ -560,8 +558,7 @@ public final class ScreenshotManager: ObservableObject {
                     let t0 = DispatchTime.now().uptimeNanoseconds
                     let image = await ScreenSnapshot.captureScreenForScreenshot(box.screens[index],
                                                                                 epoch: epoch,
-                                                                                toast: exclusion,
-                                                                                budget: captureBudget)
+                                                                                toast: exclusion)
                     let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000
                     Log.info("Capture", String(format: "流式子任务 %@ 完成 %.0fms",
                                                displayID.map { "D\($0)" } ?? "?", ms))
@@ -586,7 +583,7 @@ public final class ScreenshotManager: ObservableObject {
                         group.cancelAll()
                         continue
                     }
-                    if captureBudget.expired { continue }
+                    if dispatchBudget.expired { continue }
                     let index = next
                     next += 1
                     let displayID = ScreenSnapshot.displayID(of: box.screens[index])
@@ -594,8 +591,7 @@ public final class ScreenshotManager: ObservableObject {
                         let t0 = DispatchTime.now().uptimeNanoseconds
                         let image = await ScreenSnapshot.captureScreenForScreenshot(box.screens[index],
                                                                                     epoch: epoch,
-                                                                                    toast: exclusion,
-                                                                                    budget: captureBudget)
+                                                                                    toast: exclusion)
                         let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000
                         Log.info("Capture", String(format: "流式子任务 %@ 完成 %.0fms",
                                                    displayID.map { "D\($0)" } ?? "?", ms))
