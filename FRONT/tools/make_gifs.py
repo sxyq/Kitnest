@@ -3,7 +3,7 @@
 """
 Kitnest 官网演示动图生成器（v215 / 2026-11-05）
 
-产出：website/assets/gifs/capture-flow.gif
+产出：FRONT/assets/gifs/capture-flow.gif
 内容：**纯模拟画面**（不截真实屏幕、不含任何真实数据），
       演示「区域框选 → 截取 → 动作条 → 标注编辑（矩形/箭头/马赛克）→ 复制完成」全流程。
 
@@ -12,7 +12,7 @@ Kitnest 官网演示动图生成器（v215 / 2026-11-05）
   截图/标注是 Kitnest 最高频的动作，用动图演示能在一屏内讲清操作顺序。
 
 用法：
-  python3 website/tools/make_gifs.py
+  python3 FRONT/tools/make_gifs.py
 """
 
 import os
@@ -21,7 +21,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT_DIR = os.path.join(ROOT, "website", "assets", "gifs")
+OUT_DIR = os.path.join(ROOT, "FRONT", "assets", "gifs")
 
 W, H = 960, 600
 CJK = "/System/Library/Fonts/Hiragino Sans GB.ttc"

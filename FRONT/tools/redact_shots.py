@@ -4,7 +4,7 @@
 Kitnest 官网截图处理（v216 / 2026-11-05）
 
 输入：docs/assets/website-shots/*.png（真机整窗截图，ScreenCaptureKit 抓的完整窗口）
-输出：website/assets/shots/*.png（可直接上图）
+输出：FRONT/assets/shots/*.png（可直接上图）
 
 跟上一版 sanitize_shots.py 的区别：
   · 上一版是「先截真机图、再把剪贴板文字整片打码」，结果官网图上根本看不清内容；
@@ -14,7 +14,7 @@ Kitnest 官网截图处理（v216 / 2026-11-05）
     由本脚本**按区域裁剪/遮罩**，而不是整片模糊。
 
 用法：
-  python3 website/tools/redact_shots.py
+  python3 FRONT/tools/redact_shots.py
 """
 
 import os
@@ -24,7 +24,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "docs", "assets", "website-shots")
-OUT = os.path.join(ROOT, "website", "assets", "shots")
+OUT = os.path.join(ROOT, "FRONT", "assets", "shots")
 
 
 def blur_box(img, box, radius=9, alpha=200):
