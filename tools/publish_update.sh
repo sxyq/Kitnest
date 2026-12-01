@@ -8,7 +8,7 @@
 #   · 更新说明用换行分隔，行首 [新增] / [改进] / [修复] 会进入 WhatsNew 对应分组；
 #     不带前缀的行归入「改进」。例如：
 #       bash tools/publish_update.sh $'[新增] 支持 XX\n[修复] 修复 YY'
-#   · 默认 build = 源码 Info.plist 的 CFBundleVersion + 1；也可显式指定。
+#   · 默认 build = 源码 Info.plist 的 CFBundleVersion + 1；--skip-build 沿用当前 build，也可显式指定。
 #   · 对外显示版本 CFBundleShortVersionString 固定 1.0.0，脚本永不修改。
 #   · 默认会重新构建（约 3-8 分钟）；--skip-build 仅用于「已构建好 + build 号不变」的首版发布。
 #   · 目标：124（calorieai.sxyq27.online/kitnest/，复用 CalorieAI 官网与更新服务通道）。
@@ -34,7 +34,9 @@ SKIP_BUILD=0
 [ "$ARG3" = "--skip-build" ] && SKIP_BUILD=1
 
 CUR="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$INFO")"
-[ -n "$BUILD" ] || BUILD=$((CUR + 1))
+if [ -z "$BUILD" ]; then
+  BUILD=$((CUR + 1 - SKIP_BUILD))
+fi
 
 if [ "$SKIP_BUILD" -eq 1 ] && [ "$CUR" != "$BUILD" ]; then
   echo "✗ --skip-build 只允许 build 与当前 Info.plist 一致（当前 ${CUR}，请求 ${BUILD}）"
