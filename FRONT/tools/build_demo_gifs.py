@@ -81,6 +81,8 @@ def capture_frames() -> list:
             ch = round(cw / ratio)
         else:
             cw = round(ch * ratio)
+        fit = min(1, w / cw, h / ch)
+        cw, ch = round(cw * fit), round(ch * fit)
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         x0 = max(0, min(w - cw, round(cx - cw / 2)))
         y0 = max(0, min(h - ch, round(cy - ch / 2)))
