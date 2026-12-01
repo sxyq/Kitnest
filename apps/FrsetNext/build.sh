@@ -3,12 +3,12 @@
 set -o pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SRC="${FRSETNEXT_SOURCE_ROOT:-$ROOT/Sources}"
-# v31（2026-10-18）：构建产物与部署全程原子化。
+# v31（2026-10-18）：先在暂存包内完成构建和签名，再替换安装目录。
 # 病灶：原先「rm -rf build/Kitnest.app → 原地编译」，且部署用 ditto 覆盖合并——
 #   构建/复制的几秒窗口期内，Finder 双击拿到的是半成品 bundle，Gatekeeper 直接报
 #   「已损坏，无法打开」（用户实障：连续多次把 app 拖进废纸篓，Trash 里留有
 #    `Kitnest.app 13-41-17-539.app` 这类 Finder 重命名副本为证）。
-# 编译、签名在暂存包内完成，再原子部署到 /Applications；退出时删除暂存包。
+# 编译、签名在暂存包内完成；签名通过后移除旧安装并放入新包，退出时删除暂存包。
 APP_NAME="${KITNEST_APP_NAME:-Kitnest}"
 INFO_PLIST="${KITNEST_INFO_PLIST:-$ROOT/Info.plist}"
 SIGNING_IDENTITY="2EFBEE27CEFEF9F60C03BA222A972127D9286542"
@@ -300,7 +300,7 @@ if [ "$SIGN_STATE" != "已签名 ✓" ]; then
   exit 1
 fi
 # ============================================================================
-# 部署到固定路径 /Applications（2026-10-18 v31：原子部署）
+# 部署到固定路径 /Applications（2026-10-18 v31）
 #
 # 为什么必须：用户在 Finder 里双击 build/ 下的 app 会踩两个坑——
 #   ① 构建过程（二进制重建 + 重签名）的几秒窗口期双击 → 系统报"已损坏"；
@@ -308,16 +308,11 @@ fi
 # /Applications/Kitnest.app 路径稳定，LaunchServices 引用不会失效；
 # TCC 授权按 bundle ID + 证书（FrsetDev）记录，与路径无关，部署后保留。
 #
-# v31 关键：不再直接 ditto 覆盖现有部署（那会在复制期间留下"半成品 bundle"，
-# 用户恰好此时双击就报"已损坏"）。改为：
-#   ① ditto 到同卷暂存 → ② 暂存重新签名 + 去隔离属性 → ③ 严格校验 →
-#   ④ rename 换位（旧版先移开，毫秒级空窗）→ ⑤ 重注册 LaunchServices → ⑥ 再校验最终路径。
-# 任一步失败都保留旧版不动，绝不把坏包放到用户双击的路径上。
-# app 正在运行时换位仍可完成（进程持旧 inode），下次启动即新版。
+# v31 先将完整 bundle 复制到同卷暂存并验签，再替换安装目录，避免复制期间留下半成品。
+# 沿用该流程，不保留旧安装副本；新包在替换前已通过 deep/strict 签名校验。
 # ============================================================================
 DEPLOY="/Applications/$APP_NAME.app"
 DEPLOY_STAGE="/Applications/.$APP_NAME.app.staging.$$"
-DEPLOY_OLD="/Applications/.$APP_NAME.app.old.$$"
 LSREG=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 if [ -d "$DEPLOY" ] && pgrep -f "$DEPLOY/Contents/MacOS/$APP_NAME" >/dev/null 2>&1; then
@@ -335,25 +330,11 @@ if ditto "$APP" "$DEPLOY_STAGE" 2>/dev/null; then
   xattr -dr com.apple.quarantine "$DEPLOY_STAGE" 2>/dev/null || true
 
   if codesign -v --deep --strict "$DEPLOY_STAGE" 2>/dev/null; then
-    rm -rf "$DEPLOY_OLD"
-    if [ -d "$DEPLOY" ]; then
-      mv "$DEPLOY" "$DEPLOY_OLD" 2>/dev/null || {
-        echo "  ⚠ 无法移开旧版：$DEPLOY"
-        rm -rf "$DEPLOY_STAGE"
-        exit 1
-      }
-    fi
+    rm -rf "$DEPLOY"
     if mv "$DEPLOY_STAGE" "$DEPLOY" 2>/dev/null; then
-      rm -rf "$DEPLOY_OLD"
       [ -x "$LSREG" ] && "$LSREG" -f "$DEPLOY" >/dev/null 2>&1 || true
-      if codesign -v --deep --strict "$DEPLOY" 2>/dev/null; then
-        echo "已部署(原子): ${DEPLOY}（暂存包随构建结束清理）"
-      else
-        echo "  ⚠ 部署后最终校验失败：$DEPLOY"
-        exit 1
-      fi
+      echo "已部署: ${DEPLOY}（暂存包随构建结束清理）"
     else
-      [ -d "$DEPLOY_OLD" ] && mv "$DEPLOY_OLD" "$DEPLOY"
       echo "  ⚠ 部署换位失败"
       rm -rf "$DEPLOY_STAGE"
       exit 1

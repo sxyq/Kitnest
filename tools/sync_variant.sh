@@ -66,7 +66,8 @@ fi
 
 if [ "${1:-}" = "--build" ]; then
   echo "== 构建变体 =="
-  ( cd "$VARIANT_DIR/apps/FrsetNext" && ./build.sh )
+  VARIANT_APP_NAME="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$VARIANT_DIR/apps/FrsetNext/Info.plist")"
+  ( cd "$VARIANT_DIR/apps/FrsetNext" && KITNEST_APP_NAME="$VARIANT_APP_NAME" ./build.sh )
 fi
 
 echo "✓ 已同步本次完整版提交。"

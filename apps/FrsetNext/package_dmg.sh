@@ -6,11 +6,12 @@ set -e
 APP_NAME="${KITNEST_APP_NAME:-Kitnest}"
 APP="/Applications/$APP_NAME.app"
 OUT="${KITNEST_DMG_OUTPUT:-$HOME/Desktop/Kitnest-1.0.0.dmg}"
+OUT_TMP="${OUT}.tmp.$$"
 SIGNING_IDENTITY="2EFBEE27CEFEF9F60C03BA222A972127D9286542"
 
 [ -d "$APP" ] || { echo "✗ 找不到 $APP（先跑 build.sh）"; exit 1; }
 STAGE=$(mktemp -d /tmp/frset_dmg.XXXXXX)
-trap 'rm -rf "$STAGE"' EXIT
+trap 'rm -rf "$STAGE" "$OUT_TMP"' EXIT
 cp -R "$APP" "$STAGE/"
 # v279：`strip -x` 只删 STAB 调试符号，保留 12 万个本地符号（实测字符串表 25.7MB，
 # 占主二进制六成）。`-u -r` 删本地符号、保留全局/动态符号，功能不变。
@@ -62,16 +63,16 @@ Kitnest 安装说明
 —— 来自 Sun 的自用工具，有问题随时找我
 TXT
 
-rm -f "$OUT"
-hdiutil create -volname "$APP_NAME 1.0.0" -fs HFS+ -srcfolder "$STAGE" -ov -format ULFO "$OUT" >/dev/null
+hdiutil create -volname "$APP_NAME 1.0.0" -fs HFS+ -srcfolder "$STAGE" -ov -format ULFO "$OUT_TMP" >/dev/null
 
 # 挂载校验
-VOL=$(hdiutil attach "$OUT" -nobrowse -readonly -plist | python3 -c 'import plistlib, sys; print(next(e["mount-point"] for e in plistlib.loads(sys.stdin.buffer.read())["system-entities"] if "mount-point" in e))')
+VOL=$(hdiutil attach "$OUT_TMP" -nobrowse -readonly -plist | python3 -c 'import plistlib, sys; print(next(e["mount-point"] for e in plistlib.loads(sys.stdin.buffer.read())["system-entities"] if "mount-point" in e))')
 if ! codesign -v --deep --strict "$VOL/$APP_NAME.app"; then
   hdiutil detach "$VOL" -quiet
   exit 1
 fi
 hdiutil detach "$VOL" -quiet
+mv -f "$OUT_TMP" "$OUT"
 echo "✓ 签名校验通过"
 ls -lh "$OUT"
 echo "✓ DMG 已打包：$OUT"
