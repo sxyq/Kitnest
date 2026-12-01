@@ -168,15 +168,16 @@ public final class ClipboardPasteboardReader {
         }
         guard let data = richData, !data.isEmpty else { return nil }
 
-        // 富文本同时带一份纯文本副本，作为 content / 搜索源
-        let plain = pasteboard.string(forType: .string) ?? Self.plainText(from: data) ?? ""
-        guard !plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        // 2026-12-02：RTF 解析失败后的 HTML 导入交持久化队列，避免轮询主线程等待 WebKit/XPC。
+        let plain = pasteboard.string(forType: .string) ?? Self.plainText(from: data)
+        if let plain, plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return nil }
 
         return ClipboardReadResult(type: .richtext,
                                    content: plain,
-                                   title: plain.firstLineBrief,
-                                   subtitle: "富文本 · \(plain.count) 字符",
+                                   title: plain?.firstLineBrief,
+                                   subtitle: plain.map { "富文本 · \($0.count) 字符" },
                                    richTextData: data,
+                                   htmlData: plain == nil ? data : nil,
                                    sourceApp: source)
     }
 
@@ -190,8 +191,8 @@ public final class ClipboardPasteboardReader {
         }
         waiter.semaphore.wait()
         if let attributed = waiter.attributed,
-           let rtf = attributed.rtf(from: NSRange(location: 0, length: attributed.length),
-                                    documentAttributes: [:]) {
+           let rtf = result.richTextData ?? attributed.rtf(from: NSRange(location: 0, length: attributed.length),
+                                                          documentAttributes: [:]) {
             let plain = result.content ?? attributed.string
             if !plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 return ClipboardReadResult(type: .richtext,
@@ -263,11 +264,7 @@ public final class ClipboardPasteboardReader {
     }
 
     private static func plainText(from richData: Data) -> String? {
-        if let attributed = NSAttributedString(rtf: richData, documentAttributes: nil) { return attributed.string }
-        if let attributed = try? NSAttributedString(data: richData,
-                                                    options: [.documentType: NSAttributedString.DocumentType.html],
-                                                    documentAttributes: nil) { return attributed.string }
-        return nil
+        return NSAttributedString(rtf: richData, documentAttributes: nil)?.string
     }
 
     /// 图片尺寸（走 ImageIO 只读头信息，不解码全图）
