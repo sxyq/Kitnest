@@ -23,7 +23,7 @@ OUT = os.path.join(ROOT, "docs", "00-总览", "数据表", "FrsetNext-函数清�
 LANGUAGES = {".m": "objc", ".mm": "objc", ".c": "c", ".h": "c",
              ".py": "python", ".sh": "shell", ".js": "javascript",
              ".mjs": "javascript", ".java": "java", ".swift": "swift"}
-FIELDS = ["language", "file", "owner", "kind", "name", "signature", "line", "lines",
+FIELDS = ["language", "file", "owner", "kind", "name", "signature", "has_body", "line", "lines",
           "module", "source_scope", "feature_id", "doc_path", "perf_priority"] + REVIEW_FIELDS
 LITERALS = re.compile(r'/\*[\s\S]*?\*/|//[^\n]*|@?"(?:\\.|[^"\\])*"|'
                       r"'(?:\\.|[^'\\])*'|" + chr(96) + r"(?:\\.|[^" + chr(96) + r"\\])*" + chr(96))
@@ -63,7 +63,7 @@ def entry(text, start, end, name, signature, owner="-", kind="func"):
     signature = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:(?:\\.)|[^\'\\])*\'|\s+',
                        lambda m: " " if m.group(0).isspace() else m.group(0), signature).strip()
     return {"owner": owner, "kind": kind, "name": name,
-            "signature": signature,
+            "signature": signature, "has_body": 1,
             "line": text.count("\n", 0, start) + 1,
             "lines": text.count("\n", start, end) + 1}
 
@@ -80,7 +80,7 @@ def scan_py(lines):
                 if child.returns:
                     signature += " -> " + ast.unparse(child.returns)
                 rows.append({"owner": owner, "kind": "func", "name": child.name,
-                             "signature": signature, "line": child.lineno,
+                             "signature": signature, "has_body": 1, "line": child.lineno,
                              "lines": child.end_lineno - child.lineno + 1})
                 visit(child, child.name if owner == "-" else owner + "." + child.name)
             elif isinstance(child, ast.ClassDef):

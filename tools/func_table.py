@@ -148,7 +148,7 @@ FUNC_RE = re.compile(
     r"(func|init|deinit|subscript)\b\s*!?\s*([A-Za-z_][A-Za-z0-9_]*)?"
 )
 PROP_RE = re.compile(
-    rf"^\s*{_MODS}"
+    rf"^\s*(?:(?:@\w+(?:\([^)]*\))?|{_DECL_MODIFIER}(?:\(set\))?|class)\s+)*"
     r"(let|var)\s+([A-Za-z_][A-Za-z0-9_]*)"
 )
 
@@ -321,6 +321,79 @@ def map_decl(rel_file: str, owner: str, name: str, rules, *, repo_relative=False
     return ("未映射", "未映射")
 
 
+def function_details(codes: list[str], start: int):
+    """参数内默认闭包属于签名；无函数体的协议要求在本声明结束。"""
+    parens = brackets = depth = 0
+    opening = None
+    end = start
+    while end < len(codes):
+        code = codes[end]
+        for column, char in enumerate(code):
+            if opening is not None:
+                depth += (char == "{") - (char == "}")
+                if depth == 0:
+                    header = codes[start:opening[0]] + [codes[opening[0]][:opening[1]]]
+                    return end, re.sub(r"\s+", " ", " ".join(header)).strip(), True
+            elif char == "{" and parens == 0 and brackets == 0:
+                opening, depth = (end, column), 1
+            else:
+                parens += (char == "(") - (char == ")")
+                brackets += (char == "[") - (char == "]")
+        if opening is None and parens == 0 and brackets == 0:
+            following = end + 1
+            while following < len(codes) and not codes[following].strip():
+                following += 1
+            continuation = following < len(codes) and re.match(
+                r"\s*(?:\{|->|where\b|async\b|throws\b|rethrows\b)", codes[following])
+            if not continuation and not code.rstrip().endswith((",", "->")):
+                return end, re.sub(r"\s+", " ", " ".join(codes[start:end + 1])).strip(), False
+        end += 1
+    return len(codes) - 1, re.sub(r"\s+", " ", " ".join(codes[start:])).strip(), False
+
+
+def property_details(codes: list[str], start: int):
+    """同一属性行保留完整访问器范围，不把体内声明当成员。"""
+    end = start
+    braces = parens = brackets = 0
+    while end < len(codes):
+        code = codes[end]
+        braces += code.count("{") - code.count("}")
+        parens += code.count("(") - code.count(")")
+        brackets += code.count("[") - code.count("]")
+        if braces <= 0 and parens <= 0 and brackets <= 0:
+            following = end + 1
+            while following < len(codes) and not codes[following].strip():
+                following += 1
+            if not code.rstrip().endswith(("=", ":", ",")) and not (
+                    following < len(codes) and codes[following].lstrip().startswith("{")):
+                break
+        end += 1
+    end = min(end, len(codes) - 1)
+    declaration = "\n".join(codes[start:end + 1])
+    opening = declaration.find("{")
+    header = declaration[:opening] if opening >= 0 else declaration
+    signature = re.sub(r"\s+", " ", header.split("=", 1)[0]).strip()
+    if opening < 0:
+        return end, "stored", signature, ""
+    body = declaration[opening + 1:declaration.rfind("}")]
+    accessors = []
+    for match in re.finditer(r"\b(get|set|willSet|didSet|_read|_modify)\b"
+                             r"(?:\s*\([^)]*\))?(?:\s+(?:async|throws))*\s*\{", body):
+        prefix = body[:match.start()]
+        if prefix.count("{") == prefix.count("}"):
+            accessors.append(re.sub(r"\s+", " ", match.group(0)[:-1]).strip())
+    if any(a.startswith(("willSet", "didSet")) for a in accessors):
+        category = "observed"
+    elif "=" in header:
+        category, accessors = "stored_closure", ["init"]
+    elif re.fullmatch(r"\s*get(?:\s+(?:async|throws))?(?:\s+set)?\s*", body):
+        category, accessors = "requirement", []
+    else:
+        category = "computed"
+        accessors = accessors or ["get"]
+    return end, category, signature, "|".join(accessors)
+
+
 def scan_file(path: str, rel: str):
     lines = read_text(path, errors="replace").splitlines()
 
@@ -351,41 +424,19 @@ def scan_file(path: str, rel: str):
             kind = mfun.group(1)
             name = mfun.group(2) or ("init" if kind == "init" else kind)
             start = i
-            # 签名可能跨行：一路扫到出现 '{'（或声明以 '}' 结尾的协议要求）
-            j = i
-            body_depth = None
-            while j < n:
-                c = codes[j]
-                opens, closes = c.count("{"), c.count("}")
-                if body_depth is None:
-                    if opens > 0:
-                        body_depth = 0
-                        body_depth += opens - closes
-                        if body_depth <= 0:
-                            break
-                    elif c.rstrip().endswith("}"):
-                        break
-                else:
-                    body_depth += opens - closes
-                    if body_depth <= 0:
-                        break
-                j += 1
+            j, signature, has_body = function_details(codes, start)
             body_lines = codes[start:j + 1]
             complexity = 1
             for bc in body_lines:
                 complexity += sum(bc.count(w) for w in BRANCH_WORDS)
-            # 2026-11-24：签名（重载区分用）。只取声明到第一个 `{` 之前的文本，
-            # 归一化空白；台账/审查记录用它区分同名重载，不再只能按名字匹配。
-            decl = " ".join(codes[start:j + 1])
-            signature = re.sub(r"\s+", " ", decl.split("{")[0]).strip()
             rows.append({
                 "module": module_of(rel), "file": rel, "owner": stack[-1][0] if stack else "-",
                 "kind": "func" if kind == "func" else kind,
                 "name": name, "line": start + 1, "lines": len(body_lines),
-                "complexity": complexity, "signature": signature,
+                "complexity": complexity, "signature": signature, "has_body": int(has_body),
             })
             # 跳过函数体，避免把体内嵌套闭包/局部声明记成成员
-            if body_depth is not None and j > start:
+            if has_body and j > start:
                 depth += sum(codes[k].count("{") - codes[k].count("}")
                              for k in range(start, j + 1))
                 while stack and depth <= stack[-1][1]:
@@ -396,32 +447,28 @@ def scan_file(path: str, rel: str):
             continue
 
         mprop = PROP_RE.match(code)
-        if mprop and not code.rstrip().endswith("("):
+        if mprop:
             start = i
+            end, category, signature, accessors = property_details(codes, start)
+            executable = category in ("computed", "observed", "stored_closure")
+            body_lines = codes[start:end + 1]
             rows.append({
                 "module": module_of(rel), "file": rel, "owner": stack[-1][0] if stack else "-",
                 "kind": mprop.group(1), "name": mprop.group(2),
-                "line": i + 1, "lines": 0, "complexity": 1, "signature": "",
+                "line": start + 1, "lines": len(body_lines) if executable else 0,
+                "complexity": 1 + sum(bc.count(w) for bc in body_lines for w in BRANCH_WORDS)
+                if executable else 1,
+                "signature": signature, "property_kind": category, "accessors": accessors,
             })
             # v259：计算属性 / 观察器 / `= { … }()` 初始化闭包也要跳体。
             # 旧版只记属性、不跳体，于是 getter 里的 `let opacity` / 闭包里的
             # `let df` 全被当成类型成员记了一行（实测 478 条，占属性行 8.6%，
             # 例：Theme.opacity 实际是 windowSurface 的局部量）。
-            opens, closes = code.count("{"), code.count("}")
-            if opens > closes:
-                body_depth = opens - closes
-                j = i + 1
-                while j < n:
-                    body_depth += codes[j].count("{") - codes[j].count("}")
-                    if body_depth <= 0:
-                        break
-                    j += 1
-                depth += sum(codes[k].count("{") - codes[k].count("}")
-                             for k in range(start, j + 1))
-                while stack and depth <= stack[-1][1]:
-                    stack.pop()
-                i = j + 1
-                continue
+            depth += sum(bc.count("{") - bc.count("}") for bc in body_lines)
+            while stack and depth <= stack[-1][1]:
+                stack.pop()
+            i = end + 1
+            continue
 
         depth += code.count("{") - code.count("}")
         while stack and depth <= stack[-1][1]:
@@ -463,8 +510,9 @@ def apply_reviews(rows: list) -> Counter:
     stats = Counter()
     func_kinds = ("func", "init", "deinit", "subscript", "method", "script")
     for r in rows:
-        if r["kind"] not in func_kinds:
-            # 审查记录只针对函数类声明；属性/let 不参与（同名属性不得借函数结论）
+        executable_property = r.get("property_kind") in ("computed", "observed", "stored_closure")
+        if r["kind"] not in func_kinds and not executable_property:
+            # 存储属性、协议要求不借用同名函数或访问器的结论。
             r["review_status"] = "NOT_REVIEWED"
             for f in REVIEW_FIELDS[1:]:
                 r[f] = ""
@@ -523,9 +571,10 @@ def main() -> int:
     for r in funcs:
         func_review[r.get("review_status", "NOT_REVIEWED")] += 1
     total_reviewed = sum(v for k, v in func_review.items() if k != "NOT_REVIEWED")
-    print("逐函数审查（仅函数类声明）：" + " · ".join(f"{k} {func_review.get(k, 0)}"
+    print("旧记录状态（仅函数类声明）：" + " · ".join(f"{k} {func_review.get(k, 0)}"
                                     for k in REVIEW_STATUSES)
-          + f"（已读 {total_reviewed}/{len(funcs)}）")
+          + f"（有状态记录 {total_reviewed}/{len(funcs)}；源码适用性另核）")
+    print("属性分类:", dict(Counter(r["property_kind"] for r in all_rows if "property_kind" in r)))
     print("kind:", dict(kinds))
     print("模块:", modules.most_common())
     if unmapped:
@@ -539,7 +588,7 @@ def main() -> int:
     for r in all_rows:
         r["perf_priority"] = PERF_HOTSPOTS.get((r["file"], r["owner"], r["name"]), "")
     write_csv(args.out, all_rows, ["module", "file", "owner", "kind",
-                                                "name", "signature", "line", "lines",
+                                                "name", "signature", "has_body", "property_kind", "accessors", "line", "lines",
                                                 "complexity", "feature_id", "doc_path",
                                                 "perf_priority"] + REVIEW_FIELDS)
     print("已写入", os.path.relpath(args.out, ROOT))

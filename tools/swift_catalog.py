@@ -67,10 +67,7 @@ def main() -> int:
 
     for full, rel in walk_swift(root):
         mod = module_of(rel)
-        try:
-            content = open(full, encoding="utf-8", errors="replace").read()
-        except OSError:
-            continue
+        content = func_table.read_text(full, errors="replace")
         module_files[mod] += 1
         module_lines[mod] += len(content.splitlines())
         all_members.extend(func_table.scan_file(full, rel))
@@ -83,10 +80,7 @@ def main() -> int:
     edge_weight = Counter()
     for full, rel in walk_swift(root):
         src = module_of(rel)
-        try:
-            content = open(full, encoding="utf-8", errors="replace").read()
-        except OSError:
-            continue
+        content = func_table.read_text(full, errors="replace")
         for ident in set(IDENT_RE.findall(content)) & decl_types.keys():
             target = decl_types[ident]
             if target != src:
@@ -133,8 +127,7 @@ def main() -> int:
     md.append("")
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(md))
+    func_table.write_text(args.out, "\n".join(md))
 
     print(f"依赖图: {args.out}  ({len(strong)} 条模块引用边, 阈值>=3)")
     print(f"规模  : {sum(module_files.values())} 文件 / {sum(module_lines.values()):,} 行 / "

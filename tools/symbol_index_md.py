@@ -4,6 +4,7 @@ import csv
 import os
 import sys
 from collections import defaultdict, OrderedDict
+from func_table import read_csv, read_text, write_text
 
 MODULE_NAMES = {
     'App': '应用装配', 'Core': '基础设施', 'Models': '数据模型', 'Storage': '存储层',
@@ -23,14 +24,13 @@ def module_of(rel):
 
 def main():
     src, csv_path, out = sys.argv[1], sys.argv[2], sys.argv[3]
-    rows = list(csv.DictReader(open(csv_path, encoding='utf-8')))
+    rows = read_csv(csv_path)
     files = OrderedDict()
     for dirpath, _, names in os.walk(src):
         for n in sorted(names):
             if not n.startswith('._') and n.endswith('.swift'):
                 rel = os.path.relpath(os.path.join(dirpath, n), src)
-                with open(os.path.join(dirpath, n), encoding='utf-8', errors='replace') as fh:
-                    files[rel] = len(fh.read().splitlines())
+                files[rel] = len(read_text(os.path.join(dirpath, n), errors='replace').splitlines())
 
     by_file = defaultdict(list)
     for r in rows:
@@ -61,6 +61,12 @@ def main():
                  '（v259 修，旧表 470 条误记）；')
     lines.append('> ③ 多行字符串与块注释按跨行状态剥离，SQL 里的 `{` 不再污染括号深度'
                  '（v259 修，旧表漏了 ClipboardRepository 16 条）。')
+    property_kinds = defaultdict(int)
+    for r in rows:
+        if r.get('property_kind'):
+            property_kinds[r['property_kind']] += 1
+    lines.append('> 属性单列：' + '，'.join(f'{k} {v}' for k, v in sorted(property_kinds.items()))
+                 + '；property_kind/accessors/signature 保留在原CSV，存储字段不计函数。')
     lines.append('> 逐行级细节以 `docs/20-源码实现/` 的模块说明（2026-11-23 起；历史测绘快照见 `docs/90-历史归档/深度阅读/`）为准。')
     lines.append('')
     lines.append('## 总量分布')
@@ -98,8 +104,7 @@ def main():
                 lines.append(f"| {start} | {kind_cn.get(r['kind'], r['kind'])} | {name} | {container or '—'} | {r['lines'] or '—'} |")
             lines.append('')
 
-    with open(out, 'w', encoding='utf-8') as f:
-        f.write('\n'.join(lines))
+    write_text(out, '\n'.join(lines))
     print(f'wrote {out}: {len(lines)} lines, {total_decls} decls, {total_files} files')
 
 

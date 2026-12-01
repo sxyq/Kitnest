@@ -67,7 +67,7 @@ def main() -> int:
     problems = []
 
     fresh, files = scan_source()
-    csv_rows = list(csv.DictReader(open(CSV, encoding="utf-8-sig")))
+    csv_rows = func_table.read_csv(CSV)
 
     # 1) CSV ↔ 源码
     #
@@ -98,7 +98,7 @@ def main() -> int:
                         f"字段 {f} 表={a} 源码={b}")
 
     # 2) 台账覆盖率与行号
-    led = list(csv.DictReader(open(LEDGER, encoding="utf-8-sig")))
+    led = func_table.read_csv(LEDGER)
     have = {key(r) for r in led}
     need = {key(r) for r in fresh if r["kind"] in FUNC_KINDS}
     missing = need - have
@@ -122,10 +122,9 @@ def main() -> int:
     for base, _dirs, names in os.walk(func_table.SRC):
         for name in names:
             if not name.startswith("._") and name.endswith(".swift"):
-                with open(os.path.join(base, name), encoding="utf-8", errors="replace") as fh:
-                    lines_total += len(fh.read().splitlines())
+                lines_total += len(func_table.read_text(os.path.join(base, name), errors="replace").splitlines())
     if os.path.isfile(SYMBOL_MD):
-        head = open(SYMBOL_MD, encoding="utf-8").read(1200)
+        head = func_table.read_text(SYMBOL_MD)[:1200]
         m = re.search(r"覆盖 (\d+) 个 Swift 文件、([\d,]+) 行、([\d,]+) 个声明（函数 ([\d,]+) 个", head)
         if not m:
             problems.append("符号索引.md 头部格式无法解析（被手工改过？）")
@@ -139,7 +138,7 @@ def main() -> int:
 
     # 4) 模块依赖图头部
     if os.path.isfile(DEP_MD):
-        head = open(DEP_MD, encoding="utf-8").read(1200)
+        head = func_table.read_text(DEP_MD)[:1200]
         m = re.search(r"共 (\d+) 个模块 / (\d+) 文件 / ([\d,]+) 行 / ([\d,]+) 个声明", head)
         if not m:
             problems.append("模块依赖图.md 头部格式无法解析（被手工改过？）")

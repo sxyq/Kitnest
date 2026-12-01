@@ -30,6 +30,7 @@ import collections
 import csv
 import os
 import sys
+from func_table import read_csv, write_csv, load_reviews
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV = os.path.join(ROOT, "docs", "00-总览", "数据表", "FrsetNext-函数清单.csv")
@@ -2930,8 +2931,11 @@ EVIDENCE.update({
 def main() -> int:
     strict = "--strict" in sys.argv
 
-    inv = list(csv.DictReader(open(CSV, encoding="utf-8-sig")))
-    led = list(csv.DictReader(open(LED, encoding="utf-8-sig")))
+    inv = read_csv(CSV)
+    led = read_csv(LED)
+    reviews = load_reviews()
+    current_signatures = {(r["file"], r["owner"], r["kind"], r["name"], str(r["line"])):
+                          r["signature"] for r in inv}
 
     by_name = collections.defaultdict(list)
     for r in inv:
@@ -2976,6 +2980,7 @@ def main() -> int:
         for slot, (old_line, idx) in enumerate(items[:len(cand)]):
             r = dict(led[idx])
             name = r["name"]
+            legacy_shelf = "Shelf" in name or "Shelf" in r["file"]
             if (r["file"], r["owner"], name) in RENAMES:
                 name = RENAMES[(r["file"], r["owner"], name)]
                 renamed += 1
@@ -2998,13 +3003,20 @@ def main() -> int:
         key = (r["file"], r["owner"], r["kind"], r["name"], int(r["line"]))
         if key in covered:
             continue
-        ev = EVIDENCE.get((r["file"], r["name"]))
+        rec = reviews.get((r["file"], r["owner"], r["name"], r["signature"]))
+        ev = rec.get("review_note") if rec else None
+        state = "KEEP"
+        if not r.get("has_body", "1") or str(r.get("has_body")) == "0":
+            ev, state = "协议要求，无实现体；不计实现函数实读。", "DECLARATION"
         if not ev:
             ev = "待补证据：新增函数，尚未逐个读源码填写"
+            state = "NOT_REVIEWED"
             no_evidence.append((r["file"], r["owner"], r["name"]))
+        elif rec and state != "DECLARATION":
+            state = rec.get("review_status") or "NOT_REVIEWED"
         out.append({"module": r["module"], "file": r["file"], "owner": r["owner"],
                     "name": r["name"], "kind": r["kind"], "line": r["line"],
-                    "status": "KEEP", "evidence": ev})
+                    "status": state, "evidence": ev})
         added += 1
 
     out.sort(key=lambda r: (r["file"], int(r["line"])))
@@ -3013,16 +3025,15 @@ def main() -> int:
     backfilled = 0
     for r in out:
         if r["evidence"].startswith("待补证据"):
-            ev = EVIDENCE.get((r["file"], r["name"]))
+            signature = current_signatures[(r["file"], r["owner"], r["kind"], r["name"], str(r["line"]))]
+            rec = reviews.get((r["file"], r["owner"], r["name"], signature))
+            ev = rec.get("review_note") if rec else None
             if ev:
                 r["evidence"] = ev
+                r["status"] = rec.get("review_status") or "NOT_REVIEWED"
                 backfilled += 1
 
-    with open(LED, "w", newline="", encoding="utf-8-sig") as fh:
-        w = csv.DictWriter(fh, fieldnames=["module", "file", "owner", "name",
-                                           "kind", "line", "status", "evidence"])
-        w.writeheader()
-        w.writerows(out)
+    write_csv(LED, out, ["module", "file", "owner", "name", "kind", "line", "status", "evidence"])
 
     funcs = sum(1 for r in inv if r["kind"] in FUNC_KINDS)
     print(f"台账 {len(led)} → {len(out)}；函数 {funcs}；重命名 {renamed}；"
