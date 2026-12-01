@@ -337,7 +337,7 @@ struct MarkdownFilePreviewBody: View {
     var showsTOC: Bool = true
     @Stored private var rendered: NSAttributedString? = nil
     @Stored private var headings: [MarkdownHeading] = []
-    @Stored private var sourceSegments: [(rendered: NSRange, source: NSRange)] = []
+    @Stored private var source: (text: String, segments: [(rendered: NSRange, source: NSRange)]) = ("", [])
     @Stored private var scrollRequest: Int? = nil
     @Stored private var activeHeading: Int? = nil
 
@@ -351,11 +351,11 @@ struct MarkdownFilePreviewBody: View {
         Group {
             if let rendered {
                 MarkdownPreviewBody(
-                    text: text,
+                    text: source.text,
                     scrollRestoreKey: restoreKey,
                     rendered: rendered,
                     headings: headings,
-                    sourceSegments: sourceSegments,
+                    sourceSegments: source.segments,
                     scrollRequest: $scrollRequest,
                     activeHeading: $activeHeading,
                     showsTOC: showsTOC)
@@ -372,7 +372,7 @@ struct MarkdownFilePreviewBody: View {
             guard !Task.isCancelled else { return }
             rendered = parsed.body
             headings = parsed.headings
-            sourceSegments = parsed.segments
+            source = parsed.source
         }
     }
 }
@@ -466,7 +466,7 @@ struct PreviewMarkdownTextView: View {
     @ObservedObject private var personalization = Personalization.shared
     @Stored private var rendered: NSAttributedString?
     @Stored private var headings: [MarkdownHeading] = []
-    @Stored private var sourceSegments: [(rendered: NSRange, source: NSRange)] = []
+    @Stored private var source: (text: String, segments: [(rendered: NSRange, source: NSRange)]) = ("", [])
     @Stored private var scrollRequest: Int? = nil
     @Stored private var activeHeading: Int? = nil
 
@@ -479,11 +479,11 @@ struct PreviewMarkdownTextView: View {
         Group {
             if let rendered {
                 MarkdownPreviewBody(
-                    text: model.inlineText,
+                    text: source.text,
                     scrollRestoreKey: model.item.dedupeKey,
                     rendered: rendered,
                     headings: headings,
-                    sourceSegments: sourceSegments,
+                    sourceSegments: source.segments,
                     scrollRequest: $scrollRequest,
                     activeHeading: $activeHeading,
                     showsTOC: showsTOC)
@@ -499,7 +499,7 @@ struct PreviewMarkdownTextView: View {
             guard !Task.isCancelled else { return }
             rendered = parsed.body
             headings = parsed.headings
-            sourceSegments = parsed.segments
+            source = parsed.source
         }
     }
 }

@@ -63,8 +63,8 @@ enum PreviewMarkdownRenderer {
     /// 渲染后的正文丢了 `#`、表格竖线等标记，直接复制会与源文不一致）。
     static func renderBody(_ text: String) -> (body: NSAttributedString,
                                                headings: [MarkdownHeading],
-                                               segments: [(rendered: NSRange, source: NSRange)]) {
-        let sourced = parseSourced(text)
+                                               source: (text: String, segments: [(rendered: NSRange, source: NSRange)])) {
+        let (sourceText, sourced) = parseSourced(text)
 
         // 正文先渲染，记录标题位置（目录要用）
         var headingAnchors: [MarkdownHeading] = []
@@ -83,13 +83,13 @@ enum PreviewMarkdownRenderer {
                 body.append(NSAttributedString(string: "\n", attributes: [.font: baseFont]))
             }
         }
-        return (body, headingAnchors, segments)
+        return (body, headingAnchors, (sourceText, segments))
     }
 
     // MARK: 解析
 
-    /// 解析并记录每块的源文本区间（UTF-16；⌘C 回源复制用，v87）
-    static func parseSourced(_ text: String) -> [(block: MarkdownBlock, source: NSRange)] {
+    /// 返回规范文本及其块区间（UTF-16）；回源复制必须使用同一份文本。
+    static func parseSourced(_ text: String) -> (text: String, blocks: [(block: MarkdownBlock, source: NSRange)]) {
         // v128（内存优化）：外层包 autoreleasepool——每次预览渲染都跑一遍解析，
         // 逐行 NSString 桥接/正则匹配产生大量临时对象，显式防堆积
         autoreleasepool {
@@ -98,8 +98,8 @@ enum PreviewMarkdownRenderer {
             let lines = normalized.components(separatedBy: "\n")
 
             if !normalized.contains("```"), looksLikeNakedCode(lines) {
-                return [(.code(lang: detectLanguage(normalized), code: normalized),
-                         NSRange(location: 0, length: ns.length))]
+                return (normalized, [(.code(lang: detectLanguage(normalized), code: normalized),
+                                      NSRange(location: 0, length: ns.length))])
             }
 
             // 行首 UTF-16 偏移（块源区间换算）
@@ -236,7 +236,7 @@ enum PreviewMarkdownRenderer {
                 i += 1
             }
             flushParagraph()
-            return blocks
+            return (normalized, blocks)
         }
     }
 
