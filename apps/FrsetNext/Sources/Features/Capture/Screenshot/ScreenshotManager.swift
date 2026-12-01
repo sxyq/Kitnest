@@ -565,8 +565,6 @@ public final class ScreenshotManager: ObservableObject {
         let priorityLabel = priority.flatMap { ScreenSnapshot.displayID(of: $0) }.map { "D\($0)" } ?? "无"
         let toastFrame = await MainActor.run { MenuBarToastManager.shared.captureExcludedWindowFrame }
         let exclusion: ScreenSnapshot.ToastExclusion = toastFrame.map { .visible($0) } ?? .none
-        // 前置主线程信息已取得；此窗口只约束后续派屏，不传作每屏执行截止。
-        let dispatchBudget = CaptureBudget.seconds(CaptureBudget.channelSeconds)
         var collected: [(index: Int, result: Result<CGImage, CaptureError>?)] = []
         // v292（性能第二轮 B1/B2）：
         // · 子任务实际完成耗时单独记（含通道选择），与主线程回调等待分开；
@@ -576,7 +574,7 @@ public final class ScreenshotManager: ObservableObject {
             var next = 0
             let limit = min(2, ordered.count)
             while next < limit {
-                guard !Task.isCancelled, !dispatchBudget.expired,
+                guard !Task.isCancelled,
                       epoch.map({ ScreenSnapshot.isCurrentEpoch($0) }) ?? true else { break }
                 let index = next
                 next += 1
@@ -610,7 +608,6 @@ public final class ScreenshotManager: ObservableObject {
                         group.cancelAll()
                         continue
                     }
-                    if dispatchBudget.expired { continue }
                     let index = next
                     next += 1
                     let displayID = ScreenSnapshot.displayID(of: box.screens[index])
