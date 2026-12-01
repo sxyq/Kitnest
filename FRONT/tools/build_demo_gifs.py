@@ -104,7 +104,7 @@ def pan_frames(name: str) -> list:
     big = src.resize((max(WIDTH, round(w * scale)),
                       max(VIEW_H, round(h * scale))), Image.LANCZOS)
     bw, bh = big.size
-    vertical = (bh / bw) > ratio
+    vertical = (bw / bh) < ratio
     # (主轴位置 0→1, 裁窗尺寸系数；<1 即镜头推近看细节)
     stops = [(0.00, 1.00), (0.30, 0.94), (0.60, 1.00),
              (0.86, 0.88), (1.00, 0.96), (0.00, 1.00)]
