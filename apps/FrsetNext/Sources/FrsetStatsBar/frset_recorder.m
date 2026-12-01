@@ -1068,11 +1068,11 @@ static void FSRecShowDonePanel(NSString *path, NSError *err);   // v109 前向�
 
 - (NSRect)finderRect {
     CGFloat w = NSWidth(self.bounds);
-    return NSMakeRect(18, NSHeight(self.bounds) - 34, (w - 44) / 2.0, 22);
+    return NSMakeRect(18, 14, (w - 44) / 2.0, 22);
 }
 - (NSRect)openRect {
     CGFloat w = NSWidth(self.bounds);
-    return NSMakeRect(18 + (w - 44) / 2.0 + 8, NSHeight(self.bounds) - 34, (w - 44) / 2.0, 22);
+    return NSMakeRect(18 + (w - 44) / 2.0 + 8, 14, (w - 44) / 2.0, 22);
 }
 
 - (void)drawRect:(NSRect)dirty {
