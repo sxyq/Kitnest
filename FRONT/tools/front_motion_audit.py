@@ -171,6 +171,8 @@ def audit_spring_fallback(swift):
         "springBouncy": "--d-spring-bouncy",
     }
     for key, var in css_var.items():
+        if key not in swift:
+            continue  # parse_swift 已记录缺项，不再计算缺失参数的时长。
         m = re.search(re.escape(var) + r":\s*([\d.]+)s;", src)
         if not m:
             problems.append("site.css: 缺少 %s 静态兜底" % var)
