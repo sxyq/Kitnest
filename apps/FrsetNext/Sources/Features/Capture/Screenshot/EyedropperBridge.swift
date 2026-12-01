@@ -18,16 +18,27 @@ public enum EyedropperPickBridge {
     /// - Returns: 十六进制颜色字符串（如 `"#A1B2C3"`）；用户取消（Esc / 右键 / 点击空图）、
     ///   缺少屏幕录制权限、或无可用屏幕时返回 `nil`。
     ///
-    /// 保证：`continuation` 恰好 resume 一次，绝不悬挂——所有终止路径都会回到
-    /// `Eyedropper.pickColor(completion:)` 的单次回调上；同时重复调用会先以 `nil`
-    /// 结束上一个未完成的等待者。
+    /// 会话建立前取消直接返回 nil；建立后由 `Eyedropper.pickColor(cancellation:completion:)`
+    /// 的单次回调收尾。重复调用先以 nil 结束旧等待者，任务取消也只关闭本轮取色。
     public static func pickColor() async -> String? {
-        await withCheckedContinuation { continuation in
-            // 取色会话必须在主线程建立（NSEvent / NSApp / 窗口），且不能阻塞调用方
-            DispatchQueue.main.async {
-                Eyedropper.shared.pickColor { hex in
-                    continuation.resume(returning: hex)
+        let cancellation = DispatchWorkItem {}
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                // 取色会话必须在主线程建立（NSEvent / NSApp / 窗口），且不能阻塞调用方
+                DispatchQueue.main.async {
+                    guard !cancellation.isCancelled else {
+                        continuation.resume(returning: nil)
+                        return
+                    }
+                    Eyedropper.shared.pickColor(cancellation: cancellation) { hex in
+                        continuation.resume(returning: hex)
+                    }
                 }
+            }
+        } onCancel: {
+            cancellation.cancel()
+            DispatchQueue.main.async {
+                Eyedropper.shared.finish(nil, cancellation: cancellation)
             }
         }
     }

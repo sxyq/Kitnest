@@ -218,6 +218,7 @@ public final class Eyedropper: ObservableObject {
 
     private var window: EyedropperWindow?
     private var sessionGeneration = 0
+    /// 桥接请求与抓帧共用本轮对象身份，保留到会话关闭，避免旧取消关闭新取色。
     private var snapshotCancellation: DispatchWorkItem?
     /// 程序化取色的挂起回调（同一时刻至多一个）
     private var pendingPick: ((String?) -> Void)?
@@ -237,6 +238,7 @@ public final class Eyedropper: ObservableObject {
         wantsValuePanel = true
         let generation = sessionGeneration
         Task { @MainActor in
+            guard generation == self.sessionGeneration else { return }
             // v32：权限以真实抓屏能力为准（preflight 会假阴性，见 ScreenshotManager.probePermission）
             let allowed = await ScreenshotManager.shared.ensureScreenRecordingPermission()
             guard generation == self.sessionGeneration else { return }
@@ -250,16 +252,18 @@ public final class Eyedropper: ObservableObject {
 
     /// 程序化取色：启动一次取色会话并回调结果（供 `EyedropperPickBridge` 复用）。
     /// 无论用户取色、取消，还是无权限 / 无可用屏幕，`completion` 都**恰好被调用一次**。
-    public func pickColor(completion: @escaping (String?) -> Void) {
+    public func pickColor(cancellation: DispatchWorkItem? = nil, completion: @escaping (String?) -> Void) {
         // 上一个请求若仍挂起，先以 nil 结束（不能让它悬挂）
         finish(nil)
         wantsValuePanel = false   // v130⑥：程序化取色不弹色值面板
+        snapshotCancellation = cancellation
         pendingPick = completion
         let generation = sessionGeneration
 
         Task { @MainActor in
+            guard generation == self.sessionGeneration, cancellation?.isCancelled != true else { return }
             let allowed = await ScreenshotManager.shared.ensureScreenRecordingPermission()
-            guard generation == self.sessionGeneration else { return }
+            guard generation == self.sessionGeneration, cancellation?.isCancelled != true else { return }
             guard allowed else {
                 self.message = "需要「屏幕录制」权限才能取色"
                 self.finish(nil)
@@ -270,7 +274,8 @@ public final class Eyedropper: ObservableObject {
     }
 
     /// 结束取色（传 nil 表示只是关闭窗口）
-    public func finish(_ color: NSColor?) {
+    public func finish(_ color: NSColor?, cancellation: DispatchWorkItem? = nil) {
+        if let cancellation, snapshotCancellation !== cancellation { return }
         snapshotCancellation?.cancel()
         snapshotCancellation = nil
         sessionGeneration += 1
@@ -296,14 +301,12 @@ public final class Eyedropper: ObservableObject {
     private func presentPicker(on screen: NSScreen, generation: Int) {
         // v162：统一走自适应通道（按系统版本选 SCK/legacy，legacy 恒在后台，防 macOS 27 主线程死锁）
         isPicking = true
-        snapshotCancellation?.cancel()
-        let cancellation = DispatchWorkItem {}
+        let cancellation = snapshotCancellation ?? DispatchWorkItem {}
         snapshotCancellation = cancellation
         Task { @MainActor in
             let snapshot = await ScreenSnapshot.captureScreenAdaptive(
                 screen: screen, isCancelled: { cancellation.isCancelled })
-            if generation == self.sessionGeneration { self.snapshotCancellation = nil }
-            guard generation == self.sessionGeneration else { return }
+            guard generation == self.sessionGeneration, !cancellation.isCancelled else { return }
             guard let snapshot else {
                 self.message = "屏幕快照失败，无法取色"
                 self.finish(nil)
@@ -316,8 +319,9 @@ public final class Eyedropper: ObservableObject {
 
     private func buildPickerWindow(on screen: NSScreen, snapshot: CGImage?) {
         let window = EyedropperWindow(screen: screen, snapshot: snapshot)
-        window.pickerView.onPick = { [weak self] color in
-            guard let self = self else { return }
+        window.pickerView.onPick = { [weak self, weak window] color in
+            guard let self = self, let window, self.window === window,
+                  self.snapshotCancellation?.isCancelled == false else { return }
             let hex = color.map { EyedropperView.hex(of: $0) }
             let showValuePanel = self.wantsValuePanel
             if let color = color, let hex = hex {
