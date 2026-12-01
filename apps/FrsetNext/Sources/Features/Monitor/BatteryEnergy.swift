@@ -60,6 +60,7 @@ public final class BatteryEnergySampler: ObservableObject {
 
     private var timer: Timer?
     private var kickoff: DispatchWorkItem?
+    private var consumers = Set<UUID>()
     private var inflight = false
     /// 2026-11-26 修复（F-misc-1#8/#9）：采样会话代次。stop() 自增作废在途帧，
     /// 避免「已隐藏的页面还被回写 3 个 @Published」；同时用于区分「旧会话的在途帧」——
@@ -73,7 +74,8 @@ public final class BatteryEnergySampler: ObservableObject {
 
     // MARK: 生命周期
 
-    public func start() {
+    public func start(consumer: UUID) {
+        consumers.insert(consumer)
         guard timer == nil else { return }
         generation &+= 1          // 新会话：与上一轮的在途帧区分开（F-misc-1#8/#9）
         if phase == .idle { phase = .sampling }
@@ -93,7 +95,9 @@ public final class BatteryEnergySampler: ObservableObject {
         timer = t
     }
 
-    public func stop() {
+    public func stop(consumer: UUID) {
+        consumers.remove(consumer)
+        guard consumers.isEmpty else { return }
         generation &+= 1          // 作废在途帧的发布资格（F-misc-1#9）
         timer?.invalidate()
         timer = nil
@@ -198,6 +202,7 @@ public final class BatteryEnergySampler: ObservableObject {
 struct CPUEnergyImpactSection: View {
     let stats: StatsSnapshot
     @ObservedObject private var energy = BatteryEnergySampler.shared
+    @Stored private var consumer = UUID()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -249,8 +254,8 @@ struct CPUEnergyImpactSection: View {
 
             // v216：删掉「按当前用户可见进程的 CPU 能耗计数排序…」口径说明。
         }
-        .onAppear { energy.start() }
-        .onDisappear { energy.stop() }
+        .onAppear { energy.start(consumer: consumer) }
+        .onDisappear { energy.stop(consumer: consumer) }
     }
 
     private var rows: some View {
