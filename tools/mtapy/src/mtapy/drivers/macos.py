@@ -188,9 +188,11 @@ class CoreBluetoothBLEProvider(BLEProvider):
             asyncio.create_task(on_device_found(discovered))
         
         scanner = BleakScanner(detection_callback=detection_callback)
-        await scanner.start()
-        await asyncio.sleep(timeout)
-        await scanner.stop()
+        try:
+            await scanner.start()
+            await asyncio.sleep(timeout)
+        finally:
+            await scanner.stop()
 
     async def stop_scan(self) -> None:
         """Stop scanning for devices."""

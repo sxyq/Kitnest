@@ -18,6 +18,8 @@ vibing in progress, **not ready** for production use. 本项目当前状态：vi
 
 因为额度用完了，所以就先到这儿了，等贤者时间结束，再继续完善。
 
+本地源码维护（2026-12-03）：macOS `CoreBluetoothBLEProvider.start_scan()` 在原扫描结束、失败或取消时都经 `finally` 停止本次 scanner，覆盖 `run_combined()` 取消扫描任务的既有出口。
+
 ## ToDo
 
 - [ ] fix "Unknown device" on Android
