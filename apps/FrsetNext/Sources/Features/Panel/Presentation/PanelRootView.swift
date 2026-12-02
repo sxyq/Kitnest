@@ -189,6 +189,7 @@ struct PanelRootView: View {
         .onChange(of: segmentMonitor) { _ in normalizeSegmentSelection() }
         .onChange(of: segmentTransfer) { _ in normalizeSegmentSelection() }
         .onChange(of: segmentCast) { _ in normalizeSegmentSelection() }
+        .onChange(of: transferFeatureEnabled) { _ in normalizeSegmentSelection() }
         // v260：功能总开关 / 常规页勾选变化也要立刻收掉当前页，否则停留在已隐藏的分段上
         // v181：顺序变了 → 当前页还在就保持不动，只是重排（关掉当前页的老逻辑走上面）
         .onChange(of: segmentOrderRaw) { _ in normalizeSegmentSelection() }
