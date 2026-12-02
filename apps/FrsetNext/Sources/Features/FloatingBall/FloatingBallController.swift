@@ -251,8 +251,9 @@ public final class FloatingBallController: NSObject, ObservableObject, NSWindowD
     }
 
     func collapse() {
-        guard expanded else { return }
+        // 2026-12-02：收起态也可能等待悬停展开，隐藏前须撤销该任务。
         collapseTask?.cancel()
+        guard expanded else { return }
         expanded = false
         removeExpandedMonitors()
         parkBall(halfHidden: FloatingBallSettings.autoHideEnabled)
