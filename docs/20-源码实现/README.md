@@ -72,6 +72,12 @@
 | `apps/FrsetNext/Sources/Features/Manual/ManualDocument.swift` | 7/7 | 完整阅读模型属性、初始化、资源枚举/排序、Markdown及JSON帧解析、映射/索引闭包与加载错误路径，无显式销毁器；Bundle正文→解析节点→根/平铺/父子索引及预计算searchText→ManualView，文档数据随手册视图持有与释放。 | 复用既有解析期搜索文本、父节点索引和正文加载实现。 | 静态全文阅读 | 暂无新量测 | 真实正文加载耗时、搜索内容及关闭后文档释放待实机 |
 | `apps/FrsetNext/Sources/Features/Manual/ManualView.swift` | 13/13 | 完整阅读全部属性、初始化、树行/Binding/按钮/导航/搜索/Markdown渲染/通知闭包及视图销毁链；SettingsRootView尺寸/主题等更新→重建ManualPaneView，原Stored普通值形参会先执行ManualDocument.load，之后才复用StateObject旧盒；空搜索原重复构造相同节点集合。 | 用现有StoredBox交原生StateObject延迟初始化文档，按视图身份持有；空搜索节点集合构造2→1，沿用原搜索/导航/通知/演示交互。 | 串行primary编译1.368秒、exit 0、0警告，344个主应用上下文，单frontend nice10，临时目录已清理 | 暂无新性能量测 | 尺寸/主题更新时正文读取次数、搜索/导航与关闭再开待实机 |
 
+## 2026-12-02 工具与顶层入口逐键归档
+
+Hooke原396个完整键已按原始交付归入非Swift清单与函数审查记录：337个函数、59个顶层项；345键实际更新，51键已有相同来源原文，未重复登记。非mtapy197键与mtapy199键分别保留来源分类；mtapy接口占位、示例和原测试不计第一方运行实现。原阅读版本、完整签名、具体结论与消息来源逐行保存，NEEDS_FIX、NEEDS_MEASUREMENT及历史已修结论分别保留。
+
+六个共享生成器的完整体、入口和直接调用证据包含在该原包中。`rebuild_ledger.py`顶层维护字典与入口已读齐，末131行实际为3542–3672；旧EVIDENCE文字不作为Swift业务函数的阅读依据。当前归档不改变原性能与交互TODO。
+
 ## 从哪里进、到哪里去
 
 - **业务功能入口**：[`10-需求/`](../10-需求/)（NN-规格-<模块>.md）→ 本目录对应模块说明 → 源码
