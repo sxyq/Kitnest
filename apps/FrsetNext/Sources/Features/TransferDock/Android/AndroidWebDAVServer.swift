@@ -56,8 +56,14 @@ public final class AndroidWebDAVServer {
             self.stateLock.lock()
             let superseded = serial != self.stopSerial
             self.stateLock.unlock()
-            if ok && superseded { self.stop(); ok = false }
-            DispatchQueue.main.async { completion?(ok) }
+            if ok && superseded { self.stopListener(); ok = false }
+            DispatchQueue.main.async {
+                self.stateLock.lock()
+                let current = serial == self.stopSerial
+                self.stateLock.unlock()
+                guard current else { return }
+                completion?(ok)
+            }
         }
     }
 
@@ -95,6 +101,11 @@ public final class AndroidWebDAVServer {
 
     public func stop() {
         stateLock.lock(); stopSerial &+= 1; stateLock.unlock()
+        stopListener()
+    }
+
+    /// 过期启动只收回资源，不取消其后已经排队的新启动。
+    private func stopListener() {
         listener?.cancel(); listener = nil
         queue.sync {
             stateLock.lock(); _running = false; stateLock.unlock()
