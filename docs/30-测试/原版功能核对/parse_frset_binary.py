@@ -189,10 +189,10 @@ class Extractor:
                 name_ptr = u64(self.m.d, eo)
                 types_ptr = u64(self.m.d, eo + 8)
                 imp = u64(self.m.d, eo + 16)
+                imp_zero = (imp == 0)
                 sel = self._sel_from_va(BASE + (name_ptr & 0xFFFFFFFF))
                 types = self.m.cstr(BASE + (types_ptr & 0xFFFFFFFF))
                 imp = BASE + (imp & 0xFFFFFFFF) if imp < BASE else imp
-                imp_zero = (imp == 0)
             if sel:
                 self.methods.append({"owner": owner, "owner_kind": owner_kind, "mkind": mkind,
                                      "selector": sel, "types": types or "", "imp": imp,

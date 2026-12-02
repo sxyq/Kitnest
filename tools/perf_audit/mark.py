@@ -9,6 +9,9 @@
 批量（仍逐个写盘、逐条流水）：
   python3 tools/perf_audit/mark.py --batch /tmp/marks.json
 
+单项字段：
+  省略 --cost / --note 时保留台账原值；显式空字符串仍按原行为写空值。批量输入保持原语义。
+
 审计流水：docs/perfaudit/审计流水.csv（时间、文件、函数、判定、备注）
 """
 import csv
@@ -82,8 +85,7 @@ def main():
             "scope": args.get("--scope", ""),
             "status": args.get("--status", "manual"),
             "verdict": args["--verdict"],
-            "cost": args.get("--cost"),
-            "note": args.get("--note", ""),
+            **{key: args[f"--{key}"] for key in ("cost", "note") if f"--{key}" in args},
         }]
     rows = load()
     ok = 0
