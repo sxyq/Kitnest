@@ -72,7 +72,7 @@ def shoot(name, link, title, settle='1.0', retries=3):
                                             r.stdout.strip().split('文件=')[-1]))
             return out
         print('  ! %s 第 %d 次失败：%s' % (name, i + 1,
-              (r.stdout + r.stderr).strip().splitlines()[-1][:110]))
+              (r.stdout + r.stderr).strip().rsplit('\n', 1)[-1][:110]))
         time.sleep(0.8)
     raise SystemExit('抓取失败：' + name)
 
