@@ -74,7 +74,8 @@ public struct ClipboardSettingsPane: View {
     @ObservedObject private var floatingStore = FloatingClipboardWindowController.shared.store
     /// v115：当前占用（进页时取一次；「立即清理」后刷新——此前是 body 裸计算值，
     /// 无状态变化不重渲染，清理后占用显示不变，加重"没生效"错觉）
-    @Stored private var usageBytes: Int64 = 0
+    @Stored private var usageBytes: Int64?
+    @Stored private var usageRefreshID = 0
     @Stored private var clearingHistory = false
     @Stored private var backupRequest: ClipboardBackupRequest?
 
@@ -121,12 +122,7 @@ public struct ClipboardSettingsPane: View {
         .sheet(item: $backupRequest) { request in
             ClipboardBackupSheet(request: request) {
                 backupRequest = nil
-                usageBytes = ClipboardStorageUsageProvider.shared.totalBytes
-            }
-        }
-        .onAppear {
-            if section == .history {
-                usageBytes = ClipboardStorageUsageProvider.shared.totalBytes
+                usageRefreshID += 1
             }
         }
     }
@@ -152,7 +148,7 @@ public struct ClipboardSettingsPane: View {
                 // v115：占用改为状态存储——此前是 body 里的裸计算值，点「立即清理」
                 // 后无状态变化不重渲染，占用显示永远停在进页时刻（加重"没生效"错觉）
                 SettingsRow(title: "当前占用") {
-                    Text(Self.bytesText(usageBytes))
+                    Text(usageBytes.map(Self.bytesText) ?? "正在统计…")
                         .font(.system(size: 13).monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -178,7 +174,7 @@ public struct ClipboardSettingsPane: View {
                         }
                         group.notify(queue: .main) {
                             let removed = r1.removed + r2.removed
-                            usageBytes = ClipboardStorageUsageProvider.shared.totalBytes
+                            usageRefreshID += 1
                             if removed > 0 {
                                 let reclaimed = Self.bytesText(r1.reclaimedBytes + r2.reclaimedBytes)
                                 Toast.show("已清理 \(removed) 条，回收 \(reclaimed)", icon: "trash")
@@ -196,7 +192,7 @@ public struct ClipboardSettingsPane: View {
                         clearingHistory = true
                         ClipboardManager.shared.clearUnsavedHistory {
                             clearingHistory = false
-                            usageBytes = ClipboardStorageUsageProvider.shared.totalBytes
+                            usageRefreshID += 1
                         }
                     }
                     .controlSize(.small)
@@ -238,6 +234,15 @@ public struct ClipboardSettingsPane: View {
                 }
             }
         }
+        }
+        .task(id: usageRefreshID) { @MainActor in
+            let loader = Task.detached(priority: .utility) {
+                ClipboardStorageUsageProvider.shared.totalBytes(isCancelled: { Task.isCancelled })
+            }
+            let bytes = await withTaskCancellationHandler(operation: { await loader.value },
+                                                          onCancel: { loader.cancel() })
+            guard !Task.isCancelled, let bytes else { return }
+            usageBytes = bytes
         }
     }
 

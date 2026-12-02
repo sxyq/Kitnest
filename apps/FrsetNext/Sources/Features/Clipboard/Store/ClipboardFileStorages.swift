@@ -46,13 +46,13 @@ public enum ClipboardFileStore {
     }
 
     /// 子目录整体字节数（用于容量清理的真实磁盘口径）
-    public static func directorySize(_ name: String) -> Int {
+    public static func directorySize(_ name: String, isCancelled: () -> Bool = { false }) -> Int {
         let url = AppDirectories.sub(name)
         var total: Int = 0
         let enumerator = FileManager.default.enumerator(at: url,
                                                         includingPropertiesForKeys: [.fileSizeKey],
                                                         options: [.skipsHiddenFiles])
-        while let file = enumerator?.nextObject() as? URL {
+        while !isCancelled(), let file = enumerator?.nextObject() as? URL {
             let size = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
             total += size
         }
@@ -381,15 +381,33 @@ public final class ClipboardStorageUsageProvider {
 
     /// 磁盘口径：实际落盘子目录字节数
     public var diskBytes: Int {
-        ClipboardFileStore.directorySize(ClipboardImageStorage.imageDirectoryName)
-            + ClipboardFileStore.directorySize(ClipboardImageStorage.thumbnailDirectoryName)
-            + ClipboardFileStore.directorySize(ClipboardTextStorage.directoryName)
-            + ClipboardFileStore.directorySize(ClipboardRichTextStorage.directoryName)
-            + ClipboardFileStore.directorySize(ClipboardOCRTextStorage.directoryName)
+        diskBytes(isCancelled: { false })
+    }
+
+    private func diskBytes(isCancelled: () -> Bool) -> Int {
+        var total = 0
+        for name in [ClipboardImageStorage.imageDirectoryName,
+                     ClipboardImageStorage.thumbnailDirectoryName,
+                     ClipboardTextStorage.directoryName,
+                     ClipboardRichTextStorage.directoryName,
+                     ClipboardOCRTextStorage.directoryName] {
+            if isCancelled() { break }
+            total += ClipboardFileStore.directorySize(name, isCancelled: isCancelled)
+        }
+        return total
     }
 
     /// 对外统一取较大者，避免任一口径低估导致清理不及时
     public var totalBytes: Int64 { max(databaseBytes, Int64(diskBytes)) }
+
+    /// 设置页后台统计；取消的目录遍历结果不发布为实际占用。
+    func totalBytes(isCancelled: () -> Bool) -> Int64? {
+        guard !isCancelled() else { return nil }
+        let database = databaseBytes
+        let disk = diskBytes(isCancelled: isCancelled)
+        guard !isCancelled() else { return nil }
+        return max(database, Int64(disk))
+    }
 
     /// v126（性能审计 F0657）：判据短路版超限判定。
     /// `totalBytes = max(db, disk)` 必须两次全量计量（1 次 SQL SUM + 5 次目录遍历）；
