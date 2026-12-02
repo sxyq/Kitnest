@@ -408,6 +408,7 @@ public final class ArchiveBrowserModel: ObservableObject {
         reloadGeneration &+= 1
         let generation = reloadGeneration
         loading = true
+        indexingComplete = false
         errorText = nil
         // v292（性能第二轮 F）：UI 侧计时——首批上屏、发布次数、每次 rebuild 耗时、
         // 全量完成总耗时。只记条目数与毫秒。
@@ -422,7 +423,6 @@ public final class ArchiveBrowserModel: ObservableObject {
                                   onPreliminary: { [weak self] batch in
             guard let self, self.reloadGeneration == generation, !batch.isEmpty else { return }
             self.loading = false                 // 首批条目到位即可交互
-            self.indexingComplete = false
             if receivedPreliminaryBatch {
                 self.entries.append(contentsOf: batch)
             } else {
