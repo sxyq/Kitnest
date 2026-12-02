@@ -271,6 +271,7 @@ final class LongScreenshotSession {
             guard let self else { return }
             if self.stitcher.canvasHeight > 0 {
                 self.captureTick(force: true)
+                guard self.captureFailures < 3 else { return }
             }
             self.stopFrameStream()
             // 补采可能与 Esc 并行；取消后不再复制整张长图。
@@ -387,13 +388,11 @@ final class LongScreenshotSession {
                 // SCStream 继续 30fps 采集、屏幕录制指示灯常亮直到进程退出。
                 // 与 cancel()/finish() 对齐，这里也停一次。
                 stopFrameStream()
-                // 成图会复制整张画布；与正常完成一样留在会话串行队列。
                 guard !lock.withLock({ isCancelled }) else { return }
-                let image = stitcher.canvas
                 DispatchQueue.main.async { [weak self] in
                     guard let self, self.state.isActive else { return }
                     self.state = .failed
-                    self.onFinish?(.failed, image)
+                    self.onFinish?(.failed, nil)
                 }
             } else {
                 state = .running
