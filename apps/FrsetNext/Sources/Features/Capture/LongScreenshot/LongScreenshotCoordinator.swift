@@ -230,7 +230,7 @@ final class LongScreenshotCoordinator: NSObject {
                                             windowID: 0)
         session.onFinish = { [weak self, weak session] state, image in
             self?.handleSessionFinished(state: state, image: image,
-                                        dropped: session?.droppedContent ?? false)
+                                        dropped: state == .finished && (session?.droppedContent ?? false))
         }
         // v150：进度 = 画布真实高度 + 是否「没有新内容」（HUD 据此换状态文案）
         session.onProgress = { [weak self] height, status in
