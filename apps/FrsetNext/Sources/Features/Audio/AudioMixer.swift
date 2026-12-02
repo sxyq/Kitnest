@@ -377,17 +377,37 @@ public struct AudioMixerPane: View {
         Form {
             Section("系统输出") {
                 HStack {
-                    Image(systemName: mixer.outputMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                    Image(systemName: mixer.muteReadable
+                          ? (mixer.outputMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                          : "speaker")
                         .foregroundStyle(.secondary)
                         .frame(width: 22)
-                    Slider(value: $mixer.outputVolume, in: 0...1)
-                        .disabled(mixer.outputMuted)
-                    Text("\(Int(mixer.outputVolume * 100))%")
+                    Slider(value: Binding(
+                        get: { mixer.outputVolume },
+                        set: { volume in
+                            let previous = mixer.outputVolume
+                            if mixer.setSystemVolume(Float(volume)), previous != mixer.outputVolume,
+                               mixer.outputVolume == 0 || mixer.outputVolume == 1 {
+                                HapticService.shared.perform(.volumeBoundary)
+                            }
+                        }
+                    ), in: 0...1)
+                        .disabled(mixer.muteReadable && mixer.outputMuted)
+                    Text(mixer.volumeReadable ? "\(Int(mixer.outputVolume * 100))%" : "—")
                         .font(.system(size: 11).monospacedDigit())
                         .frame(width: 38, alignment: .trailing)
-                    Toggle("静音", isOn: $mixer.outputMuted)
+                    Toggle(mixer.muteReadable ? "静音" : "静音（未知）", isOn: Binding(
+                        get: { mixer.outputMuted },
+                        set: { mixer.setSystemMuted($0) }
+                    ))
                         .toggleStyle(.switch)
                         .controlSize(.small)
+                }
+                if !mixer.outputError.isEmpty {
+                    Text(mixer.outputError)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
