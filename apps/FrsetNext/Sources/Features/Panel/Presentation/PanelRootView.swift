@@ -63,7 +63,7 @@ struct PanelRootView: View {
     @Namespace private var segmentPillNS
     /// 剪贴板列表当前选中项（编辑/上传按钮按选中态启用，2026-10-18）
     @Stored private var selectedClipboardItem: ClipboardItem?
-    @State private var backgroundImage: (path: String, image: NSImage?)?
+    @Stored private var backgroundImage: (path: String, image: NSImage?)?
     // v177（用户：设置里自定义顶部页面的展现，关掉的不占内存）；v181 增加可拖拽顺序
     @AppStorage(PanelSegments.homeKey) private var segmentHome = true
     @AppStorage(PanelSegments.monitorKey) private var segmentMonitor = true
