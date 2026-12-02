@@ -126,7 +126,7 @@ final class RecentClipboardWindowController: NSWindowController, NSWindowDelegat
                 // 2026-11-26 修复（二轮复核 low）：关闭动画（0.12s）期间重入 show() 时窗口
                 // 仍 isVisible，早退后关闭动画的 completion 照常 orderOut → 调用方以为已弹出，
                 // 实际窗口被收起且 alpha 停在 0。这里撤销本次关闭（复位 closing + 代际 +
-                // 透明度），close 的收尾见到 closing=false 就只恢复 alpha、不再 orderOut。
+                // 透明度），close 的旧收尾按 generation 丢弃，不再触碰重开后的窗口。
                 closing = false
                 generation += 1
                 NSAnimationContext.runAnimationGroup { context in
@@ -282,16 +282,17 @@ final class RecentClipboardWindowController: NSWindowController, NSWindowDelegat
         guard let window, !closing else { return }
         closing = true
         generation += 1
+        let current = generation
         let finish = { [self] in
-            // 2026-11-26 修复：show() 在关闭动画期间重入会复位 closing 并重新上屏，
-            // 此时不能再 orderOut（否则窗口被收起、alpha 停在 0），只把淡出撤销掉。
-            guard closing else {
-                window.alphaValue = 1
-                return
-            }
+            // 2026-12-02：关闭→重开→再关闭时，旧动画不能消费新一轮 closing。
+            guard generation == current, closing else { return }
             window.orderOut(nil)
             WindowReveal.reset(window)
             closing = false
+            records.removeAll()
+            visibleRecords.removeAll()
+            selectedIDs.removeAll()
+            table.reloadData()
             returnApplication?.activate(options: [.activateIgnoringOtherApps])
         }
         NSAnimationContext.runAnimationGroup { context in
@@ -303,6 +304,10 @@ final class RecentClipboardWindowController: NSWindowController, NSWindowDelegat
 
     func windowWillClose(_ notification: Notification) {
         generation += 1
+        records.removeAll()
+        visibleRecords.removeAll()
+        selectedIDs.removeAll()
+        table.reloadData()
         returnApplication?.activate(options: [.activateIgnoringOtherApps])
     }
 }
