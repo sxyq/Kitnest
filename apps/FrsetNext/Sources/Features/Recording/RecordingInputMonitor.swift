@@ -31,25 +31,17 @@ public final class RecordingInputMonitor {
     private var keys: [RecordedKey] = []
     private var clicks: [RecordedClick] = []
     private var tap: CFMachPort?
-    private var runLoopSource: CFRunLoopSource?
     private var tapRunLoop: CFRunLoop?
     private var thread: Thread?
 
-    // 运行状态与启动信号（2026-11-26 修复 medium/low）：
-    // running 会被 start/stop（主线程）与 runTap（tap 线程失败路径）同时访问，
-    // 统一收进 stateLock；start() 用信号量等 runTap 真正建好 tap，不再靠 Thread.sleep 猜。
+    // 每轮新建的信号同时标识本轮，保留到 stop；状态与共享句柄统一由 stateLock 保护。
+    // 迟到的 runTap 只能结算自己的信号，不能发布到下一轮或清掉下一轮句柄。
     private let stateLock = NSLock()
     private var runningValue = false
     private var startSignalValue: DispatchSemaphore?
 
     private var running: Bool {
         get { stateLock.lock(); defer { stateLock.unlock() }; return runningValue }
-        set { stateLock.lock(); runningValue = newValue; stateLock.unlock() }
-    }
-
-    private var startSignal: DispatchSemaphore? {
-        get { stateLock.lock(); defer { stateLock.unlock() }; return startSignalValue }
-        set { stateLock.lock(); startSignalValue = newValue; stateLock.unlock() }
     }
 
     /// 事件保留时长：按键 1.6s（够看清），点击 0.65s（一圈扩散）
@@ -72,42 +64,56 @@ public final class RecordingInputMonitor {
         // tapCreate 慢于 50ms 就会误报「可用」（之后 currentKeys 永远为空）。
         // 改为信号量等 runTap 真正建好或判定失败；超时 0.5s 兜底，不无限卡主线程。
         let signal = DispatchSemaphore(value: 0)
-        startSignal = signal
-        running = true
-        let t = Thread { [weak self] in self?.runTap() }
+        let t = Thread { [weak self] in self?.runTap(startSignal: signal) }
         t.name = "kitnest.recording.input"
         t.stackSize = 512 * 1024
+        stateLock.lock()
+        startSignalValue = signal
+        runningValue = true
         thread = t
+        stateLock.unlock()
         t.start()
         let ready = signal.wait(timeout: .now() + 0.5) == .success
-        startSignal = nil
-        guard ready, running else {
+        stateLock.lock()
+        let started = ready && startSignalValue === signal && runningValue
+        stateLock.unlock()
+        guard started else {
             // 超时 / 建 tap 失败：把可能已半启动的 tap 收干净
-            stop()
+            stop(startSignal: signal)
             return false
         }
         return true
     }
 
     public func stop() {
-        running = false
+        stop(startSignal: nil)
+    }
+
+    private func stop(startSignal expected: DispatchSemaphore?) {
+        stateLock.lock()
+        if let expected, startSignalValue !== expected {
+            stateLock.unlock()
+            return
+        }
+        let signal = startSignalValue
+        let loop = tapRunLoop
+        let port = tap
+        runningValue = false
+        startSignalValue = nil
+        tap = nil
+        tapRunLoop = nil
+        thread = nil
+        stateLock.unlock()
         // 若有 start() 正在等启动信号，立刻唤醒它（否则要等满超时）
-        startSignal?.signal()
-        if let loop = tapRunLoop {
+        signal?.signal()
+        if let port { CGEvent.tapEnable(tap: port, enable: false) }
+        if let loop {
             // 2026-11-25（二轮复核 medium）：跨线程直接 CFRunLoopStop 在「runloop 还没起来
             // 或已退出」时会丢——线程于是永久卡在 CFRunLoopRun，每轮启停泄漏一个线程。
             // 把停止动作投递到该 runloop 自身执行，并唤醒它。
             CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) { CFRunLoopStop(loop) }
             CFRunLoopWakeUp(loop)
-            if let source = runLoopSource { CFRunLoopRemoveSource(loop, source, .commonModes) }
-            tapRunLoop = nil
         }
-        if let tap {
-            CGEvent.tapEnable(tap: tap, enable: false)
-            CFMachPortInvalidate(tap)
-        }
-        tap = nil
-        runLoopSource = nil
         lock.lock(); keys.removeAll(); clicks.removeAll(); lock.unlock()
     }
 
@@ -151,7 +157,18 @@ public final class RecordingInputMonitor {
 
     // MARK: tap
 
-    private func runTap() {
+    private func runTap(startSignal signal: DispatchSemaphore) {
+        defer {
+            stateLock.lock()
+            if startSignalValue === signal {
+                runningValue = false
+                tap = nil
+                tapRunLoop = nil
+                thread = nil
+            }
+            stateLock.unlock()
+            signal.signal()
+        }
         let mask = (1 << CGEventType.keyDown.rawValue)
             | (1 << CGEventType.leftMouseDown.rawValue)
             | (1 << CGEventType.rightMouseDown.rawValue)
@@ -169,35 +186,28 @@ public final class RecordingInputMonitor {
                                            callback: callback,
                                            userInfo: refcon) else {
             Log.warn("Recording", "CGEventTap 创建失败（输入监控权限未授予）")
-            running = false
-            startSignal?.signal()   // 2026-11-26 修复：立刻告诉 start() 失败，不必等超时
             return
         }
-        tap = port
-        runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, port, 0)
-        guard let source = runLoopSource else {
-            running = false
+        defer {
             CGEvent.tapEnable(tap: port, enable: false)
             CFMachPortInvalidate(port)
-            tap = nil
-            startSignal?.signal()
-            return
         }
-        tapRunLoop = CFRunLoopGetCurrent()
-        CFRunLoopAddSource(CFRunLoopGetCurrent(), source, .commonModes)
-        CGEvent.tapEnable(tap: port, enable: true)
-        // start() 已超时判失败（running 被置 false）时不能把 tap 跑起来，否则线程永久泄漏
-        guard running else {
-            CFRunLoopRemoveSource(CFRunLoopGetCurrent(), source, .commonModes)
-            CGEvent.tapEnable(tap: port, enable: false)
-            CFMachPortInvalidate(port)
-            tap = nil
-            runLoopSource = nil
+        guard let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, port, 0) else { return }
+        let loop = CFRunLoopGetCurrent()
+        CFRunLoopAddSource(loop, source, .commonModes)
+        defer { CFRunLoopRemoveSource(loop, source, .commonModes) }
+        stateLock.lock()
+        guard startSignalValue === signal, runningValue else {
+            stateLock.unlock()
             Log.warn("Recording", "输入采集启动超时后迟到的 tap 已回收")
             return
         }
+        tap = port
+        tapRunLoop = loop
+        CGEvent.tapEnable(tap: port, enable: true)
+        signal.signal()
+        stateLock.unlock()
         Log.info("Recording", "输入采集已启动（显示按键 / 点击动画）")
-        startSignal?.signal()   // 2026-11-26 修复：tap 真的可用了才唤醒 start()
         CFRunLoopRun()
     }
 
