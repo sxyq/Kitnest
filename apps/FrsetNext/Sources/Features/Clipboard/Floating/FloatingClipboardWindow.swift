@@ -328,7 +328,7 @@ public final class FloatingClipboardWindowController: NSWindowController, NSWind
             if let editor = panel.firstResponder as? NSTextView, editor.hasMarkedText() { return event }
 
             let store = FloatingClipDeskStore.shared
-            let columns = store.layout == .grid ? store.cardSize.columns : 1
+            let columns = store.layout == .grid ? store.gridColumns : 1
             let command = event.modifierFlags.contains(.command)
             let option = event.modifierFlags.contains(.option)
 

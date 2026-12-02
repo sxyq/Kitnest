@@ -189,6 +189,8 @@ public final class FloatingClipDeskStore: ObservableObject {
     @Published public var cardSize: FloatingClipCardSize = FloatingClipPrefs.cardSize {
         didSet { if !settingsPreview { FloatingClipPrefs.cardSize = cardSize } }
     }
+    /// 网格布局回传实际列数；不发布变更，避免触发布局更新。
+    fileprivate(set) var gridColumns = 1
     /// 两栏分隔比例（左栏卡片区占整宽的比例，v193）
     /// 拖动过程中不落盘（每帧写偏好太吵），松手时才 persistSplitRatio()。
     @Published public var splitRatio: CGFloat = FloatingClipPrefs.splitRatio
@@ -783,11 +785,12 @@ public struct FloatingClipboardDeskView: View {
             // v287（统一交互）：文本输入时方向键交给输入框（光标移动），
             // 只有浏览列表时才按键盘选择语义移动选中项。
             guard !searchFocused else { return }
+            let columns = store.layout == .grid ? store.gridColumns : 1
             switch direction {
-            case .left: store.moveSelection(-1, 0, columns: store.cardSize.columns)
-            case .right: store.moveSelection(1, 0, columns: store.cardSize.columns)
-            case .up: store.moveSelection(0, -1, columns: store.layout == .grid ? store.cardSize.columns : 1)
-            case .down: store.moveSelection(0, 1, columns: store.layout == .grid ? store.cardSize.columns : 1)
+            case .left: store.moveSelection(-1, 0, columns: columns)
+            case .right: store.moveSelection(1, 0, columns: columns)
+            case .up: store.moveSelection(0, -1, columns: columns)
+            case .down: store.moveSelection(0, 1, columns: columns)
             @unknown default: break
             }
         }
@@ -1503,6 +1506,8 @@ public struct FloatingClipboardDeskView: View {
                 }
             }
         }
+        .onAppear { store.gridColumns = columns }
+        .onChange(of: columns) { store.gridColumns = $0 }
         }
     }
 
