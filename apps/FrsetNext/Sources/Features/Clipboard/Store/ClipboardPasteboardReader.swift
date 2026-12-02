@@ -190,7 +190,9 @@ public final class ClipboardPasteboardReader {
             waiter.semaphore.signal()
         }
         waiter.semaphore.wait()
-        if let attributed = waiter.attributed,
+        let attributed = waiter.attributed
+        waiter.attributed = nil
+        if let attributed,
            let rtf = result.richTextData ?? attributed.rtf(from: NSRange(location: 0, length: attributed.length),
                                                           documentAttributes: [:]) {
             let plain = result.content ?? attributed.string
