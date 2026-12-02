@@ -180,14 +180,37 @@ def write_text(path, text, *, encoding="utf-8"):
 
 
 def read_csv(path):
-    return list(csv.DictReader(io.StringIO(read_text(path, encoding="utf-8-sig"))))
+    return list(csv.DictReader(io.StringIO(read_text(path, encoding="utf-8-sig"), newline="")))
 
 
 def write_csv(path, rows, fieldnames):
+    """未变记录保留原始字节表示；改变的记录仅由 CSV writer 输出。"""
+    unchanged = {}
+    header = None
+    if os.path.exists(path):
+        lines = io.StringIO(read_text(path, encoding="utf-8-sig"), newline="").readlines()
+        reader = csv.reader(lines)
+        old_fields = next(reader)
+        end = reader.line_num
+        if old_fields == fieldnames:
+            header = "".join(lines[:end])
+            for values in reader:
+                raw = "".join(lines[end:reader.line_num])
+                unchanged.setdefault(tuple(values), []).append(raw)
+                end = reader.line_num
     text = io.StringIO(newline="")
     writer = csv.DictWriter(text, fieldnames=fieldnames)
-    writer.writeheader()
-    writer.writerows(rows)
+    if header is None:
+        writer.writeheader()
+    else:
+        text.write(header)
+    for row in rows:
+        values = tuple("" if row.get(field) is None else str(row[field]) for field in fieldnames)
+        raw = unchanged.get(values)
+        if raw:
+            text.write(raw.pop(0))
+        else:
+            writer.writerow(row)
     write_text(path, text.getvalue(), encoding="utf-8-sig")
 
 
