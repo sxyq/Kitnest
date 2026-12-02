@@ -166,9 +166,9 @@ if __name__ == "__main__":
                 loop.run_until_complete(run_combined(device_name=args.name, timeout=args.timeout))
             except asyncio.CancelledError:
                 pass  # Graceful exit
-            except RuntimeError:
-                pass  # Loop stopped
             except Exception as e:
+                if isinstance(e, RuntimeError) and str(e) == "Event loop stopped before Future completed.":
+                    return  # handle_sigint explicitly stops this loop
                 # Store exception for re-raising in main thread
                 bg_exception_container.append(e)
                 # Print immediately so user sees it even if main loop is stuck

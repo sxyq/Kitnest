@@ -20,6 +20,8 @@ vibing in progress, **not ready** for production use. 本项目当前状态：vi
 
 本地源码维护（2026-12-03）：macOS `CoreBluetoothBLEProvider.start_scan()` 在原扫描结束、失败或取消时都经 `finally` 停止本次 scanner，覆盖 `run_combined()` 取消扫描任务的既有出口。
 
+`demo.bg_thread()` 仅忽略 `handle_sigint()` 显式调用 `loop.stop()` 后 `run_until_complete()` 给出的停止事件；蓝牙未开启等后端 `RuntimeError` 进入原有日志、异常容器与主线程重抛路径，`CancelledError` 原处理保持。
+
 ## ToDo
 
 - [ ] fix "Unknown device" on Android
