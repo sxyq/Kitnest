@@ -89,9 +89,11 @@ public final class AndroidWebDAVServer {
             l.start(queue: queue)
             _ = sem.wait(timeout: .now() + 2)
             guard ok else { l.cancel(); return false }
-            listener = l
-            _port = port
-            stateLock.lock(); _running = true; stateLock.unlock()
+            queue.sync {
+                listener = l
+                _port = port
+                stateLock.lock(); _running = true; stateLock.unlock()
+            }
             Log.info("WebDAV", "已启动 \(baseURL)")
             return true
         } catch {
@@ -106,8 +108,8 @@ public final class AndroidWebDAVServer {
 
     /// 过期启动只收回资源，不取消其后已经排队的新启动。
     private func stopListener() {
-        listener?.cancel(); listener = nil
         queue.sync {
+            listener?.cancel(); listener = nil
             stateLock.lock(); _running = false; stateLock.unlock()
             for conn in Array(connections.values) { close(conn) }
         }
