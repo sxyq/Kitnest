@@ -213,8 +213,12 @@ struct PanelRootView: View {
         }
         .task(id: "\(isSettingsPreview || presentation.visible)-\(personalization.backgroundImagePath)") { @MainActor in
             let path = personalization.backgroundImagePath
-            guard !path.isEmpty else { backgroundImage = nil; return }
-            guard isSettingsPreview || presentation.visible else { return }
+            if backgroundImage?.path != path { backgroundImage = nil }
+            guard !path.isEmpty else { return }
+            guard isSettingsPreview || presentation.visible else {
+                backgroundImage = nil
+                return
+            }
             let image: NSImage? = await withCheckedContinuation { continuation in
                 PreviewImageLoader.shared.loadImage(
                     at: URL(fileURLWithPath: path), needsFullRebuild: true, originalSize: true
