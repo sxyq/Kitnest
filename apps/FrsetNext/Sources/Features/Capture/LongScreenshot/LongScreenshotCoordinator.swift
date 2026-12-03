@@ -220,6 +220,7 @@ final class LongScreenshotCoordinator: NSObject {
 
     /// 建会话 + 监视器 + HUD/边框（选区入口与"复用上次选区"共用）
     private func startSession(appKit: CGRect, displayID: CGDirectDisplayID) {
+        guard session == nil else { return }
         // AppKit 全局（左下原点）→ CG 全局（主屏左上原点）
         let primaryHeight = NSScreen.screens.first?.frame.height ?? appKit.height
         let cg = CGRect(x: appKit.minX, y: primaryHeight - appKit.maxY,

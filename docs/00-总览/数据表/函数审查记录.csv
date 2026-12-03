@@ -1365,7 +1365,31 @@ Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCo
 Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,init,private override init(),REVIEWED_OK,70030300,单例 init。保留。,保留,—,—,capture-c:CONFIRM,
 Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,makeLiveCardSource,"private static func makeLiveCardSource(width: Int, height: Int) -> CGImage?",REVIEWED_OK,70030300,合成「像网页」的长图用于预览卡验收：NSBitmapImageRep+色块+行号文本绘制。在 runLiveCardCheck 的主线程上下文调用（AppKit 绘制在主线程，合规）。仅排障路径。保留。,保留,—,—,capture-c:CONFIRM,
 Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,runLiveCardCheck,"func runLiveCardCheck(anchor: String, growTo: Int = 5200)",FIXED,127bb7ccbef6bea5f05a6f3d17679a8ffc45400c,"【历史原文】预览卡自检（v181 复查）：走真实 startSession 建 HUD/边框/预览卡，递归 asyncAfter 按 0.28→1.0 比例喂合成画布，验证卡片位置/重叠/穿透/sharingType，最后自动取消并写 /tmp/livecard.txt。仅排障深链触发，生产路径不执行。保留。；【本轮实际源码修复；作者01a230e0-c658-7a01-8559-b6708db0baa8；提交=127bb7ccbef6bea5f05a6f3d17679a8ffc45400c；完整签名=func runLiveCardCheck(anchor: String, growTo: Int = 5200)；L346–411】Linnaeus完整父函数、局部feed、两个延迟块及startSession/cancelCurrentSession/收尾/深链直接调用已读并回读改后差异；本次会话与面板弱引用，喂图和延迟取消比较同一会话身份，报告仅查看原面板。源码FIXED；入口longshotcard，事故关联与实机表现沿原TODO。",FIXED,源码完整体及直接调用链回读；实机/UI/性能沿原TODO。,源码已改；约2GB现场指标与进程终止因果仍未知,Linnaeus:POST_CHANGE_FULL_BODY,source_thread=01a230e0-c658-7a01-8559-b6708db0baa8
-Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,startSession,"private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)",FIXED,81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be,建会话核心：AppKit→CG 坐标换算（主屏高基准）、建 Session 并接 onFinish/onProgress/onPreview 回调、启动帧流与会话、建选区边框窗+HUD（避开选区落点）+实时预览卡。对象均为每会话一次创建，随 handleSessionFinished 统一释放。保留。；2026-12-02 Linnaeus完整交付：完成回调只在finished读取session.droppedContent；取消/失败不读后台append标志。完整回读Session.cancel/finish和handleSessionFinished，只有finished消费dropped，原失败图像及窗口收尾保留。 交付来源 exec-badfce59-b067-40b0-8806-1b5ba32b34fd；原阅读base=b858177133189b92ea9125c508a6360d7abb0d80+作者停写差异；整合者完整体回读并保存源码版=01ad9008a2ead07b948097cd85a3d8609bc247ed。；【2026-12-03 PKG=SCREENSHOT；actor=01a23a20-7591-7aa2-9a75-90ec4c1437c8；read=81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be；完整执行体/访问器 222–264；完整222–264；onPreview弱持preview，coordinator.livePreview持实时面板；onFinish沿既有收尾。；previous_reviewed_revision=01ad9008a2ead07b948097cd85a3d8609bc247ed】,FIXED,完整改动体与直接业务链回读；系统交互、连续启停及性能沿原TODO。,取消回调读取后台拼接标志,capture-c:CONFIRM,
+Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,startSession,"private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)",FIXED,656f1143beea1aa66c3379b06d12673643b30c26+WORKTREE:author24-long-start-single-session,"2026-12-04 原24稳定单行包；原记录保留：建会话核心：AppKit→CG 坐标换算（主屏高基准）、建 Session 并接 onFinish/onProgress/onPreview 回调、启动帧流与会话、建选区边框窗+HUD（避开选区落点）+实时预览卡。对象均为每会话一次创建，随 handleSessionFinished 统一释放。保留。；2026-12-02 Linnaeus完整交付：完成回调只在finished读取session.droppedContent；取消/失败不读后台append标志。完整回读Session.cancel/finish和handleSessionFinished，只有finished消费dropped，原失败图像及窗口收尾保留。 交付来源 exec-badfce59-b067-40b0-8806-1b5ba32b34fd；原阅读base=b858177133189b92ea9125c508a6360d7abb0d80+作者停写差异；整合者完整体回读并保存源码版=01ad9008a2ead07b948097cd85a3d8609bc247ed。；【2026-12-03 PKG=SCREENSHOT；actor=01a23a20-7591-7aa2-9a75-90ec4c1437c8；read=81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be；完整执行体/访问器 222–264；完整222–264；onPreview弱持preview，coordinator.livePreview持实时面板；onFinish沿既有收尾。；previous_reviewed_revision=01ad9008a2ead07b948097cd85a3d8609bc247ed】
+### 当前唯一未提交的 `LongScreenshotCoordinator.swift` 差异归属
+
+已由原代理记录确认：这是本原代理 `01a23a24-f13f-7a41-ba6c-7335d7039f0a` 已实施且已形成稳定包的 `+1/-0`，状态 FIXED。此前“归属未知”的判断由以下原始执行记录补齐。
+
+原记录绝对路径：`/Users/sunyiyang/.codex/archived_sessions/rollout-2026-12-03T12-23-49-01a23a24-f13f-7a41-ba6c-7335d7039f0a.jsonl`。
+
+- 第3682行：`2026-12-04 01:10:32.299 +08:00`，原 `apply_patch` 请求精确指向本文件及本函数，只增加当前这一行；call_id=`call_eX5Ubied8w6K11R9ukL23e0C`。
+- 第3686行：同次工具结果 `Script completed`，补丁返回 `{}`，没有报错。
+- 第3690行是完整回读请求；第3693行在 `2026-12-04 01:11:38.625 +08:00` 返回完整正式入口、`startSession`、`handleSessionFinished`、实际 `+1/-0` diff，并返回当时读取树 `656f1143beea1aa66c3379b06d12673643b30c26`。此值是原树版本，不替换文件版本。
+- 第3717行是原稳定包对象 `captureHoldAndLongStartStablePacket`；第3720行是其完整工具输出，明确记录 `readVersion=656f1143beea1aa66c3379b06d12673643b30c26 + 本作者工作区一行`、状态FIXED及源码停写。
+
+当前文件已提交基点为 `4cd76a96589aa3d9178d702ea87a0d4c58f0fd42`（2026-12-03 09:10:59 +08:00）；本轮只读diff仍为同一行 `+1/-0`。原CSV完整键为 `module=Capture,file=Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,owner=LongScreenshotCoordinator,kind=func,name=startSession,signature=private func startSession(appKit: CGRect, displayID: CGDirectDisplayID),has_body=1,property_kind=,accessors=,line=222,lines=44,complexity=3,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。原CSV的 `reviewed_revision=81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` 对应既有回调审阅记录，保留其历史含义；本次补的是该行新增判断的原作者与执行来源。
+
+原最小实际差异：
+
+```diff
+     private func startSession(appKit: CGRect, displayID: CGDirectDisplayID) {
++        guard session == nil else { return }
+         // AppKit 全局（左下原点）→ CG 全局（主屏左上原点）
+```
+
+原因与消费者沿原包：`beginFromLastSelection() -> Bool` 在创建 MainActor Task 前判断session，等待权限后仅判Task取消；两个启动Task可能都在创建前见到nil，恢复时先后覆盖会话。同步创建点复用现有单会话条件，拒绝覆盖。原完整回读范围为 `commitSelection(rect:window:)` 185–202、`beginFromLastSelection() -> Bool` 207–219、`startSession` 修改前222–264/修改后222–265、`handleSessionFinished(state:image:dropped:)` 282–321；`beginDemoSession` 和 `runLiveCardCheck` 的同步调用前已有相同判断。源码继续停写，交27整合；重复入口、资源收尾及性能保留原实机TODO。
+
+",同步创建点复用session==nil；重复入口/收尾沿原实机TODO,单primary/344上下文exit0，1.163412708秒，4警告，maxRSS235077632B；普通磁盘单工位单线程/no-WMO/nice10,取消回调读取后台拼接标志,capture-c:CONFIRM,
 Features/Capture/LongScreenshot/LongScreenshotDiagnostics.swift,LongScreenshotDiagnostics,describe,private static func describe(_ outcome: LongScreenshotStitcher.Outcome) -> String,REVIEWED_OK,70030300,Outcome→一句话描述，三行 switch。保留。,保留,—,—,capture-c:CONFIRM,
 Features/Capture/LongScreenshot/LongScreenshotDiagnostics.swift,LongScreenshotDiagnostics,makeSource,"private static func makeSource(width: Int, height: Int) -> CGImage?",REVIEWED_OK,70030300,合成无周期性长图（随机行高/缩进/字号+唯一编号，防止拼接器在周期图案上误对齐）：NSBitmapImageRep+NSString.draw。注意：makeSource 由 runStitcherCheck/showPreviewDemo 在 global 队列上调用，NSString.draw 属 AppKit 绘制（官方建议主线程），低概率踩线程问题；诊断专用低频路径，实测未见问题，如遇偶发崩溃可移回主线程合成。保留。,保留,—,AppKit 文本绘制在后台线程（诊断路径，低概率风险）,capture-c:CONFIRM,
 Features/Capture/LongScreenshot/LongScreenshotDiagnostics.swift,LongScreenshotDiagnostics,runStitcherCheck,static func runStitcherCheck(),REVIEWED_OK,70030300,拼接器回归自检（v150）：后台队列合成已知位移序列回灌 stitcher，含 1-3px 抖动/大跳/重复帧/反向滚动用例，逐行比对源图（步长 2 抽稀），输出画布尺寸/最差行差/超阈值行数。仅深链触发。诊断闭环设计合理。保留。,保留,—,—,capture-c:CONFIRM,
@@ -8473,3 +8497,73 @@ Features/Onboarding/PermissionGuideView.swift,PermissionCard,statusIcon,private 
 Features/Onboarding/PermissionGuideView.swift,PermissionCard,statusBadge,private var statusBadge: some View,REVIEWED_OK,43c907216dc2223ea7a5081d1c70c79bf3a98e32,2026-12-04 原20稳定包；原完整读取版=43c907216dc2223ea7a5081d1c70c79bf3a98e32；原交付=ctc_0287e4f67cd2a16e016b118b23706c87d2b662adb089a2e3b1；原20文件字节位置15843764。183–195 probing时进度图与检测中，否则status.symbol/label/tint；body149消费。,保留；权限/窗口实机沿原TODO,,,,
 Features/Onboarding/PermissionGuideView.swift,PermissionCard,actionRow,private var actionRow: some View,REVIEWED_OK,43c907216dc2223ea7a5081d1c70c79bf3a98e32,2026-12-04 原20稳定包；原完整读取版=43c907216dc2223ea7a5081d1c70c79bf3a98e32；原交付=ctc_0287e4f67cd2a16e016b118b23706c87d2b662adb089a2e3b1；原20文件字节位置15843764。198–217按4状态分派：granted打开设置、notDetermined请求、denied去设置、unsupported说明；body161消费，按钮仅调用注入原回调。,保留；权限/窗口实机沿原TODO,,,,
 Features/Onboarding/PermissionGuideWindowController.swift,PermissionGuideWindowController,isVisible,public var isVisible: Bool,REVIEWED_OK,399b81f876ea3b101ffbf79603b2b2d37f57b41e,2026-12-04 原20稳定包；原完整读取版=399b81f876ea3b101ffbf79603b2b2d37f57b41e；原交付=ctc_0287e4f67cd2a16e016b118b23706c87d2b662adb089a2e3b1；原20文件字节位置15843764。isVisible43读取window?.isVisible??false，不构建窗口；show27–35才ensureWindow并呈现，close37–41仅orderOut，ensureWindow47–74延后装NSHostingView并固定660×600。当前非Capture Sources精确.shared.isVisible查询未找到消费，getter真实有体，REVIEWED_OK；原文档docs/20-源码实现/Features/Onboarding/模块说明.md。,保留；权限/窗口实机沿原TODO,,,,
+OCRHelper/main.swift,-,image,let image,REVIEWED_OK,e7facb517cd3fc10a446030a855c7101454bc111,"2026-12-04 原24停写包work/capture-tutorial-ocr-state-c8d1b652.md第410行后完整体与生产消费/取消链。### `OCRHelper/main.swift` 的 `image`
+
+原CSV完整键：`module=OCRHelper,file=OCRHelper/main.swift,owner=-,kind=let,name=image,signature=let image,has_body=1,property_kind=stored_closure,accessors=init,line=64,lines=8,feature_id=OCRHELPER,doc_path=docs/20-源码实现/README.md`。CSV 的 `kind=let` 是顶层脚本绑定，不是函数；`property_kind=stored_closure` 是表记录字段，不改变其实际语义。
+
+声明原键为64–71；连同前一行 provider 条件的完整 guard 为63–71：
+
+```swift
+guard let provider = CGDataProvider(data: pixels as CFData),
+      let image = CGImage(width: width, height: height,
+                          bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+                          space: CGColorSpaceCreateDeviceRGB(),
+                          bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                          provider: provider, decode: nil,
+                          shouldInterpolate: false, intent: .defaultIntent) else {
+    fail(4, ""无法从像素重建图像"")
+}
+```
+
+真实入口链为 `OCRService.recognizeObservations(image:quality:)` 的 `.thorough` 分支创建 `Task.detached` → `multiPassSync` → `OCRRefinerRegistry.active` → `LocalOCRRefiner.refine` → `OCRService.refineWithPPOCR` → `PPOCROCREmote.recognize(image:boxes:)` 同步写 `frame.raw` 并启动一次性 `FrsetOCRHelper` → helper 顶层读取完整 `raw`、拆出 `pixels` 并创建 `provider` / `image`。`.fast` 分支仅走 Vision `singlePass`，不进入本地 PP-OCR。构建脚本将此 `main.swift` 与 `PPOCROCR.swift` 编为 helper。
+
+`raw` 是 FOCR1 头及全幅像素数据的 `Data`；62行 `pixels = raw.subdata(in: pixelStart..<(pixelStart + expected))` 生成覆盖 `width * height * 4` 字节的数据值，provider/image 承接该值。本机SDK根为 `/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk`；`System/Library/Frameworks/Foundation.framework/Headers/NSData.h:175–180` 原文为“Returns a new data object containing the data object's bytes that fall within the limits specified by a given range.”，`System/Library/Frameworks/CoreGraphics.framework/Headers/CGDataProvider.h:151–155` 为“Create a direct-access data provider which reads from `data'.”。这两处声明确定数据范围和提供者输入；底层物理页面是否共享、同时驻留字节尚无分配记录。
+
+同SDK的 `System/Library/Frameworks/CoreGraphics.framework/Headers/CGImage.h:165–170` 明确写道：“The resulting image retains a reference to the original image, so you may release the original image after calling this function.”。所以 `crop` 保留 `image` 的像素来源，不能按裁剪宽高计底层存储；provider、image、crop 的引用也不分别计作像素副本。完整原图在 helper 逐行处理期间本来就必须存活，最终由 helper `exit(0)` 或 `fail` 的 `exit(code)` 结束生命周期。
+
+执行在一次性helper进程的顶层同步脚本中，不在主App的MainActor。thorough 分支的 `withTaskCancellationHandler` 取消 detached task；父侧 `PPOCROCREmote.recognize(image:boxes:)` 轮询任务取消，终止 helper、等待退出并清理临时目录。helper 内图像绑定没有独立取消入口；正常结果经 stdout 的JSON回传，原图不跨进程返回。
+
+",保留；物理驻留与约2GB现场沿原具体未知,,,,
+OCRHelper/main.swift,-,crop,let crop,REVIEWED_OK,e7facb517cd3fc10a446030a855c7101454bc111,"2026-12-04 原24停写包work/capture-tutorial-ocr-state-c8d1b652.md第410行后完整体与生产消费/取消链。### `OCRHelper/main.swift` 的 `crop`
+
+原CSV完整键：`module=OCRHelper,file=OCRHelper/main.swift,owner=-,kind=let,name=crop,signature=let crop,has_body=1,property_kind=stored_closure,accessors=init,line=99,lines=5,feature_id=OCRHELPER,doc_path=docs/20-源码实现/README.md`。它是 `for box in boxes` 内的 guard 条件绑定；CSV 的 `stored_closure/init` 未准确表达该绑定的语法类别。完整消费循环90–106：
+
+```swift
+for box in boxes {
+    guard box.count >= 4 else {
+        results.append(NSNull())
+        continue
+    }
+    let rect = CGRect(x: box[0], y: box[1], width: box[2], height: box[3])
+        .integral
+        .intersection(bounds)
+    guard rect.width >= 4, rect.height >= 4,
+          let crop = image.cropping(to: rect),
+          let result = PPOCROCR.shared.recognize(line: crop) else {
+        results.append(NSNull())
+        continue
+    }
+    recognised += 1
+    results.append([""text"": result.text, ""confidence"": result.confidence])
+}
+```
+
+框先取整数并裁到 `bounds`；crop 立即同步传入 `PPOCROCR.shared.recognize(line:)`，结果仅存文本和置信度。crop 的作用域截止本轮循环，无跨行、跨请求持有。`PPOCROCR.recognize(line:)` 调 `makeInput(from:)` 将裁图绘入固定小高度的 RGBA 缓冲并转为 Float 输入，推理结果由 `defer { FSPPOCRFree(raw) }` 释放；返回值没有图像。该循环的取消归属沿上一节父进程终止helper的路径。
+
+两绑定的判断为保留现实现：helper需要全图逐行处理，局部crop未长期逃逸。62行的 `raw.subdata` 是明确的全幅数据创建点；仅凭上述SDK声明不将其登记为额外物理像素副本缺陷。约2GB现场的分配与生命周期关联沿原缺少字段。
+
+",保留；物理驻留与约2GB现场沿原具体未知,,,,
+Features/Recording/ScreenRecorder.swift,-,effectiveCameraEnabled,private var effectiveCameraEnabled: Bool,REVIEWED_OK,0f00f957bfc80946ee0516fb2d7412295f0f78fa,"2026-12-04 原24完整体及相机/采样/停止链；实际owner为RecordingPipeline，原owner字段保留。### `RecordingPipeline.effectiveCameraEnabled`
+
+原CSV完整键：`module=Recording,file=Features/Recording/ScreenRecorder.swift,owner=-,kind=var,name=effectiveCameraEnabled,signature=private var effectiveCameraEnabled: Bool,has_body=1,property_kind=computed,accessors=get|set,line=57,lines=4,feature_id=RECORDING,doc_path=docs/20-源码实现/Features/Recording/模块说明.md`。实际owner为 `RecordingPipeline`（32行起）；完整属性体（57–60）：
+
+```swift
+private var effectiveCameraEnabled: Bool {
+    get { effectiveLock.lock(); defer { effectiveLock.unlock() }; return effectiveCameraValue }
+    set { effectiveLock.lock(); effectiveCameraValue = newValue; effectiveLock.unlock() }
+}
+```
+
+初始化以 `options.cameraEnabled` 写入 backing value。`ScreenRecorder.start(options:)` 在 `@MainActor` 创建 pipeline 后调用 `startCamera()`；设备/输入、输出、`startRunning` 三个失败分支均通过 setter 发布 `false`。`SCStream` 将视频回调投到 `kitnest.recording.stream` 的 `sampleQueue`；`handleVideo` getter 决定是否直接 append 原 sampleBuffer，或进入合成，并再次以 getter 决定是否取 camera buffer。摄像头回调在 `kitnest.recording.camera` 队列用独立 `cameraLock` 更新 `latestCamera`。停止时先停止 SCStream，再由 `finish()` 停设备并排空 sampleQueue，最后 `ScreenRecorder.stop()` 释放 pipeline。布尔 getter/setter 均持同一 `effectiveLock`，跨主线程与采样队列访问已同步；相机像素由另一锁保护，源码未见此属性的新增缺陷。
+
+",保留；录制实机TODO沿原记录,,,,
