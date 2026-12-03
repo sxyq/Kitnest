@@ -210,11 +210,14 @@ check('预览贴面板左缘且不越出视口（舞台 ≤420px）',
 // 同条目重复 hover 不重播（App: show() 的 sameItem 分支）
 const again = await page.evaluate(() => {
   const el = document.getElementById('pmPreview');
-  const before = el.getAnimations().map(a => a.currentTime);
-  el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-  return { before, after: el.getAnimations().map(a => a.currentTime) };
+  const before = el.getAnimations();
+  document.querySelector('.pm-item').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+  const after = el.getAnimations();
+  let unchanged = before.length === after.length;
+  for (let i = 0; unchanged && i < before.length; i++) unchanged = before[i] === after[i];
+  return { unchanged, before: before.length, after: after.length };
 });
-check('同条目 hover 不重播入场', again.before.length === again.after.length, again);
+check('同条目 hover 不重播入场', again.unchanged, again);
 
 // 换条目重播
 await page.locator('.pm-item').nth(1).hover();
@@ -413,11 +416,13 @@ const trInfo = await page.evaluate(() => {
 });
 check('翻译分段可交互并显示英文译文', !trInfo.hidden && /Q4 Product Review/.test(trInfo.text), trInfo);
 
-const layout = await page.evaluate(() => {
+const layout = await page.evaluate(async () => {
   location.hash = '#features';
+  await new Promise(resolve => window.addEventListener('hashchange', resolve, { once: true }));
   const cols = getComputedStyle(document.querySelector('#view-features .chapter')).gridTemplateColumns;
   const callout = getComputedStyle(document.querySelector('#view-features .callout')).borderLeftWidth;
   location.hash = '#showcase';
+  await new Promise(resolve => window.addEventListener('hashchange', resolve, { once: true }));
   const stage = getComputedStyle(document.querySelector('.shot-stage')).gridTemplateColumns;
   const tabs = document.querySelectorAll('.shot-tab').length;
   const gif = document.querySelector('[data-shot-slide="clipboard"] img');
@@ -427,7 +432,7 @@ const layout = await page.evaluate(() => {
 });
 check('三页专属排版生效（章节 / 舞台两栏 + 提示块）',
   layout.cols !== 'none' && /px/.test(layout.cols) && layout.stage !== 'none' &&
-  /minmax/.test(layout.stage) && parseFloat(layout.callout) >= 2, layout);
+  layout.stage.trim().split(/\s+/).length === 2 && parseFloat(layout.callout) >= 2, layout);
 check('六段功能动图接入界面页标签与功能页章节',
   layout.tabs >= 6 && /demo-clipboard\.gif/.test(layout.gifSrc || '') && layout.inlineGif, layout);
 
