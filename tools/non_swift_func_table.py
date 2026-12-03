@@ -282,9 +282,11 @@ def main():
     rules = load_mapping()
     for row in rows:
         row["source_scope"] = scope_of(row["file"])
-        row["feature_id"], row["doc_path"] = map_decl(
-            row["file"], row["owner"], row["name"], rules, repo_relative=True)
         old = previous.get((row["file"], row["owner"], row["name"], row["signature"]), {})
+        feature_id, doc_path = map_decl(
+            row["file"], row["owner"], row["name"], rules, repo_relative=True)
+        row["feature_id"] = feature_id if feature_id != "未映射" else old.get("feature_id", feature_id)
+        row["doc_path"] = doc_path if doc_path != "未映射" else old.get("doc_path", doc_path)
         row["perf_priority"] = old.get("perf_priority", "")
         for field in REVIEW_FIELDS:
             if field != "review_status" and old.get(field):

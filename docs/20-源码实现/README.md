@@ -1,5 +1,9 @@
 # 20-源码实现
 
+## 2026-12-04 非Swift定向生成保留原文档映射
+
+`tools/non_swift_func_table.py` 的main在规则未给出feature_id/doc_path时保留同完整键的原人工值；有正式映射则继续使用规则。该处沿文件版7283ef1f加本工作区差异完整复读，按FIXED记录；原审阅字段仍经apply_reviews合并，CSV读写沿现有串行限速实现。此变更不解析或重标业务函数的审阅结论。
+
 ## 2026-12-04 官网site.js完整稳定批次
 
 B的`reviewer-b-website.json/site_stable_delivery`六个稳定批次覆盖当前216个函数体及1个顶层入口。按完整原键和当前声明一一绑定：函数191 `REVIEWED_OK`、23 `FIXED`、2 `NEEDS_MEASUREMENT`；顶层单列`REVIEWED_OK`。188个完整函数体与原阅读内容相同，保留Turing原a33283a0；有差异子体沿20实读3c4585bd及预览补包caba11e0，不用当前提交替换原阅读版。
