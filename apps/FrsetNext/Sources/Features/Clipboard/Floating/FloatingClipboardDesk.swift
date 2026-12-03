@@ -2110,6 +2110,7 @@ private struct SplitDivider: View {
 private struct SplitSidebarDivider: View {
     @Binding var width: CGFloat
     @Stored private var isHovering = false
+    @GestureState private var dragStartWidth: CGFloat? = nil
 
     var body: some View {
         Color.clear
@@ -2123,8 +2124,11 @@ private struct SplitSidebarDivider: View {
             .onHover { isHovering = $0 }
             .gesture(
                 DragGesture(minimumDistance: 1)
+                    .updating($dragStartWidth) { _, startWidth, _ in
+                        startWidth = startWidth ?? width
+                    }
                     .onChanged { value in
-                        width = min(280, max(140, width + value.translation.width))
+                        width = min(280, max(140, (dragStartWidth ?? width) + value.translation.width))
                     }
                     .onEnded { _ in FloatingClipPrefs.sidebarWidth = width }
             )
