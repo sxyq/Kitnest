@@ -1,5 +1,9 @@
 # 40-修改记录
 
+## 2026-12-04 台账工具两键现行消费链
+
+接收A的ledger_top_level_review_increment：rebuild_ledger.py顶层复用Hooke未变全文7283ef1f，main及5个辅助函数按9cc95792补读；两原键沿现有非Swift清单与审查记录补证。main保留FIXED，顶层维护元数据保留REVIEWED_OK，不用EVIDENCE字典生成Swift已读结论；声明与执行体按has_body重锚，未知执行体仍记NOT_REVIEWED。此包无源码差异，不重跑旧生成批次。
+
 ## 2026-12-03 Manual空白搜索
 
 `Features/Manual/ManualView.swift:375–380`的`ManualTreeRow.isExpanded`改用与上游相同的空白裁剪判定，差异`+1/-1`；原24已交完整体与直接消费者，读取版本`0e47e701 + WORKTREE`。原三表记`FIXED`；同包三文件无UI类型编译1.634秒、exit 0，实际搜索/展开交互保留原TODO。实现说明沿`20-源码实现/README.md`的Manual节维护。

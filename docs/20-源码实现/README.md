@@ -1,5 +1,11 @@
 # 20-源码实现
 
+## 2026-12-04 台账工具顶层与现行入口补证
+
+原A增量覆盖 `tools/rebuild_ledger.py` 两个完整键：顶层复用Hooke按7283ef1f读取的未变全文，静态EVIDENCE及别名映射属于维护元数据，不形成Swift阅读证据；main及5个必要辅助函数按现行文件版9cc95792补读。条件入口在全部顶层构造后调用main，导入本身不执行main。
+
+main从原函数CSV、台账和人工审查记录重锚；以完整键及has_body区分声明和执行体，旧历史行保留，新声明记DECLARATION、无人工证据的执行体记NOT_REVIEWED。现行main不解析--strict，也不会因存在未读行返回非零；原FIXED状态保留。实际证据沿A-source-review-handoff.json.ledger_top_level_review_increment，顶层保留原7283ef1f阅读版，不将现行HEAD充当旧全文版本。
+
 ## 2026-12-04 原函数表的空动作数组口径
 
 tools/func_table.py::property_details 沿现有解析路径将仅含空动作的数组初始化归为普通 stored。本批确定对象为 SearchSectionView.previewTools 三项数组，has_body=0、访问器空，原阅读记录留证据但不计执行体；非空动作与真实IIFE继续原分类。只对本批4个真实变更文件刷新元数据，手工审阅字段与旧签名保留。
