@@ -686,7 +686,7 @@ public enum FloatingClipPrefs {
     static let sidebarWidthKey = "floatingClip.sidebarWidth"
     public static var sidebarWidth: CGFloat {
         get {
-            let v = CGFloat(Preferences.shared.value(sidebarWidthKey, default: 190))
+            let v = CGFloat(Preferences.shared.value(sidebarWidthKey, default: 190.0))
             return min(280, max(140, v))
         }
         set { Preferences.shared.set(sidebarWidthKey, Double(min(280, max(140, newValue)))) }
