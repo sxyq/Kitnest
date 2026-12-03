@@ -1036,7 +1036,7 @@ public struct FloatingClipboardDeskView: View {
                                         Image(systemName: "chevron.left")
                                             .font(.scaledSystem(size: 11, weight: .medium, scale: appearance.fontScale))
                                             .frame(width: 26, height: 26)
-                                            .background(.thinMaterial, in: Circle())
+                                            .background(appearance.insetFill, in: Circle())
                                     }
                                     .buttonStyle(.plain)
                                     .help("返回卡片列表")
@@ -1053,7 +1053,7 @@ public struct FloatingClipboardDeskView: View {
                                         Image(systemName: "sidebar.right")
                                             .font(.scaledSystem(size: 11, weight: .medium, scale: appearance.fontScale))
                                             .frame(width: 26, height: 26)
-                                            .background(.thinMaterial, in: Circle())
+                                            .background(appearance.insetFill, in: Circle())
                                     }
                                     .buttonStyle(.plain)
                                     .help("显示预览")
