@@ -72,10 +72,10 @@ final class BatchImageCompressionWindowController: NSWindowController, Observabl
         // 新 urls/omitted 被静默丢弃，用户看到的还是上一批结果。
         // 现在：进行中/入中转时保留原批次（不打断），否则整批换新。
         let wasVisible = window.isVisible
-        if wasVisible {
+        guard !isRunning, !isStaging else {
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
-            guard !isRunning, !isStaging else { return }
+            return
         }
         self.omitted = omitted
         // 2026-11-26 修复（二轮 low）：原图预览此前是 NSImage(contentsOf:) 全量解码，

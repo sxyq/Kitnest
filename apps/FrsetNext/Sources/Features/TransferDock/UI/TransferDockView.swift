@@ -1139,16 +1139,21 @@ private struct TransferDockContent: View {
         if isSettingsPreview { pickShareURL = "https://kitnest-preview.invalid/receive"; return }
         let ids = localItems.filter { selectedIDs.contains($0.id) }.map(\.id)
         guard !ids.isEmpty else { return }
+        let requestedIDs = Set(ids)
         if !lan.running {
             lan.startIfEnabled()
             lanStartedForTransfer = true
         }
         let build: () -> Void = {
+            guard selectedIDs == requestedIDs else { return }
             guard lan.shareURL != nil else {
                 Toast.show("直传服务未启动，无法生成二维码", icon: "exclamationmark.triangle", isWarning: true)
                 return
             }
-            lan.selectionURL(ids: ids) { pickShareURL = $0 }
+            lan.selectionURL(ids: ids) { url in
+                guard selectedIDs == requestedIDs else { return }
+                pickShareURL = url
+            }
         }
         if lan.shareURL != nil {
             build()
