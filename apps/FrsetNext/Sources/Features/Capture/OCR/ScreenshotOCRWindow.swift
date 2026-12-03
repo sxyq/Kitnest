@@ -22,16 +22,6 @@ final class SourceNSTextView: NSTextView {
 /// 默认展示原文图片；来源为文本时可切换成 `SourceNSTextView`。
 final class ScreenshotOCRSourceScrollView: NSScrollView {
     private let imageView = NSImageView()
-    /// v166.6：同 OCRReadOnlyScrollView —— 传 nil 会得到没有 textStorage 的空壳
-    private let textView: SourceNSTextView = {
-        let storage = NSTextStorage()
-        let layout = NSLayoutManager()
-        storage.addLayoutManager(layout)
-        let container = NSTextContainer(size: NSSize(width: 1,
-                                                     height: CGFloat.greatestFiniteMagnitude))
-        layout.addTextContainer(container)
-        return SourceNSTextView(frame: .zero, textContainer: container)
-    }()
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
