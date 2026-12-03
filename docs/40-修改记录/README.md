@@ -1,5 +1,9 @@
 # 40-修改记录
 
+## 2026-12-04 官网motion稳定文件包
+
+B原包19个函数/回调/初始化IIFE键及1个顶层入口按完整原键导入现有非Swift清单、审查记录：19 REVIEWED_OK、1原FIXED。原Turing全文版本a0ef2732、reveal原改后阅读版和B入口读取656f1143分别保留，caba11e0仅为文件定位。沿原README记模块范围；site.js待独立稳定交付，UI及量测沿原TODO，不重跑旧源码修复或编译。
+
 ## 2026-12-04 台账工具两键现行消费链
 
 接收A的ledger_top_level_review_increment：rebuild_ledger.py顶层复用Hooke未变全文7283ef1f，main及5个辅助函数按9cc95792补读；两原键沿现有非Swift清单与审查记录补证。main保留FIXED，顶层维护元数据保留REVIEWED_OK，不用EVIDENCE字典生成Swift已读结论；声明与执行体按has_body重锚，未知执行体仍记NOT_REVIEWED。此包无源码差异，不重跑旧生成批次。

@@ -1,5 +1,11 @@
 # 20-源码实现
 
+## 2026-12-04 官网motion完整键导入
+
+沿B稳定文件包合入 FRONT/assets/motion.js 的19个函数/回调/初始化IIFE键和1个顶层入口。19键含18 REVIEWED_OK与reveal原FIXED；顶层只调用主IIFE，不另计独立业务函数。原Turing实际阅读版a0ef2732保留，reveal采用原完整改后体及实际修复阅读版，顶层入口按B实际读取656f1143补齐；文件最后提交caba11e0只用于源码定位。
+
+原共享令牌、四档弹簧求解及动作函数沿完整体与消费链保留，不从初始化常量推算运行热点。原包证据为 reviewer-b-website.json.files[motion]；site.js仍待44完成其独立稳定包，未借motion统计覆盖。源码本包无新增差异，UI/性能继续原TODO。
+
 ## 2026-12-04 台账工具顶层与现行入口补证
 
 原A增量覆盖 `tools/rebuild_ledger.py` 两个完整键：顶层复用Hooke按7283ef1f读取的未变全文，静态EVIDENCE及别名映射属于维护元数据，不形成Swift阅读证据；main及5个必要辅助函数按现行文件版9cc95792补读。条件入口在全部顶层构造后调用main，导入本身不执行main。
