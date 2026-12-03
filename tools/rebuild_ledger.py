@@ -2933,12 +2933,15 @@ def main() -> int:
     led = read_csv(LED)
     reviews = load_reviews()
     fields = ["file", "owner", "kind", "name", "signature"]
-    current = {tuple(r[k] for k in fields): r for r in inv if r["kind"] in FUNC_KINDS}
+    current = {tuple(r[k] for k in fields) + (str(r["has_body"]),): r
+               for r in inv if r["kind"] in FUNC_KINDS}
+    implementations = {key[:-1] for key in current if key[-1] == "1"}
     out, covered = [], set()
     reanchored = historical = 0
     for original in led:
         row = dict(original)
         key = tuple(row.get(k, "") for k in fields)
+        key += ("0" if row.get("status") == "DECLARATION" or key not in implementations else "1",)
         now = current.get(key)
         if now is None:
             # 未能确认完整旧键的人工条目留在原台账，单列为历史行。

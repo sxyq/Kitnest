@@ -526,7 +526,7 @@ REVIEW = os.path.join(ROOT, "docs", "00-总览", "数据表", "函数审查记�
 REVIEW_FIELDS = ["review_status", "reviewed_revision", "review_note",
                  "action", "measurement", "perf_issue", "review2", "review3"]
 REVIEW_STATUSES = ("NOT_REVIEWED", "REVIEWED_OK", "NEEDS_MEASUREMENT",
-                   "NEEDS_FIX", "FIXED", "VERIFIED")
+                   "NEEDS_FIX", "FIXED", "VERIFIED", "DEAD_CANDIDATE")
 
 
 def load_reviews() -> dict:
