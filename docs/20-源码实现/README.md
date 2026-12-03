@@ -1,5 +1,11 @@
 # 20-源码实现
 
+## 2026-12-04 官网site.js完整稳定批次
+
+B的`reviewer-b-website.json/site_stable_delivery`六个稳定批次覆盖当前216个函数体及1个顶层入口。按完整原键和当前声明一一绑定：函数191 `REVIEWED_OK`、23 `FIXED`、2 `NEEDS_MEASUREMENT`；顶层单列`REVIEWED_OK`。188个完整函数体与原阅读内容相同，保留Turing原a33283a0；有差异子体沿20实读3c4585bd及预览补包caba11e0，不用当前提交替换原阅读版。
+
+现有非Swift生成器仅定向更新site.js，219个交付条目对应217个现行键与2个已删除旧键；两个新函数按其完整正式声明入表，旧回调保留删除去向，不计现行函数。高光/Markdown、下载清单、焦点与复制、预览事件的原修复证据逐键登记。pointermove布局读写与展开问答resize的两项量测沿原TODO，网页UI与性能暂缓。
+
 ## 2026-12-04 OCRHelper两条件绑定
 
 原24稳定包按e7facb51实际全文补齐`main.swift`的`let image`及`let crop`两个完整原键、thorough→PP-OCR helper入口、逐行同步推理、仅文本JSON回传和父侧取消终止/清理链，均`REVIEWED_OK`。原表`stored_closure/init`语法字段保留，实际为guard绑定；裁图引用全幅来源，helper正常exit/fail结束生命周期。物理驻留及约2GB现场缺字段沿Capture原文档。
@@ -14,7 +20,7 @@
 
 沿B稳定文件包合入 FRONT/assets/motion.js 的19个函数/回调/初始化IIFE键和1个顶层入口。19键含18 REVIEWED_OK与reveal原FIXED；顶层只调用主IIFE，不另计独立业务函数。原Turing实际阅读版a0ef2732保留，reveal采用原完整改后体及实际修复阅读版，顶层入口按B实际读取656f1143补齐；文件最后提交caba11e0只用于源码定位。
 
-原共享令牌、四档弹簧求解及动作函数沿完整体与消费链保留，不从初始化常量推算运行热点。原包证据为 reviewer-b-website.json.files[motion]；site.js仍待44完成其独立稳定包，未借motion统计覆盖。源码本包无新增差异，UI/性能继续原TODO。
+原共享令牌、四档弹簧求解及动作函数沿完整体与消费链保留，不从初始化常量推算运行热点。原包证据为 reviewer-b-website.json.files[motion]；site.js现按上节独立稳定交付导入。源码本包无新增差异，UI/性能继续原TODO。
 
 ## 2026-12-04 台账工具顶层与现行入口补证
 
