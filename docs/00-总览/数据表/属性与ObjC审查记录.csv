@@ -6129,9 +6129,9 @@ Models/Models.swift,ClipboardItem,aliasTitle,var,CONFIRM,REVIEWED_OK,,var 可空
 Models/Models.swift,ClipboardItem,tagIDs,var,CONFIRM,REVIEWED_OK,,var 关联标签 id 数组,Models/Models.swift:54,Models
 Models/Models.swift,ClipboardItem,fileCategories,let,CONFIRM,REVIEWED_OK,,let；init 对 file 类型按 UTType 分类一次（构造期，非每帧）,Models/Models.swift:55,Models
 Models/Models.swift,ClipboardItem,favoriteFlag,var,CONFIRM,REVIEWED_OK,,private var Bool?，nil 兼容旧数据缺省,Models/Models.swift:56,Models
-Models/Models.swift,ClipboardItem,isFavorite,var,CONFIRM,REVIEWED_OK,,计算包装 favoriteFlag ?? false，get/set 轻量,Models/Models.swift:57,Models
-Models/Models.swift,ClipboardItem,displayTitleCache,let,CONFIRM,REVIEWED_OK,,static let NSCache，countLimit 512 有界（v260 修复滚动掉帧），线程安全,Models/Models.swift:119,Models
-Models/Models.swift,ClipboardItem,displayTitle,var,CONFIRM,REVIEWED_OK,,计算属性：aliasTitle/title 非空短路；否则按 dedupeKey|id 命中 NSCache，未命中才做 truncatedForDisplay 并回填——长文滚动热路径已有缓存保护,Models/Models.swift:125,Models
+Models/Models.swift,ClipboardItem,isFavorite,var,CONFIRM,REVIEWED_OK,,计算包装 favoriteFlag ?? false，get/set 轻量；本次精确签名登记：getter/setter包装favoriteFlag；init写入，Manager/Repository与剪贴板、Floating、Island、TransferDock消费，Manager同步SQL。,Models/Models.swift:57；2026-12-03 Models/Models.swift:57；阅读版本e40337b019206953476a61f60ea2697a0bda9c7a；原完整体与调用链call_QNnrMkIJcmyRTmDU2maWN547,Models
+Models/Models.swift,ClipboardItem,displayTitleCache,let,CONFIRM,REVIEWED_OK,,static let NSCache，countLimit 512 有界（v260 修复滚动掉帧），线程安全；本次精确签名登记：完整静态NSCache初始化体，countLimit=512；仅由displayTitle使用。,Models/Models.swift:119；2026-12-03 Models/Models.swift:119；阅读版本e40337b019206953476a61f60ea2697a0bda9c7a；原完整体与调用链call_QNnrMkIJcmyRTmDU2maWN547,Models
+Models/Models.swift,ClipboardItem,displayTitle,var,CONFIRM,REVIEWED_OK,,计算属性：aliasTitle/title 非空短路；否则按 dedupeKey|id 命中 NSCache，未命中才做 truncatedForDisplay 并回填——长文滚动热路径已有缓存保护；本次精确签名登记：aliasTitle→title→内容truncatedForDisplay缓存；UI/search消费；缓存key为dedupeKey与id。,Models/Models.swift:125；2026-12-03 Models/Models.swift:125；阅读版本e40337b019206953476a61f60ea2697a0bda9c7a；原完整体与调用链call_QNnrMkIJcmyRTmDU2maWN547,Models
 Models/Models.swift,Tag,id,let,CONFIRM,REVIEWED_OK,,let UUID,Models/Models.swift:137,Models
 Models/Models.swift,Tag,name,var,CONFIRM,REVIEWED_OK,,var,Models/Models.swift:138,Models
 Models/Models.swift,Tag,colorHex,var,CONFIRM,REVIEWED_OK,,var，默认 #8E8E93,Models/Models.swift:139,Models
@@ -6145,8 +6145,8 @@ Models/Models.swift,TagGroup,colorHex,var,CONFIRM,REVIEWED_OK,,var,Models/Models
 Models/Models.swift,TagGroup,sortOrder,var,CONFIRM,REVIEWED_OK,,var,Models/Models.swift:162,Models
 Models/Models.swift,TagGroup,createdAt,let,CONFIRM,REVIEWED_OK,,let,Models/Models.swift:163,Models
 Models/Models.swift,TagGroup,updatedAt,var,CONFIRM,REVIEWED_OK,,var,Models/Models.swift:164,Models
-Models/Models.swift,FavoriteLevel,title,var,CONFIRM,REVIEWED_OK,,计算 switch 中文文案,Models/Models.swift:177,Models
-Models/Models.swift,FavoriteLevel,symbolName,var,CONFIRM,REVIEWED_OK,,计算 switch SF Symbol 名,Models/Models.swift:185,Models
+Models/Models.swift,FavoriteLevel,title,var,CONFIRM,REVIEWED_OK,,计算 switch 中文文案；本次精确签名登记：按enum各case映射收藏等级文案，ClipboardSection与Floating筛选展示消费。,Models/Models.swift:177；2026-12-03 Models/Models.swift:177；阅读版本e40337b019206953476a61f60ea2697a0bda9c7a；原完整体与调用链call_QNnrMkIJcmyRTmDU2maWN547,Models
+Models/Models.swift,FavoriteLevel,symbolName,var,CONFIRM,REVIEWED_OK,,计算 switch SF Symbol 名；本次精确签名登记：按enum各case映射SF Symbol，ClipboardSection与Floating筛选展示消费。,Models/Models.swift:185；2026-12-03 Models/Models.swift:185；阅读版本e40337b019206953476a61f60ea2697a0bda9c7a；原完整体与调用链call_QNnrMkIJcmyRTmDU2maWN547,Models
 Models/Models.swift,ToolInvocationRecord,id,let,CONFIRM,REVIEWED_OK,,let UUID,Models/Models.swift:204,Models
 Models/Models.swift,ToolInvocationRecord,kind,let,CONFIRM,REVIEWED_OK,,let 枚举,Models/Models.swift:205,Models
 Models/Models.swift,ToolInvocationRecord,input,let,CONFIRM,REVIEWED_OK,,let 输入快照,Models/Models.swift:206,Models
@@ -6195,7 +6195,7 @@ Models/Models.swift,CalendarDay,isWeekend,var,CONFIRM,REVIEWED_OK,,var 标记位
 Models/Models.swift,CalendarDay,lunarText,var,CONFIRM,REVIEWED_OK,,var 可空农历文案,Models/Models.swift:297,Models
 Models/Models.swift,CalendarDay,holidayText,var,CONFIRM,REVIEWED_OK,,var 可空节假日文案,Models/Models.swift:298,Models
 Models/Models.swift,CalendarDay,events,var,CONFIRM,REVIEWED_OK,,var 当日事件数组,Models/Models.swift:299,Models
-Models/Models.swift,CalendarDay,idFormatter,let,CONFIRM,REVIEWED_OK,,static let DateFormatter 复用（v126 F1781），NSDateFormatter 格式化线程安全；42 格/帧构造不再重复创建,Models/Models.swift:303,Models
+Models/Models.swift,CalendarDay,idFormatter,let,CONFIRM,REVIEWED_OK,,static let DateFormatter 复用（v126 F1781），NSDateFormatter 格式化线程安全；42 格/帧构造不再重复创建；本次精确签名登记：以yyyyMMdd初始化静态DateFormatter；init按date构造稳定id，42格场景复用。,Models/Models.swift:303；2026-12-03 Models/Models.swift:305；阅读版本e40337b019206953476a61f60ea2697a0bda9c7a；原完整体与调用链call_QNnrMkIJcmyRTmDU2maWN547,Models
 Models/Models.swift,CalendarEvent,id,let,CONFIRM,REVIEWED_OK,,let UUID,Models/Models.swift:318,Models
 Models/Models.swift,CalendarEvent,title,var,CONFIRM,REVIEWED_OK,,var,Models/Models.swift:319,Models
 Models/Models.swift,CalendarEvent,startDate,var,CONFIRM,REVIEWED_OK,,var,Models/Models.swift:320,Models
@@ -6206,8 +6206,8 @@ Models/SearchEngine.swift,SearchEngine,name,var,CONFIRM,REVIEWED_OK,,var 展示�
 Models/SearchEngine.swift,SearchEngine,urlTemplate,var,CONFIRM,REVIEWED_OK,,var 模板含 {query}/{tl} 占位符；searchURL 已按 RFC3986 编码后替换,Models/SearchEngine.swift:15,Models
 Models/SearchEngine.swift,SearchEngine,systemImage,var,CONFIRM,REVIEWED_OK,,var SF Symbol 名,Models/SearchEngine.swift:17,Models
 Models/SearchEngine.swift,SearchEngine,isBuiltIn,var,CONFIRM,REVIEWED_OK,,var 内置/自定义标记,Models/SearchEngine.swift:18,Models
-Models/SearchEngine.swift,SearchEngine,supportsResultList,var,CONFIRM,REVIEWED_OK,,计算，3 元素数组 contains，internal 仅供内部判断，轻量,Models/SearchEngine.swift:25,Models
-Models/SearchEngine.swift,SearchEngine,logoAssetName,var,CONFIRM,REVIEWED_OK,,计算 switch id→品牌资源名，未命中返回 nil 回退 SF Symbol,Models/SearchEngine.swift:29,Models
+Models/SearchEngine.swift,SearchEngine,supportsResultList,var,CONFIRM,REVIEWED_OK,,计算，3 元素数组 contains，internal 仅供内部判断，轻量；本次精确签名登记：识别bing/duckduckgo/google；SearchSectionView据此选择内嵌结果或浏览器动作。,Models/SearchEngine.swift:25；2026-12-03 Models/SearchEngine.swift:25；阅读版本e40337b019206953476a61f60ea2697a0bda9c7a；原完整体与调用链call_QNnrMkIJcmyRTmDU2maWN547,Models
+Models/SearchEngine.swift,SearchEngine,logoAssetName,var,CONFIRM,REVIEWED_OK,,计算 switch id→品牌资源名，未命中返回 nil 回退 SF Symbol；本次精确签名登记：映射11个内建品牌资源；当前仓内无调用点，完整实现无确定缺陷。,Models/SearchEngine.swift:29；2026-12-03 Models/SearchEngine.swift:29；阅读版本e40337b019206953476a61f60ea2697a0bda9c7a；原完整体与调用链call_QNnrMkIJcmyRTmDU2maWN547,Models
 Models/SearchEngine.swift,SearchServiceManager,shared,let,CONFIRM,REVIEWED_OK,,单例，private init 防双例,Models/SearchEngine.swift:50,Models
 Models/SearchEngine.swift,Keys,customEngines,let,CONFIRM,REVIEWED_OK,,private enum static let 键常量,Models/SearchEngine.swift:54,Models
 Models/SearchEngine.swift,Keys,engineOrder,let,CONFIRM,REVIEWED_OK,,private enum static let 键常量,Models/SearchEngine.swift:55,Models
@@ -6220,10 +6220,10 @@ Models/SearchEngine.swift,SearchServiceManager,legacyDefaultActiveBarItems,let,C
 Models/SearchEngine.swift,SearchServiceManager,customEngineNameLimit,let,CONFIRM,REVIEWED_OK,,static let 名称长度上限 20,Models/SearchEngine.swift:90,Models
 Models/SearchEngine.swift,SearchServiceManager,defaults,let,CONFIRM,REVIEWED_OK,,let 注入，草稿实例可换独立 UserDefaults 便于测试,Models/SearchEngine.swift:98,Models
 Models/SearchEngine.swift,SearchServiceManager,persistsChanges,let,CONFIRM,REVIEWED_OK,,let；false 时草稿不落盘，applyDraft 才写真实实例,Models/SearchEngine.swift:99,Models
-Models/SearchEngine.swift,SearchServiceManager,activeBarEngines,var,CONFIRM,REVIEWED_OK,,计算，activeBarItems 对 allEngines 逐个 first 匹配，规模≤20，UI 绑定轻量,Models/SearchEngine.swift:134,Models
+Models/SearchEngine.swift,SearchServiceManager,activeBarEngines,var,CONFIRM,REVIEWED_OK,,计算，activeBarItems 对 allEngines 逐个 first 匹配，规模≤20，UI 绑定轻量；本次精确签名登记：按activeBarItems在allEngines中保序匹配；SearchSettingsPane与结果视图消费。,Models/SearchEngine.swift:134；2026-12-03 Models/SearchEngine.swift:134；阅读版本e40337b019206953476a61f60ea2697a0bda9c7a；原完整体与调用链call_QNnrMkIJcmyRTmDU2maWN547,Models
 Models/SearchEngine.swift,SearchServiceManager,clearInputValue,var,CONFIRM,REVIEWED_OK,,@Published private，仅草稿模式（persistsChanges=false）承载值,Models/SearchEngine.swift:139,Models
-Models/SearchEngine.swift,SearchServiceManager,clearSearchInputAfterWebAction,var,CONFIRM,REVIEWED_OK,,计算读写：持久模式 get 每次读 defaults（轻量 μs 级），草稿模式走 clearInputValue；set 写回并同步草稿值,Models/SearchEngine.swift:140,Models
-Models/SearchEngine.swift,SearchServiceManager,translateTargetLanguage,var,CONFIRM,REVIEWED_OK,,private static 计算，读 LanguageManager 映射 {tl}；仅 Google 翻译 URL 构造时调用，轻量,Models/SearchEngine.swift:167,Models
+Models/SearchEngine.swift,SearchServiceManager,clearSearchInputAfterWebAction,var,CONFIRM,REVIEWED_OK,,计算读写：持久模式 get 每次读 defaults（轻量 μs 级），草稿模式走 clearInputValue；set 写回并同步草稿值；本次精确签名登记：正式对象读写UserDefaults、草稿读写clearInputValue；apply保存与Web动作消费，缺值沿默认true。,Models/SearchEngine.swift:140；2026-12-03 Models/SearchEngine.swift:140；阅读版本e40337b019206953476a61f60ea2697a0bda9c7a；原完整体与调用链call_QNnrMkIJcmyRTmDU2maWN547,Models
+Models/SearchEngine.swift,SearchServiceManager,translateTargetLanguage,var,CONFIRM,REVIEWED_OK,,private static 计算，读 LanguageManager 映射 {tl}；仅 Google 翻译 URL 构造时调用，轻量；本次精确签名登记：读取已解析系统语言映射zh-CN/ja/ko/en；仅由searchURL的{tl}路径使用。,Models/SearchEngine.swift:167；2026-12-03 Models/SearchEngine.swift:174；阅读版本e40337b019206953476a61f60ea2697a0bda9c7a；原完整体与调用链call_QNnrMkIJcmyRTmDU2maWN547,Models
 Core/Runtime/AppUpdateChecker.swift,AppUpdateChecker,shared,let,CONFIRM,REVIEWED_OK,,单例 let，私有 init,Core/Runtime/AppUpdateChecker.swift:23,Runtime
 Core/Runtime/AppUpdateChecker.swift,AppUpdateChecker,defaultFeedURL,let,CONFIRM,REVIEWED_OK,,let HTTPS 清单地址常量,Core/Runtime/AppUpdateChecker.swift:26,Runtime
 Core/Runtime/AppUpdateChecker.swift,AppUpdateChecker,updateSigningRequirement,let,CONFIRM,REVIEWED_OK,,let codesign 校验要求常量（私用），更新包签名验证用,Core/Runtime/AppUpdateChecker.swift:27,Runtime
