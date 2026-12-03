@@ -532,3 +532,84 @@ private var effectiveCameraEnabled: Bool {
 本轮读取原CSV得到Capture `has_body=1` 且 `review_status=NOT_REVIEWED` 的键数为0，NEEDS_FIX键数为0；普通存储声明仍保留各原状态，不据此声称Capture全部键完成。此次指定执行链已有完整原证据，无新增源码改动。存储四入口沿原work包，无新审阅。退出和约2GB事件的已有报告、PID/UUID/时间以及明确缺少字段沿本文件341–409行；不重复现场采集，不添加事件归因。
 
 
+## 本轮识码结果窗同图增量与释放出口（保留原实现）
+
+实际文件：`apps/FrsetNext/Sources/Features/Capture/OCR/ScreenshotOCRWindow.swift`。
+
+读取版本：文件最后提交 `48e66e62af06c6e39b386794d4f2bf5ea675ffd0`（2026-12-03 14:53:50 +0800，`perf(capture): 移除原文视图未消费文本栈`）。本节替换本作者先前误标FIXED的内容；本作者将 `&&` 改为 `||` 的一行已撤回，源码保留原实现。先前投递27返回归档错误，未取得接收结果。
+
+原CSV完整键：`module=Capture,file=Features/Capture/OCR/ScreenshotOCRWindow.swift,owner=ScreenshotOCRWindowController,kind=func,name=show,signature=public func show(sourceImage: CGImage, imageData: Data, text: String, qrPayloads: [String] = [], selectQR: Bool = false, autoTranslate: Bool = false),has_body=1,property_kind=,accessors=,line=658,lines=41,complexity=15,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。原CSV审阅版 `70030300` 保留；本次实际读取版为上述文件提交。
+
+完整签名：
+
+```swift
+public func show(sourceImage: CGImage, imageData: Data, text: String,
+                 qrPayloads: [String] = [], selectQR: Bool = false,
+                 autoTranslate: Bool = false)
+```
+
+完整消费者补齐后的结论：同一PNG可以对应不同CGImage对象。`ScreenshotManager.finishRegion` 从PNG独立解码的图交给 `autoDetectQR`；OCRService和 `ScreenshotManager.recognize(imageData:autoTranslate:forceWindow:inline:)` 则经 `ScreenshotOCRDirectImageStore.image(for:)` 20–26 从同一PNG另行解码或取缓存。后者缓存并未接收finishRegion解码的对象。因此图像身份不同且PNG相等，是现有入口的同图增量路径。原 `&&` 使两路结果合并；改成 `||` 后，OCR后到会通过默认空qrPayloads清除二维码，二维码后到会以空text清除OCR并取消结果窗识别/翻译。当前调用者没有同一CGImage搭配另一幅图数据的生产路径，不能据此另立源码缺陷。
+
+本作者撤回的实际差异（方向为本轮临时值恢复原值；最终源码净差异为0）：
+
+```diff
+-        let imageChanged = self.sourceImage !== sourceImage || self.imageData != imageData
++        let imageChanged = self.sourceImage !== sourceImage && self.imageData != imageData
+```
+
+完整承接链：`apps/FrsetNext/Sources/Features/Capture/Screenshot/ScreenshotManager.swift` 的 `finishRegion(_:flow:global:mode:detectQR:)` 697–739 在 detached 任务中由选区图编码 PNG，再从 PNG 解码独立 `CGImage`；`autoDetectQR(in:encodedPNG:)` 1496–1508 将同一独立图和 PNG 传入 `ScreenshotOCRWindowController.shared.show`; `apps/FrsetNext/Sources/Features/Capture/Screenshot/CaptureActionChain.swift` 83–87、124–131 分别把动作条的识字/识码结果送入 `recognizeShowing`、`recognize`、`recognizeQR`。`show` 668–672 在已有结果窗上刷新源图并清空旧结果；`windowWillClose(_:)` 817–825 取消识别/翻译并释放 `window`、`sourceImage`、`imageData`。
+
+二维码取消与长图链复读结论：`apps/FrsetNext/Sources/Features/Capture/Screenshot/ScreenshotManager.swift` 的 `cancelCapture(reason:)` 770–786 已取消 `qrRecognitionTask`、清空任务引用并递增 `captureGeneration`；`QRCodeRecognizer.recognize(_:completion:)` 15–34 在 Vision 请求与主线程发布前均判断取消，现无新增缺陷。长图 `LongScreenshotSession.enqueuePreview` 475–494 仅保留一个待发布预览并在终态清槽；`LongScreenshotStitcher.preview` 169–184 从 RGBA 画布尾部最多500行复制独立图；`LongScreenshotPreviewController.show(image:)` 284–381 换图先关旧窗，关窗回调清空控制器引用；`LongScreenshotSession.finish/cancel` 247–301 与三次失败收尾继续停采样、停帧流、丢弃迟到预览。动作条 `finishDismissal()` 383–395 清空 `currentImage` 与预览；钉图仅保留选区独立图，窗口关闭移除窗口，`lastImage` 按既有再次钉图语义保留，不持有整屏 provider。
+
+实际读取的直接消费者版本：`Screenshot/ScreenshotManager.swift` 为 `d8f04049645649318b9118ba5bd5adbb956f6844`，该文件工作区差异为空；`OCR/OCRService.swift` 为 `0f00f957bfc80946ee0516fb2d7412295f0f78fa`。OCR结果在MainActor任务内通过取消和captureGeneration条件后发布；自动二维码回调由QRCodeRecognizer返回主执行器，再以captureGeneration筛选。结果窗自己的重新识别由recognitionGeneration及窗口身份限制，关窗取消任务并递增代次。
+
+完整回读函数（658–698）：
+
+```swift
+    public func show(sourceImage: CGImage, imageData: Data, text: String,
+                     qrPayloads: [String] = [], selectQR: Bool = false,
+                     autoTranslate: Bool = false) {
+        let imageChanged = self.sourceImage !== sourceImage && self.imageData != imageData
+        self.sourceImage = sourceImage
+        self.imageData = imageData
+        if imageChanged || !text.isEmpty {
+            invalidateRecognition()
+            invalidateTranslation()
+        }
+        if let existing = window {
+            if imageChanged { existing.setSourceImage(sourceImage) }
+            if imageChanged || !text.isEmpty { existing.setResultText(text) }
+            if imageChanged || !qrPayloads.isEmpty { existing.setQRPayloads(qrPayloads) }
+            if imageChanged || selectQR { existing.selectQRTab(selectQR) }
+            existing.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            if autoTranslate { existing.selectTranslateTab() }
+            return
+        }
+        let win = ScreenshotOCRResultWindow(sourceImage: sourceImage, text: text, qrPayloads: qrPayloads)
+        win.delegate = self
+        win.onCopy = { [weak self] in self?.copyResult() }
+        win.onReRecognize = { [weak self] in self?.reRecognize() }
+        win.onTranslate = { [weak self] in self?.translateCurrentText() }
+        window = win
+        // v166.6（用户：「点击后没有展现识别后的结果」）：
+        // **取消「失焦即关」**。这条规则是 v139 为了「点别处要消失」加的，但它把
+        // 「用户还没看到」和「用户看完了」当成同一件事 —— OCR 要跑几秒，
+        // 这期间窗口一旦被任何东西抢走键盘焦点（切 app、脚本、输入法、系统弹窗），
+        // 窗口就在 0.45+1.5 秒内自杀，用户只能看到「点了没反应」。
+        // 结果窗是用户主动要看的产物，改成和预览窗一致：留着，直到用户自己关。
+        if selectQR { win.selectQRTab(true) }
+        win.center()
+        // v166.6：**先激活、再成为 key**。反过来的话 app 不在前台时窗口拿不到 key，
+        // 立刻触发上面的失焦规则，表现为「识别完了但什么都没弹出来」。
+        NSApp.activate(ignoringOtherApps: true)
+        win.makeKeyAndOrderFront(nil)
+        if autoTranslate { win.selectTranslateTab() }
+        Log.info("Capture", "识别结果窗：已弹出（\(text.count) 字符，imageData=\(imageData.count)B, key=\(win.isKeyWindow), appActive=\(NSApp.isActive)）")
+    }
+```
+
+原持图和长图成果继续复用前文。`LongScreenshotCoordinator.swift` 原一行已进入提交 `346e5e32`，本轮该文件diff为空；前文“待27整合”是当时状态。小图长期接收者当前收到PNG独立成图；动作条清currentImage/model.preview，识码窗关闭清sourceImage/imageData/window，钉图窗口关闭从manager移除，lastImage按“上次钉图”保留至下一次show覆盖。这些引用不重复计作像素副本。
+
+本节交付：保留原实现，源码净差异0，源码停写。待实机字段沿原TODO：各持图出口后的实际驻留变化、长图画布与最终成图并存峰值、退出及约2GB现场所缺的同一进程/同一时刻分配与存活对象关联。稳定包仍为本文件，由主协调转27整合。
+
