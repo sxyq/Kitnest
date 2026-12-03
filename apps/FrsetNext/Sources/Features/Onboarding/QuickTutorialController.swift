@@ -117,6 +117,7 @@ final class QuickTutorialController: ObservableObject {
     }
 
     func select(_ task: QuickTutorial) {
+        clipboardOpenRetry?.cancel(); clipboardOpenRetry = nil
         selected = task
         defaults.set(task.rawValue, forKey: selectionKey)
         defaults.set(WelcomeWindowController.onboardingVersion,
@@ -125,6 +126,7 @@ final class QuickTutorialController: ObservableObject {
     }
 
     func returnToTasks() {
+        clipboardOpenRetry?.cancel(); clipboardOpenRetry = nil
         selected = nil
         defaults.removeObject(forKey: selectionKey)
         message = ""

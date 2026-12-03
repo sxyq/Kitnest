@@ -182,12 +182,15 @@ final class TrackpadActuator {
     }
 
     private static func loadSymbols(at path: String) -> Symbols? {
-        guard let handle = dlopen(path, RTLD_NOW),
-        let create = dlsym(handle, "MTActuatorCreateFromDeviceID"),
+        guard let handle = dlopen(path, RTLD_NOW) else { return nil }
+        guard let create = dlsym(handle, "MTActuatorCreateFromDeviceID"),
         let open = dlsym(handle, "MTActuatorOpen"),
         let actuate = dlsym(handle, "MTActuatorActuate"),
         let close = dlsym(handle, "MTActuatorClose")
-        else { return nil }
+        else {
+            dlclose(handle)
+            return nil
+        }
         return Symbols(create: unsafeBitCast(create, to: CreateFn.self),
                        open: unsafeBitCast(open, to: OpenFn.self),
                        actuate: unsafeBitCast(actuate, to: ActuateFn.self),

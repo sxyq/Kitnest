@@ -373,7 +373,7 @@ private struct ManualTreeRow: View {
     let visible: Set<String>
 
     private var isExpanded: Binding<Bool> {
-        Binding(get: { expanded.contains(node.id) || !query.isEmpty },
+        Binding(get: { expanded.contains(node.id) || !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty },
                 set: { on in
                     if on { expanded.insert(node.id) } else { expanded.remove(node.id) }
                 })

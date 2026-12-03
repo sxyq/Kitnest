@@ -1,5 +1,9 @@
 # 20-源码实现
 
+## 2026-12-03 Manual空白搜索一致性
+
+原24完整交付`ManualView.swift`中`ManualTreeRow.isExpanded`、上游`searchIndex`与`DisclosureGroup`消费者，真实读取版本为`0e47e701 + WORKTREE`。Binding.get对query按`whitespacesAndNewlines`裁剪后判断，纯空白不再强制展开全部节点；有效搜索及expanded集合读写保留，该属性记`FIXED`。同包3-primary无UI类型编译通过（342上下文、1.634秒、exit 0）；搜索及树展开交互仍沿原实机TODO。
+
 按 `apps/FrsetNext/Sources/` 真实目录组织的实现说明。每份 `模块说明.md` 覆盖：
 模块职责、真实源码位置、主要类型与关键函数、入口与调用链、数据流与状态、依赖关系、
 异常和取消处理、性能边界、需求/测试/修改记录链接。
