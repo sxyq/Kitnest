@@ -704,11 +704,13 @@ public final class ScreenshotManager: ObservableObject {
         let name = CaptureFileName.make(pixelSize: CGSize(width: cropped.width, height: cropped.height), mode: modeTag)
         snapshotTask = Task { @MainActor in
             // 2026-11-30 C5：原算法与命名保留；整图编码和文件写入移出主线程。
-            let task = Task.detached(priority: .userInitiated) { () -> (data: Data, url: URL)? in
+            // 裁剪图会持有整屏冻结帧；复用已编码的 PNG 成图后再交给长期界面。
+            let task = Task.detached(priority: .userInitiated) { () -> (data: Data, url: URL, image: CGImage)? in
                 guard !Task.isCancelled, let data = ImageProcessor.pngData(cropped),
+                      let image = ImageProcessor.cgImage(from: data),
                       !Task.isCancelled,
                       let url = Self.writePNG(data, to: directory, fileName: name) else { return nil }
-                return (data, url)
+                return (data, url, image)
             }
             let stored = await withTaskCancellationHandler {
                 await task.value
@@ -724,7 +726,7 @@ public final class ScreenshotManager: ObservableObject {
                 }
                 return
             }
-            guard let (data, url) = stored else {
+            guard let (data, url, image) = stored else {
                 self.statusMessage = CaptureError.saveFailed.errorDescription
                 HapticService.shared.perform(.operationFailed)
                 Toast.show("截图暂存失败，请检查磁盘空间", icon: "exclamationmark.triangle", isWarning: true)
@@ -734,15 +736,15 @@ public final class ScreenshotManager: ObservableObject {
             if !save { self.scheduleStagingCleanup() }
             self.registerCaptured(url: url, data: data, playSound: true, mode: modeTag)
             HapticService.shared.perform(.screenshot)
-            if detectQR { self.autoDetectQR(in: cropped, encodedPNG: data) }
+            if detectQR { self.autoDetectQR(in: image, encodedPNG: data) }
             // v267：右下角拖拽角标整套移除（用户：「之前不是没让你加」）。
             // 截图完成后只保留动作工具条，不再有任何自动浮在右下角的预览窗。
             switch flow {
             case .direct(let action):
-                self.apply(action, to: cropped, url: url, encodedPNG: data)
+                self.apply(action, to: image, url: url, encodedPNG: data)
                 self.finishCaptureSession()
             case .toolbar:
-                CaptureActionChain.present(image: cropped, url: url, selectionAppKit: global,
+                CaptureActionChain.present(image: image, url: url, selectionAppKit: global,
                                            completion: self.takeCaptureSessionCompletion())
             }
         }
