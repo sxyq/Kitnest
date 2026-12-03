@@ -409,6 +409,9 @@ def property_details(codes: list[str], start: int):
         category = "observed"
     elif "=" in header:
         category, accessors = "stored_closure", ["init"]
+        initializer = declaration.split("=", 1)[1].lstrip()
+        if initializer.startswith("[") and not re.search(r"[{}]", re.sub(r"\{\s*\}", "", initializer)):
+            category, accessors = "stored", []
     elif re.fullmatch(r"\s*get(?:\s+(?:async|throws))*(?:\s+set)?\s*", body):
         category, accessors = "requirement", []
     else:

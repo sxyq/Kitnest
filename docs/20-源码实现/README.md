@@ -1,5 +1,9 @@
 # 20-源码实现
 
+## 2026-12-04 原函数表的空动作数组口径
+
+tools/func_table.py::property_details 沿现有解析路径将仅含空动作的数组初始化归为普通 stored。本批确定对象为 SearchSectionView.previewTools 三项数组，has_body=0、访问器空，原阅读记录留证据但不计执行体；非空动作与真实IIFE继续原分类。只对本批4个真实变更文件刷新元数据，手工审阅字段与旧签名保留。
+
 ## 2026-12-03 Manual空白搜索一致性
 
 原24完整交付`ManualView.swift`中`ManualTreeRow.isExpanded`、上游`searchIndex`与`DisclosureGroup`消费者，真实读取版本为`0e47e701 + WORKTREE`。Binding.get对query按`whitespacesAndNewlines`裁剪后判断，纯空白不再强制展开全部节点；有效搜索及expanded集合读写保留，该属性记`FIXED`。同包3-primary无UI类型编译通过（342上下文、1.634秒、exit 0）；搜索及树展开交互仍沿原实机TODO。

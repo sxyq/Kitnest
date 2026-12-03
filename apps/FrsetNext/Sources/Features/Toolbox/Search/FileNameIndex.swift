@@ -404,7 +404,7 @@ final class FileNameIndex: ObservableObject {
         let h = NSHomeDirectory()
         return [h + "/Library/Metadata/CoreSpotlight",
                 h + "/Library/Caches/com.apple.Spotlight",
-                h + "/Library/Application Support/FrsetNext/file-index"]
+                AppDirectories.sub("file-index").path]
     }()
 
     /// 递归收集路径（DFS，先自己再子目录）。

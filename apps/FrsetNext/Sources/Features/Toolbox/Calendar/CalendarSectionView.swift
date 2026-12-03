@@ -45,6 +45,7 @@ public struct CalendarSectionView: View {
     private static var scrollAccum: CGFloat = 0
     /// 滚动监听 token（窗口内 local monitor）
     @Stored private var scrollMonitor: Any? = nil
+    @Stored private var scrollHostView = NSView()
     /// 点选的日期（v132：此前日期点击只发通知无任何视觉反馈，观感即"点不动"）
     @Stored private var selectedDay: Date? = nil
     @Environment(\.colorScheme) private var colorScheme
@@ -83,6 +84,7 @@ public struct CalendarSectionView: View {
         .padding(.vertical, 10)
         // v111：同走 WhiteGlassCard（三级玻璃 L2 内容卡层，与剪贴板行卡同族）
         .whiteGlassCard(Theme.Radius.card)
+        .background(CalendarWindowAnchor(view: scrollHostView).allowsHitTesting(false))
         .onHover { hovering in
             isHovered = hovering
             if !hovering { Self.scrollAccum = 0 }
@@ -306,9 +308,9 @@ public struct CalendarSectionView: View {
         Self.scrollAccum = 0
     }
 
-    /// 面板窗口（日历只在主面板里出现）
+    /// 日历卡实际所在窗口（主面板或独立悬浮窗）。
     private var activeWindow: NSWindow? {
-        PanelController.shared.panelWindowForProbe
+        scrollHostView.window
     }
 
     // MARK: 数据
@@ -350,6 +352,13 @@ public struct CalendarSectionView: View {
         cachedDays = service.monthDays(for: start, through: end, firstWeekday: firstWeekday,
                                        previewEvents: sampleEvents, showLunar: showLunar, today: today)
     }
+}
+
+private struct CalendarWindowAnchor: NSViewRepresentable {
+    let view: NSView
+
+    func makeNSView(context: Context) -> NSView { view }
+    func updateNSView(_ nsView: NSView, context: Context) {}
 }
 
 // MARK: - 农历展示

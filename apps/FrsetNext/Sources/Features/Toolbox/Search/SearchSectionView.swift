@@ -330,7 +330,10 @@ struct WebSearchResult: Identifiable, Equatable {
     let url: URL
     let snippet: String
 
-    var host: String { url.host?.replacingOccurrences(of: "www.", with: "") ?? url.absoluteString }
+    var host: String {
+        guard let host = url.host else { return url.absoluteString }
+        return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+    }
 }
 
 /// 离屏抓取器：单个复用 WKWebView（nonPersistent），加载引擎搜索页后注入 JS
@@ -999,9 +1002,11 @@ public struct SearchSectionView: View {
                 .textFieldStyle(.plain)
                 .font(.system(size: 13))
                 .focused($searchFieldFocused)
-                // 原版行为：回车 = 用搜索栏当前引擎打开网页搜索（引擎卡片上的 ↵ 标记）
+                // 本地路径沿文件检索；其他输入沿当前引擎打开网页搜索。
                 .onSubmit {
-                    if let first = (isSettingsPreview ? previewEngine : nil) ?? service.activeBarEngines.first {
+                    if isLocalPathQuery {
+                        scheduleSearch()
+                    } else if let first = (isSettingsPreview ? previewEngine : nil) ?? service.activeBarEngines.first {
                         performWebSearch(first)
                     }
                 }
@@ -2129,6 +2134,7 @@ public struct SearchSectionView: View {
             }
             return
         }
+        guard !isLocalPathQuery else { return }
         let text = trimmedQuery
         guard !text.isEmpty, let url = SearchServiceManager.searchURL(for: engine, query: text) else { return }
         Log.info("Search", "performWebSearch engine=\(engine.name)")
