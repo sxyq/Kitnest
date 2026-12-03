@@ -409,7 +409,7 @@ def property_details(codes: list[str], start: int):
         category = "observed"
     elif "=" in header:
         category, accessors = "stored_closure", ["init"]
-    elif re.fullmatch(r"\s*get(?:\s+(?:async|throws))?(?:\s+set)?\s*", body):
+    elif re.fullmatch(r"\s*get(?:\s+(?:async|throws))*(?:\s+set)?\s*", body):
         category, accessors = "requirement", []
     else:
         category = "computed"
@@ -546,6 +546,9 @@ def apply_reviews(rows: list) -> Counter:
     stats = Counter()
     for r in rows:
         rec = reviews.get((r["file"], r["owner"], r["name"], r["signature"])) if r.get("signature") else None
+        if rec and rec.get("review3") == "scope=executable_property" and r.get("property_kind") == "requirement":
+            rec = {**rec, "review_status": "NOT_REVIEWED", "action": "DECLARATION",
+                   "review_note": "协议要求，无执行体；同签名默认实现另计。" + rec.get("review_note", "")}
         if rec is None:
             for f in REVIEW_FIELDS:
                 r[f] = r.get(f, "") or ("NOT_REVIEWED" if f == "review_status" else "")
