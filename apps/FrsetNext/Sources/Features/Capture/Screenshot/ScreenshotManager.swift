@@ -1431,8 +1431,11 @@ public final class ScreenshotManager: ObservableObject {
                     HapticService.shared.perform(.operationFailed)
                 }
                 if !text.isEmpty {
-                    NotificationCenter.default.post(name: .tutorialScreenshotOCRCompleted, object: nil,
-                                                    userInfo: ["path": historyPath ?? ""])
+                    let tutorialActive = QuickTutorialController.shared.isScreenshotActive
+                    if tutorialActive {
+                        NotificationCenter.default.post(name: .tutorialScreenshotOCRCompleted, object: nil,
+                                                        userInfo: ["path": historyPath ?? ""])
+                    }
                     HapticService.shared.perform(.ocr)
                     CaptureEventBus.onTextRecognized?(text)
                     // v130（SnowShot 对齐）②：OCR 文本回填截图历史（历史窗可按文本搜索）
@@ -1448,7 +1451,7 @@ public final class ScreenshotManager: ObservableObject {
                         return
                     }
                     if !inline, forceWindow || self.ocrShowResultWindow || autoTranslate
-                        || QuickTutorialController.shared.isScreenshotActive,
+                        || tutorialActive,
                        let cg = ScreenshotOCRDirectImageStore.shared.image(for: imageData) {
                         ScreenshotOCRWindowController.shared.show(sourceImage: cg, imageData: imageData,
                                                                   text: text, autoTranslate: autoTranslate)
