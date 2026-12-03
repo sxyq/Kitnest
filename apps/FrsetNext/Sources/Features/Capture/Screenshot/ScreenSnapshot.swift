@@ -214,7 +214,11 @@ enum ScreenSnapshot {
 
     private static let epochCounter = CaptureEpochCounter()
 
-    static func beginEpoch() -> Int { epochCounter.next() }
+    static func beginEpoch(reason: String) -> Int {
+        let epoch = epochCounter.next()
+        Log.info("Capture", "截图 epoch 开始：\(epoch) 来源=\(reason)")
+        return epoch
+    }
     static func isCurrentEpoch(_ epoch: Int) -> Bool { epochCounter.isCurrent(epoch) }
 
     /// 2026-11-30 C4：调用方取消必须传到实际后台任务，而不只丢弃最终结果。
@@ -302,6 +306,7 @@ enum ScreenSnapshot {
     /// 日志只记这些元数据，不记任何画面内容。
     static func captureScreenForScreenshot(_ screen: NSScreen,
                                            epoch: Int? = nil,
+                                           generation: Int? = nil,
                                            toast: ToastExclusion = .unknown) async -> Result<CGImage, CaptureError>? {
         let started = DispatchTime.now().uptimeNanoseconds
         let screenFrame = screen.frame
@@ -324,6 +329,11 @@ enum ScreenSnapshot {
             if let epoch, !isCurrentEpoch(epoch) { return true }
             return false
         }
+        let epochCancelled: () -> Bool = {
+            if let epoch, !isCurrentEpoch(epoch) { return true }
+            return false
+        }
+        let trace = "display=\(displayID.map { String($0) } ?? "?") generation=\(generation.map { String($0) } ?? "?") epoch=\(epoch.map { String($0) } ?? "?")"
         var probeMs: Double = 0   // v292 B1：32×32 校验累计耗时（native + SCK 两段）
         func finish(_ image: CGImage?, _ channel: String,
                     error: CaptureError = .invalidImage) -> Result<CGImage, CaptureError> {
@@ -342,7 +352,8 @@ enum ScreenSnapshot {
         guard let captured = await captureInBackground({
             let budget = CaptureBudget.seconds(CaptureBudget.channelSeconds)
             let result = nativeDisplayIndex.flatMap {
-                NativeRegionCapture.captureScreenOnDisplay(index: $0, isCancelled: shouldCancel, budget: budget)
+                NativeRegionCapture.captureScreenOnDisplay(index: $0, isCancelled: epochCancelled,
+                                                            budget: budget, trace: trace)
             }
             return (result: result, budget: budget)
         }) else { return nil }

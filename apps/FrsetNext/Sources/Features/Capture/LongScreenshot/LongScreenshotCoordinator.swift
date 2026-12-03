@@ -125,7 +125,7 @@ final class LongScreenshotCoordinator: NSObject {
         let screens = NSScreen.screens
         let point = NSEvent.mouseLocation
         let priority = screens.first { $0.frame.contains(point) } ?? NSScreen.main ?? screens.first
-        let epoch = ScreenSnapshot.beginEpoch()
+        let epoch = ScreenSnapshot.beginEpoch(reason: "long-screenshot-selection")
         selectionTask = Task { @MainActor in
             // v32：权限以真实抓屏能力为准（preflight 会假阴性）
             // v139：这里**不再因权限判定失败而直接 return**——用户实测「点了没反应」：

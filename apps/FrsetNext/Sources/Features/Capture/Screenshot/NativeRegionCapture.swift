@@ -37,18 +37,26 @@ enum NativeRegionCapture {
     /// 输出格式固定 BMP（2026-11-23 实测，见下方 `captureOnce` 注释）。
     /// 个别系统版本不认 bmp 时退回 png，行为与旧实现一致。
     static func captureScreenOnDisplay(index: Int, isCancelled: () -> Bool = { false },
-                                       budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds)) -> Result<CGImage, CaptureError>? {
+                                       budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds),
+                                       trace: String = "") -> Result<CGImage, CaptureError>? {
         let deadline = budget.deadline
-        let bmp = captureOnce(index: index, format: "bmp", isCancelled: isCancelled, deadline: deadline)
+        let bmp = captureOnce(index: index, format: "bmp", isCancelled: isCancelled,
+                              deadline: deadline, trace: trace)
         if case .success(_)? = bmp { return bmp }
-        guard !Task.isCancelled, !isCancelled() else { return nil }
+        let taskCancelledAfterBMP = Task.isCancelled
+        let epochInvalidatedAfterBMP = isCancelled()
+        guard !taskCancelledAfterBMP, !epochInvalidatedAfterBMP else {
+            Log.info("Capture", "原生像素截图：跳过 PNG 回退 index=\(index) \(trace) taskCancelled=\(taskCancelledAfterBMP) epochInvalidated=\(epochInvalidatedAfterBMP)")
+            return nil
+        }
         // 预算已经用完就不再开第二条通道（旧实现无条件再等一个 4s）。
         let remaining = Double(deadline) - Double(DispatchTime.now().uptimeNanoseconds)
         guard remaining > 0 else {
-            Log.warn("Capture", "原生像素截图：预算用尽，不再尝试 PNG 回退")
+            Log.warn("Capture", "原生像素截图：预算用尽，不再尝试 PNG 回退 index=\(index) \(trace)")
             return bmp ?? .failure(.captureFailed)
         }
-        let png = captureOnce(index: index, format: "png", isCancelled: isCancelled, deadline: deadline)
+        let png = captureOnce(index: index, format: "png", isCancelled: isCancelled,
+                              deadline: deadline, trace: trace)
         if case .failure(.invalidImage)? = bmp, case .failure(.captureFailed)? = png { return bmp }
         return png
     }
@@ -64,11 +72,12 @@ enum NativeRegionCapture {
     /// 满载时 PNG 编码线程被饿死，这才是「好几秒」的来源，不是抓屏本身慢。
     /// 14.7MB 写在页面缓存里，读回比解 PNG 快（解码 42ms → 21ms）。
     private static func captureOnce(index: Int, format: String, isCancelled: () -> Bool,
-                                    deadline: UInt64) -> Result<CGImage, CaptureError>? {
+                                    deadline: UInt64, trace: String) -> Result<CGImage, CaptureError>? {
         let tmp = FileManager.default.temporaryDirectory
             .appendingPathComponent("frset-capture-\(UUID().uuidString).\(format)")
         return run(arguments: ["-x", "-D\(index)", "-t", format, tmp.path],
-                   tmp: tmp, isCancelled: isCancelled, deadline: deadline)
+                   tmp: tmp, isCancelled: isCancelled, deadline: deadline,
+                   trace: "index=\(index) format=\(format) \(trace)")
     }
 
     /// 按 AppKit 全局坐标（左下原点，点）截一块区域
@@ -82,7 +91,7 @@ enum NativeRegionCapture {
     }
 
     private static func run(arguments: [String], tmp: URL, isCancelled: () -> Bool,
-                            deadline: UInt64) -> Result<CGImage, CaptureError>? {
+                            deadline: UInt64, trace: String) -> Result<CGImage, CaptureError>? {
         var removeOnReturn = true
         defer {
             if removeOnReturn { try? FileManager.default.removeItem(at: tmp) }
@@ -94,8 +103,16 @@ enum NativeRegionCapture {
         task.standardOutput = FileHandle.nullDevice
         task.standardError = FileHandle.nullDevice
 
-        guard !Task.isCancelled, !isCancelled() else { return nil }
-        guard DispatchTime.now().uptimeNanoseconds < deadline else { return .failure(.captureFailed) }
+        let cancelledBeforeLaunch = Task.isCancelled
+        let epochInvalidatedBeforeLaunch = isCancelled()
+        guard !cancelledBeforeLaunch, !epochInvalidatedBeforeLaunch else {
+            Log.info("Capture", "原生像素截图：启动前取消 \(trace) taskCancelled=\(cancelledBeforeLaunch) epochInvalidated=\(epochInvalidatedBeforeLaunch)")
+            return nil
+        }
+        guard DispatchTime.now().uptimeNanoseconds < deadline else {
+            Log.warn("Capture", "原生像素截图：启动前通道预算已用尽 \(trace)")
+            return .failure(.captureFailed)
+        }
         let done = DispatchGroup()
         done.enter()
         task.terminationHandler = { _ in done.leave() }
@@ -107,14 +124,16 @@ enum NativeRegionCapture {
         // 30ms 一片地等：连续按快捷键时旧任务要能被立刻掐掉，
         // 不能留着和新的抢 WindowServer（用户：「连按几下反而更卡」）。
         while done.wait(timeout: .now() + 0.03) == .timedOut {
-            if Task.isCancelled || isCancelled() {
+            let taskCancelled = Task.isCancelled
+            let epochInvalidated = isCancelled()
+            if taskCancelled || epochInvalidated {
                 // 2026-11-30 C4/C6：退出后再删，避免子进程在 defer 删除后重建临时图。
                 removeOnReturn = false
                 done.notify(queue: .global(qos: .utility)) {
                     try? FileManager.default.removeItem(at: tmp)
                 }
                 task.terminate()
-                Log.info("Capture", "原生像素截图：任务已取消，终止 screencapture")
+                Log.info("Capture", "原生像素截图：终止 pid=\(task.processIdentifier) \(trace) taskCancelled=\(taskCancelled) epochInvalidated=\(epochInvalidated)")
                 return nil
             }
             if DispatchTime.now().uptimeNanoseconds > deadline {
@@ -123,13 +142,18 @@ enum NativeRegionCapture {
                     try? FileManager.default.removeItem(at: tmp)
                 }
                 task.terminate()
-                Log.warn("Capture", "原生像素截图：screencapture 超时（通道预算用尽）")
+                Log.warn("Capture", "原生像素截图：screencapture 超时 pid=\(task.processIdentifier) \(trace) deadline=channel")
                 return .failure(.captureFailed)
             }
         }
-        guard !Task.isCancelled, !isCancelled() else { return nil }
+        let taskCancelledAfterExit = Task.isCancelled
+        let epochInvalidatedAfterExit = isCancelled()
+        guard !taskCancelledAfterExit, !epochInvalidatedAfterExit else {
+            Log.info("Capture", "原生像素截图：进程退出后丢弃 pid=\(task.processIdentifier) \(trace) taskCancelled=\(taskCancelledAfterExit) epochInvalidated=\(epochInvalidatedAfterExit)")
+            return nil
+        }
         guard task.terminationStatus == 0 else {
-            Log.warn("Capture", "原生像素截图：screencapture 退出码 \(task.terminationStatus)")
+            Log.warn("Capture", "原生像素截图：screencapture 退出码 \(task.terminationStatus) pid=\(task.processIdentifier) \(trace)")
             return .failure(.captureFailed)
         }
         // v292（性能第二轮 B1）：拆开「进程退出 → 文件读取 → 解码」三段。

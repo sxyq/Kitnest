@@ -324,7 +324,7 @@ public final class ScreenshotManager: ObservableObject {
         if RecentClipboardWindowController.isPresented {
             RecentClipboardWindowController.shared.show()
         } else if isCapturing {
-            cancelCapture()
+            cancelCapture(reason: "shortcut")
             openRecentClipboard()
         } else {
             captureRegion()
@@ -362,7 +362,7 @@ public final class ScreenshotManager: ObservableObject {
         let entered = DispatchTime.now().uptimeNanoseconds
         prepareCaptureSession(completion: completion)
         let generation = captureGeneration
-        let epoch = ScreenSnapshot.beginEpoch()
+        let epoch = ScreenSnapshot.beginEpoch(reason: "region-capture")
         let screens = NSScreen.screens
         let priority = currentScreen()
         returnApplication = NSWorkspace.shared.frontmostApplication
@@ -378,7 +378,10 @@ public final class ScreenshotManager: ObservableObject {
             }
             guard !Task.isCancelled, generation == self.captureGeneration else { return }
             let wait = Double(DispatchTime.now().uptimeNanoseconds - entered) / 1_000_000
-            Log.info("Capture", String(format: "快捷键→冻结开始 %.1fms", wait))
+            let displayIDs = screens.compactMap { ScreenSnapshot.displayID(of: $0) }
+                .map { String($0) }.joined(separator: ",")
+            Log.info("Capture", String(format: "快捷键→冻结开始 %.1fms generation=%d epoch=%d displays=%@",
+                                       wait, generation, epoch, displayIDs))
             self.beginCapture(flow: flow, generation: generation, epoch: epoch,
                               screens: screens, priority: priority)
         }
@@ -436,7 +439,8 @@ public final class ScreenshotManager: ObservableObject {
             let snapshots = await withTaskCancellationHandler {
                 await Self.streamScreenSnapshots(screens: screens,
                                                   priority: priority,
-                                                  epoch: epoch) { screen, image in
+                                                  epoch: epoch,
+                                                  generation: generation) { screen, image in
                     if !hitsReady {
                         hitsReady = true
                         hits = await hitsTask.value
@@ -531,7 +535,7 @@ public final class ScreenshotManager: ObservableObject {
             guard let self, let window else { return }
             self.commitFullScreen(screen: window.screen ?? screen)
         }
-        window.overlayView.onCancel = { [weak self] in self?.cancelCapture() }
+        window.overlayView.onCancel = { [weak self] in self?.cancelCapture(reason: "overlay") }
         overlays.append(window)
         if UserDefaults.standard.bool(forKey: "probe.capturePhases") {
             Log.info("Capture", String(format: "覆盖层建窗：%@ %.0fms",
@@ -555,6 +559,7 @@ public final class ScreenshotManager: ObservableObject {
     static func streamScreenSnapshots(screens: [NSScreen],
                                       priority: NSScreen? = nil,
                                       epoch: Int? = nil,
+                                      generation: Int? = nil,
                                       onReady: @MainActor @escaping (NSScreen, CGImage?) async -> Void)
         async -> [(screen: NSScreen, result: Result<CGImage, CaptureError>?)] {
         guard !screens.isEmpty, !Task.isCancelled,
@@ -587,6 +592,7 @@ public final class ScreenshotManager: ObservableObject {
                     let t0 = DispatchTime.now().uptimeNanoseconds
                     let result = await ScreenSnapshot.captureScreenForScreenshot(box.screens[index],
                                                                                 epoch: epoch,
+                                                                                generation: generation,
                                                                                 toast: exclusion)
                     let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000
                     Log.info("Capture", String(format: "流式子任务 %@ 完成 %.0fms",
@@ -619,6 +625,7 @@ public final class ScreenshotManager: ObservableObject {
                         let t0 = DispatchTime.now().uptimeNanoseconds
                         let result = await ScreenSnapshot.captureScreenForScreenshot(box.screens[index],
                                                                                     epoch: epoch,
+                                                                                    generation: generation,
                                                                                     toast: exclusion)
                         let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000
                         Log.info("Capture", String(format: "流式子任务 %@ 完成 %.0fms",
@@ -747,13 +754,15 @@ public final class ScreenshotManager: ObservableObject {
             // 旧动作条立即沿原清图路径结束；恢复悬浮球的回调移交本轮，避免采集前显示。
             let completions = [takeCaptureSessionCompletion(),
                                CaptureActionChain.sharedPanel?.finishDismissal(), completion].compactMap { $0 }
-            cancelCapture()
+            cancelCapture(reason: "replace-session")
             captureSessionCompletion = completions.isEmpty ? nil : { completions.forEach { $0() } }
         }
     }
 
-    private func cancelCapture() {
+    private func cancelCapture(reason: String) {
+        let cancelledGeneration = captureGeneration
         captureGeneration += 1
+        Log.info("Capture", "截图会话取消：reason=\(reason) generation=\(cancelledGeneration)")
         // 抓帧还没结束就取消：终止在跑的 screencapture，别让它把下一轮的窗口服务抢走
         snapshotTask?.cancel()
         snapshotTask = nil
@@ -762,7 +771,7 @@ public final class ScreenshotManager: ObservableObject {
         qrRecognitionTask?.cancel()
         qrRecognitionTask = nil
         isRecognizing = false
-        _ = ScreenSnapshot.beginEpoch()
+        _ = ScreenSnapshot.beginEpoch(reason: "cancel-\(reason)-generation-\(cancelledGeneration)")
         closeOverlays()
         isCapturing = false
         finishCaptureSession()
@@ -797,7 +806,7 @@ public final class ScreenshotManager: ObservableObject {
         let action = defaultAction
         prepareCaptureSession()
         let generation = captureGeneration
-        let epoch = ScreenSnapshot.beginEpoch()
+        let epoch = ScreenSnapshot.beginEpoch(reason: "full-screen-capture")
         snapshotTask = Task { @MainActor in
             guard await ensureScreenRecordingPermission() else {
                 guard !Task.isCancelled, generation == self.captureGeneration else { return }
@@ -814,7 +823,8 @@ public final class ScreenshotManager: ObservableObject {
             self.currentModeTag = "full"   // v130②：历史库模式标签
 
             // v166.7：优先原生像素（screencapture，后台）；失败才回退 1x 的 SCK/legacy
-            let result = await ScreenSnapshot.captureScreenForScreenshot(screen, epoch: epoch)
+            let result = await ScreenSnapshot.captureScreenForScreenshot(screen, epoch: epoch,
+                                                                          generation: generation)
             guard !Task.isCancelled, generation == self.captureGeneration else { return }
             guard let result else {
                 self.finishCaptureSession()
