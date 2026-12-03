@@ -1484,6 +1484,11 @@ public final class ScreenshotManager: ObservableObject {
     // 之前的 TODO「二维码识别失败提示无挂点」就地闭环：识别失败 = 静默（不弹错），
     // 命中时弹结果窗二维码页签 + Toast（见 autoDetectQR）。
 
+    func recognizeQR(_ image: CGImage) {
+        qrRecognitionTask?.cancel()
+        qrRecognitionTask = QRCodeRecognizer.run(image: image)
+    }
+
     /// 截图完成后自动检测二维码：命中 → 结果窗「二维码」页签展示 payload（可打开/复制）
     private func autoDetectQR(in image: CGImage, encodedPNG: Data) {
         let generation = captureGeneration

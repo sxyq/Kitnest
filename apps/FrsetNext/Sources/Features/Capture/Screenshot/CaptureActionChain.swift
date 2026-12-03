@@ -125,7 +125,7 @@ public enum CaptureActionChain {
             ScreenshotManager.shared.recognize(image)
         },
         CaptureActionTool(id: "qrCode", title: "识码", systemImage: "qrcode.viewfinder", key: "r") { image, _ in
-            QRCodeRecognizer.run(image: image)
+            ScreenshotManager.shared.recognizeQR(image)
         },
         CaptureActionTool(id: "ocrTranslate", title: "翻译", systemImage: "character.book.closed", key: "f") { image, _ in
             ScreenshotManager.shared.recognizeAndTranslate(image)

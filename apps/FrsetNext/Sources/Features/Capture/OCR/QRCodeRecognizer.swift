@@ -35,8 +35,8 @@ enum QRCodeRecognizer {
     }
 
     /// 截图后「识码」：识别 → 自动复制 → 弹结果（链接可一键打开）
-    static func run(image: CGImage) {
-        recognize(image) { payloads in
+    static func run(image: CGImage) -> Task<Void, Never> {
+        return recognize(image) { payloads in
             guard !payloads.isEmpty else {
                 Toast.show("未识别到二维码/条码", icon: "qrcode.viewfinder", isWarning: true)
                 return
