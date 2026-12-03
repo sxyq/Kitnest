@@ -1,5 +1,11 @@
 # 20-源码实现
 
+## 2026-12-04 Manual三文件15个执行属性原证据
+
+原20的ManualDemoView四键、ManualDocument一键及ManualView十个未审键已按完整原键导入三表，均记`REVIEWED_OK`。原读取版分别为`8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`6778a941de13b6fc94a34392b68f1bc7da4a37e4`、`0f00f957bfc80946ee0516fb2d7412295f0f78fa`；完整执行范围、正文/步骤生产者、搜索索引及直接视图消费者逐键保留。
+
+与原版本比较，前两文件无差异；ManualView仅有已提交`8daf1e6f`的空白搜索判定改动，该`isExpanded`键继续沿原`FIXED`，本包不重复源码结果。Manual有体未审至此为0；交互及性能沿原TODO。
+
 ## 2026-12-04 官网motion完整键导入
 
 沿B稳定文件包合入 FRONT/assets/motion.js 的19个函数/回调/初始化IIFE键和1个顶层入口。19键含18 REVIEWED_OK与reveal原FIXED；顶层只调用主IIFE，不另计独立业务函数。原Turing实际阅读版a0ef2732保留，reveal采用原完整改后体及实际修复阅读版，顶层入口按B实际读取656f1143补齐；文件最后提交caba11e0只用于源码定位。
