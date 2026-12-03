@@ -59,7 +59,8 @@ public enum WhatsNewCatalog {
 
     /// 内容所属发布批次：优先用清单里的 build，取不到时用当前安装 build
     public static var contentBuild: Int {
-        if let feed = AppUpdateChecker.shared.cachedFeed, let b = feed["build"] as? Int { return b }
+        if let feed = AppUpdateChecker.shared.cachedFeed,
+           let build = (feed["build"] as? Int) ?? (feed["build"] as? String).flatMap(Int.init) { return build }
         return AppUpdateChecker.shared.currentBuild
     }
 
@@ -74,6 +75,8 @@ public enum WhatsNewCatalog {
 
     private static var remoteEntries: [WhatsNewEntry] {
         guard let feed = AppUpdateChecker.shared.cachedFeed,
+              let build = (feed["build"] as? Int) ?? (feed["build"] as? String).flatMap(Int.init),
+              build == AppUpdateChecker.shared.currentBuild,
               let groups = feed["whatsNew"] as? [String: Any] else { return [] }
         var result: [WhatsNewEntry] = []
         for category in WhatsNewCategory.allCases {
