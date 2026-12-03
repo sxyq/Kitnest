@@ -121,6 +121,7 @@ final class LongScreenshotCoordinator: NSObject {
             Log.warn("Capture", "长截图：已有会话进行中，忽略本次框选请求")
             return
         }
+        ScreenshotManager.shared.handoffToLongScreenshotSelection()
         closeSelectionOverlays()
         let screens = NSScreen.screens
         let point = NSEvent.mouseLocation

@@ -759,6 +759,12 @@ public final class ScreenshotManager: ObservableObject {
         }
     }
 
+    func handoffToLongScreenshotSelection() {
+        MainActor.assumeIsolated {
+            cancelCapture(reason: "long-screenshot-selection")
+        }
+    }
+
     private func cancelCapture(reason: String) {
         let cancelledGeneration = captureGeneration
         captureGeneration += 1
