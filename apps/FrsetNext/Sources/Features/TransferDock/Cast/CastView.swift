@@ -414,7 +414,12 @@ private struct CastContent: View {
     /// URL 码 = 连接页（按 UA 分流）；镜像接收端上线前如实标注，不画假入口。
     private var iosPane: some View {
         VStack(spacing: 10) {
-            IOSConnectPane()
+            if isSettingsPreview {
+                Self.iosConnectedContent(pairText)
+                    .frame(maxWidth: 220)
+            } else {
+                IOSConnectPane()
+            }
             Button {
                 if isSettingsPreview { previewFeedback = "隔空投送入口预览" }
                 else { MonitorCenterPresenter.shared.selectTransferDock() }
@@ -438,6 +443,20 @@ private struct CastContent: View {
         .padding(.vertical, 26)
     }
 
+    private static func iosConnectedContent(_ connect: String) -> some View {
+        VStack(spacing: 7) {
+            QRCodeView(text: connect, size: 168)
+            Text("系统相机扫码 · 按页面引导连接")
+                .font(.system(size: 11.5))
+                .foregroundStyle(.secondary)
+            Text("传文件立即可用 · 屏幕镜像接收端开发中（立项 v2 P0）")
+                .font(.system(size: 10.5))
+                .foregroundStyle(Theme.tertiaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     /// v291：iPhone 扫码连接面板（观察局域网服务状态）。
     /// 服务没起 → 一颗显式启动按钮（用户点按即「按需启动」，2026-10-20 口径）；
     /// 起了 → 连接页 URL 码 + 两行说明。接收端未上线写清楚，不冒充能投屏。
@@ -447,17 +466,7 @@ private struct CastContent: View {
         var body: some View {
             Group {
                 if let connect = server.connectURL {
-                    VStack(spacing: 7) {
-                        QRCodeView(text: connect, size: 168)
-                        Text("系统相机扫码 · 按页面引导连接")
-                            .font(.system(size: 11.5))
-                            .foregroundStyle(.secondary)
-                        Text("传文件立即可用 · 屏幕镜像接收端开发中（立项 v2 P0）")
-                            .font(.system(size: 10.5))
-                            .foregroundStyle(Theme.tertiaryText)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    CastContent.iosConnectedContent(connect)
                 } else {
                     VStack(spacing: 7) {
                         Button {

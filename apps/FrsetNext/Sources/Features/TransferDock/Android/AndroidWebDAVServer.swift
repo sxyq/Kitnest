@@ -27,7 +27,7 @@ public final class AndroidWebDAVServer {
     private var stopSerial = 0
 
     public var isRunning: Bool { stateLock.lock(); defer { stateLock.unlock() }; return _running }
-    public var baseURL: String { "http://127.0.0.1:\(_port)/" }
+    public var baseURL: String { stateLock.lock(); defer { stateLock.unlock() }; return "http://127.0.0.1:\(_port)/" }
 
     private init() {}
 
@@ -87,12 +87,10 @@ public final class AndroidWebDAVServer {
             }
             l.newConnectionHandler = { [weak self] conn in self?.accept(conn) }
             l.start(queue: queue)
-            _ = sem.wait(timeout: .now() + 2)
-            guard ok else { l.cancel(); return false }
+            guard sem.wait(timeout: .now() + 2) == .success && ok else { l.cancel(); return false }
             queue.sync {
                 listener = l
-                _port = port
-                stateLock.lock(); _running = true; stateLock.unlock()
+                stateLock.lock(); _port = port; _running = true; stateLock.unlock()
             }
             Log.info("WebDAV", "已启动 \(baseURL)")
             return true
