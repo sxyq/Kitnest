@@ -78,18 +78,25 @@ public final class BatteryEnergySampler: ObservableObject {
         consumers.insert(consumer)
         guard timer == nil else { return }
         generation &+= 1          // 新会话：与上一轮的在途帧区分开（F-misc-1#8/#9）
+        let gen = generation
         if phase == .idle { phase = .sampling }
 
         tick()   // 建基线（若上一轮的帧还在途，会被 guard 吞掉，由那一帧收尾后补采）
         // 1.5s 后再采一次：否则用户要盯着「采样中…」等满 5 秒才看到第一份
         let kick = DispatchWorkItem { [weak self] in
-            Task { @MainActor in self?.tick() }
+            Task { @MainActor in
+                guard let self, self.generation == gen else { return }
+                self.tick()
+            }
         }
         kickoff = kick
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: kick)
 
         let t = Timer(timeInterval: 5, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.tick() }
+            Task { @MainActor in
+                guard let self, self.generation == gen else { return }
+                self.tick()
+            }
         }
         RunLoop.main.add(t, forMode: .common)
         timer = t
