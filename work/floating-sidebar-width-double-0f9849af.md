@@ -111,3 +111,20 @@ var body: some View {
 - 存储四入口原包：`/Volumes/Lexar/Project/kitnest-performance/work/storage-window-lifecycle-8daf1e6f.md`。
 
 当前工具未提供正式send_input，尚无27接收回执；本包留当前线程由主协调转交，不使用已失败的App线程投递。
+
+## 本轮整合收尾：已有提交与A六处源码
+
+本包源码及原1–113行已由27整合至 `b4aeaa17130dd88cf261656db3038942c68e56a5`；实际提交包含 getter 的唯一 `+1/-1` 和本包。原读取版 `0f9849afbc85b968eb9f17d604e19673d4912cb5` 保留。本轮读取当前完整属性、布局与分隔条消费者，当前源码保持190.0。
+
+A原完整载体为 `/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/A-source-review-handoff.json`。其中 `/six_source_defects` 是改前六处证据；`/implementation_handoff/files` 是四文件FIXED交付，包含 `actual_original_read_file_commit`、`result_read_version`、`complete_native_diff` 和 `readback_functions_and_consumers`。当前已经提交的源码与这批目标一致，沿原作者成果，不重写。
+
+| 完整签名及文件 | A实际改前文件版 | 本轮实际文件版/源码提交 | 本轮完整读取及消费者 |
+| --- | --- | --- | --- |
+| WhatsNew.swift / WhatsNewCatalog / public static var contentBuild: Int | 399b81f876ea3b101ffbf79603b2b2d37f57b41e | 18df3ec972e0edd931373639f47fbb2623ca3e20 | 61–65；cachedFeed/currentBuild，原兼容contentVersion；接受Int与String数字 |
+| WhatsNew.swift / WhatsNewCatalog / private static var remoteEntries: [WhatsNewEntry] | 399b81f876ea3b101ffbf79603b2b2d37f57b41e | 18df3ec972e0edd931373639f47fbb2623ca3e20 | 76–87；entries70–74→grouped103–111→WhatsNewView241；feed build仅等于安装build时采用，空结果复用localEntries |
+| CalendarSectionView.swift / CalendarSectionView / private var activeWindow: NSWindow? | 0f00f957bfc80946ee0516fb2d7412295f0f78fa | 4cc2454a4ca74bca5601ff828bc7a8a56b94547d | 312–314；body67–102→CalendarWindowAnchor357–362，installScrollMonitor288–303与remove305–309；比较卡实际scrollHostView.window |
+| FileNameIndex.swift / FileNameIndex / private static let skipPrefixes: [String] | 84d17ca7986f007dc28ff1977f8987d73eb53e3d | 4cc2454a4ca74bca5601ff828bc7a8a56b94547d | 完整闭包403–408；walk411–450按等值/目录边界排除；与cacheDir69共用AppDirectories.sub("file-index")，Support.swift508–544保留DEBUG及两类覆盖目录 |
+| SearchSectionView.swift / WebSearchResult / var host: String | 98af7c885432bfc0a6e0b5de88a2e2cb544b15d0 | 4cc2454a4ca74bca5601ff828bc7a8a56b94547d | 333–336；1444/1468为结果行文本；仅hasPrefix("www.")才dropFirst(4)，url原值保持 |
+| SearchSectionView.swift / SearchSectionView / private var searchField: some View | 98af7c885432bfc0a6e0b5de88a2e2cb544b15d0 | 4cc2454a4ca74bca5601ff828bc7a8a56b94547d | 984–1046；onSubmit1006–1012按isLocalPathQuery647分流；完整performWebSearch2124–2150及scheduleSearch2205–2261；真实网页出口保留路径拒绝，设置预览沿原分支 |
+
+本轮通过实际git show取得 `18df3ec9` 的两处diff、`4cc2454a` 的四处diff，当前四文件工作区无差异；原CSV六键均已为FIXED。执行体来源、原行号和原阅读版继续使用A文件，不将此次当前文件版覆盖原字段。上述六处与sidebarWidth源码到此停写。
