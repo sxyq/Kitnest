@@ -453,3 +453,49 @@ index 07928c53..25accedd 100644
 
 本作者四个源码文件已停写，稳定差异为上文+5/-5。源码状态仅FIXED；编译由27统一，真实交互、性能沿原TODO。本包供27同步原五行、原模块资料并分包提交；不把相同辅助函数修复重复计算为两次源码修改。主线程仅需本路径与实际diff。
 
+## 当前原六键整合后状态（读取树b3d41cfd）
+
+本节是在原稳定包后追加的当前核对，原1节阅读树`2ca638d24500e4dc62c71044ad38d256b4dcf326`、原文件阅读版、原完整前后函数/消费者及原+5/-5差异保留，不改成当前HEAD。
+
+本轮实际读取树：`b3d41cfd52d0e4d796bf0549cacfbab064c6442d`。本轮过滤原CSV的module=Clipboard以及file前缀Features/Clipboard/，两种范围的NEEDS_FIX并集均只有1键，具体为下表airDropFileURLCandidate；另外五键已FIXED。全Clipboard原表状态计数：REVIEWED_OK=560、NOT_REVIEWED=486、NEEDS_MEASUREMENT=5、FIXED=31、NEEDS_FIX=1。计数只是本轮原表状态，不据此宣称剩余未审键已完成。
+
+### 原六键的现行原表记录
+
+完整键沿本包原JSON；共同module=Clipboard、feature_id=CLIPBOARD、doc_path=docs/20-源码实现/Features/Clipboard/模块说明.md。file列前缀为Features/Clipboard/；computed键的has_body=1/property_kind=computed/accessors=get，imageSizeText是func/has_body=1且两个属性字段为空。表内line+lines及reviewed_revision保留原CSV值。
+
+| file | owner | kind | signature | line+lines | 当前review_status | 当前reviewed_revision |
+| --- | --- | --- | --- | --- | --- | --- |
+| Store/ClipboardManager.swift | String | var | `var lineCount: Int` | 1207+10 | FIXED | `83e241916e4dda916ec3ae2eb5ddd0041f3c2425+WORKTREE:CLIPBOARD-CRLF-PX` |
+| Store/ClipboardRepository.swift | String | var | `var firstLineBrief: String` | 569+6 | FIXED | `b30e638de7365cc951f9f3b27a53afe4bd87e29e+WORKTREE:CLIPBOARD-CRLF-PX` |
+| UI/ClipboardPreviewWindow.swift | ClipboardPreviewWindowView | var | `private var displayTitle: String` | 642+9 | FIXED | `115af419d7d256477f876b8b7519c28f970190a2+WORKTREE:CLIPBOARD-CRLF-PX` |
+| UI/ClipboardSectionView.swift | ClipboardItem | var | `public var airDropFileURLCandidate: URL?` | 218+13 | NEEDS_FIX | `fe70399236af2fdecccbce3844584ff923eb240c` |
+| UI/ClipboardSectionView.swift | ClipboardRow | var | `private var detailText: String?` | 551+22 | FIXED | `0f00f957bfc80946ee0516fb2d7412295f0f78fa+WORKTREE:CLIPBOARD-CRLF-PX` |
+| UI/ClipboardSectionView.swift | ClipboardRow | func | `private static func imageSizeText(at path: String) -> String?` | 595+36 | FIXED | `0f00f957bfc80946ee0516fb2d7412295f0f78fa+WORKTREE:CLIPBOARD-CRLF-PX` |
+
+五键已整合到实际提交`4f2ed858167a656868659de866702b3407a3de1a`（2026-12-04 09:10:23 +0800，fix(clipboard): 补CRLF与像素单位并闭合五键记录）；四源码文件当前最后提交都是该值。该提交在Clipboard四源码文件的实际差异是+5/-5，与原稳定包吻合，detailText仍为辅助函数消费者而非重复改写。已完成五键不重改、原编译/实机状态不重算。
+
+### 唯一剩余键的当前完整因果
+
+剩余完整键：module=Clipboard,file=Features/Clipboard/UI/ClipboardSectionView.swift,owner=ClipboardItem,kind=var,name=airDropFileURLCandidate,signature=public var airDropFileURLCandidate: URL?,has_body=1,property_kind=computed,accessors=get,line=218,lines=13,feature_id=CLIPBOARD,doc_path=docs/20-源码实现/Features/Clipboard/模块说明.md。
+
+原审阅版`fe70399236af2fdecccbce3844584ff923eb240c`保留；本轮实际源码文件版是`4f2ed858167a656868659de866702b3407a3de1a`。完整getter218–230及直接getter airDropFileURL233–236已按当前源码读取，内容与本包原保留版本一致。真实缺陷仍为至少两个文件时，.file分支224将整段content当成一个URL路径，233–236对这个复合路径做存在性判断。
+
+当前生产者实际文件版：`Store/ClipboardPasteboardReader.swift`=`25670d106e59b4f5095ab9bae6bc98f1116c03df`。完整`private func readFiles(types: [NSPasteboard.PasteboardType], source: String?) -> ClipboardReadResult?`127–152已读：130–136收集文件URL，140–141用LF拼接多个path到content，145–151同时保留fileURLs数组。没有把多文件content当成已经分开的URL数组。
+
+直接消费者沿原完整菜单证据，当前重新定位完整AirDrop动作闭包：
+
+- `UI/ClipboardSectionView.swift`文件版4f2ed858；`ClipboardRowMenuContent.actions`320内的338–346：候选非nil时启用，点击求airDropFileURL；失败Toast后返回，成功只投递`[url]`。
+- `UI/ClipboardTableHostView.swift`文件版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`；`presentMenu`916内的953–958：按airDropFileURL启用，点击再次取单URL，再只投递`[url]`。
+- 两处通知均为.frsetAirDropFiles，userInfo的urls数组当前只有该单个url。多个选中文件不会由这两处自动展开逐个投递。
+
+待决业务字段：**每条目AirDrop发送范围=仅首文件/条目全部文件**。选择首文件可维持单URL入口；选择全部文件需同步改变候选/投递入口和两个菜单消费者。原用户已明确暂不选这两支，本轮没有新的业务选择，继续NEEDS_FIX；不擅自实现其中一支，也不加备用路径。因果已由源码确认，不把业务未决改记为量测问题。
+
+### 本轮实际差异与停写交付
+
+本轮Clipboard源码差异：+0/-0；该源码范围当前git status为空。本轮只追加本包此节，未新增FIXED，不触碰共享CSV、台账、模块文档或Git写入。源码继续停写。
+
+本轮没有其余可处理的NEEDS_FIX键；五项NEEDS_MEASUREMENT仍沿原状态及实机TODO，未扩大到别的偏好/业务或新建审阅表。原Trackpad/Manual/Onboarding/Screenshot/侧栏宽度均不重做。
+
+交主线程供转27，当前原表、五键已整合提交、唯一AirDrop业务余项均在此。原27应用投递此前返回archived，继续采用当前主线程转交，不重复该失败路由。
+
+
