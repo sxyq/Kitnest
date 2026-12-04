@@ -950,10 +950,11 @@ public final class ClipboardNativeMenuPresenter: NSObject {
             }
         }
         // v112 空投联动（与 ClipboardRowMenuContent 的 SwiftUI 菜单同款）
-        addItem("隔空投送", systemImage: "dot.radiowaves.left.and.right", enabled: item.airDropFileURL != nil) {
-            if let url = item.airDropFileURL {
+        addItem("隔空投送", systemImage: "dot.radiowaves.left.and.right", enabled: !item.airDropFileURLs.isEmpty) {
+            let urls = item.airDropFileURLs
+            if !urls.isEmpty {
                 NotificationCenter.default.post(name: .frsetAirDropFiles, object: nil,
-                                                userInfo: ["urls": [url]])
+                                                userInfo: ["urls": urls])
             }
         }
         addItem("编辑", systemImage: "pencil") { ClipboardItemEditWindowRecord.open(for: item) }

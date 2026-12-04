@@ -1850,6 +1850,563 @@ diff --git a/apps/FrsetNext/Sources/Features/TransferDock/Transfer/LanTransferSe
 
 正式接收者为Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。本轮在ALL_TOOLS按名称实际查找，运行时未提供multi_agent/send_input；本线程给主协调准确路径与稳定行范围，转上述入口，不重试已归档27或App跨线程投递。
 
+## Clipboard：AirDrop条目全部文件投递（FIXED；独立稳定包）
+
+### 当前原表、旧成果与阅读版
+
+本轮原表`docs/00-总览/数据表/FrsetNext-函数清单.csv`中module=Clipboard的NEEDS_FIX实际仅1键：`Features/Clipboard/UI/ClipboardSectionView.swift#ClipboardItem#var#airDropFileURLCandidate#public var airDropFileURLCandidate: URL?`。旧五键lineCount/firstLineBrief/displayTitle/detailText/imageSizeText当前均为FIXED，已由`4f2ed858167a656868659de866702b3407a3de1a`整合；复用`work/clipboard-five-crlf-px-2ca638d2.md`，不重改。该原包477–491行保存单URL与LF多文件的完整原因，当前仍吻合。
+
+唯一源码树`/Volumes/Lexar/Project/kitnest-performance`、分支main，本次观察仓库提交`8bc881adb144b86e3f5f85b00c803b0028bc6a53`。两个业务文件首次读取时均无工作区差异：ClipboardSectionView.swift实际文件版`4f2ed858167a656868659de866702b3407a3de1a`，ClipboardTableHostView.swift实际文件版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`。原getter审阅版`fe70399236af2fdecccbce3844584ff923eb240c`保留；修复后的身份分别为上述实际文件版加本节工作区diff，不替换成仓库HEAD。
+
+本轮用户明确按已有多文件卡片语义完整发送，不再停留于原待选业务分支。实现仅迁移原候选/投递属性到URL数组，并同步两个直接菜单消费者；实际2文件`+19/-18`，4个改动体对应1个缺陷，源码状态FIXED。
+
+### 完整原键与现实现映射
+
+共同字段：`module=Clipboard`、`feature_id=CLIPBOARD`、`doc_path=docs/20-源码实现/Features/Clipboard/模块说明.md`。以下原身份及原状态从本轮原CSV取得；新命名由本次源码改动产生，后续行/索引由Plato原生成器整合，不自行修改原表。
+
+```json
+[
+  {
+    "file": "Features/Clipboard/UI/ClipboardSectionView.swift",
+    "owner": "ClipboardItem",
+    "kind": "var",
+    "name": "airDropFileURLCandidate",
+    "signature": "public var airDropFileURLCandidate: URL?",
+    "has_body": "1",
+    "property_kind": "computed",
+    "accessors": "get",
+    "line": "218",
+    "lines": "13",
+    "complexity": "7",
+    "previous_review_status": "NEEDS_FIX",
+    "previous_reviewed_revision": "fe70399236af2fdecccbce3844584ff923eb240c",
+    "read_revision": "4f2ed858167a656868659de866702b3407a3de1a",
+    "after_name": "airDropFileURLCandidates",
+    "after_signature": "public var airDropFileURLCandidates: [URL]",
+    "after_line": 218,
+    "after_lines": 12,
+    "source_status": "FIXED"
+  },
+  {
+    "file": "Features/Clipboard/UI/ClipboardSectionView.swift",
+    "owner": "ClipboardItem",
+    "kind": "var",
+    "name": "airDropFileURL",
+    "signature": "public var airDropFileURL: URL?",
+    "has_body": "1",
+    "property_kind": "computed",
+    "accessors": "get",
+    "line": "233",
+    "lines": "4",
+    "complexity": "3",
+    "previous_review_status": "REVIEWED_OK",
+    "previous_reviewed_revision": "fe70399236af2fdecccbce3844584ff923eb240c",
+    "read_revision": "4f2ed858167a656868659de866702b3407a3de1a",
+    "after_name": "airDropFileURLs",
+    "after_signature": "public var airDropFileURLs: [URL]",
+    "after_line": 232,
+    "after_lines": 4,
+    "source_status": "FIXED"
+  },
+  {
+    "file": "Features/Clipboard/UI/ClipboardSectionView.swift",
+    "owner": "ClipboardRowMenuContent",
+    "kind": "var",
+    "name": "actions",
+    "signature": "private var actions: [ClipboardMenuActionItem]",
+    "has_body": "1",
+    "property_kind": "computed",
+    "accessors": "get",
+    "line": "320",
+    "lines": "49",
+    "complexity": "8",
+    "previous_review_status": "REVIEWED_OK",
+    "previous_reviewed_revision": "fe70399236af2fdecccbce3844584ff923eb240c",
+    "read_revision": "4f2ed858167a656868659de866702b3407a3de1a",
+    "after_line": 319,
+    "after_lines": 50,
+    "source_status": "FIXED"
+  },
+  {
+    "file": "Features/Clipboard/UI/ClipboardTableHostView.swift",
+    "owner": "ClipboardNativeMenuPresenter",
+    "kind": "func",
+    "name": "presentMenu",
+    "signature": "public func presentMenu(for item: ClipboardItem, at location: CGPoint, in view: NSView, selectedItems: [ClipboardItem] = [])",
+    "has_body": "1",
+    "property_kind": "",
+    "accessors": "",
+    "line": "916",
+    "lines": "91",
+    "complexity": "13",
+    "previous_review_status": "REVIEWED_OK",
+    "previous_reviewed_revision": "70030300",
+    "read_revision": "0f00f957bfc80946ee0516fb2d7412295f0f78fa",
+    "after_line": 916,
+    "after_lines": 92,
+    "source_status": "FIXED"
+  }
+]
+```
+
+### 已确证生产、菜单与系统发送链
+
+| 完整签名/必要消费体 | 实际阅读版与位置 | 真实格式、时机与传递 |
+| --- | --- | --- |
+| `ClipboardPasteboardReader.private func readFiles(types: [NSPasteboard.PasteboardType], source: String?) -> ClipboardReadResult?` | Store/ClipboardPasteboardReader.swift，`25670d106e59b4f5095ab9bae6bc98f1116c03df`，127–152完整体 | 从系统粘贴板读取文件URL；140–141将多个path按LF连接为content，149另存本次fileURLs。该生产格式为多文件卡片原实现。 |
+| `ClipboardManager.public func copy(_ item: ClipboardItem, autoPaste: Bool? = nil, asPlainText: Bool = false, successMessage: String? = nil) -> String?` | Store/ClipboardManager.swift，`4f2ed858167a656868659de866702b3407a3de1a`，648–724完整体 | 657–658将.file正文按LF拆分并转为URL；697–698把整个数组写回NSPasteboard。证明原复制行为已是单条目全部文件。 |
+| `ClipboardContentActions.static func items(for item: ClipboardItem) -> [ClipboardMenuActionItem]`及`quickActions(for:)` | UI/ClipboardSectionView.swift，文件版同本包，原666–690完整体 | .file在items中直接返回空内容工具数组；它不把文件条目变成单路径，也未另设AirDrop发送器。真正的AirDrop入口为同文件actions和原生presentMenu。 |
+| `ClipboardRowMenuContent.private var actions: [ClipboardMenuActionItem]` | 原320–368、现319–368，完整前后见后文 | SwiftUI构建菜单时仅计算无磁盘候选数组；点击时重新读取投递数组，沿原失败Toast返回，否则通知中传递全部urls。其它复制、粘贴、预览与管理动作保持。 |
+| `ClipboardNativeMenuPresenter.public func presentMenu(for item: ClipboardItem, at location: CGPoint, in view: NSView, selectedItems: [ClipboardItem] = [])` | UI/ClipboardTableHostView.swift，原916–1006、现916–1007，完整前后见后文 | AppKit主线程构造菜单，沿原实际文件存在性求enabled；点击重新读取并传递全部urls。selectedItems仅用于原编号清单动作，不扩大为空投其它卡片。 |
+| `AppBootstrap.static func start()`内.frsetAirDropFiles观察者完整闭包 | App/AppBootstrap.swift，`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，86–94 | 原观察者指定queue:.main，解包userInfo["urls"]为[URL]后原样调用AirDropSendEngine.send(urls:)；该闭包本次窄读完整，不声称重读整个start。 |
+| `AirDropSendEngine.public static func send(urls: [URL], relativeTo view: NSView? = nil) -> Bool` | Features/TransferDock/Cast/TransferCastEngines.swift，`d40e4b88d73ce6e6138155e21ac0722d96f7353b`，98–121完整体 | 原生发送接口已支持URL数组。服务可用时直接beginSend；需准备服务时由原serviceQueue准备，再main发布，捕获并传递同一数组。 |
+| `AirDropSendEngine.private static func beginSend(_ service: NSSharingService, urls: [URL])` | 同文件124–134完整体，同阅读版 | 原main异步0.12秒后service.perform(withItems: urls)，发送数组没有收缩到first。引擎现有UI及服务缓存生命周期只读沿用。 |
+
+本次候选.file分支使用与copy相同的`split(separator: "\n")`，保持原路径顺序及空分段规则，不trim有效路径字符。图片仍取imagePath，文本/富文本/URL条目仍取textPath；原单附件仅变为单元素数组。候选属性不读盘；投递属性把原单文件存在性判断扩展到条目所有文件，任一缺失返回空数组，不过滤掉缺失文件后部分发送。空条目仍不发送，SwiftUI沿原Toast，原生菜单沿原禁用/点击无发送行为。
+
+上述数组和URL值没有引入图片解码、额外文件复制、缓存或后台任务；菜单点击按原时机重新求值。两个菜单消费点已迁移到同一对数组属性，旧单URL声明/调用已移除，保留原历史说明中的单URL名称。系统观察者及引擎无需源码改动。
+
+### 实际完整源码diff
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/Clipboard/UI/ClipboardSectionView.swift b/apps/FrsetNext/Sources/Features/Clipboard/UI/ClipboardSectionView.swift
+index 25accedd..01d26dad 100644
+--- a/apps/FrsetNext/Sources/Features/Clipboard/UI/ClipboardSectionView.swift
++++ b/apps/FrsetNext/Sources/Features/Clipboard/UI/ClipboardSectionView.swift
+@@ -207,7 +207,7 @@ public struct ClipboardMenuActionItem: Identifiable {
+ }
+ 
+ /// 剪贴板条目 → 可投递文件（v112 空投联动；两个菜单实现共用）
+-/// 图片 → 图片文件；文件 → 原文件；文本/富文本/URL → 文本文件。磁盘上不存在则 nil。
++/// 图片 → 图片文件；文件 → 全部原文件；文本/富文本/URL → 文本文件。任一文件不存在则不投递。
+ extension ClipboardItem {
+     /// v260（滚动掉帧修复）：**不碰磁盘**的候选路径。
+     ///
+@@ -215,24 +215,23 @@ extension ClipboardItem {
+     /// 打一次磁盘（最多两次 stat）。右键菜单内容是随行 body 一起展开的，
+     /// 滚动时每帧几十行 × 同步 stat —— 这是悬浮剪贴板滚动掉帧的主因。
+     /// 这里只按路径拼 URL（纯字符串），存在性交由点击时再判断。
+-    public var airDropFileURLCandidate: URL? {
++    public var airDropFileURLCandidates: [URL] {
+         switch type {
+         case .image:
+-            if let p = imagePath, !p.isEmpty { return ClipboardFileStore.url(forRelativePath: p) }
+-            return nil
++            if let p = imagePath, !p.isEmpty { return [ClipboardFileStore.url(forRelativePath: p)] }
++            return []
+         case .file:
+-            if let c = content, !c.isEmpty { return URL(fileURLWithPath: c) }
+-            return nil
++            return (content ?? "").split(separator: "\n").map { URL(fileURLWithPath: String($0)) }
+         case .text, .richtext, .url:
+-            if let p = textPath, !p.isEmpty { return ClipboardFileStore.url(forRelativePath: p) }
+-            return nil
++            if let p = textPath, !p.isEmpty { return [ClipboardFileStore.url(forRelativePath: p)] }
++            return []
+         }
+     }
+ 
+     /// 真正投递用：确认文件还在磁盘上（低频路径，允许 stat）
+-    public var airDropFileURL: URL? {
+-        guard let url = airDropFileURLCandidate else { return nil }
+-        return FileManager.default.fileExists(atPath: url.path) ? url : nil
++    public var airDropFileURLs: [URL] {
++        let urls = airDropFileURLCandidates
++        return urls.allSatisfy { FileManager.default.fileExists(atPath: $0.path) } ? urls : []
+     }
+ }
+ 
+@@ -333,16 +332,17 @@ public struct ClipboardRowMenuContent: View {
+                 }
+             },
+             // v112 空投联动：条目文件 → 系统空投面板（经通知走 App 层接线）
+-            // v260：构造菜单时不再 stat 磁盘（airDropFileURLCandidate 只拼路径），
++            // v260：构造菜单时不再 stat 磁盘（airDropFileURLCandidates 只拼路径），
+             // 真正投递前才确认文件还在——滚动时每行少两次同步 IO。
+             ClipboardMenuActionItem(id: "airDrop", title: "隔空投送", systemImage: "dot.radiowaves.left.and.right",
+-                                    isEnabled: item.airDropFileURLCandidate != nil) {
+-                guard let url = item.airDropFileURL else {
++                                    isEnabled: !item.airDropFileURLCandidates.isEmpty) {
++                let urls = item.airDropFileURLs
++                guard !urls.isEmpty else {
+                     Toast.show("文件已不在原位置，无法隔空投送", icon: "exclamationmark.triangle")
+                     return
+                 }
+                 NotificationCenter.default.post(name: .frsetAirDropFiles, object: nil,
+-                                                userInfo: ["urls": [url]])
++                                                userInfo: ["urls": urls])
+             },
+             ClipboardMenuActionItem(id: "edit", title: "编辑", systemImage: "pencil") {
+                 ClipboardItemEditWindowRecord.open(for: item)
+diff --git a/apps/FrsetNext/Sources/Features/Clipboard/UI/ClipboardTableHostView.swift b/apps/FrsetNext/Sources/Features/Clipboard/UI/ClipboardTableHostView.swift
+index b49d9069..b46519d1 100644
+--- a/apps/FrsetNext/Sources/Features/Clipboard/UI/ClipboardTableHostView.swift
++++ b/apps/FrsetNext/Sources/Features/Clipboard/UI/ClipboardTableHostView.swift
+@@ -950,10 +950,11 @@ public final class ClipboardNativeMenuPresenter: NSObject {
+             }
+         }
+         // v112 空投联动（与 ClipboardRowMenuContent 的 SwiftUI 菜单同款）
+-        addItem("隔空投送", systemImage: "dot.radiowaves.left.and.right", enabled: item.airDropFileURL != nil) {
+-            if let url = item.airDropFileURL {
++        addItem("隔空投送", systemImage: "dot.radiowaves.left.and.right", enabled: !item.airDropFileURLs.isEmpty) {
++            let urls = item.airDropFileURLs
++            if !urls.isEmpty {
+                 NotificationCenter.default.post(name: .frsetAirDropFiles, object: nil,
+-                                                userInfo: ["urls": [url]])
++                                                userInfo: ["urls": urls])
+             }
+         }
+         addItem("编辑", systemImage: "pencil") { ClipboardItemEditWindowRecord.open(for: item) }
+```
+
+### 修改前完整体：ClipboardSectionView.swift
+
+```swift
+    public var airDropFileURLCandidate: URL? {
+        switch type {
+        case .image:
+            if let p = imagePath, !p.isEmpty { return ClipboardFileStore.url(forRelativePath: p) }
+            return nil
+        case .file:
+            if let c = content, !c.isEmpty { return URL(fileURLWithPath: c) }
+            return nil
+        case .text, .richtext, .url:
+            if let p = textPath, !p.isEmpty { return ClipboardFileStore.url(forRelativePath: p) }
+            return nil
+        }
+    }
+
+    public var airDropFileURL: URL? {
+        guard let url = airDropFileURLCandidate else { return nil }
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    private var actions: [ClipboardMenuActionItem] {
+        let manager = ClipboardManager.shared
+        let canSummarize = ClipboardSummaryExecutionCoordinator.shared.isAvailable
+        let existing = [
+            ClipboardMenuActionItem(id: "copy", title: "复制", systemImage: "doc.on.doc") { manager.copy(item) },
+            ClipboardMenuActionItem(id: "paste", title: "粘贴", systemImage: "return.left") {
+                if let onPaste { onPaste() } else { manager.copy(item, autoPaste: true) }
+            },
+            ClipboardMenuActionItem(id: "preview", title: "预览", systemImage: "eye") {
+                if let onPreview { onPreview() }
+                else {
+                    _ = ServiceLocator.panelPreview?.presentPreview(for: item, anchorRectInWindow: nil,
+                                                                     anchorView: nil, isFloatingSource: false)
+                }
+            },
+            // v112 空投联动：条目文件 → 系统空投面板（经通知走 App 层接线）
+            // v260：构造菜单时不再 stat 磁盘（airDropFileURLCandidate 只拼路径），
+            // 真正投递前才确认文件还在——滚动时每行少两次同步 IO。
+            ClipboardMenuActionItem(id: "airDrop", title: "隔空投送", systemImage: "dot.radiowaves.left.and.right",
+                                    isEnabled: item.airDropFileURLCandidate != nil) {
+                guard let url = item.airDropFileURL else {
+                    Toast.show("文件已不在原位置，无法隔空投送", icon: "exclamationmark.triangle")
+                    return
+                }
+                NotificationCenter.default.post(name: .frsetAirDropFiles, object: nil,
+                                                userInfo: ["urls": [url]])
+            },
+            ClipboardMenuActionItem(id: "edit", title: "编辑", systemImage: "pencil") {
+                ClipboardItemEditWindowRecord.open(for: item)
+            },
+            ClipboardMenuActionItem(id: "rename", title: "重命名", systemImage: "character.cursor.ibeam") {
+                ClipboardItemEditWindowRecord.open(for: item)
+            },
+            ClipboardMenuActionItem(id: "favorite", title: item.isFavorite ? "取消收藏" : "收藏",
+                                    systemImage: item.isFavorite ? "star.fill" : "star") {
+                manager.toggleFavorite(item)
+            },
+            ClipboardMenuActionItem(id: "saved", title: item.isNote ? "取消已存" : "标记为已存",
+                                    systemImage: item.isNote ? "bookmark.fill" : "bookmark") {
+                manager.setNote(item, isNote: !item.isNote)
+            },
+            ClipboardMenuActionItem(id: "summary", title: "AI 摘要", systemImage: "sparkles",
+                                    isEnabled: canSummarize) {
+                Task { _ = try? await ClipboardSummaryExecutionCoordinator.shared.summarizeAndWriteBack(item) }
+            },
+            ClipboardMenuActionItem(id: "delete", title: "删除", systemImage: "trash") { manager.delete(item) }
+        ]
+        return Array(existing.prefix(3)) + ClipboardContentActions.items(for: item) + Array(existing.dropFirst(3))
+    }
+```
+
+### 修改后完整体：ClipboardSectionView.swift
+
+```swift
+    public var airDropFileURLCandidates: [URL] {
+        switch type {
+        case .image:
+            if let p = imagePath, !p.isEmpty { return [ClipboardFileStore.url(forRelativePath: p)] }
+            return []
+        case .file:
+            return (content ?? "").split(separator: "\n").map { URL(fileURLWithPath: String($0)) }
+        case .text, .richtext, .url:
+            if let p = textPath, !p.isEmpty { return [ClipboardFileStore.url(forRelativePath: p)] }
+            return []
+        }
+    }
+
+    public var airDropFileURLs: [URL] {
+        let urls = airDropFileURLCandidates
+        return urls.allSatisfy { FileManager.default.fileExists(atPath: $0.path) } ? urls : []
+    }
+
+    private var actions: [ClipboardMenuActionItem] {
+        let manager = ClipboardManager.shared
+        let canSummarize = ClipboardSummaryExecutionCoordinator.shared.isAvailable
+        let existing = [
+            ClipboardMenuActionItem(id: "copy", title: "复制", systemImage: "doc.on.doc") { manager.copy(item) },
+            ClipboardMenuActionItem(id: "paste", title: "粘贴", systemImage: "return.left") {
+                if let onPaste { onPaste() } else { manager.copy(item, autoPaste: true) }
+            },
+            ClipboardMenuActionItem(id: "preview", title: "预览", systemImage: "eye") {
+                if let onPreview { onPreview() }
+                else {
+                    _ = ServiceLocator.panelPreview?.presentPreview(for: item, anchorRectInWindow: nil,
+                                                                     anchorView: nil, isFloatingSource: false)
+                }
+            },
+            // v112 空投联动：条目文件 → 系统空投面板（经通知走 App 层接线）
+            // v260：构造菜单时不再 stat 磁盘（airDropFileURLCandidates 只拼路径），
+            // 真正投递前才确认文件还在——滚动时每行少两次同步 IO。
+            ClipboardMenuActionItem(id: "airDrop", title: "隔空投送", systemImage: "dot.radiowaves.left.and.right",
+                                    isEnabled: !item.airDropFileURLCandidates.isEmpty) {
+                let urls = item.airDropFileURLs
+                guard !urls.isEmpty else {
+                    Toast.show("文件已不在原位置，无法隔空投送", icon: "exclamationmark.triangle")
+                    return
+                }
+                NotificationCenter.default.post(name: .frsetAirDropFiles, object: nil,
+                                                userInfo: ["urls": urls])
+            },
+            ClipboardMenuActionItem(id: "edit", title: "编辑", systemImage: "pencil") {
+                ClipboardItemEditWindowRecord.open(for: item)
+            },
+            ClipboardMenuActionItem(id: "rename", title: "重命名", systemImage: "character.cursor.ibeam") {
+                ClipboardItemEditWindowRecord.open(for: item)
+            },
+            ClipboardMenuActionItem(id: "favorite", title: item.isFavorite ? "取消收藏" : "收藏",
+                                    systemImage: item.isFavorite ? "star.fill" : "star") {
+                manager.toggleFavorite(item)
+            },
+            ClipboardMenuActionItem(id: "saved", title: item.isNote ? "取消已存" : "标记为已存",
+                                    systemImage: item.isNote ? "bookmark.fill" : "bookmark") {
+                manager.setNote(item, isNote: !item.isNote)
+            },
+            ClipboardMenuActionItem(id: "summary", title: "AI 摘要", systemImage: "sparkles",
+                                    isEnabled: canSummarize) {
+                Task { _ = try? await ClipboardSummaryExecutionCoordinator.shared.summarizeAndWriteBack(item) }
+            },
+            ClipboardMenuActionItem(id: "delete", title: "删除", systemImage: "trash") { manager.delete(item) }
+        ]
+        return Array(existing.prefix(3)) + ClipboardContentActions.items(for: item) + Array(existing.dropFirst(3))
+    }
+```
+
+### 修改前完整体：ClipboardTableHostView.swift
+
+```swift
+    public func presentMenu(for item: ClipboardItem, at location: CGPoint, in view: NSView,
+                            selectedItems: [ClipboardItem] = []) {
+        let menu = NSMenu()
+        let manager = ClipboardManager.shared
+        let tagStore = TagStore.shared
+        let canSummarize = ClipboardSummaryExecutionCoordinator.shared.isAvailable
+
+        func addItem(_ title: String, systemImage: String?, enabled: Bool = true, _ action: @escaping () -> Void) {
+            let menuItem = NSMenuItem(title: title, action: #selector(menuAction(_:)), keyEquivalent: "")
+            menuItem.target = self
+            menuItem.representedObject = BlockMenuItemAction(action)
+            menuItem.isEnabled = enabled
+            if let systemImage {
+                menuItem.image = Self.symbol(systemImage)
+            }
+            menu.addItem(menuItem)
+        }
+
+        addItem("复制", systemImage: "doc.on.doc") { manager.copy(item) }
+        addItem("粘贴", systemImage: "return.left") { manager.copy(item, autoPaste: true) }
+        addItem("预览", systemImage: "eye") {
+            _ = ServiceLocator.panelPreview?.presentPreview(
+                for: item, anchorRectInWindow: view.convert(view.bounds, to: nil),
+                anchorView: view, isFloatingSource: false)
+        }
+        for action in ClipboardContentActions.items(for: item) {
+            addItem(action.title, systemImage: action.systemImage, action.action)
+        }
+        if !selectedItems.isEmpty {
+            addItem("复制为编号清单…", systemImage: "list.number") {
+                ServiceLocator.panelPreview?.dismissPreview()
+                PanelController.shared.hide {
+                    Task { @MainActor in RecentClipboardWindowController.shared.show(items: selectedItems, format: .numbered) }
+                }
+            }
+        }
+        // v112 空投联动（与 ClipboardRowMenuContent 的 SwiftUI 菜单同款）
+        addItem("隔空投送", systemImage: "dot.radiowaves.left.and.right", enabled: item.airDropFileURL != nil) {
+            if let url = item.airDropFileURL {
+                NotificationCenter.default.post(name: .frsetAirDropFiles, object: nil,
+                                                userInfo: ["urls": [url]])
+            }
+        }
+        addItem("编辑", systemImage: "pencil") { ClipboardItemEditWindowRecord.open(for: item) }
+        addItem("重命名", systemImage: "character.cursor.ibeam") { ClipboardItemEditWindowRecord.open(for: item) }
+        addItem(item.isFavorite ? "取消收藏" : "收藏", systemImage: item.isFavorite ? "star.fill" : "star") {
+            manager.toggleFavorite(item)
+        }
+        addItem(item.isNote ? "取消已存" : "标记为已存", systemImage: item.isNote ? "bookmark.fill" : "bookmark") {
+            manager.setNote(item, isNote: !item.isNote)
+        }
+        addItem("AI 摘要", systemImage: "sparkles", enabled: canSummarize) {
+            Task { _ = try? await ClipboardSummaryExecutionCoordinator.shared.summarizeAndWriteBack(item) }
+        }
+
+        // 标签子菜单（specs/14 §3.6：标签菜单 + 全标签哨兵语义；新建标签走编辑窗，TODO 注释）
+        let tagMenu = NSMenu(title: "标签")
+        for tag in tagStore.tags {
+            let tagItem = NSMenuItem(title: tag.name, action: #selector(menuAction(_:)), keyEquivalent: "")
+            tagItem.target = self
+            tagItem.representedObject = BlockMenuItemAction {
+                tagStore.toggle(tagID: tag.id, dedupeKey: item.dedupeKey)
+            }
+            tagItem.state = item.tagIDs.contains(tag.id) ? .on : .off
+            tagItem.image = Self.symbol("tag")   // v129（内存）：同上，符号缓存复用
+            tagMenu.addItem(tagItem)
+        }
+        if tagStore.tags.isEmpty {
+            let empty = NSMenuItem(title: "暂无标签", action: nil, keyEquivalent: "")
+            empty.isEnabled = false
+            tagMenu.addItem(empty)
+        }
+        tagMenu.addItem(.separator())
+        let manageTags = NSMenuItem(title: "管理标签…", action: #selector(menuAction(_:)), keyEquivalent: "")
+        manageTags.target = self
+        manageTags.representedObject = BlockMenuItemAction {
+            NotificationCenter.default.post(name: TagStore.manageRequestedNotification, object: "panel")
+        }
+        tagMenu.addItem(manageTags)
+        let tagRoot = NSMenuItem(title: "标签", action: nil, keyEquivalent: "")
+        tagRoot.submenu = tagMenu
+        menu.addItem(tagRoot)
+
+        menu.addItem(.separator())
+        addItem("删除", systemImage: "trash") {
+            manager.delete(item)
+        }
+
+        menu.autoenablesItems = false
+        menu.popUp(positioning: nil, at: location, in: view)
+    }
+```
+
+### 修改后完整体：ClipboardTableHostView.swift
+
+```swift
+    public func presentMenu(for item: ClipboardItem, at location: CGPoint, in view: NSView,
+                            selectedItems: [ClipboardItem] = []) {
+        let menu = NSMenu()
+        let manager = ClipboardManager.shared
+        let tagStore = TagStore.shared
+        let canSummarize = ClipboardSummaryExecutionCoordinator.shared.isAvailable
+
+        func addItem(_ title: String, systemImage: String?, enabled: Bool = true, _ action: @escaping () -> Void) {
+            let menuItem = NSMenuItem(title: title, action: #selector(menuAction(_:)), keyEquivalent: "")
+            menuItem.target = self
+            menuItem.representedObject = BlockMenuItemAction(action)
+            menuItem.isEnabled = enabled
+            if let systemImage {
+                menuItem.image = Self.symbol(systemImage)
+            }
+            menu.addItem(menuItem)
+        }
+
+        addItem("复制", systemImage: "doc.on.doc") { manager.copy(item) }
+        addItem("粘贴", systemImage: "return.left") { manager.copy(item, autoPaste: true) }
+        addItem("预览", systemImage: "eye") {
+            _ = ServiceLocator.panelPreview?.presentPreview(
+                for: item, anchorRectInWindow: view.convert(view.bounds, to: nil),
+                anchorView: view, isFloatingSource: false)
+        }
+        for action in ClipboardContentActions.items(for: item) {
+            addItem(action.title, systemImage: action.systemImage, action.action)
+        }
+        if !selectedItems.isEmpty {
+            addItem("复制为编号清单…", systemImage: "list.number") {
+                ServiceLocator.panelPreview?.dismissPreview()
+                PanelController.shared.hide {
+                    Task { @MainActor in RecentClipboardWindowController.shared.show(items: selectedItems, format: .numbered) }
+                }
+            }
+        }
+        // v112 空投联动（与 ClipboardRowMenuContent 的 SwiftUI 菜单同款）
+        addItem("隔空投送", systemImage: "dot.radiowaves.left.and.right", enabled: !item.airDropFileURLs.isEmpty) {
+            let urls = item.airDropFileURLs
+            if !urls.isEmpty {
+                NotificationCenter.default.post(name: .frsetAirDropFiles, object: nil,
+                                                userInfo: ["urls": urls])
+            }
+        }
+        addItem("编辑", systemImage: "pencil") { ClipboardItemEditWindowRecord.open(for: item) }
+        addItem("重命名", systemImage: "character.cursor.ibeam") { ClipboardItemEditWindowRecord.open(for: item) }
+        addItem(item.isFavorite ? "取消收藏" : "收藏", systemImage: item.isFavorite ? "star.fill" : "star") {
+            manager.toggleFavorite(item)
+        }
+        addItem(item.isNote ? "取消已存" : "标记为已存", systemImage: item.isNote ? "bookmark.fill" : "bookmark") {
+            manager.setNote(item, isNote: !item.isNote)
+        }
+        addItem("AI 摘要", systemImage: "sparkles", enabled: canSummarize) {
+            Task { _ = try? await ClipboardSummaryExecutionCoordinator.shared.summarizeAndWriteBack(item) }
+        }
+
+        // 标签子菜单（specs/14 §3.6：标签菜单 + 全标签哨兵语义；新建标签走编辑窗，TODO 注释）
+        let tagMenu = NSMenu(title: "标签")
+        for tag in tagStore.tags {
+            let tagItem = NSMenuItem(title: tag.name, action: #selector(menuAction(_:)), keyEquivalent: "")
+            tagItem.target = self
+            tagItem.representedObject = BlockMenuItemAction {
+                tagStore.toggle(tagID: tag.id, dedupeKey: item.dedupeKey)
+            }
+            tagItem.state = item.tagIDs.contains(tag.id) ? .on : .off
+            tagItem.image = Self.symbol("tag")   // v129（内存）：同上，符号缓存复用
+            tagMenu.addItem(tagItem)
+        }
+        if tagStore.tags.isEmpty {
+            let empty = NSMenuItem(title: "暂无标签", action: nil, keyEquivalent: "")
+            empty.isEnabled = false
+            tagMenu.addItem(empty)
+        }
+        tagMenu.addItem(.separator())
+        let manageTags = NSMenuItem(title: "管理标签…", action: #selector(menuAction(_:)), keyEquivalent: "")
+        manageTags.target = self
+        manageTags.representedObject = BlockMenuItemAction {
+            NotificationCenter.default.post(name: TagStore.manageRequestedNotification, object: "panel")
+        }
+        tagMenu.addItem(manageTags)
+        let tagRoot = NSMenuItem(title: "标签", action: nil, keyEquivalent: "")
+        tagRoot.submenu = tagMenu
+        menu.addItem(tagRoot)
+
+        menu.addItem(.separator())
+        addItem("删除", systemImage: "trash") {
+            manager.delete(item)
+        }
+
+        menu.autoenablesItems = false
+        menu.popUp(positioning: nil, at: location, in: view)
+    }
+```
+
+### 稳定边界与Plato交接
+
+源码实际差异：ClipboardSectionView.swift `+15/-15`；ClipboardTableHostView.swift `+4/-3`；合计`+19/-18`。4个完整改动体、LF复制生产者、内容动作分派、App通知消费者、原系统发送函数及必要直接关系已读回；源码停写，状态仅FIXED。
+
+本轮原Clipboard唯一NEEDS_FIX已有此源码处理；旧五FIXED沿原提交复用，不从剩余未审键推断全模块完成。两菜单多文件发送、文件缺失反馈和系统分享界面的实际行为保留原UI/量测TODO；编译、共享表/模块文档/索引及Git交Plato串行整合。
+
+正式接收者仍为Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；本轮ALL_TOOLS实际按send_input/multi_agent查找结果为空，因此交本线程准确稳定路径及行范围，由主协调转交，不发App跨线程消息。
+
+
 
 
 
