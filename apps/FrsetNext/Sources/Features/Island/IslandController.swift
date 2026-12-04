@@ -879,6 +879,7 @@ final class IslandController: NSObject, ObservableObject {
     }
 
     func stop() {
+        selectionGeneration &+= 1
         disarmFirstUpdateProbe()
         entryHoverWork?.cancel(); entryHoverWork = nil; entryHoverID = nil; revealedEntryID = nil
         for entry in entries.values { entry.orderOut(nil) }

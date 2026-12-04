@@ -3839,3 +3839,245 @@ searchOffset内三个原局部完整键的owner均为`LongScreenshotStitcher::st
 ### 交接与下一入口
 
 42键建议REVIEWED_OK/KEEP，实际业务diff=0，本文件停读停写。准确路径仍本MD，工具无正式send_input，由主协调转Plato。本节稳定后立即处理已授权IslandController.stop的selectionGeneration退出代次；只改该Swift文件及本MD下一独立节。后续回Capture的Stitcher.swift剩余8声明，再Capture其它真实未读文件→Recording→Monitor/Storage仅存储相关；B的普通Monitor范围排除。
+
+## Island退出后旧选区发布：唯一源码FIXED稳定包
+
+### 来源、实际读取版与修改范围
+
+依据B原JSON`/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/reviewer-b-transferdock.json#/island_selection_exit_boundary_increment`，该字段已完整读取。唯一源码`apps/FrsetNext/Sources/Features/Island/IslandController.swift`修改前实际文件提交为`cabe3ed497fe6e0ccac1e368820f2d4019361db2`，与B原阅读版一致，当前改前diff=0。改后标识为`cabe3ed497fe6e0ccac1e368820f2d4019361db2 + WORKTREE:ISLAND-STOP-SELECTION-GENERATION`，实际差异`+1/-0`，只在stop首行增加`selectionGeneration &+= 1`。未以HEAD改写任何原阅读版。
+
+本轮作者获主协调唯一授权；B继续只读，Plato唯一共享CSV/docs/索引/Git作者。项目/适用目录AGENTS与三技能已读规则复用；Island目录无另一个AGENTS。本包源码状态FIXED；编译由Plato按统一单工位入口处理，运行时退出/在途AX返回与交互沿原TODO。
+
+### 真实因果、线程与保留的消费者
+
+IslandController不是@MainActor类；生产AppKit/SwiftUI路径在main调用。本次不新增actor/队列/锁。`expand(takeFocus:useOpeningPage:)`761–808仅didExpand且非previewOnly在782调用beginSelectionRefresh。该函数813–827在main递增代次、固定capturedApp，global(userInitiated)队列调用readSelection(in:messagingTimeout:0.25)，再main.async在822只比较本次generation，匹配才823写@Published selection。原stop881–907撤宿主但没有让代次失效，shared存活导致退出前的GCD结果晚到main仍可赋selection；本次并无重新开窗或2GB事件归因。
+
+现在stop882先递增代次，再沿原顺序移除入口、通知、监视器和panel.contentView/panel。退出前捕获的generation不再匹配原main guard，晚回结果及其日志在822返回；GCD读取本体按原0.25秒IPC边界结束，不伪称底层读取被取消。已发布selection保持原值，无清空；新一轮真实展开仍由beginSelectionRefresh产生新代次。`revealContent(after:)`844–851使用同代次和expanded筛正文淡入，停止后沿既有条件淘汰旧回调。
+
+普通collapse853–879不递增代次也不清selection：IslandFeatureContent.swift418–422按钮闭包交performOutside496–501，展开时只保存afterCollapse并收起；surfaceDidChange470–494等几何收起到位后取出action，main复判expanded/visibleSize再491执行，届时才读controller.selection并传AppBootstrap.runSelectionAction。该现存后置消费依赖保留，同一轮collapse期间可接受本次选区结果。AppBootstrap.swift780–821的完整消费者会优先使用显式selection（788–789），仅nil才走原后台读取；Task取消与发布前guard保持其原语义。
+
+退出入口另有IslandController配置应用210的disabled分支，以及FrsetNextApp.swift的`func applicationWillTerminate(_ notification: Notification)`183–191在189调用stop，后者已完整读。IslandFeatureContent.swift、AppBootstrap.swift、FrsetNextApp.swift实际文件版均为`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，本包只读这些消费者。
+
+### 完整键/原字段映射
+
+共同字段：module=Island，file=Features/Island/IslandController.swift，owner=IslandController，feature_id=ISLAND，doc_path=docs/20-源码实现/Features/Island/模块说明.md。下表按本次原CSV真实字段列出，review_note原文继续取既有表及B字段，不复制其大段嵌入JSON。两stored的B原始previous_review_status=NOT_REVIEWED、previous_reviewed_revision为空，B actual_file_revision为cabe3ed497fe6e0ccac1e368820f2d4019361db2；当前表已以同版登记NEEDS_FIX，不能把两阶段混写。
+
+| kind | name | 完整signature | has_body/property_kind/accessors | 原line+lines | 当前表原状态/原reviewed_revision | 本包处理 |
+| --- | --- | --- | --- | ---: | --- | --- |
+| var | `selection` | `@Published private(set) var selection: AppBootstrap.SelectionResult?` | 0/stored/空 | 92+0 | NEEDS_FIX / `cabe3ed497fe6e0ccac1e368820f2d4019361db2` | FIXED；stop改后881–908，声明行92/94保持 |
+| var | `selectionGeneration` | `private var selectionGeneration` | 0/stored/空 | 94+0 | NEEDS_FIX / `cabe3ed497fe6e0ccac1e368820f2d4019361db2` | FIXED；stop改后881–908，声明行92/94保持 |
+| func | `surfaceDidChange` | `func surfaceDidChange(size: CGSize, radius: CGFloat)` | 1/空/空 | 470+25 | REVIEWED_OK / `0e47e7019073719f6d7b8d6f0fe171605a41741c` | 直接消费者/代次筛选原身份沿用；无源码差异 |
+| func | `performOutside` | `func performOutside(_ action: @escaping () -> Void)` | 1/空/空 | 496+6 | REVIEWED_OK / `70030300` | 直接消费者/代次筛选原身份沿用；无源码差异 |
+| func | `expand` | `func expand(takeFocus: Bool = false, useOpeningPage: Bool = true)` | 1/空/空 | 761+48 | REVIEWED_OK / `70030300` | 直接消费者/代次筛选原身份沿用；无源码差异 |
+| func | `beginSelectionRefresh` | `private func beginSelectionRefresh()` | 1/空/空 | 813+15 | REVIEWED_OK / `70030300` | 直接消费者/代次筛选原身份沿用；无源码差异 |
+| func | `revealContent` | `private func revealContent(after delay: TimeInterval)` | 1/空/空 | 844+8 | FIXED / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` | 直接消费者/代次筛选原身份沿用；无源码差异 |
+| func | `collapse` | `func collapse()` | 1/空/空 | 853+27 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` | 直接消费者/代次筛选原身份沿用；无源码差异 |
+| func | `stop` | `func stop()` | 1/空/空 | 881+27 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` | FIXED；stop改后881–908，声明行92/94保持 |
+
+### stop修改前完整体（881–907）
+
+```swift
+    func stop() {
+        disarmFirstUpdateProbe()
+        entryHoverWork?.cancel(); entryHoverWork = nil; entryHoverID = nil; revealedEntryID = nil
+        for entry in entries.values { entry.orderOut(nil) }
+        entries.removeAll()
+        displays.removeAll()
+        if let spaceObserver { NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver) }
+        spaceObserver = nil
+        if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
+        wakeObserver = nil
+        releaseRecordScroll()
+        layoutDraft = nil
+        collapse()
+        showingContent = false
+        interacting = false
+        menuTracking = false
+        activeDisplayID = nil
+        panel?.orderOut(nil)
+        for token in monitors { NSEvent.removeMonitor(token) }
+        monitors.removeAll()
+        if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
+        for observer in menuObservers { NotificationCenter.default.removeObserver(observer) }
+        menuObservers.removeAll()
+        screenObserver = nil
+        panel?.contentView = nil
+        panel = nil
+    }
+```
+
+### stop修改后完整体（881–908；已实际回读）
+
+```swift
+    func stop() {
+        selectionGeneration &+= 1
+        disarmFirstUpdateProbe()
+        entryHoverWork?.cancel(); entryHoverWork = nil; entryHoverID = nil; revealedEntryID = nil
+        for entry in entries.values { entry.orderOut(nil) }
+        entries.removeAll()
+        displays.removeAll()
+        if let spaceObserver { NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver) }
+        spaceObserver = nil
+        if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
+        wakeObserver = nil
+        releaseRecordScroll()
+        layoutDraft = nil
+        collapse()
+        showingContent = false
+        interacting = false
+        menuTracking = false
+        activeDisplayID = nil
+        panel?.orderOut(nil)
+        for token in monitors { NSEvent.removeMonitor(token) }
+        monitors.removeAll()
+        if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
+        for observer in menuObservers { NotificationCenter.default.removeObserver(observer) }
+        menuObservers.removeAll()
+        screenObserver = nil
+        panel?.contentView = nil
+        panel = nil
+    }
+```
+
+### 异步发布与必要消费者完整体（已实际回读）
+
+#### beginSelectionRefresh（813–827）
+
+```swift
+    private func beginSelectionRefresh() {
+        selectionGeneration &+= 1
+        let generation = selectionGeneration
+        let capturedApp = AppBootstrap.frontmostForSelection()
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let started = DispatchTime.now().uptimeNanoseconds
+            let result = AppBootstrap.readSelection(in: capturedApp, messagingTimeout: 0.25)
+            let costMs = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
+            DispatchQueue.main.async {
+                guard let self, self.selectionGeneration == generation else { return }
+                self.selection = result
+                Log.info("Island", String(format: "岛展开·选区异步读取 %.0fms（不计入开窗准备）", costMs))
+            }
+        }
+    }
+```
+
+#### revealContent（844–851）
+
+```swift
+    private func revealContent(after delay: TimeInterval) {
+        guard !previewOnly else { contentOpacity = 1; return }
+        let generation = selectionGeneration
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self, self.expanded, self.selectionGeneration == generation else { return }
+            withAnimation(.easeOut(duration: 0.22)) { self.contentOpacity = 1 }
+        }
+    }
+```
+
+#### performOutside（496–501）
+
+```swift
+    func performOutside(_ action: @escaping () -> Void) {
+        if previewOnly { feedback = "操作预览"; return }
+        guard expanded else { action(); return }
+        afterCollapse = action
+        collapse()
+    }
+```
+
+#### surfaceDidChange（470–494）
+
+```swift
+    func surfaceDidChange(size: CGSize, radius: CGFloat) {
+        guard size != visibleSize || radius != visibleRadius else { return }
+        visibleSize = size
+        visibleRadius = radius
+        visibleOutline = IslandOutline(radius: radius).path(in: CGRect(origin: .zero, size: size))
+        previewViewportChanged?(size)
+        updatePointer()
+        if !expanded, size == CGSize(width: collapsedWidth, height: notchHeight) {
+            let action = afterCollapse
+            afterCollapse = nil
+            DispatchQueue.main.async { [weak self] in
+                guard let self, !self.expanded, self.visibleSize == size else { return }
+                self.showingContent = false
+                if !self.previewOnly {
+                    self.position(collapsed: true)
+                    self.panel?.resignKey()
+                    if self.hidesCollapsedSurface { self.panel?.orderOut(nil) }
+                    self.refreshEntries()
+                    self.entryHoverID = nil
+                    self.updatePointer(pointerMoved: true)
+                }
+                action?()
+            }
+        }
+    }
+```
+
+#### collapse（853–879）
+
+```swift
+    func collapse() {
+        // 2026-11-23 阶段计时：同 expand()，只记同步段毫秒。
+        // v286：显示时钟探针在同步段之前起表（同 expand 口径修正）。
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let wasExpanded = expanded
+        if wasExpanded, !previewOnly { MotionPacingProbe.shared.run("岛收起", duration: 0.45) }
+        if editingLayout { cancelLayoutEditing() }
+        if let panel, MainPanelPreviewPopoverCoordinator.shared.hasPreview(from: panel) {
+            MainPanelPreviewPopoverCoordinator.shared.dismiss(reason: .panelCollapse)
+        }
+        hoverWork?.cancel()
+        hoverWork = nil
+        openedExplicitly = false
+        clickPinned = false
+        // 正文先退场（120ms），外壳再收（surfaceAnimation 300ms）。
+        if !previewOnly { withAnimation(.easeOut(duration: 0.12)) { contentOpacity = 0 } }
+        expanded = false
+        entryHoverID = nil
+        entryHoverWork?.cancel(); entryHoverWork = nil
+        revealedEntryID = nil
+        if !previewOnly { refreshEntries() }
+        hoverArmed = false
+        panel?.makeFirstResponder(nil)
+        if wasExpanded, !previewOnly {
+            Log.info("Island", String(format: "岛收起：首次布局 %.0fms", (CFAbsoluteTimeGetCurrent() - t0) * 1000))
+        }
+    }
+```
+
+IslandFeatureContent的必要直接按钮消费者实际418–422如下；body其它UI沿B原完整执行体，不新增审阅数：
+
+```swift
+                ForEach(AISummaryAction.allCases) { action in
+                    Button("划词" + action.title) {
+                        if previewOnly { controller.feedback = action.title + "预览" }
+                        else { controller.performOutside { AppBootstrap.runSelectionAction(action, selection: controller.selection) } }
+                    }
+                }
+```
+
+AppBootstrap.runSelectionAction完整780–821已在工具输出改前与改后回读；其关键输入沿788–789优先采用本次传入selection，802在异步读取后筛取消，805–817分派failure/translate/工具动作。该函数文件未修改，既有完整执行体证据沿原记录，不重复造一份相同函数。
+
+### 实际完整diff
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/Island/IslandController.swift b/apps/FrsetNext/Sources/Features/Island/IslandController.swift
+index 323082cc..010c4f8e 100644
+--- a/apps/FrsetNext/Sources/Features/Island/IslandController.swift
++++ b/apps/FrsetNext/Sources/Features/Island/IslandController.swift
+@@ -879,6 +879,7 @@ final class IslandController: NSObject, ObservableObject {
+     }
+ 
+     func stop() {
++        selectionGeneration &+= 1
+         disarmFirstUpdateProbe()
+         entryHoverWork?.cancel(); entryHoverWork = nil; entryHoverID = nil; revealedEntryID = nil
+         for entry in entries.values { entry.orderOut(nil) }
+```
+
+### 稳定交接
+
+本包实际唯一业务源码差异`+1/-0`，完整前后stop、异步发布、普通collapse及后置消费者均已回读。状态FIXED；源码自此停写，保留普通collapse后的选区消费，真实退出/快速重新启用/迟到结果退场与既有实机字段仍沿TODO。当前无正式multi_agent/send_input，准确路径和本节由主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`，不投归档27、不重试App中转。此后回Capture连续stored声明，先Stitcher.swift剩余8键；Recording后只接Monitor/Storage存储范围，排除B普通Monitor。
+
