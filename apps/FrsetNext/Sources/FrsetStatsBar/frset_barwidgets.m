@@ -2270,25 +2270,36 @@ void FSBarSetDebugAnchorX(CGFloat x) { g_anchorScreen = NSMakeRect(x, 0, 1, 1); 
 // 引擎日志落盘（诊断用：~/Library/Application Support/FrsetStats/engine.log）
 // 低频写：启动 / 结构变化 / 布局宽度变化时各一行；>200KB 时截断重置。
 // v18：改为非 static 导出（frset_stats_inject.m 的 OPENCHK 等探针复用）。
+// 调用期固定消息和事件时间，文件操作交唯一后台串行队列。
 void FSBarLog(NSString *fmt, ...) {
     va_list args;
     va_start(args, fmt);
     NSString *msg = [[NSString alloc] initWithFormat:fmt arguments:args];
     va_end(args);
-    NSString *path = [FSBarStorePath() stringByDeletingLastPathComponent];
-    path = [path stringByAppendingPathComponent:@"engine.log"];
     NSString *line = [NSString stringWithFormat:@"[%@] %@\n",
                       [NSDate dateWithTimeIntervalSince1970:CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970], msg];
-    NSDictionary *attr = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:nil];
-    if ([attr fileSize] > 200 * 1024) [[NSFileManager defaultManager] removeItemAtPath:path error:nil];
-    NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:path];
-    if (!fh) {
-        [line writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
-        return;
-    }
-    @try { [fh seekToEndOfFile]; [fh writeData:[line dataUsingEncoding:NSUTF8StringEncoding]]; }
-    @catch (NSException *e) {}
-    [fh closeFile];
+    static dispatch_queue_t logQueue;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        logQueue = dispatch_queue_create("frset.stats.engine.log",
+            dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0));
+    });
+    dispatch_async(logQueue, ^{
+        @autoreleasepool {
+            NSString *path = [FSBarStorePath() stringByDeletingLastPathComponent];
+            path = [path stringByAppendingPathComponent:@"engine.log"];
+            NSDictionary *attr = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:nil];
+            if ([attr fileSize] > 200 * 1024) [[NSFileManager defaultManager] removeItemAtPath:path error:nil];
+            NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:path];
+            if (!fh) {
+                [line writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+                return;
+            }
+            @try { [fh seekToEndOfFile]; [fh writeData:[line dataUsingEncoding:NSUTF8StringEncoding]]; }
+            @catch (NSException *e) {}
+            [fh closeFile];
+        }
+    });
 }
 
 // 状态项位置保持（Stats restoreNSStatusItemPosition/saveNSStatusItemPosition 同款机制）
@@ -2365,8 +2376,8 @@ static void FSBarMergedLayout(void) {
     if (fabs(g_mergedItem.length - x) > 0.5) g_mergedItem.length = x;
 
     // 布局宽度变化时留痕（明细：模块/形态=宽度）
-    // v137（性能审计）：FSBarLog 是**同步写盘**——流量数字每几秒变化一次宽度就
-    // 触发一次写，长期运行时是稳定的小额阻塞。节流到 ≥5s 一条（诊断足够用）。
+    // v137（性能审计）：布局日志保留 ≥5s 节流，限制数值宽度变化时的诊断写入频率。
+    // FSBarLog 现由后台串行队列写盘；调用期固定消息和事件时间。
     static CGFloat lastTotal = -1;
     static CFAbsoluteTime lastLogAt = 0;
     if (fabs(lastTotal - x) > 0.5) {

@@ -7051,6 +7051,241 @@ current、init、isDirty、save58–103、discard104–111与restoreDefaults112�
 
 本次仅补既有日志截止和实际路径可达范围；退出时间/PID/termination字段、约2GB原指标/时刻/PID/原记录、峰值图像/provider身份与分配栈/存活字节/释放时点、安装UUID到精确提交映射仍沿原3491及B.missing_fields的具体缺项。旧源码FIXED、原实机/量测TODO保持；纯复用结论不另写同义报告。本节完整回读后停写，由主协调转Plato归入原现场章节。
 
+## FSBarLog后台串行磁盘I/O（FIXED，2026-12-04）
+
+### 完整原键、实际阅读版与交包边界
+
+- 包标识：FSBARLOG-SERIAL-IO；源码状态FIXED；业务源码已停写，编译与原NEEDS_MEASUREMENT由Plato统一接续。
+- 正式树：/Volumes/Lexar/Project/kitnest-performance，main。读取时工作区提交e40bc1372926188f0f3bf1674cf4ab00ddcbc851；目标文件末次提交89de000d8eb6d1793ea33816c17eb87c49a1f078；修改前该文件git diff为空，修改后以本节实际差异标识工作区增量。
+- 原表：docs/00-总览/数据表/FrsetNext-函数清单-非Swift.csv。实施体完整身份：language=objc；file=apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m；owner=-；kind=func；name=FSBarLog；signature=void FSBarLog(NSString *fmt, ...)；has_body=1；property_kind=""；accessors=""；module=apps；source_scope=runtime；feature_id=STATSBAR；doc_path=docs/20-源码实现/FrsetStatsBar/模块说明.md。
+- 原表位置line=2273、lines=20；修改后实施体2274–2303，共30行。原review_status=REVIEWED_OK、reviewed_revision为空；原正文证据的实际来源为cfa1de4b工作区，历史审查记录70030300保留。本轮读取版单独记为89de000d8eb6d1793ea33816c17eb87c49a1f078及上述工作区增量。
+- 注释关联原键：同文件/owner=-/kind=func/name=FSBarMergedLayout/signature=static void FSBarMergedLayout(void)，language=objc、has_body=1、property_kind/accessors为空、module=apps、source_scope=runtime、feature_id=STATSBAR、doc_path同上；原2353–2388、现2364–2399。该消费者仅更新两行说明，原≥5s节流执行体保留；本包只计一个源码缺陷。
+- 公共声明复用frset_barwidgets.h:118，文件版e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56；签名及调用ABI保持。
+- 本包实际源码差异+25/-14，单文件；原共享表、模块文档、索引及Git由Plato（01a23eb2-02b4-7311-89c0-926cf108251c）整合。现场部分只引用主协调已转交的Plato结果。
+
+### 真实调用、线程与同步依赖
+
+- 实际入口：frset_stats_tick.m的void FSStatsTickStart(void)将0.5s NSTimer加入mainRunLoop；timer在autoreleasepool内依次statsTick()、FSBarSystemTick()。该文件读取版147d9be00bfbf091727f903a3f1b3b8260f6e079。
+- 已完整读并回读必要链：void FSBarSystemTick(void)→static void FSBarReconcile(void)的合并分支→static void FSBarMergedLayout(void)→void FSBarLog(NSString *fmt, ...)。布局先形成宽度/模块明细，宽度差>0.5且now-lastLogAt≥5.0才写日志。
+- 原FSBarLog在调用线程执行FSBarStorePath()目录创建、文件属性、>200*1024时删除、打开、seek、write、close；因此上述NSTimer路径会在主线程同步进行这些磁盘操作。
+- 当前FSBarStorePath完整体如下；函数本身沿用，FSBarLog对它的调用已进入新队列。
+
+```objective-c
+static NSString *FSBarStorePath(void) {
+    NSString *dir = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/FrsetStats"];
+    [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+    return [dir stringByAppendingPathComponent:@"widgets.plist"];
+}
+```
+
+- 既有LogArchive使用private fileLock及另一目录的按天日志/4MiB规则，未提供可供本C函数复用的串行写盘队列。录制的frset.recorder.video队列承担SCK样本与AVAssetWriter收尾，不能用于此日志文件。故在原FSBarLog内以dispatch_once初始化唯一utility串行队列frset.stats.engine.log。
+- 本次定向引用范围为FrsetStatsBar、App、Core/Runtime、Monitor/Settings调用方及tools中FSBarLog/engine.log的实际引用；engine.log的生产实现在本函数，现有调用方按事件诊断，不读取本次返回值或在随后立即读取该文件。FSBarLog返回语义变为日志行已入队，文件操作在同一串行队列按提交顺序执行。
+- 已读退出/关闭路径：FrsetNextApp.applicationWillTerminate(_:)→LogArchive.shared.stop()/IslandController.shared.stop()/AppBootstrap.stop()；AppBootstrap.stop()只Log.info("Bootstrap", "应用退出")。StatsBarEngine.public static func stop()依次FSStatsTickStop()/FSBarTeardown()/isStarted=false；FSBarTeardown经FSBarRemoveMergedItem记录移除事件。上述路径没有engine.log读取、导出或flush等待依赖。
+- 消费者文件实际版：FrsetNextApp.swift与AppBootstrap.swift均0f00f957bfc80946ee0516fb2d7412295f0f78fa；StatsBarEngine.swift=da851e1415e72222f0f311b4de13c27550d57157；LogArchive.swift=cc463efb53513bd522486d161a2791285464855d。
+- 调用期完成va_start→initWithFormat:arguments:→va_end及不可变line/NSDate时间戳；异步块只捕获line，随后执行路径和文件操作。格式参数涉及的UI对象描述仍在调用期求值；队列不回读NSApp、窗口、部件状态或va_list。
+- 路径~/Library/Application Support/FrsetStats/engine.log、UTF-8、[%@] %@加换行、>200KiB先删除、缺文件原子首写、已有文件追加与关闭均沿原语义。@try/@catch仍只包原seek/write语句，close仍在其后；后台autoreleasepool随本条文件操作结束释放临时对象。
+
+### FSBarLog修改前完整函数
+
+```objective-c
+void FSBarLog(NSString *fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    NSString *msg = [[NSString alloc] initWithFormat:fmt arguments:args];
+    va_end(args);
+    NSString *path = [FSBarStorePath() stringByDeletingLastPathComponent];
+    path = [path stringByAppendingPathComponent:@"engine.log"];
+    NSString *line = [NSString stringWithFormat:@"[%@] %@\n",
+                      [NSDate dateWithTimeIntervalSince1970:CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970], msg];
+    NSDictionary *attr = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:nil];
+    if ([attr fileSize] > 200 * 1024) [[NSFileManager defaultManager] removeItemAtPath:path error:nil];
+    NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:path];
+    if (!fh) {
+        [line writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        return;
+    }
+    @try { [fh seekToEndOfFile]; [fh writeData:[line dataUsingEncoding:NSUTF8StringEncoding]]; }
+    @catch (NSException *e) {}
+    [fh closeFile];
+}
+```
+
+### FSBarLog修改后完整函数（已回读）
+
+```objective-c
+void FSBarLog(NSString *fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    NSString *msg = [[NSString alloc] initWithFormat:fmt arguments:args];
+    va_end(args);
+    NSString *line = [NSString stringWithFormat:@"[%@] %@\n",
+                      [NSDate dateWithTimeIntervalSince1970:CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970], msg];
+    static dispatch_queue_t logQueue;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        logQueue = dispatch_queue_create("frset.stats.engine.log",
+            dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0));
+    });
+    dispatch_async(logQueue, ^{
+        @autoreleasepool {
+            NSString *path = [FSBarStorePath() stringByDeletingLastPathComponent];
+            path = [path stringByAppendingPathComponent:@"engine.log"];
+            NSDictionary *attr = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:nil];
+            if ([attr fileSize] > 200 * 1024) [[NSFileManager defaultManager] removeItemAtPath:path error:nil];
+            NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:path];
+            if (!fh) {
+                [line writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+                return;
+            }
+            @try { [fh seekToEndOfFile]; [fh writeData:[line dataUsingEncoding:NSUTF8StringEncoding]]; }
+            @catch (NSException *e) {}
+            [fh closeFile];
+        }
+    });
+}
+```
+
+### FSBarMergedLayout现行完整消费者（仅注释更新，已回读）
+
+```objective-c
+static void FSBarMergedLayout(void) {
+    if (!g_mergedItem || !g_mergedView) return;
+    CGFloat spacing = FSBarMergedSpacing();
+    BOOL sep = FSBarMergedSeparator();
+    NSMutableArray *widgets = [NSMutableArray array];
+    for (NSString *module in FSBarOrderedModules(g_cfg))
+        for (NSString *form in FSBarEnabledForms(module)) {
+            FSBarWidgetView *widget = g_views[[NSString stringWithFormat:@"%@/%@", module, form]];
+            if (widget) [widgets addObject:widget];
+        }
+    CGFloat x = FSBarLayoutWidgets(g_mergedView, widgets, spacing, sep,
+                                   FSBarGlobalStr(@"CombinedModules_separatorColor", @"monochrome"));
+    if (fabs(g_mergedItem.length - x) > 0.5) g_mergedItem.length = x;
+
+    // 布局宽度变化时留痕（明细：模块/形态=宽度）
+    // v137（性能审计）：布局日志保留 ≥5s 节流，限制数值宽度变化时的诊断写入频率。
+    // FSBarLog 现由后台串行队列写盘；调用期固定消息和事件时间。
+    static CGFloat lastTotal = -1;
+    static CFAbsoluteTime lastLogAt = 0;
+    if (fabs(lastTotal - x) > 0.5) {
+        lastTotal = x;
+        CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+        if (now - lastLogAt >= 5.0) {
+            lastLogAt = now;
+            NSMutableArray *parts = [NSMutableArray array];
+            for (NSString *m in FSBarAllModules()) {
+                NSArray *forms = FSBarEnabledForms(m);
+                if (!forms.count) continue;
+                FSBarWidgetView *w = g_views[[NSString stringWithFormat:@"%@/%@", m, forms[0]]];
+                if (w) [parts addObject:[NSString stringWithFormat:@"%@/%@=%.0f", m, forms[0], w.frame.size.width]];
+            }
+            FSBarLog(@"合并布局 总宽=%.0fpt（spacing=%.0f sep=%d）: %@",
+                     x, FSBarMergedSpacing(), FSBarMergedSeparator(), [parts componentsJoinedByString:@" "]);
+        }
+    }
+}
+```
+
+### 录屏调用方utility包装的实际职责
+
+- 精确文件：apps/FrsetNext/Sources/FrsetStatsBar/frset_recorder.m；实际文件版56e6d163f8867d2b2673cd4c0c23c78668879205。
+- owner=FSRecEngine；完整方法签名：- (void)stream:(SCStream *)stream didOutputSampleBuffer:(CMSampleBufferRef)sb ofType:(SCStreamOutputType)type；该完整体与start/stop/finishWithError:/completeWithPath:error:及sampleHandlerQueue直接调用已读。本方法通过frset.recorder.video串行队列消费视频、系统音和麦克风样本。
+- 每200个音频样本的现有包装先固定计数与布尔快照，再向global utility派发FSBarLog。新FSBarLog仍同步生成NSString消息及NSDate日志行，因此这层包装仍将格式化移出采集/编码队列；它尚有独立职责，本包保留，源码写入范围无需增加。
+- 原调用段如下，复用当前完整体证据。
+
+```objective-c
+    if ((sAudioSeen + sMicSeen) % 200 == 1) {
+        NSInteger audioSeen = sAudioSeen;
+        NSInteger micSeen = sMicSeen;
+        BOOL sessionStarted = self.sessionStarted;
+        BOOL hasSysInput = self.sysIn != nil;
+        BOOL hasMicInput = self.micIn != nil;
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+            FSBarLog(@"[录屏] 音频样本：系统 %ld / 麦克 %ld（session=%d sysIn=%d micIn=%d）",
+                     (long)audioSeen, (long)micSeen, (int)sessionStarted,
+                     (int)hasSysInput, (int)hasMicInput);
+        });
+    }
+```
+
+### 实际完整源码差异
+
+以下为实际git diff两处完整差异块；源码+25/-14。
+
+```diff
+diff --git a/apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m b/apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m
+--- a/apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m
++++ b/apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m
+@@ -2270,25 +2270,36 @@ - (void)drawRect:(NSRect)dirty {
+ // 引擎日志落盘（诊断用：~/Library/Application Support/FrsetStats/engine.log）
+ // 低频写：启动 / 结构变化 / 布局宽度变化时各一行；>200KB 时截断重置。
+ // v18：改为非 static 导出（frset_stats_inject.m 的 OPENCHK 等探针复用）。
++// 调用期固定消息和事件时间，文件操作交唯一后台串行队列。
+ void FSBarLog(NSString *fmt, ...) {
+     va_list args;
+     va_start(args, fmt);
+     NSString *msg = [[NSString alloc] initWithFormat:fmt arguments:args];
+     va_end(args);
+-    NSString *path = [FSBarStorePath() stringByDeletingLastPathComponent];
+-    path = [path stringByAppendingPathComponent:@"engine.log"];
+     NSString *line = [NSString stringWithFormat:@"[%@] %@\n",
+                       [NSDate dateWithTimeIntervalSince1970:CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970], msg];
+-    NSDictionary *attr = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:nil];
+-    if ([attr fileSize] > 200 * 1024) [[NSFileManager defaultManager] removeItemAtPath:path error:nil];
+-    NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:path];
+-    if (!fh) {
+-        [line writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+-        return;
+-    }
+-    @try { [fh seekToEndOfFile]; [fh writeData:[line dataUsingEncoding:NSUTF8StringEncoding]]; }
+-    @catch (NSException *e) {}
+-    [fh closeFile];
++    static dispatch_queue_t logQueue;
++    static dispatch_once_t once;
++    dispatch_once(&once, ^{
++        logQueue = dispatch_queue_create("frset.stats.engine.log",
++            dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0));
++    });
++    dispatch_async(logQueue, ^{
++        @autoreleasepool {
++            NSString *path = [FSBarStorePath() stringByDeletingLastPathComponent];
++            path = [path stringByAppendingPathComponent:@"engine.log"];
++            NSDictionary *attr = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:nil];
++            if ([attr fileSize] > 200 * 1024) [[NSFileManager defaultManager] removeItemAtPath:path error:nil];
++            NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:path];
++            if (!fh) {
++                [line writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
++                return;
++            }
++            @try { [fh seekToEndOfFile]; [fh writeData:[line dataUsingEncoding:NSUTF8StringEncoding]]; }
++            @catch (NSException *e) {}
++            [fh closeFile];
++        }
++    });
+ }
+ 
+ // 状态项位置保持（Stats restoreNSStatusItemPosition/saveNSStatusItemPosition 同款机制）
+@@ -2365,8 +2376,8 @@ static void FSBarMergedLayout(void) {
+     if (fabs(g_mergedItem.length - x) > 0.5) g_mergedItem.length = x;
+ 
+     // 布局宽度变化时留痕（明细：模块/形态=宽度）
+-    // v137（性能审计）：FSBarLog 是**同步写盘**——流量数字每几秒变化一次宽度就
+-    // 触发一次写，长期运行时是稳定的小额阻塞。节流到 ≥5s 一条（诊断足够用）。
++    // v137（性能审计）：布局日志保留 ≥5s 节流，限制数值宽度变化时的诊断写入频率。
++    // FSBarLog 现由后台串行队列写盘；调用期固定消息和事件时间。
+     static CGFloat lastTotal = -1;
+     static CFAbsoluteTime lastLogAt = 0;
+     if (fabs(lastTotal - x) > 0.5) {
+```
+
+### 20:24既有现场与本源码结论的对应级别
+
+- 本节沿主协调转交的Plato限定反汇编结果；sample原件/Users/sunyiyang/Library/Application Support/FrsetNext/logs/hang-202438-1.txt，984407字节，20:24:39.461，PID4116；watchdog 20:24:38.914记阻塞、20:24:42.337记恢复，原累计字段5.5秒。
+- 安装UUID6348E03C-994F-39A9-BA6A-9896FF39E8B4、load0x104440000；匿名offset0xb2c450在入口0xb2c428+40并调用0xb1d2d8；offset0xb1d2f8在入口0xb1d2d8+32并调用0xb1b9ec；offset0xb1ce94在入口0xb1b9ec+5288并调用0xb11908，引用“合并布局 总宽=%.0fpt（spacing=%.0f sep=%d）: %@”；offset0xb11a9c在入口0xb11908+404，同函数引用engine.log/日志行格式，选择子0x100b35740解码为closeFile。
+- 安装帧依据LC_FUNCTION_STARTS与限定反汇编，四帧保持匿名；安装仅__mh_execute_header具名、atos未恢复函数名、无匹配UUID的dSYM/未剥离文件，安装精确源码提交仍未知。当前源码FSBarLog同步文件I/O缺陷由本轮完整源码与调用链确认，其读取版独立记录于本节。
+- 现场归档沿Capture/Screenshot模块说明顶部“2026-12-04 20:24既有hang与安装二进制对应”及FrsetStatsBar模块说明约181行引用；2GB/退出旧证据和具体缺字段沿本MD既有章节，不扩写事件归因。
+- 源码状态FIXED；原日志耗时、窗口/点击实际响应与同版本运行行为继续NEEDS_MEASUREMENT/实机TODO。Plato统一编译及资料/Git；完成必要消费者与新函数完整回读后，业务源码停写。
+- 正式交接目标Plato=01a23eb2-02b4-7311-89c0-926cf108251c。当前运行时ALL_TOOLS按send_input/multi_agent/resume_agent查得空数组，本包留主线程转交；接收回执尚未取得。
 
 
 
@@ -7096,3 +7331,113 @@ current、init、isDirty、save58–103、discard104–111与restoreDefaults112�
 
 
 
+
+
+
+## 现场增量：2026-12-04 21:36实际退出、图像读取地址与既有符号
+
+### 固定读取边界与原始来源
+
+本节续原341–409、3436–3493、7042–7054及Capture/Screenshot模块顶部20:24现场；只补新增报告和原截止之后的日志。四诊断目录元数据实际枚举时点为2026-12-04T22:32:17.974941+08:00，过滤名称Kitnest/Frset/JetsamEvent，依次为系统DiagnosticReports、系统Retired、用户DiagnosticReports、用户Retired，匹配3/12/1/0项；晚于原20:25:55.965截止的目标报告仅下面1份。
+
+- 新报告：`/Users/sunyiyang/Library/Logs/DiagnosticReports/Kitnest-2026-12-04-213632.ips`，78281字节，mtime=2026-12-04T21:36:32.123649+08:00；两段JSON完整读取，以下用原字段和JSON路径定位。
+- 应用日志：`/Users/sunyiyang/Library/Application Support/FrsetNext/logs/2026-12-04.log`；只读取固定字节区间[134978,201464)，66486字节、775行，续原1758行为1759–2533行。快照mtime=22:32:23.477461，首条20:26:46.311、末条22:32:23.467。
+- logs目录本轮名称定向匹配48项，含4个日期日志和44份既有hang；20:24样本之后未出现新的hang。原`hang-202438-1.txt`仅补前4096字节头字段，未重读984407字节全文或重做原四帧解析。
+
+### 新退出报告完整身份与异常字段
+
+| 实际字段/位置 | 原值 |
+| --- | --- |
+| 元数据第一行timestamp | 2026-12-04 21:36:32.00 +0800 |
+| captureTime，第15行 | 2026-12-04 21:36:29.1012 +0800 |
+| pid / procLaunch，第18/21行 | 4116 / 2026-12-01 16:39:17.3732 +0800 |
+| procPath | /Applications/Kitnest.app/Contents/MacOS/Kitnest |
+| bundleInfo/元数据 | com.sxyq.frsetnext，1.0.0，build 1 |
+| incident / incident_id | 9CBA12E9-DDF4-42A3-993E-DEBC2430CAAE |
+| slice_uuid及usedImages[0].uuid | 6348E03C-994F-39A9-BA6A-9896FF39E8B4 |
+| usedImages[0].base | 4366532608，即0x104440000 |
+| exception，第46行 | type=EXC_BAD_ACCESS，signal=SIGBUS，subtype=KERN_PROTECTION_FAILURE at 0x000000701fb4c000 |
+| exception.codes | 0x0000000000000002, 0x000000701fb4c000 |
+| termination，第47行 | namespace=SIGNAL，code=10，indicator=Bus error: 10，byProc=exc handler，byPid=4116 |
+| faultingThread，第51行 | 数组索引24；线程id=30386810；queue=com.apple.root.user-initiated-qos |
+| threads[24].threadState.esr | value=2449473543，description=(Data Abort) byte read Translation fault |
+| threads[24].threadState.far.value | 481568276480，即0x701fb4c000 |
+
+该退出报告与原20:24样本的PID、启动时间、安装UUID及加载地址一致。captureTime与报告生成timestamp分别保存；本节补齐的是这一场21:36退出。
+
+### 故障线程与memory/vm字段
+
+`threads[24].frames`从顶层向调用者的实际顺序：
+
+1. `_platform_memmove +208`。
+2. `__35-[CIImage initWithCGImage:options:]_block_invoke +80`。
+3. `SurfaceApplyPlaneBlock +228`。
+4. `-[CIImage initWithCGImage:options:] +3068`。
+5. `-[VisionCoreImageBuffer initWithCGImage:orientation:imageBufferResources:options:] +124`。
+6. `-[VNImageBuffer initWithCGImage:orientation:options:session:] +176`。
+7. `-[VNImageRequestHandler initWithCGImage:orientation:options:session:] +104`。
+8. `-[VNImageRequestHandler initWithCGImage:orientation:options:] +92`。
+9. `usedImages[0]`的匿名应用帧，imageOffset=2894552，即0x2c2ad8。
+10. 同一应用镜像的匿名帧，imageOffset=23772，即0x5cdc；其后为libdispatch后台工作线程。
+
+`vmRegionInfo`第45行与`vmregioninfo`第48行是同一段文字，原文：
+
+```text
+0x701fb4c000 is in 0x701fb4c000-0x701fb50000;  bytes after start: 0  bytes before end: 16383
+      REGION TYPE                    START - END         [ VSIZE] PRT/MAX SHRMOD  REGION DETAIL
+      Image IO                   701ed3c000-701fb4c000   [ 14.1M] r--/r-- SM=ZER
+--->  Image IO                   701fb4c000-701fb50000   [   16K] ---/--- SM=ZER
+      GAP OF 0xe10000 BYTES
+      mapped file                7020960000-7021054000   [ 7120K] r--/r-x SM=PRV  Object_id=9c2f8231
+```
+
+故障地址为16K无访问权限Image IO虚拟页的起点，紧邻前一14.1M只读Image IO范围；ESR原文记录byte read。报告未提供总phys_footprint、rpages/lifetimeMax或约2GB内存指标。以上为地址段和系统调用栈，未将虚拟范围换算成常驻内存或像素副本数。
+
+源码最小关系复用原Capture/OCR完整调用链及本MD4257等Vision handler生产证据：故障发生在以CGImage初始化Vision请求、CoreImage读取图像数据期间。报告未给VNRequest具体类别、请求ID、CGImage/provider身份或图像地址与日志对象的对应；两个应用帧继续匿名，尚未定位当前源码中的确定故障点。
+
+### 同时间应用日志与新进程分界
+
+| 日志实际行 | 时间 | 原始事件 |
+| --- | --- | --- |
+| 2077 | 21:35:55.923 | STATUS footprint=349MB threads=25 uptime=495821s |
+| 2098 | 21:36:27.708 | Capture 快捷键→冻结开始0.4ms |
+| 2099–2100 | 21:36:27.908/.918 | 原生BMP两帧：2940×1912px/21.4MB、2560×1440px/14.1MB |
+| 2107 | 21:36:27.960 | 截图冻结完成247ms，2块 |
+| 2110 | 21:36:28.827 | 选区使用触发时冻结帧：1867×1276pt→1869×1277px |
+| 2111 | 21:36:28.877 | 暂存目录清理，删除1个旧暂存文件 |
+| 2112 | 21:36:28.953 | Haptics 截图完成，结果privateActuated；本次退出前最后一条应用日志 |
+| 新IPS | 21:36:29.1012 | PID4116，SIGBUS / EXC_BAD_ACCESS |
+| 2113 | 21:37:23.441 | App 获得实例锁（pid=37676） |
+| 2114–2115 | 21:37:23.443 | 日志归档启动，Bootstrap: 应用启动 |
+| 2166 | 21:37:23.704 | Bootstrap: 模块启动done |
+
+日志时间邻接与上述PID/UUID报告对齐；本轮没有请求/provider地址字段，未把同秒截图指定为故障CGImage的唯一来源。21:37后的日志保留新PID37676启动分界，未续作PID4116的运行记录。
+
+新增125条STATUS按启动分界为：分界前70条，最大1958行21:33:55.923的368MB、末条2077行349MB；分界后55条，最大2497行22:27:23.465的331MB、末2533行22:32:23.467的220MB。生产语义沿原appendStatus/footprintMB记录，数值按MiB换算、文本仍MB；本固定范围没有>=1024的STATUS。STATUS自身仍无PID/UUID字段。
+
+20:24既有sample补到的头字段为当前Physical footprint=305.6M、peak=891.0M（第18/19行），保持sample原单位。原disk writes累计2147.49MB、独立footprint max326.88MB和Jetsam rpages/lifetimeMax328.0625/891.015625MiB仍沿341–409原记录，各指标分开保存。
+
+### 现存构建/符号来源的实际结果
+
+新增找到与安装UUID一致的暂存App：
+
+`/Users/sunyiyang/Desktop/Project/frset-rebuild/apps/FrsetNext/build.noindex/.staging/kitnest.86q1yI/Kitnest.app/Contents/MacOS/Kitnest`
+
+实际17085728字节，arm64 Mach-O，LC_UUID=6348E03C-994F-39A9-BA6A-9896FF39E8B4。只读其Mach-O加载命令及LC_SYMTAB/字符串表：3425个符号项中，具名定义仅`__mh_execute_header`（0x100000000）；该候选仍为已剥离文件，没有恢复应用函数名。
+
+其父暂存目录实际含ocr、Kitnest.app、Sources、objc和build.log；未遍历Sources业务代码。原`island-merge-build.log`13958字节及同一暂存目录`build.log`111288字节均定向读取，本轮UUID/dSYM/提交映射字段查询0条；安装精确Git提交仍未取得。
+
+其余已实际读取的边界：
+
+- `/Applications`定向枚举仅Kitnest.app/KitnestLite.app；安装旁Kitnest.app.dSYM、Kitnest.dSYM实际ENOENT，父目录可读。
+- 外置正式树`apps/FrsetNext/build`及旧桌面对应build为既有errors/typecheck/coupling记录，未见目标App、dSYM或Kitnest可执行文件。
+- 外置`apps/FrsetNext/build.noindex`及工作流明示`/private/tmp/kitnest-build`实际ENOENT；父目录均实际读取。旧桌面仓库根级build.noindex为空，其apps/FrsetNext/build.noindex的唯一暂存目录如上。
+- Lexar实际挂载为/dev/disk4s1、exfat；上述缺路径按各路径ENOENT记录。
+
+### 剩余字段与停写交付
+
+本次已取得独立退出的captureTime/PID/UUID/启动时间/异常/信号及故障线程。约2GB仍缺原始指标名、观察时刻、对应PID与原记录；还缺故障CGImage/provider与14.1M地址范围的对象对应、图像来源/尺寸步幅、分配调用栈/存活字节/释放时点，以及匹配UUID的可用符号或精确源码提交映射。未来峰值/对象观察仍沿原授权待办，本节只归档既有现场。
+
+MONITOR-PORTS两份Monitor模块/变更记录顺序移动：归属未知。
+
+本稳定增量仅追加原交付MD，完整回读后停写；由主协调转唯一整合者Plato（01a23eb2-02b4-7311-89c0-926cf108251c）维护共享模块资料与Git。
