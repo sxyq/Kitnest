@@ -423,14 +423,33 @@ def property_details(codes: list[str], start: int):
 def scan_file(path: str, rel: str):
     lines = read_text(path, errors="replace").splitlines()
 
-    codes = strip_codes(lines)   # v259：整份文件先做带状态剥离，跨行字符串/块注释不在括号上留残渣
+    codes, source_lines = [], []
+    for line, code in enumerate(strip_codes(lines), 1):
+        parts = [code]
+        if TYPE_RE.match(code) and "{" in code and code.count("{") == code.count("}"):
+            opening, closing = code.index("{"), code.rfind("}")
+            # 同行类型成员仍走下面同一扫描逻辑，保留真实物理行号。
+            parts = [code[:opening + 1]]
+            start = opening + 1
+            braces = parens = brackets = 0
+            for column in range(start, closing):
+                char = code[column]
+                braces += (char == "{") - (char == "}")
+                parens += (char == "(") - (char == ")")
+                brackets += (char == "[") - (char == "]")
+                if char == ";" and braces == parens == brackets == 0:
+                    parts.append(code[start:column])
+                    start = column + 1
+            parts.extend((code[start:closing], code[closing:]))
+        codes.extend(parts)
+        source_lines.extend([line] * len(parts))
     rows = []
     # 栈元素：(类型名, 进入时的深度)
     stack: list[tuple[str, int]] = []
     executable_scopes = []
     depth = 0
     i = 0
-    n = len(lines)
+    n = len(codes)
 
     while i < n:
         code = codes[i]
@@ -466,7 +485,8 @@ def scan_file(path: str, rel: str):
             rows.append({
                 "module": module_of(rel), "file": rel, "owner": owner,
                 "kind": "func" if kind == "func" else kind,
-                "name": name, "line": start + 1, "lines": len(body_lines),
+                "name": name, "line": source_lines[start],
+                "lines": source_lines[j] - source_lines[start] + 1,
                 "complexity": complexity, "signature": signature, "has_body": int(has_body),
             })
             # 局部函数保留父声明完整签名；函数内变量不作为类型属性。
@@ -492,7 +512,8 @@ def scan_file(path: str, rel: str):
             rows.append({
                 "module": module_of(rel), "file": rel, "owner": owner,
                 "kind": mprop.group(1), "name": mprop.group(2),
-                "line": start + 1, "lines": len(body_lines) if executable else 0,
+                "line": source_lines[start],
+                "lines": source_lines[end] - source_lines[start] + 1 if executable else 0,
                 "complexity": 1 + sum(bc.count(w) for bc in body_lines for w in BRANCH_WORDS)
                 if executable else 1,
                 "signature": signature, "has_body": int(executable),
@@ -572,14 +593,16 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="只统计不写文件")
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--files", nargs="+", help="仅重解析指定Sources相对路径，其余原行保留")
     args = ap.parse_args()
 
-    previous = {(r["file"], r["owner"], r["name"], r["signature"]): r
-                for r in read_csv(args.out)} if os.path.exists(args.out) else {}
+    previous_rows = read_csv(args.out) if os.path.exists(args.out) else []
+    previous = {(r["file"], r["owner"], r["name"], r["signature"]): r for r in previous_rows}
 
     all_rows = []
     files = 0
-    for base, _dirs, names in os.walk(SRC):
+    sources = [(SRC, [], args.files)] if args.files else os.walk(SRC)
+    for base, _dirs, names in sources:
         for name in sorted(names):
             if name.startswith("._") or not name.endswith(".swift"):
                 continue
@@ -602,6 +625,9 @@ def main() -> int:
         if fid == "未映射":
             unmapped[r["file"]] += 1
     review_stats = apply_reviews(all_rows)
+    if args.files:
+        all_rows.extend(r for r in previous_rows if r["file"] not in args.files)
+        all_rows.sort(key=lambda r: (r["file"], int(r["line"])))
     funcs = [r for r in all_rows if r["kind"] in ("func", "init", "deinit", "subscript")]
     kinds = Counter(r["kind"] for r in all_rows)
     modules = Counter(r["module"] for r in all_rows if r["kind"] != "var" and r["kind"] != "let")

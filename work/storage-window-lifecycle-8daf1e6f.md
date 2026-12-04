@@ -377,3 +377,49 @@ status、complete、setStep：
 
 本包为源码阅读交付，实机字段沿原 TODO；不标行为 VERIFIED。源码差异为零，不产生新增 FIXED 项。后续由27按原记录整合。
 
+## 五、Plato原扫描器漏列Header.schema补证（独立稳定增量）
+
+本节只补一个实际漏列stored原键，复用本包既有DiskIndex全文与关窗/快照消费者。实际阅读文件版仍为`c41755c3fbe6678f7e617f0b247e62073e6d98df`，本次最后提交相同、源码工作区差异0；没有将当前树版本替换成旧阅读版。
+
+### 实际完整键与执行体类别
+
+file/owner/kind/name/signature/has_body/property_kind/line来自主协调转交的Plato原扫描器输出。owner的完整嵌套串按实际产物保留，module/feature_id/doc_path取原CSV同文件现有行；原lines/complexity/初始review字段由Plato保留实际产物值。
+
+```json
+{"module":"Monitor","file":"Features/Monitor/Storage/DiskIndex.swift","owner":"DiskIndexStore::private static func decodeSnapshot(_ data: Data, recomputeCategories: Bool = true) -> DiskIndexSnapshot?.CachedSnapshot::init(from decoder: Decoder) throws.Header","kind":"let","name":"schema","signature":"let schema: Int?","has_body":0,"property_kind":"stored","line":791,"feature_id":"STORAGE","doc_path":"docs/20-源码实现/Features/Monitor/Storage/模块说明.md","read_revision":"c41755c3fbe6678f7e617f0b247e62073e6d98df"}
+```
+
+这是decodeSnapshot局部CachedSnapshot解码初始化体内，局部Header结构体的不可变Optional<Int>字段，不是全局缓存、局部闭包、函数或快照树槽。Header的合成Decodable初始化读取schema键；792行将该值取为局部schema，Header没有保存decoder/data/树节点。
+
+### 完整必要消费者与格式判断
+
+本次仅窄读已有decodeSnapshot786–811及其两个直接调用边，完整包含该字段的初始化体为790–800：
+
+```swift
+            init(from decoder: Decoder) throws {
+                struct Header: Decodable { let schema: Int? }
+                let schema = try Header(from: decoder).schema
+                // 共用已解析的容器；过期缓存仍在构造节点前结束。
+                guard schema == nil || schema == DiskIndexScanner.schemaVersion else {
+                    Log.info("DiskIndex", "旧版索引缓存（schema=\(schema.map(String.init) ?? "无")），已作废，请重新扫描")
+                    snapshot = nil
+                    return
+                }
+                snapshot = try DiskIndexSnapshot(from: decoder)
+            }
+```
+
+外层完整签名`DiskIndexStore.private static func decodeSnapshot(_ data: Data, recomputeCategories: Bool = true) -> DiskIndexSnapshot?`，786–811；802–804沿原PropertyListDecoder优先、JSONDecoder兼容已有缓存。缺失/空schema允许旧格式继续；schema等于DiskIndexScanner.schemaVersion（425行现为6）时继续；其它整数在构造DiskIndexSnapshot前返回nil。类型不符等解码错误沿原try?变为失败，不新增默认schema或备用格式。806–809只在原参数和分类字段条件下重算分类。
+
+### 两个实际调用边、线程/取消与释放
+
+1. `DiskIndexStore.func reloadFromCache(autoScanIfMissing: Bool = false)`757–779：请求scope/revision在入队前固定，764在既有utility串行queue读Data，766同步decodeSnapshot；767回主队列后核scope/indexRevision/!isScanning，775才发布snapshot。主队列完成处769用原defer把snap的最终持有送回同一queue；Header及schema本身只在解码栈中使用，没有保存到该完成闭包。
+2. `DiskIndexStore.func trash(paths: [String], completion: @escaping (Int, Int64) -> Void)`984–1059：987入同一queue；只有目标路径影响该scope缓存且文件存在才在1029–1031读入并decodeSnapshot(recomputeCategories:false)，随后沿原removing/persist/移除空缓存收尾。1044主队列更新受1047的原revision条件约束，1056执行原completion；这里同样不发布或长期保存Header。
+
+解码是同步工作，没有Header独立任务、取消点或UI回调。关窗仍沿原windowWillClose→DiskLayoutStore.suspend/DiskIndexStore.unload：unload744–754将loaded置false，经原queue/main序列清snapshot，并在queue解除retired状态持有；已读revision及快照setter规则处理旧发布。Header仅承载Int?，没有新增整树/图像持有边；真实快照释放时刻和后台收尾沿原TODO。
+
+### 稳定交付边界
+
+本项完整身份及初始化/格式判断/两个调用边齐全，建议REVIEWED_OK；源码diff=0并停写。没有修改连续曲面、液态挤压、回弹或触控板源码，也不新增源码FIXED项。与Capture原包新增的Box.image、Box.init、BoxRequest.boxes合计4项；只由Plato写原表/共享文档/Git。
+
+

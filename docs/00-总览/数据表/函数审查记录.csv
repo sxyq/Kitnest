@@ -2135,10 +2135,12 @@ tools/func_table.py,-,load_mapping,def load_mapping(path: str=MAP_CSV),REVIEWED_
 tools/func_table.py,-,map_decl,"def map_decl(rel_file: str, owner: str, name: str, rules, *, repo_relative=False) -> tuple[str, str]",REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,两个main调用；规范分隔符，Swift相对路径补Sources前缀，repo_relative不补；符号>文件>最长前缀，没匹配返回未映射，不造链接。 线程/频率：离线CLI单进程串行；各调用频率见note；逐键来源Hooke exec-f9ceec2c-dcbe-439f-a37a-fe619989420e；真实阅读版与当前源码定向Git比较无差异。,KEEP,仅完整源码和六生成器直接调用链；未执行,无确证新缺陷/性能收益,,
 tools/func_table.py,-,function_details,"def function_details(codes: list[str], start: int)",REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,括号/方括号内默认闭包不作为外层体；确定首个外层{后追配对结束；无体声明看下一有效续行->/where/async/throws等，返回signature+has_body给scan_file。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。,KEEP,只读完整体及调用链,无本批确证新缺陷；不估算批处理成本,,
 tools/func_table.py,-,property_details,"def property_details(codes: list[str], start: int)",FIXED,c8d1b6529defe59c62d69c120e724d2db84cb6c2+WORKTREE,追完整属性括号/花括号；签名截初始化=前，顶层访问器识别get/set/willSet/didSet等；区分stored/observed/stored_closure/requirement/computed，局部作用域交scan_file处理。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。；【2026-12-04完整property_details及scan_file消费者读回】previewTools三项action均空，无顶层IIFE；仅将数组初始化且全部花括号为空的实际情形归stored，保留非空闭包/IIFE/观察器/访问器分类。既有扫描器对本批4个真实源码文件执行，previewTools正式元数据has_body=0/property_kind=stored/accessors空；未按生成成功代逐键阅读。,FIXED,原扫描器处理4个真实变更输入；完整函数与调用者静态阅读。,含空动作的普通数组被误计stored_closure；已沿原property_details处理。,,
-tools/func_table.py,-,scan_file,"def scan_file(path: str, rel: str)",REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,一次限速读源码及strip_codes；类型栈与执行域按配对结束行出栈，局部func保留父完整签名/类型深度，执行体普通局部var不伪作成员；属性体逐行走以保留内层真实函数；主表与其他工具共享。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。,KEEP,只读完整体及调用链,无本批确证新缺陷；不估算批处理成本,,
+tools/func_table.py,-,scan_file,"def scan_file(path: str, rel: str)",REVIEWED_OK,4cc2454a4ca74bca5601ff828bc7a8a56b94547d+WORKTREE:INLINE-DECLARATIONS,"一次限速读源码及strip_codes；类型栈与执行域按配对结束行出栈，局部func保留父完整签名/类型深度，执行体普通局部var不伪作成员；属性体逐行走以保留内层真实函数；主表与其他工具共享。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。
+2026-12-04 Plato读取完整改后函数；实际阅读版=4cc2454a4ca74bca5601ff828bc7a8a56b94547d+WORKTREE:INLINE-DECLARATIONS；一次strip_codes后仅拆同物理行闭合类型；括号/方括号/花括号深度为0的分号划分成员，沿原类型栈/执行域/func及属性解析，source_lines映射真实起止行；实际四文件新增6个stored及1个Box.init，人工状态与历史签名不变",KEEP,只读完整体及调用链,无本批确证新缺陷；不估算批处理成本,,
 tools/func_table.py,-,load_reviews,def load_reviews() -> dict,REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,BOM记录表按file/owner/name/signature完整四元键建字典；缺表为空。空签名旧记录保留但不向新签名自动迁移。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。,KEEP,只读完整体及调用链,无本批确证新缺陷；不估算批处理成本,,
 tools/func_table.py,-,apply_reviews,def apply_reviews(rows: list) -> Counter,FIXED,3ba68615f3d71226f21efd3f27e7c4abc8030c92+WORKTREE:tools/func_table.py,仅精确四元键且行有signature才覆盖REVIEW_FIELDS；缺记录沿行已有字段/NOT_REVIEWED；未知状态显式转NOT_REVIEWED。仅来源合并，不自动把任一函数标已读。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。；【2026-12-03资料整合者实读；previous_reviewed_revision=4ae7879bced4241bb1ef4273a81390ad501ecbc8；完整阅读apply_reviews及REVIEW_STATUSES；原记录DEAD_CANDIDATE被枚举排除后落入NOT_REVIEWED，现沿原枚举接纳该既有状态，其余来源/精确签名匹配不变。实际执行原生成入口，reconcile退出0；不把生成成功记作其他函数已审】,KEEP,只读完整体及调用链,无本批确证新缺陷；不估算批处理成本,,
-tools/func_table.py,-,main,def main() -> int,REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,读旧表按完整四元键，串行os.walk/scan_file，填真实映射并保留同键旧字段，再apply_reviews；--check仅打印统计不写；正式输出UTF8 BOM、func/property分类字段和原人工状态；不执行编译/索引器外子进程。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。,KEEP,只读完整体及调用链,无本批确证新缺陷；不估算批处理成本,,
+tools/func_table.py,-,main,def main() -> int,REVIEWED_OK,4cc2454a4ca74bca5601ff828bc7a8a56b94547d+WORKTREE:INLINE-DECLARATIONS,"读旧表按完整四元键，串行os.walk/scan_file，填真实映射并保留同键旧字段，再apply_reviews；--check仅打印统计不写；正式输出UTF8 BOM、func/property分类字段和原人工状态；不执行编译/索引器外子进程。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。
+2026-12-04 Plato读取完整改后函数；实际阅读版=4cc2454a4ca74bca5601ff828bc7a8a56b94547d+WORKTREE:INLINE-DECLARATIONS；原正式CLI增加--files定向读取；保留非目标原行，目标扫描沿原映射和apply_reviews，输出按真实物理行排序；本次实际定向四文件退出0、声明12878→12885；串行I/O由原read_text/write_csv16/8MiB每秒限速",KEEP,只读完整体及调用链,无本批确证新缺陷；不估算批处理成本,,
 tools/non_swift_func_table.py,-,<top-level>,<top-level>,REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,离线模块导入只初始化常量/正则，__main__转main；统一调用func_table限速I/O与人工状态合并，无编译/测试子进程。 线程/频率：离线CLI串行；每文件或每定义；逐键来源Hooke exec-8f24fab8-b4ea-47c2-9fd8-a7280b3f0698；真实阅读版与当前源码定向Git比较无差异。,KEEP,实际完整源码及func_table/collect/main调用链，只读,无本批确证新缺陷,,
 tools/non_swift_func_table.py,-,blank,def blank(match),REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,masked的re.sub回调，将匹配中非换行替换空格，保持源偏移/行号。 线程/频率：离线CLI串行；每文件或每定义；逐键来源Hooke exec-8f24fab8-b4ea-47c2-9fd8-a7280b3f0698；真实阅读版与当前源码定向Git比较无差异。,KEEP,实际完整源码及func_table/collect/main调用链，只读,无本批确证新缺陷,,
 tools/non_swift_func_table.py,-,masked,"def masked(text, language)",REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,scan_braced每文件一次；Shell先屏蔽heredoc再字符串注释，JS还屏蔽正则，其余沿LITERALS，配对不消费被遮字面括号。 线程/频率：离线CLI串行；每文件或每定义；逐键来源Hooke exec-8f24fab8-b4ea-47c2-9fd8-a7280b3f0698；真实阅读版与当前源码定向Git比较无差异。,KEEP,实际完整源码及func_table/collect/main调用链，只读,无本批确证新缺陷,,
@@ -9907,3 +9909,194 @@ Features/Capture/Screenshot/ScreenshotManager.swift,ScreenshotManager,recognize,
 2026-12-04 STITCH-FILENAME-MODE/HISTORY-OCR-TARGET；实际完整源码阅读版=d8f04049645649318b9118ba5bd5adbb956f6844+WORKTREE:STITCH-OCR-CONTEXT；原签名=public func recognize(_ image: CGImage)；原状态/阅读版=REVIEWED_OK/70030300；来源=work/capture-tutorial-ocr-state-c8d1b652.md#STITCH-FILENAME-MODE / HISTORY-OCR-TARGET源码修复；完整改后体和直接消费者=原PNG编码完成后透传historyPath；无路径调用保持默认语义；无UI单primary/344上下文类型编译exit0/1.44099825秒/5警告，单frontend/threads1/no-WMO/nice10/普通磁盘；落盘/真实OCR行为/约2GB字段沿原TODO。",FIX,—,主线程同步 PNG 编码整图（每次识字一次）,capture-a:CONFIRM,
 Features/Capture/Screenshot/ScreenshotManager.swift,ScreenshotManager,recognize,"public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false, historyPath: String? = nil)",FIXED,d8f04049645649318b9118ba5bd5adbb956f6844+WORKTREE:STITCH-OCR-CONTEXT,"OCR 主流程：isRecognizing 置位→MainActor Task 走 OCRService(thorough)→空结果 Toast+触觉、非空发通知/广播/历史回填→按静默/强制窗/偏好分流结果窗；defer 复位 isRecognizing——并发两次识别时先完成者会提前复位标志（轻微状态抖动，无功能影响）；取消与错误分支齐全，保留。；【2026-12-04截图教程识码状态包】原24完整前后体/7个直接消费者；证据=work/capture-tutorial-ocr-state-c8d1b652.md；源码基点=c8d1b6529defe59c62d69c120e724d2db84cb6c2，教程消费者实际读取=8daf1e6f6c12d09926a8b63b7bd3dae73f1e22d7。原键=public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false)；FIXED：通知前保存tutorialActive，仅活动教程发事件；结果窗复用局部值，防同步complete后getter变false。取消/代次、静默/inline/翻译/forceWindow沿原流程。
 2026-12-04 STITCH-FILENAME-MODE/HISTORY-OCR-TARGET；实际完整源码阅读版=d8f04049645649318b9118ba5bd5adbb956f6844+WORKTREE:STITCH-OCR-CONTEXT；原签名=public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false)；原状态/阅读版=FIXED/c8d1b6529defe59c62d69c120e724d2db84cb6c2+WORKTREE:CAPTURE-TUTORIAL；来源=work/capture-tutorial-ocr-state-c8d1b652.md#STITCH-FILENAME-MODE / HISTORY-OCR-TARGET源码修复；完整改后体和直接消费者=任务建立及await前固定显式路径或原lastHistoryPath；原取消/代次和教程活动值沿用；无UI单primary/344上下文类型编译exit0/1.44099825秒/5警告，单frontend/threads1/no-WMO/nice10/普通磁盘；落盘/真实OCR行为/约2GB字段沿原TODO。",FIX,—；三primary/342上下文合并无UI类型编译exit0、1.593秒、7警告；单前端单线程/no-WMO/nice10。实机行为继续原TODO。,—,,
+Features/TransferDock/Android/AndroidWebDAVServer.swift,Entry,name,let name: String,REVIEWED_OK,823838e83e763c077e5ad785a1232d2e14df3f45,"2026-12-04 B TransferDock稳定存储声明；来源=/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/reviewer-b-transferdock.json#/swift_stored_android_webdav_entry_increment；完整键={""file"": ""Features/TransferDock/Android/AndroidWebDAVServer.swift"", ""owner"": ""Entry"", ""kind"": ""let"", ""name"": ""name"", ""signature"": ""let name: String"", ""has_body"": ""0"", ""property_kind"": ""stored"", ""accessors"": """"}；逐键证据={""original_table_key"": {""file"": ""Features/TransferDock/Android/AndroidWebDAVServer.swift"", ""owner"": ""Entry"", ""kind"": ""let"", ""name"": ""name"", ""signature"": ""let name: String"", ""has_body"": ""0"", ""property_kind"": ""stored"", ""accessors"": """"}, ""original_scanner_line"": 332, ""original_review_status"": ""新增扫描器键，原CSV状态未由Plato提供"", ""actual_file_revision"": ""823838e83e763c077e5ad785a1232d2e14df3f45"", ""execution_type"": ""STORED_DECLARATION；成员构造注入，字段无初始化闭包"", ""initializer_or_injection"": ""无默认值let；listRemote从ls输出每行split(maxSplits:7)第8段f[7]构造name，符号链接去掉' -> '后缀，跳过'.'/'..'，Entry(name:isDir:size:)成员构造注入。"", ""producer_direct_consumer"": ""PROPFIND Depth!=0枚举entries；propfind311–312用e.name拼远端href并传entryXML的name；href逐段编码，entryXML/escapeXML生成displayname。"", ""thread_cancellation_object_lifecycle"": ""PROPFIND从webdav串行队列入口调用listRemote→ADBExtrasEngine.run；ADB在global.userInitiated执行，run96将completion派回main，列表解析及propfind XML拼装在main回调。Entry为String/Bool/Int64值记录，由本次entries数组持有，XML拼装后无独立任务/句柄/取消。send把响应派回frset.webdav，已关闭连接由connections存在性过滤；Entry不延长ADB子进程。"", ""source_locations"": ""AndroidWebDAVServer.swift:298–318,332,340–376；ADBExtrasEngine.swift:92–97（原完整执行器证据及本轮回调定位）"", ""proposed_fields"": {""review_status"": ""REVIEWED_OK"", ""reviewed_revision"": ""823838e83e763c077e5ad785a1232d2e14df3f45"", ""review_note"": ""无默认值let；listRemote从ls输出每行split(maxSplits:7)第8段f[7]构造name，符号链接去掉' -> '后缀，跳过'.'/'..'，Entry(name:isDir:size:)成员构造注入。；PROPFIND Depth!=0枚举entries；propfind311–312用e.name拼远端href并传entryXML的name；href逐段编码，entryXML/escapeXML生成displayname。"", ""action"": ""保留""}, ""has_body_preserved"": ""0""}；共享证据={""package"": ""B-TransferDock-AndroidWebDAVServer-ENTRY-SAME-LINE-STORED-3"", ""file"": ""Features/TransferDock/Android/AndroidWebDAVServer.swift"", ""record_count"": 3, ""actual_file_revision"": ""823838e83e763c077e5ad785a1232d2e14df3f45"", ""original_identity_source"": ""用户本轮转交Plato实际原扫描器输出；同行let成员此前漏列，line332/has_body0/property_kind=stored；未伪造原共享CSV中的状态。"", ""relation_to_existing_package"": ""追加swift_stored_android_webdav_increment的13键之外的Entry三键；原13键及全部已审执行体复用不覆盖。"", ""reused_complete_evidence"": ""原函数表propfind298–318/listRemote358–378/entryXML340–356/href321–330/escapeXML334–338；对应原reviewed_revision=70030300，旧read文件版仍沿原记录；本次声明与缺失字段映射实际文件版823838e8。"", ""module_doc_suggestion"": ""在原AndroidWebDAVServer存储声明段追加Entry三键；PROPFIND/ls目录记录→XML值消费，保持has_body0，原完整实现不重复导入。"", ""new_confirmed_defects"": 0, ""handoff"": {""target"": ""01a23eb2-02b4-7311-89c0-926cf108251c"", ""method"": ""当前运行时无正式multi_agent.send_input；主协调按本字段直接转Plato。"", ""priority"": ""扫描器当前生成包优先使用这3键""}, ""state"": ""稳定""}",KEEP,,,,scope=stored_declaration
+Features/TransferDock/Android/AndroidWebDAVServer.swift,Entry,isDir,let isDir: Bool,REVIEWED_OK,823838e83e763c077e5ad785a1232d2e14df3f45,"2026-12-04 B TransferDock稳定存储声明；来源=/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/reviewer-b-transferdock.json#/swift_stored_android_webdav_entry_increment；完整键={""file"": ""Features/TransferDock/Android/AndroidWebDAVServer.swift"", ""owner"": ""Entry"", ""kind"": ""let"", ""name"": ""isDir"", ""signature"": ""let isDir: Bool"", ""has_body"": ""0"", ""property_kind"": ""stored"", ""accessors"": """"}；逐键证据={""original_table_key"": {""file"": ""Features/TransferDock/Android/AndroidWebDAVServer.swift"", ""owner"": ""Entry"", ""kind"": ""let"", ""name"": ""isDir"", ""signature"": ""let isDir: Bool"", ""has_body"": ""0"", ""property_kind"": ""stored"", ""accessors"": """"}, ""original_scanner_line"": 332, ""original_review_status"": ""新增扫描器键，原CSV状态未由Plato提供"", ""actual_file_revision"": ""823838e83e763c077e5ad785a1232d2e14df3f45"", ""execution_type"": ""STORED_DECLARATION；成员构造注入，字段无初始化闭包"", ""initializer_or_injection"": ""无默认值let；listRemote令isDir=f[0].hasPrefix(\""d\"")，Entry成员构造传入。"", ""producer_direct_consumer"": ""propfind312传e.isDir给entryXML；entryXML按isDir选D:collection或空resourcetype，href的目录/文件形态沿原实现。"", ""thread_cancellation_object_lifecycle"": ""PROPFIND从webdav串行队列入口调用listRemote→ADBExtrasEngine.run；ADB在global.userInitiated执行，run96将completion派回main，列表解析及propfind XML拼装在main回调。Entry为String/Bool/Int64值记录，由本次entries数组持有，XML拼装后无独立任务/句柄/取消。send把响应派回frset.webdav，已关闭连接由connections存在性过滤；Entry不延长ADB子进程。"", ""source_locations"": ""AndroidWebDAVServer.swift:298–318,332,340–376；ADBExtrasEngine.swift:92–97（原完整执行器证据及本轮回调定位）"", ""proposed_fields"": {""review_status"": ""REVIEWED_OK"", ""reviewed_revision"": ""823838e83e763c077e5ad785a1232d2e14df3f45"", ""review_note"": ""无默认值let；listRemote令isDir=f[0].hasPrefix(\""d\"")，Entry成员构造传入。；propfind312传e.isDir给entryXML；entryXML按isDir选D:collection或空resourcetype，href的目录/文件形态沿原实现。"", ""action"": ""保留""}, ""has_body_preserved"": ""0""}；共享证据={""package"": ""B-TransferDock-AndroidWebDAVServer-ENTRY-SAME-LINE-STORED-3"", ""file"": ""Features/TransferDock/Android/AndroidWebDAVServer.swift"", ""record_count"": 3, ""actual_file_revision"": ""823838e83e763c077e5ad785a1232d2e14df3f45"", ""original_identity_source"": ""用户本轮转交Plato实际原扫描器输出；同行let成员此前漏列，line332/has_body0/property_kind=stored；未伪造原共享CSV中的状态。"", ""relation_to_existing_package"": ""追加swift_stored_android_webdav_increment的13键之外的Entry三键；原13键及全部已审执行体复用不覆盖。"", ""reused_complete_evidence"": ""原函数表propfind298–318/listRemote358–378/entryXML340–356/href321–330/escapeXML334–338；对应原reviewed_revision=70030300，旧read文件版仍沿原记录；本次声明与缺失字段映射实际文件版823838e8。"", ""module_doc_suggestion"": ""在原AndroidWebDAVServer存储声明段追加Entry三键；PROPFIND/ls目录记录→XML值消费，保持has_body0，原完整实现不重复导入。"", ""new_confirmed_defects"": 0, ""handoff"": {""target"": ""01a23eb2-02b4-7311-89c0-926cf108251c"", ""method"": ""当前运行时无正式multi_agent.send_input；主协调按本字段直接转Plato。"", ""priority"": ""扫描器当前生成包优先使用这3键""}, ""state"": ""稳定""}",KEEP,,,,scope=stored_declaration
+Features/TransferDock/Android/AndroidWebDAVServer.swift,Entry,size,let size: Int64,REVIEWED_OK,823838e83e763c077e5ad785a1232d2e14df3f45,"2026-12-04 B TransferDock稳定存储声明；来源=/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/reviewer-b-transferdock.json#/swift_stored_android_webdav_entry_increment；完整键={""file"": ""Features/TransferDock/Android/AndroidWebDAVServer.swift"", ""owner"": ""Entry"", ""kind"": ""let"", ""name"": ""size"", ""signature"": ""let size: Int64"", ""has_body"": ""0"", ""property_kind"": ""stored"", ""accessors"": """"}；逐键证据={""original_table_key"": {""file"": ""Features/TransferDock/Android/AndroidWebDAVServer.swift"", ""owner"": ""Entry"", ""kind"": ""let"", ""name"": ""size"", ""signature"": ""let size: Int64"", ""has_body"": ""0"", ""property_kind"": ""stored"", ""accessors"": """"}, ""original_scanner_line"": 332, ""original_review_status"": ""新增扫描器键，原CSV状态未由Plato提供"", ""actual_file_revision"": ""823838e83e763c077e5ad785a1232d2e14df3f45"", ""execution_type"": ""STORED_DECLARATION；成员构造注入，字段无初始化闭包"", ""initializer_or_injection"": ""无默认值let；listRemote令size=Int64(f[4]) ?? 0，再由Entry成员构造注入。"", ""producer_direct_consumer"": ""propfind312传e.size给entryXML；entryXML将size插入D:getcontentlength；为目录列表元数据，不分配同尺寸内存。"", ""thread_cancellation_object_lifecycle"": ""PROPFIND从webdav串行队列入口调用listRemote→ADBExtrasEngine.run；ADB在global.userInitiated执行，run96将completion派回main，列表解析及propfind XML拼装在main回调。Entry为String/Bool/Int64值记录，由本次entries数组持有，XML拼装后无独立任务/句柄/取消。send把响应派回frset.webdav，已关闭连接由connections存在性过滤；Entry不延长ADB子进程。"", ""source_locations"": ""AndroidWebDAVServer.swift:298–318,332,340–376；ADBExtrasEngine.swift:92–97（原完整执行器证据及本轮回调定位）"", ""proposed_fields"": {""review_status"": ""REVIEWED_OK"", ""reviewed_revision"": ""823838e83e763c077e5ad785a1232d2e14df3f45"", ""review_note"": ""无默认值let；listRemote令size=Int64(f[4]) ?? 0，再由Entry成员构造注入。；propfind312传e.size给entryXML；entryXML将size插入D:getcontentlength；为目录列表元数据，不分配同尺寸内存。"", ""action"": ""保留""}, ""has_body_preserved"": ""0""}；共享证据={""package"": ""B-TransferDock-AndroidWebDAVServer-ENTRY-SAME-LINE-STORED-3"", ""file"": ""Features/TransferDock/Android/AndroidWebDAVServer.swift"", ""record_count"": 3, ""actual_file_revision"": ""823838e83e763c077e5ad785a1232d2e14df3f45"", ""original_identity_source"": ""用户本轮转交Plato实际原扫描器输出；同行let成员此前漏列，line332/has_body0/property_kind=stored；未伪造原共享CSV中的状态。"", ""relation_to_existing_package"": ""追加swift_stored_android_webdav_increment的13键之外的Entry三键；原13键及全部已审执行体复用不覆盖。"", ""reused_complete_evidence"": ""原函数表propfind298–318/listRemote358–378/entryXML340–356/href321–330/escapeXML334–338；对应原reviewed_revision=70030300，旧read文件版仍沿原记录；本次声明与缺失字段映射实际文件版823838e8。"", ""module_doc_suggestion"": ""在原AndroidWebDAVServer存储声明段追加Entry三键；PROPFIND/ls目录记录→XML值消费，保持has_body0，原完整实现不重复导入。"", ""new_confirmed_defects"": 0, ""handoff"": {""target"": ""01a23eb2-02b4-7311-89c0-926cf108251c"", ""method"": ""当前运行时无正式multi_agent.send_input；主协调按本字段直接转Plato。"", ""priority"": ""扫描器当前生成包优先使用这3键""}, ""state"": ""稳定""}",KEEP,,,,scope=stored_declaration
+Features/Capture/OCR/OCRService.swift,Box,image,let image: CGImage,REVIEWED_OK,0f00f957bfc80946ee0516fb2d7412295f0f78fa,"2026-12-04 原扫描器漏列补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/OCRService.swift"", ""owner"": ""Box"", ""kind"": ""let"", ""name"": ""image"", ""signature"": ""let image: CGImage""}；原作者实际文件阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；完整证据=## Plato原扫描器四项漏列补证：Capture三键（身份已齐；独立稳定增量）
+
+本节承接1512–1539行的OCR缓存证据。Plato现已确认Box.init的原完整身份，前节“待完整键”状态由本节补齐；本次三键源码结论均为REVIEWED_OK，源码diff=0。第四键Header.schema在原`work/storage-window-lifecycle-8daf1e6f.md`新增节交付，合计三项stored声明、一项init执行体；不再登记为原32键增量。
+
+### 实际原键、执行体类别与阅读版
+
+下列file/owner/kind/name/signature/has_body/property_kind/line来自主协调转交的Plato原扫描器输出；module与原同文件行对应。init未提供的property_kind不补造，原lines/complexity/初始review字段由Plato保留实际产物值。
+
+```json
+[
+{""module"":""Capture"",""file"":""Features/Capture/OCR/OCRService.swift"",""owner"":""Box"",""kind"":""let"",""name"":""image"",""signature"":""let image: CGImage"",""has_body"":0,""property_kind"":""stored"",""line"":13,""read_revision"":""0f00f957bfc80946ee0516fb2d7412295f0f78fa""},
+{""module"":""Capture"",""file"":""Features/Capture/OCR/OCRService.swift"",""owner"":""Box"",""kind"":""init"",""name"":""init"",""signature"":""init(_ image: CGImage)"",""has_body"":1,""line"":13,""read_revision"":""0f00f957bfc80946ee0516fb2d7412295f0f78fa""},
+{""module"":""OCRHelper"",""file"":""OCRHelper/main.swift"",""owner"":""BoxRequest"",""kind"":""let"",""name"":""boxes"",""signature"":""let boxes: [[Double]]"",""has_body"":0,""property_kind"":""stored"",""line"":75,""read_revision"":""e7facb517cd3fc10a446030a855c7101454bc111""}
+]
+```
+
+两个实际文件版均与原全文阅读版相同，当前两文件源码工作区差异0。OCRService全文及缓存持图边复用616–720、1512–1539行；OCRHelper入口、图像/crop、父级取消与一次性进程生命周期复用410–469行。只对原包没有展开的BoxRequest75–89及生产JSON75–106补读，没有重审完整文件。
+
+### Box.image / Box.init完整体与消费者复用
+
+完整同一行原文见1527行：`private final class Box { let image: CGImage; init(_ image: CGImage) { self.image = image } }`。image是不可变stored声明；init是完整可执行初始化体，只执行self.image = image。同步保存调用者传入的同一个CGImage引用，没有成图、重新解码、像素复制或取消逻辑。
+
+直接消费者是原`ScreenshotOCRDirectImageStore.image(for:)`20–26：22行命中后取Box.image，24行缓存成图后Box(image)入NSCache。Box本身没有Actor或新队列，初始化同步跟随该调用栈；复用的ScreenshotManager识别发布及结果窗消费者在既有MainActor路径调用。全局cache→Box→image是长期持有根，关窗/取消没有清此缓存；缓存覆盖、驱逐或条目退出解除对应Box持有，窗口/控制器其它引用沿原换图和关闭出口各自解除。cache.countLimit=12与驱逐/驻留字段沿原TODO，不新增缓存策略，也不按引用数推导像素副本。
+
+### BoxRequest.boxes完整声明、生产与消费
+
+完整声明及直接解码入口是本次窄读75–81：
+
+```swift
+struct BoxRequest: Decodable { let boxes: [[Double]] }
+let boxesData = (try? Data(contentsOf: URL(fileURLWithPath: boxesPath))) ?? Data()
+let boxes = (try? JSONDecoder().decode(BoxRequest.self, from: boxesData))?.boxes ?? []
+guard !boxes.isEmpty else {
+    // 没有行就不必加载模型（省掉这次进程的 100ms 加载）
+    FileHandle.standardOutput.write(Data(#""{""results"":[]}""#.utf8))
+    exit(0)
+}
+```
+
+它是Decodable结构体的stored数组声明，初始化由合成解码完成，不是局部闭包或函数。生产者完整签名`PPOCROCREmote.static func recognize(image: CGImage, boxes: [CGRect]) -> [Result?]`，原阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`：93–98将每个CGRect的x/y/width/height四项转为Double数组，以{""boxes"":...}写boxes.json；102行将该路径作为helper进程参数。
+
+helper顶层在自己的进程线程同步解码，77行临时BoxRequest的数组赋给顶层boxes，90–106旧完整循环按每行前四个Double构造CGRect、裁到bounds、同步识别。boxes只包含坐标数值，没有CGImage/CGDataProvider/Data图像背板字段；不按它的数组层数计算像素副本。数组由本次helper的顶层boxes消费到正常exit(0)，空/无效请求沿既有空结果出口提前退出。
+
+取消沿已读父链：thorough分支的withTaskCancellationHandler取消detached任务，PPOCROCREmote检测任务取消后结束helper并等待退出，原defer清临时目录。BoxRequest本身没有异步任务或取消槽，JSON文本结果回父进程，坐标数组/原图不跨进程返回。该链未发现新增确定源码缺陷，Retina、坐标、原图裁剪及OCR流程保持。
+
+### 本增量交付
+
+本节3个实际完整键：2个stored声明、1个init执行体，建议REVIEWED_OK；第四个Header.schema原键及消费者见原存储包新增节。本增量源码diff=0并停写。ScreenshotManager前包仍是原单文件+9/-7、FIXED；其1021–1510行独立整合，原量测/2GB字段保留TODO。",KEEP,,,,scope=stored_declaration
+Features/Capture/OCR/OCRService.swift,Box,init,init(_ image: CGImage),REVIEWED_OK,0f00f957bfc80946ee0516fb2d7412295f0f78fa,"2026-12-04 原扫描器漏列补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/OCRService.swift"", ""owner"": ""Box"", ""kind"": ""init"", ""name"": ""init"", ""signature"": ""init(_ image: CGImage)""}；原作者实际文件阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；完整证据=## Plato原扫描器四项漏列补证：Capture三键（身份已齐；独立稳定增量）
+
+本节承接1512–1539行的OCR缓存证据。Plato现已确认Box.init的原完整身份，前节“待完整键”状态由本节补齐；本次三键源码结论均为REVIEWED_OK，源码diff=0。第四键Header.schema在原`work/storage-window-lifecycle-8daf1e6f.md`新增节交付，合计三项stored声明、一项init执行体；不再登记为原32键增量。
+
+### 实际原键、执行体类别与阅读版
+
+下列file/owner/kind/name/signature/has_body/property_kind/line来自主协调转交的Plato原扫描器输出；module与原同文件行对应。init未提供的property_kind不补造，原lines/complexity/初始review字段由Plato保留实际产物值。
+
+```json
+[
+{""module"":""Capture"",""file"":""Features/Capture/OCR/OCRService.swift"",""owner"":""Box"",""kind"":""let"",""name"":""image"",""signature"":""let image: CGImage"",""has_body"":0,""property_kind"":""stored"",""line"":13,""read_revision"":""0f00f957bfc80946ee0516fb2d7412295f0f78fa""},
+{""module"":""Capture"",""file"":""Features/Capture/OCR/OCRService.swift"",""owner"":""Box"",""kind"":""init"",""name"":""init"",""signature"":""init(_ image: CGImage)"",""has_body"":1,""line"":13,""read_revision"":""0f00f957bfc80946ee0516fb2d7412295f0f78fa""},
+{""module"":""OCRHelper"",""file"":""OCRHelper/main.swift"",""owner"":""BoxRequest"",""kind"":""let"",""name"":""boxes"",""signature"":""let boxes: [[Double]]"",""has_body"":0,""property_kind"":""stored"",""line"":75,""read_revision"":""e7facb517cd3fc10a446030a855c7101454bc111""}
+]
+```
+
+两个实际文件版均与原全文阅读版相同，当前两文件源码工作区差异0。OCRService全文及缓存持图边复用616–720、1512–1539行；OCRHelper入口、图像/crop、父级取消与一次性进程生命周期复用410–469行。只对原包没有展开的BoxRequest75–89及生产JSON75–106补读，没有重审完整文件。
+
+### Box.image / Box.init完整体与消费者复用
+
+完整同一行原文见1527行：`private final class Box { let image: CGImage; init(_ image: CGImage) { self.image = image } }`。image是不可变stored声明；init是完整可执行初始化体，只执行self.image = image。同步保存调用者传入的同一个CGImage引用，没有成图、重新解码、像素复制或取消逻辑。
+
+直接消费者是原`ScreenshotOCRDirectImageStore.image(for:)`20–26：22行命中后取Box.image，24行缓存成图后Box(image)入NSCache。Box本身没有Actor或新队列，初始化同步跟随该调用栈；复用的ScreenshotManager识别发布及结果窗消费者在既有MainActor路径调用。全局cache→Box→image是长期持有根，关窗/取消没有清此缓存；缓存覆盖、驱逐或条目退出解除对应Box持有，窗口/控制器其它引用沿原换图和关闭出口各自解除。cache.countLimit=12与驱逐/驻留字段沿原TODO，不新增缓存策略，也不按引用数推导像素副本。
+
+### BoxRequest.boxes完整声明、生产与消费
+
+完整声明及直接解码入口是本次窄读75–81：
+
+```swift
+struct BoxRequest: Decodable { let boxes: [[Double]] }
+let boxesData = (try? Data(contentsOf: URL(fileURLWithPath: boxesPath))) ?? Data()
+let boxes = (try? JSONDecoder().decode(BoxRequest.self, from: boxesData))?.boxes ?? []
+guard !boxes.isEmpty else {
+    // 没有行就不必加载模型（省掉这次进程的 100ms 加载）
+    FileHandle.standardOutput.write(Data(#""{""results"":[]}""#.utf8))
+    exit(0)
+}
+```
+
+它是Decodable结构体的stored数组声明，初始化由合成解码完成，不是局部闭包或函数。生产者完整签名`PPOCROCREmote.static func recognize(image: CGImage, boxes: [CGRect]) -> [Result?]`，原阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`：93–98将每个CGRect的x/y/width/height四项转为Double数组，以{""boxes"":...}写boxes.json；102行将该路径作为helper进程参数。
+
+helper顶层在自己的进程线程同步解码，77行临时BoxRequest的数组赋给顶层boxes，90–106旧完整循环按每行前四个Double构造CGRect、裁到bounds、同步识别。boxes只包含坐标数值，没有CGImage/CGDataProvider/Data图像背板字段；不按它的数组层数计算像素副本。数组由本次helper的顶层boxes消费到正常exit(0)，空/无效请求沿既有空结果出口提前退出。
+
+取消沿已读父链：thorough分支的withTaskCancellationHandler取消detached任务，PPOCROCREmote检测任务取消后结束helper并等待退出，原defer清临时目录。BoxRequest本身没有异步任务或取消槽，JSON文本结果回父进程，坐标数组/原图不跨进程返回。该链未发现新增确定源码缺陷，Retina、坐标、原图裁剪及OCR流程保持。
+
+### 本增量交付
+
+本节3个实际完整键：2个stored声明、1个init执行体，建议REVIEWED_OK；第四个Header.schema原键及消费者见原存储包新增节。本增量源码diff=0并停写。ScreenshotManager前包仍是原单文件+9/-7、FIXED；其1021–1510行独立整合，原量测/2GB字段保留TODO。",KEEP,,,,scope=complete_initializer
+OCRHelper/main.swift,BoxRequest,boxes,let boxes: [[Double]],REVIEWED_OK,e7facb517cd3fc10a446030a855c7101454bc111,"2026-12-04 原扫描器漏列补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""OCRHelper/main.swift"", ""owner"": ""BoxRequest"", ""kind"": ""let"", ""name"": ""boxes"", ""signature"": ""let boxes: [[Double]]""}；原作者实际文件阅读版=e7facb517cd3fc10a446030a855c7101454bc111；完整证据=## Plato原扫描器四项漏列补证：Capture三键（身份已齐；独立稳定增量）
+
+本节承接1512–1539行的OCR缓存证据。Plato现已确认Box.init的原完整身份，前节“待完整键”状态由本节补齐；本次三键源码结论均为REVIEWED_OK，源码diff=0。第四键Header.schema在原`work/storage-window-lifecycle-8daf1e6f.md`新增节交付，合计三项stored声明、一项init执行体；不再登记为原32键增量。
+
+### 实际原键、执行体类别与阅读版
+
+下列file/owner/kind/name/signature/has_body/property_kind/line来自主协调转交的Plato原扫描器输出；module与原同文件行对应。init未提供的property_kind不补造，原lines/complexity/初始review字段由Plato保留实际产物值。
+
+```json
+[
+{""module"":""Capture"",""file"":""Features/Capture/OCR/OCRService.swift"",""owner"":""Box"",""kind"":""let"",""name"":""image"",""signature"":""let image: CGImage"",""has_body"":0,""property_kind"":""stored"",""line"":13,""read_revision"":""0f00f957bfc80946ee0516fb2d7412295f0f78fa""},
+{""module"":""Capture"",""file"":""Features/Capture/OCR/OCRService.swift"",""owner"":""Box"",""kind"":""init"",""name"":""init"",""signature"":""init(_ image: CGImage)"",""has_body"":1,""line"":13,""read_revision"":""0f00f957bfc80946ee0516fb2d7412295f0f78fa""},
+{""module"":""OCRHelper"",""file"":""OCRHelper/main.swift"",""owner"":""BoxRequest"",""kind"":""let"",""name"":""boxes"",""signature"":""let boxes: [[Double]]"",""has_body"":0,""property_kind"":""stored"",""line"":75,""read_revision"":""e7facb517cd3fc10a446030a855c7101454bc111""}
+]
+```
+
+两个实际文件版均与原全文阅读版相同，当前两文件源码工作区差异0。OCRService全文及缓存持图边复用616–720、1512–1539行；OCRHelper入口、图像/crop、父级取消与一次性进程生命周期复用410–469行。只对原包没有展开的BoxRequest75–89及生产JSON75–106补读，没有重审完整文件。
+
+### Box.image / Box.init完整体与消费者复用
+
+完整同一行原文见1527行：`private final class Box { let image: CGImage; init(_ image: CGImage) { self.image = image } }`。image是不可变stored声明；init是完整可执行初始化体，只执行self.image = image。同步保存调用者传入的同一个CGImage引用，没有成图、重新解码、像素复制或取消逻辑。
+
+直接消费者是原`ScreenshotOCRDirectImageStore.image(for:)`20–26：22行命中后取Box.image，24行缓存成图后Box(image)入NSCache。Box本身没有Actor或新队列，初始化同步跟随该调用栈；复用的ScreenshotManager识别发布及结果窗消费者在既有MainActor路径调用。全局cache→Box→image是长期持有根，关窗/取消没有清此缓存；缓存覆盖、驱逐或条目退出解除对应Box持有，窗口/控制器其它引用沿原换图和关闭出口各自解除。cache.countLimit=12与驱逐/驻留字段沿原TODO，不新增缓存策略，也不按引用数推导像素副本。
+
+### BoxRequest.boxes完整声明、生产与消费
+
+完整声明及直接解码入口是本次窄读75–81：
+
+```swift
+struct BoxRequest: Decodable { let boxes: [[Double]] }
+let boxesData = (try? Data(contentsOf: URL(fileURLWithPath: boxesPath))) ?? Data()
+let boxes = (try? JSONDecoder().decode(BoxRequest.self, from: boxesData))?.boxes ?? []
+guard !boxes.isEmpty else {
+    // 没有行就不必加载模型（省掉这次进程的 100ms 加载）
+    FileHandle.standardOutput.write(Data(#""{""results"":[]}""#.utf8))
+    exit(0)
+}
+```
+
+它是Decodable结构体的stored数组声明，初始化由合成解码完成，不是局部闭包或函数。生产者完整签名`PPOCROCREmote.static func recognize(image: CGImage, boxes: [CGRect]) -> [Result?]`，原阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`：93–98将每个CGRect的x/y/width/height四项转为Double数组，以{""boxes"":...}写boxes.json；102行将该路径作为helper进程参数。
+
+helper顶层在自己的进程线程同步解码，77行临时BoxRequest的数组赋给顶层boxes，90–106旧完整循环按每行前四个Double构造CGRect、裁到bounds、同步识别。boxes只包含坐标数值，没有CGImage/CGDataProvider/Data图像背板字段；不按它的数组层数计算像素副本。数组由本次helper的顶层boxes消费到正常exit(0)，空/无效请求沿既有空结果出口提前退出。
+
+取消沿已读父链：thorough分支的withTaskCancellationHandler取消detached任务，PPOCROCREmote检测任务取消后结束helper并等待退出，原defer清临时目录。BoxRequest本身没有异步任务或取消槽，JSON文本结果回父进程，坐标数组/原图不跨进程返回。该链未发现新增确定源码缺陷，Retina、坐标、原图裁剪及OCR流程保持。
+
+### 本增量交付
+
+本节3个实际完整键：2个stored声明、1个init执行体，建议REVIEWED_OK；第四个Header.schema原键及消费者见原存储包新增节。本增量源码diff=0并停写。ScreenshotManager前包仍是原单文件+9/-7、FIXED；其1021–1510行独立整合，原量测/2GB字段保留TODO。",KEEP,,,,scope=stored_declaration
+Features/Monitor/Storage/DiskIndex.swift,"DiskIndexStore::private static func decodeSnapshot(_ data: Data, recomputeCategories: Bool = true) -> DiskIndexSnapshot?.CachedSnapshot::init(from decoder: Decoder) throws.Header",schema,let schema: Int?,REVIEWED_OK,c41755c3fbe6678f7e617f0b247e62073e6d98df,"2026-12-04 原扫描器漏列补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/storage-window-lifecycle-8daf1e6f.md；完整键={""file"": ""Features/Monitor/Storage/DiskIndex.swift"", ""owner"": ""DiskIndexStore::private static func decodeSnapshot(_ data: Data, recomputeCategories: Bool = true) -> DiskIndexSnapshot?.CachedSnapshot::init(from decoder: Decoder) throws.Header"", ""kind"": ""let"", ""name"": ""schema"", ""signature"": ""let schema: Int?""}；原作者实际文件阅读版=c41755c3fbe6678f7e617f0b247e62073e6d98df；完整证据=## 五、Plato原扫描器漏列Header.schema补证（独立稳定增量）
+
+本节只补一个实际漏列stored原键，复用本包既有DiskIndex全文与关窗/快照消费者。实际阅读文件版仍为`c41755c3fbe6678f7e617f0b247e62073e6d98df`，本次最后提交相同、源码工作区差异0；没有将当前树版本替换成旧阅读版。
+
+### 实际完整键与执行体类别
+
+file/owner/kind/name/signature/has_body/property_kind/line来自主协调转交的Plato原扫描器输出。owner的完整嵌套串按实际产物保留，module/feature_id/doc_path取原CSV同文件现有行；原lines/complexity/初始review字段由Plato保留实际产物值。
+
+```json
+{""module"":""Monitor"",""file"":""Features/Monitor/Storage/DiskIndex.swift"",""owner"":""DiskIndexStore::private static func decodeSnapshot(_ data: Data, recomputeCategories: Bool = true) -> DiskIndexSnapshot?.CachedSnapshot::init(from decoder: Decoder) throws.Header"",""kind"":""let"",""name"":""schema"",""signature"":""let schema: Int?"",""has_body"":0,""property_kind"":""stored"",""line"":791,""feature_id"":""STORAGE"",""doc_path"":""docs/20-源码实现/Features/Monitor/Storage/模块说明.md"",""read_revision"":""c41755c3fbe6678f7e617f0b247e62073e6d98df""}
+```
+
+这是decodeSnapshot局部CachedSnapshot解码初始化体内，局部Header结构体的不可变Optional<Int>字段，不是全局缓存、局部闭包、函数或快照树槽。Header的合成Decodable初始化读取schema键；792行将该值取为局部schema，Header没有保存decoder/data/树节点。
+
+### 完整必要消费者与格式判断
+
+本次仅窄读已有decodeSnapshot786–811及其两个直接调用边，完整包含该字段的初始化体为790–800：
+
+```swift
+            init(from decoder: Decoder) throws {
+                struct Header: Decodable { let schema: Int? }
+                let schema = try Header(from: decoder).schema
+                // 共用已解析的容器；过期缓存仍在构造节点前结束。
+                guard schema == nil || schema == DiskIndexScanner.schemaVersion else {
+                    Log.info(""DiskIndex"", ""旧版索引缓存（schema=\(schema.map(String.init) ?? ""无"")），已作废，请重新扫描"")
+                    snapshot = nil
+                    return
+                }
+                snapshot = try DiskIndexSnapshot(from: decoder)
+            }
+```
+
+外层完整签名`DiskIndexStore.private static func decodeSnapshot(_ data: Data, recomputeCategories: Bool = true) -> DiskIndexSnapshot?`，786–811；802–804沿原PropertyListDecoder优先、JSONDecoder兼容已有缓存。缺失/空schema允许旧格式继续；schema等于DiskIndexScanner.schemaVersion（425行现为6）时继续；其它整数在构造DiskIndexSnapshot前返回nil。类型不符等解码错误沿原try?变为失败，不新增默认schema或备用格式。806–809只在原参数和分类字段条件下重算分类。
+
+### 两个实际调用边、线程/取消与释放
+
+1. `DiskIndexStore.func reloadFromCache(autoScanIfMissing: Bool = false)`757–779：请求scope/revision在入队前固定，764在既有utility串行queue读Data，766同步decodeSnapshot；767回主队列后核scope/indexRevision/!isScanning，775才发布snapshot。主队列完成处769用原defer把snap的最终持有送回同一queue；Header及schema本身只在解码栈中使用，没有保存到该完成闭包。
+2. `DiskIndexStore.func trash(paths: [String], completion: @escaping (Int, Int64) -> Void)`984–1059：987入同一queue；只有目标路径影响该scope缓存且文件存在才在1029–1031读入并decodeSnapshot(recomputeCategories:false)，随后沿原removing/persist/移除空缓存收尾。1044主队列更新受1047的原revision条件约束，1056执行原completion；这里同样不发布或长期保存Header。
+
+解码是同步工作，没有Header独立任务、取消点或UI回调。关窗仍沿原windowWillClose→DiskLayoutStore.suspend/DiskIndexStore.unload：unload744–754将loaded置false，经原queue/main序列清snapshot，并在queue解除retired状态持有；已读revision及快照setter规则处理旧发布。Header仅承载Int?，没有新增整树/图像持有边；真实快照释放时刻和后台收尾沿原TODO。
+
+### 稳定交付边界
+
+本项完整身份及初始化/格式判断/两个调用边齐全，建议REVIEWED_OK；源码diff=0并停写。没有修改连续曲面、液态挤压、回弹或触控板源码，也不新增源码FIXED项。与Capture原包新增的Box.image、Box.init、BoxRequest.boxes合计4项；只由Plato写原表/共享文档/Git。",KEEP,,,,scope=stored_declaration

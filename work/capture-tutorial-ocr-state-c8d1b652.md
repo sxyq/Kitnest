@@ -1508,3 +1508,85 @@ index 1fdac3a0..e337f943 100644
 完整四个修改后函数与必要消费者已一次回读；实际diff为ScreenshotManager.swift单文件+9/-7，源码状态FIXED并停写。源码编译及原落盘、性能、2GB字段沿原TODO；没有把源码改动写成实机已测。前节15键为独立只读增量，切勿把本包的两缺陷修复重复计成15键新增修复。
 
 当前资料/Git唯一整合者Plato的正式agent_id为`01a23eb2-02b4-7311-89c0-926cf108251c`。本运行时ALL_TOOLS未提供multi_agent/send_input，稳定路径、行范围与完整字段由主协调转交该入口；不投递已归档原27，不另找中转。
+
+## OCR缓存Box两项声明/初始化体补证（复用全文；原产物字段待匹配）
+
+本节在上述ScreenshotManager两缺陷源码包停写后补证，既有32键节616–720行的OCRService完整阅读及缓存持图链直接复用。实际文件阅读版仍为`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，本次文件最后提交相同、源码工作区差异0；没有重新读取OCRService全文。
+
+### 新身份来源与当前缺字段
+
+主协调转交Plato从原扫描器取得的身份：`file=Features/Capture/OCR/OCRService.swift,owner=Box,kind=let,name=image,signature=let image: CGImage,line=13,has_body=0,property_kind=stored`。本节按这些实际字段补持有证据；不把原32键中的两个外层缓存声明替换为Box新键。
+
+本次定向读当前原CSV，`file=Features/Capture/OCR/OCRService.swift,owner=Box`的行数为0，新增两行尚未出现在本代理读取的工作区产物。image剩余原字段（module/accessors/lines/complexity/feature_id/doc_path及初始review字段）沿Plato实际产物匹配，不从相邻行补造。init目前只有已转交的`owner=Box,kind=init,signature=init(_ image: CGImage)`与源码位置13；其原name、has_body/property_kind/accessors、line/lines/complexity及其余归属/审阅字段待Plato实际完整键确认。本节没有重跑生成器或另建平行表；这些身份字段不阻碍已稳定源码包整合。
+
+### 复用的完整源码与执行体类别
+
+原616–720节已完整读到的第13行原文：
+
+```swift
+private final class Box { let image: CGImage; init(_ image: CGImage) { self.image = image } }
+```
+
+| 转交身份 | 执行体类别与完整含义 | 必要消费者、持有与最终出口 |
+| --- | --- | --- |
+| Box / let / image / `let image: CGImage` | 类型内不可变stored声明；由同一行init的self.image = image初始化。该赋值保存同一CGImage引用，没有重绘、编码/解码或像素复制代码。 | 原已读22行缓存命中返回Box.image；24行以Box(image)保存成图。长期根为ScreenshotOCRDirectImageStore.shared.cache→Box→image；结果窗另持已交接CGImage，互为独立所有者。 |
+| Box / init / `init(_ image: CGImage)`，完整原产物键待匹配 | 完整初始化体仅`self.image = image`，同步沿缓存未命中的生产调用完成；没有Task、队列、await、取消注册或UI发布。 | 参数来自原缓存成图方法，Box存入既有NSCache；命中复用原Box.image。缓存覆盖、驱逐或条目退出解除该Box的image持有；若结果窗或其它原消费者仍引用同一CGImage，则由各自原出口解除。 |
+
+缓存初始化沿原11–17行配置countLimit=12；此为原缓存策略，本节不把它写成同时驻留图像的硬性数量。主识别任务与结果窗重新识别任务仍在既有MainActor发布路径调用缓存，具体线程/取消条件沿前述完整识别体及32键节，不给同步Box初始化附加新的调度语义。
+
+关结果窗/换图会解除窗口及控制器根，见32键节；这些动作不清此缓存。任务取消按原任务出口处理，Box本身没有取消槽；缓存条目退出时机、像素驻留与2GB现场关联沿原TODO。多个持有者保存同一对象，未据其数量推导像素副本。
+
+两项实现证据建议REVIEWED_OK，无新增确定源码缺陷。image按已转交的实际身份供Plato匹配；init仅待实际产物完整键与本节源位置对应，源码执行体证据已经齐全。本节源码diff=0并停写，待补的只是原产物字段，不重读未变全文。
+
+## Plato原扫描器四项漏列补证：Capture三键（身份已齐；独立稳定增量）
+
+本节承接1512–1539行的OCR缓存证据。Plato现已确认Box.init的原完整身份，前节“待完整键”状态由本节补齐；本次三键源码结论均为REVIEWED_OK，源码diff=0。第四键Header.schema在原`work/storage-window-lifecycle-8daf1e6f.md`新增节交付，合计三项stored声明、一项init执行体；不再登记为原32键增量。
+
+### 实际原键、执行体类别与阅读版
+
+下列file/owner/kind/name/signature/has_body/property_kind/line来自主协调转交的Plato原扫描器输出；module与原同文件行对应。init未提供的property_kind不补造，原lines/complexity/初始review字段由Plato保留实际产物值。
+
+```json
+[
+{"module":"Capture","file":"Features/Capture/OCR/OCRService.swift","owner":"Box","kind":"let","name":"image","signature":"let image: CGImage","has_body":0,"property_kind":"stored","line":13,"read_revision":"0f00f957bfc80946ee0516fb2d7412295f0f78fa"},
+{"module":"Capture","file":"Features/Capture/OCR/OCRService.swift","owner":"Box","kind":"init","name":"init","signature":"init(_ image: CGImage)","has_body":1,"line":13,"read_revision":"0f00f957bfc80946ee0516fb2d7412295f0f78fa"},
+{"module":"OCRHelper","file":"OCRHelper/main.swift","owner":"BoxRequest","kind":"let","name":"boxes","signature":"let boxes: [[Double]]","has_body":0,"property_kind":"stored","line":75,"read_revision":"e7facb517cd3fc10a446030a855c7101454bc111"}
+]
+```
+
+两个实际文件版均与原全文阅读版相同，当前两文件源码工作区差异0。OCRService全文及缓存持图边复用616–720、1512–1539行；OCRHelper入口、图像/crop、父级取消与一次性进程生命周期复用410–469行。只对原包没有展开的BoxRequest75–89及生产JSON75–106补读，没有重审完整文件。
+
+### Box.image / Box.init完整体与消费者复用
+
+完整同一行原文见1527行：`private final class Box { let image: CGImage; init(_ image: CGImage) { self.image = image } }`。image是不可变stored声明；init是完整可执行初始化体，只执行self.image = image。同步保存调用者传入的同一个CGImage引用，没有成图、重新解码、像素复制或取消逻辑。
+
+直接消费者是原`ScreenshotOCRDirectImageStore.image(for:)`20–26：22行命中后取Box.image，24行缓存成图后Box(image)入NSCache。Box本身没有Actor或新队列，初始化同步跟随该调用栈；复用的ScreenshotManager识别发布及结果窗消费者在既有MainActor路径调用。全局cache→Box→image是长期持有根，关窗/取消没有清此缓存；缓存覆盖、驱逐或条目退出解除对应Box持有，窗口/控制器其它引用沿原换图和关闭出口各自解除。cache.countLimit=12与驱逐/驻留字段沿原TODO，不新增缓存策略，也不按引用数推导像素副本。
+
+### BoxRequest.boxes完整声明、生产与消费
+
+完整声明及直接解码入口是本次窄读75–81：
+
+```swift
+struct BoxRequest: Decodable { let boxes: [[Double]] }
+let boxesData = (try? Data(contentsOf: URL(fileURLWithPath: boxesPath))) ?? Data()
+let boxes = (try? JSONDecoder().decode(BoxRequest.self, from: boxesData))?.boxes ?? []
+guard !boxes.isEmpty else {
+    // 没有行就不必加载模型（省掉这次进程的 100ms 加载）
+    FileHandle.standardOutput.write(Data(#"{"results":[]}"#.utf8))
+    exit(0)
+}
+```
+
+它是Decodable结构体的stored数组声明，初始化由合成解码完成，不是局部闭包或函数。生产者完整签名`PPOCROCREmote.static func recognize(image: CGImage, boxes: [CGRect]) -> [Result?]`，原阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`：93–98将每个CGRect的x/y/width/height四项转为Double数组，以{"boxes":...}写boxes.json；102行将该路径作为helper进程参数。
+
+helper顶层在自己的进程线程同步解码，77行临时BoxRequest的数组赋给顶层boxes，90–106旧完整循环按每行前四个Double构造CGRect、裁到bounds、同步识别。boxes只包含坐标数值，没有CGImage/CGDataProvider/Data图像背板字段；不按它的数组层数计算像素副本。数组由本次helper的顶层boxes消费到正常exit(0)，空/无效请求沿既有空结果出口提前退出。
+
+取消沿已读父链：thorough分支的withTaskCancellationHandler取消detached任务，PPOCROCREmote检测任务取消后结束helper并等待退出，原defer清临时目录。BoxRequest本身没有异步任务或取消槽，JSON文本结果回父进程，坐标数组/原图不跨进程返回。该链未发现新增确定源码缺陷，Retina、坐标、原图裁剪及OCR流程保持。
+
+### 本增量交付
+
+本节3个实际完整键：2个stored声明、1个init执行体，建议REVIEWED_OK；第四个Header.schema原键及消费者见原存储包新增节。本增量源码diff=0并停写。ScreenshotManager前包仍是原单文件+9/-7、FIXED；其1021–1510行独立整合，原量测/2GB字段保留TODO。
+
+
+
+
