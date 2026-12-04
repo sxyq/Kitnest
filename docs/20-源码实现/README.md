@@ -10,6 +10,12 @@ B的`reviewer-b-website.json/site_stable_delivery`六个稳定批次覆盖当前
 
 现有非Swift生成器仅定向更新site.js，219个交付条目对应217个现行键与2个已删除旧键；两个新函数按其完整正式声明入表，旧回调保留删除去向，不计现行函数。高光/Markdown、下载清单、焦点与复制、预览事件的原修复证据逐键登记。pointermove布局读写与展开问答resize的两项量测沿原TODO，网页UI与性能暂缓。
 
+## 2026-12-04 OCRHelper四个无体桥接声明
+
+原B稳定字段c_objc_ocrhelper_declaration_increment：ocr_bridge.h全文1–19、实际版e7facb517cd3fc10a446030a855c7101454bc111；FSPPOCRSessionCreate/Destroy/Run/Free四键以本头完整身份记DECLARATION，原NOT_REVIEWED及has_body0保留，feature_id=OCRHELPER和原doc_path沿用。定义复用首23包同四个frset_ocr_onnx.m完整证据，新执行体0；FSPPOCRSession是typedef，不另计函数。
+
+当前链为OCRService.thorough后台→PPOCROCREmote→helper按行同步处理→PPOCROCR→项目自有ORT包装；build.sh216–246独立编译并以本头导入。主App的FrsetStatsBar.h同名四声明另有完整身份，定义不重复计数。onnxruntime_c_api.h及运行库为第三方依赖；原取消/退出、图像持有及内存TODO保留。
+
 ## 2026-12-04 OCRHelper两条件绑定
 
 原24稳定包按e7facb51实际全文补齐`main.swift`的`let image`及`let crop`两个完整原键、thorough→PP-OCR helper入口、逐行同步推理、仅文本JSON回传和父侧取消终止/清理链，均`REVIEWED_OK`。原表`stored_closure/init`语法字段保留，实际为guard绑定；裁图引用全幅来源，helper正常exit/fail结束生命周期。物理驻留及约2GB现场缺字段沿Capture原文档。
@@ -89,7 +95,7 @@ tools/func_table.py::property_details 沿现有解析路径将仅含空动作的
 |---|---|---|
 | MODELS | `Sources/Models/`（30 文件） | 跨模块共享数据模型（CapturedImage、TransferEntry、DeviceInfo 等） |
 | MEMORYHELPER | `Sources/MemoryHelper/`（2 文件） | 内存整理辅助进程（内存压缩/释放由主进程调起） |
-| OCRHELPER | `Sources/OCRHelper/`（2 文件） | OCR 辅助进程（Vision 识别由主进程按需调起） |
+| OCRHELPER | `Sources/OCRHelper/`（2 文件） | PP-OCR/ONNX辅助进程；主进程按需调起，经独立ocr_bridge.h导入四个项目自有C包装 |
 | MANUAL | `Sources/Features/Manual/`（3 文件） | 内置用户手册视图（内容源在 `FRONT/manual/`） |
 | DATABASE | `Sources/Storage/`（Database.swift） | SQLite 数据库层（剪贴板仓库等的落库通道） |
 | TOOLS | `tools/func_table.py`、`tools/non_swift_func_table.py`、`tools/rebuild_ledger.py` | 声明提取、完整签名关联及既有审阅证据对应 |
