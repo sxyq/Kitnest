@@ -1,5 +1,11 @@
 # 20-源码实现
 
+## 2026-12-04 Manual45个存储原键
+
+原20稳定JSON三段按完整身份导入原四表：ManualView16、ManualDocument17、ManualDemoView12，均`REVIEWED_OK/KEEP`、`has_body=0/lines=0`，新增执行体0。各键保留自己的`read_revision`、声明范围、真实初始化/赋值来源、直接消费者及共同执行上下文；通知声明仍沿原CSV owner=Notification，原实际extension Notification.Name身份另留证据。
+
+正文/步骤、搜索索引、教程示例、绑定与展开状态按原生产消费保存，不从存储声明新增函数阅读数。原清单更新45行，审查记录及台账各补45行，属性表复用44行并补1行；四表每个原键各匹配1条。声明数及原索引输入不变，交互与性能沿原TODO。
+
 ## 2026-12-04 非Swift定向生成保留原文档映射
 
 `tools/non_swift_func_table.py` 的main在规则未给出feature_id/doc_path时保留同完整键的原人工值；有正式映射则继续使用规则。该处沿文件版7283ef1f加本工作区差异完整复读，按FIXED记录；原审阅字段仍经apply_reviews合并，CSV读写沿现有串行限速实现。此变更不解析或重标业务函数的审阅结论。
