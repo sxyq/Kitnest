@@ -3634,3 +3634,208 @@ lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPre
 13键完整原字段/阅读版及初始化、取消、图片/窗口/Session持有和释放边已稳定；本文件停读停写，实际业务diff=0。实机TODO沿原：事件监视器注销、取消到系统采集结束的时差、旧异步结果实际退场与最终像素驻留；不转作源码缺陷，不周期复扫2GB现场。
 
 稳定节仍在本MD，当前无正式multi_agent/send_input工具，由主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git继续由Plato唯一整合。
+
+## LongScreenshotPreviewWindow：20个剩余stored声明（预览窗/成图承接稳定包）
+
+### 范围与实际版本
+
+本节只补当前原表NOT_REVIEWED的20个stored键；原实时预览card/imageView/sizeLabel/suppressed/captionLabel/debugInstance六键已在`work/capture-live-preview-ownership-3bcfadb8.md`稳定且当前表为REVIEWED_OK，排除。HUD3495–3542及Coordinator3544–3636保持原文。原CSV实际读取版`63e8e5baccaed079805d8a93c044f1db4c73e8c5`；本文件实际阅读版`046e90f6f6d6f216112bc4c0db2109d465d4c5f4`、读取时工作区差异为空，不能用树HEAD替代。CodeGraph query定位类后按真实声明连续读1–228、232–381、398–476；已闭合实时预览update/resolveSlot及Session/Coordinator消费者沿原完整证据复用，定向引用补常量使用位置。业务源码只读，新增确定缺陷0，20键建议REVIEWED_OK/KEEP。
+
+### 原表共同字段与完整身份
+
+以下共同字段与逐行owner/kind/name/signature/line组成原完整字段；stored没有执行体，lines=0沿原表保留。
+
+```json
+{
+  "module": "Capture",
+  "file": "Features/Capture/LongScreenshot/LongScreenshotPreviewWindow.swift",
+  "has_body": "0",
+  "property_kind": "stored",
+  "accessors": "",
+  "lines": "0",
+  "complexity": "1",
+  "feature_id": "CAPTURE",
+  "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+  "perf_priority": "",
+  "review_status": "NOT_REVIEWED",
+  "reviewed_revision": "",
+  "review_note": "",
+  "action": "",
+  "measurement": "",
+  "perf_issue": "",
+  "review2": "",
+  "review3": ""
+}
+```
+
+| owner | kind | name | 原完整signature | 原line | 初值、直接消费者、持有/覆盖/退场 |
+| --- | --- | --- | --- | ---: | --- |
+| `LongScreenshotEditorDocumentView` | let | `image` | `let image: CGImage` | 11 | image由init17–22强存输入CGImage；draw45–52直接绘制、保存/复制294/316读取同一对象。show285先关旧窗，再286新建文档；windowWillClose378–380清控制器窗口槽，文档随窗口视图树及最后在途编码回调退场，不因多个引用另算像素副本。 |
+| `LongScreenshotEditorDocumentView` | var | `imageRect` | `private var imageRect: NSRect` | 13 | 初值.zero；init21设bounds，fitCentered75按native点尺寸/容器宽居中覆盖；draw51读取，只存矩形。 |
+| `LongScreenshotEditorDocumentView` | var | `drawScale` | `private var drawScale: CGFloat` | 15 | 初值1；fitCentered69覆盖min(max(fill,0.02),1)，draw50据小于0.999选择插值质量；不重编码/复制image。 |
+| `LongScreenshotEditorContainerView` | let | `scrollView` | `let scrollView: LongScreenshotImageScrollView` | 115 | init130创建LongScreenshotImageScrollView(document:)，documentView98持文档；容器136加入scrollView，layout155–168读取文档/clip完成等比布局与首次顶端滚动；窗口树退场解除持有。 |
+| `LongScreenshotEditorContainerView` | let | `toolbar` | `private let toolbar` | 116 | 初值NSView(frame:.zero)，init142/146持三个按钮并加入容器；layoutEditor174更新底栏frame，不持图片。 |
+| `LongScreenshotEditorContainerView` | let | `saveButton` | `private let saveButton` | 117 | 初值FirstMouseButton(标题保存,target:nil,action:nil)；init138–144经bind绑定onSave，设回车；layout183排布，debugPerformButtons188/debugHitReport197消费。按钮关联桥对象持handler，实际保存闭包弱持控制器。 |
+| `LongScreenshotEditorContainerView` | let | `copyButton` | `private let copyButton` | 118 | 初值FirstMouseButton(标题复制,target:nil,action:nil)；init138–142绑定onCopy，layout181排布，debug189/197消费；同一按钮关联桥对象持handler，实际复制闭包弱持控制器。 |
+| `LongScreenshotEditorContainerView` | let | `closeButton` | `private let closeButton` | 119 | 初值FirstMouseButton(标题关闭,target:nil,action:nil)；init138–142绑定onClose，layout179排布，debug190/197消费；原close334直接关当前窗，windowWillClose清槽。 |
+| `LongScreenshotEditorContainerView` | let | `toolbarHeight` | `private static let toolbarHeight: CGFloat` | 120 | 静态初值48；layoutEditor173读作工具条高度，175从容器高度扣除；数值常量无资源持有。 |
+| `LongScreenshotEditorContainerView` | let | `buttonW` | `private static let buttonW: CGFloat` | 121 | 静态初值76；layoutEditor177–183用于三个按钮宽度与间隔，不参与图像生成。 |
+| `LongScreenshotEditorContainerView` | let | `buttonH` | `private static let buttonH: CGFloat` | 122 | 静态初值30；layoutEditor177用于按钮高度与垂直居中。 |
+| `LongScreenshotEditorContainerView` | var | `didPositionInitially` | `private var didPositionInitially` | 124 | 初值false；layout161–168在clip/document有效尺寸后置true并滚到顶部，此后缩放/重排不重复拉回；新容器重新false。 |
+| `ClosureButtonAction` | let | `handler` | `private let handler: () -> Void` | 217 | init218强存输入闭包，bind221创建桥、222/223设target/action，224由按钮关联对象强存桥；fire227调用。show289/314/329传来的生产闭包均weak self，无按钮→控制器强循环，也无直接图像捕获。 |
+| `LongScreenshotEditorWindow` | let | `editorContent` | `let editorContent: LongScreenshotEditorContainerView` | 234 | init240–244创建并保存容器，266设同一contentView；所有保存/复制/布局/调试消费者沿该容器访问scrollView.document。两处强引用是同一容器，窗口销毁才解除。 |
+| `LongScreenshotPreviewController` | let | `shared` | `static let shared` | 275 | 初值LongScreenshotPreviewController()，private init282只super；进程期单例，仅window持当前编辑窗，非多图集合。 |
+| `LongScreenshotPreviewController` | var | `window` | `private var window: LongScreenshotEditorWindow?` | 277 | 可选初值nil；show285 close旧窗、337设新editor，close334和系统关闭触发378–380按通知对象身份清nil。图片实际由窗口→容器→scrollView→document.image持有；旧局部/编码任务可延长旧图至自身结束。 |
+| `LongScreenshotPreviewController` | let | `imageEncodingQueue` | `private static let imageEncodingQueue` | 279 | 静态初值DispatchQueue(label:com.sxyq.frsetnext.longshot-preview-encode,qos:.userInitiated)，串行；show298/320入队PNG编码，300/322回main保存/复制。点击时294/316先取当前image，后续不从新窗重取；关窗不取消已接受动作，队列不保存历史图集合。PNG Data是编码数据，不能按引用数等同多份解码像素。 |
+| `LongScreenshotLivePreviewPanel` | let | `padding` | `private let padding: CGFloat` | 408 | 实例常量8；update489/503–509及resolveSlot568/574/577–597消费内边距，原位置/尺寸计算不新增画布持有。 |
+| `LongScreenshotLivePreviewPanel` | let | `footerH` | `private let footerH: CGFloat` | 409 | 实例常量18；update489/504及resolveSlot574消费脚栏高度，卡片正文与文字区域各按原值布局。 |
+| `LongScreenshotLivePreviewPanel` | let | `contentW` | `private let contentW: CGFloat` | 410 | 实例常量300；resolveSlot568/577/582/591/597决定期望内容宽及左右可用宽；update487的同名let是placement.width局部值，未改写字段，保留窄槽语义。 |
+
+### 必要完整执行体与线程映射（沿原身份，不重算新增函数）
+
+| owner | 完整signature | 原line+lines | 原状态 / 原reviewed_revision |
+| --- | --- | ---: | --- |
+| `LongScreenshotEditorDocumentView` | `init(image: CGImage)` | 17+6 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `LongScreenshotEditorDocumentView` | `private static func nativePointSize(for image: CGImage, scale: CGFloat) -> NSSize` | 33+5 | REVIEWED_OK / `70030300` |
+| `LongScreenshotEditorDocumentView` | `private var nativePointSize: NSSize` | 39+5 | REVIEWED_OK / `cfa1de4b` |
+| `LongScreenshotEditorDocumentView` | `override func draw(_ dirtyRect: NSRect)` | 45+8 | REVIEWED_OK / `70030300` |
+| `LongScreenshotEditorDocumentView` | `func fitCentered(in containerSize: NSSize)` | 60+18 | REVIEWED_OK / `70030300` |
+| `LongScreenshotEditorDocumentView` | `override func viewDidChangeBackingProperties()` | 80+4 | REVIEWED_OK / `70030300` |
+| `LongScreenshotImageScrollView` | `init(document: LongScreenshotEditorDocumentView)` | 91+9 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `LongScreenshotImageScrollView` | `var document: LongScreenshotEditorDocumentView?` | 103+1 | REVIEWED_OK / `a76e963b08839572257b18dd63c77883c147d999` |
+| `LongScreenshotEditorContainerView` | `init(document: LongScreenshotEditorDocumentView, onSave: @escaping () -> Void, onCopy: @escaping () -> Void, onClose: @escaping () -> Void)` | 126+23 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `LongScreenshotEditorContainerView` | `override func layout()` | 152+19 | REVIEWED_OK / `70030300` |
+| `LongScreenshotEditorContainerView` | `private func layoutEditor()` | 172+13 | REVIEWED_OK / `70030300` |
+| `LongScreenshotEditorContainerView` | `func debugPerformButtons()` | 187+5 | REVIEWED_OK / `70030300` |
+| `LongScreenshotEditorContainerView` | `func debugHitReport(window: NSWindow) -> [String]` | 196+11 | REVIEWED_OK / `70030300` |
+| `ClosureButtonAction` | `private init(handler: @escaping () -> Void)` | 218+1 | REVIEWED_OK / `70030300` |
+| `ClosureButtonAction` | `static func bind(_ button: NSButton, handler: @escaping () -> Void)` | 220+6 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `ClosureButtonAction` | `@objc private func fire(_ sender: NSButton?)` | 227+1 | REVIEWED_OK / `70030300` |
+| `LongScreenshotEditorWindow` | `init(document: LongScreenshotEditorDocumentView, onSave: @escaping () -> Void, onCopy: @escaping () -> Void, onClose: @escaping () -> Void)` | 236+34 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `LongScreenshotPreviewController` | `private override init()` | 282+1 | REVIEWED_OK / `70030300` |
+| `LongScreenshotPreviewController` | `func show(image: CGImage)` | 284+93 | FIXED / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `LongScreenshotPreviewController` | `func windowWillClose(_ notification: Notification)` | 378+3 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `LongScreenshotLivePreviewPanel` | `init()` | 416+45 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `LongScreenshotLivePreviewPanel` | `func update(image: CGImage, canvasSize: CGSize? = nil, near selection: NSRect)` | 477+59 | FIXED / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `LongScreenshotLivePreviewPanel` | `private func slotMaxHeight(_ slot: Slot) -> CGFloat` | 537+5 | REVIEWED_OK / `70030300` |
+| `LongScreenshotLivePreviewPanel` | `private func slotOrigin(_ slot: Slot, size: NSSize) -> NSPoint` | 543+7 | REVIEWED_OK / `70030300` |
+| `LongScreenshotLivePreviewPanel` | `static func debugShow(image: CGImage, near selection: NSRect)` | 554+6 | REVIEWED_OK / `70030300` |
+| `LongScreenshotLivePreviewPanel` | `private func resolveSlot(near selection: NSRect) -> (slot: Slot, width: CGFloat)?` | 563+39 | REVIEWED_OK / `70030300` |
+| `LongScreenshotLivePreviewPanel` | `private func clampX(_ x: CGFloat, width w: CGFloat, vf: NSRect, margin: CGFloat) -> CGFloat` | 603+3 | REVIEWED_OK / `70030300` |
+| `LongScreenshotLivePreviewPanel` | `private func screen(containing rect: NSRect) -> NSScreen?` | 608+10 | REVIEWED_OK / `70030300` |
+
+生产入口复用本MD3544–3636的Coordinator.handleSessionFinished(state:image:dropped:)282–320：Session终态经main调用，先停止stream并清session/HUD/livePreview，再completed分支303调用LongScreenshotPreviewController.shared.show(image:)。取消/failed不创建结果窗。结果窗document.image为输入最终成图；show不重新裁图、不复制整幅像素，Retina按nativePointSize33–43/fitCentered60–77折算与缩小，跨屏80–83重排。
+
+AppKit初始化、布局、draw、按钮action及windowWillClose均处原main/UI执行路径；本轮没有运行UI。保存/复制闭包先在main取当前文档图，再在既有imageEncodingQueue串行编码；main回调仅处理已捕获image/data及原保存/剪贴板动作，不把旧结果发布进新编辑窗。当前接口没有可取消Task，关窗后这些显式点击动作按原语义继续至回调完成；实际结束前的强持有属于在途操作，不能将多个CGImage/NSImage/视图引用算作多份像素。原排障asyncAfter弱持self，部分嵌套闭包短暂持窗口，排障默认关闭，不将其改成生产取消机制。
+
+实时卡的三个本次常量不保存图片；六个已审持图/窗口槽继续沿原六键包及Coordinator终态清槽。旧预览在无法放置时orderOut、下一有效update替换、会话终态close并清Coordinator.livePreview，仍是原工作流。没有源码可证的新泄漏或新增像素副本；实际关闭退场时延、在途编码缓冲峰值与最终画布/图像并存驻留沿原实机TODO，不推算2GB归因。
+
+### 交接
+
+20个原stored键已稳定，实际业务diff=0，本文件停读停写。仅本MD追加本节；共享CSV/docs/索引/Git交Plato。当前工具清单无正式multi_agent/send_input，由主协调将本路径及本节转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；不重复尝试祖先投递。下一文件为LongScreenshotStitcher.swift，沿当前原表真实42个尚缺声明补初值/直接消费者，旧canvas/preview函数证据复用。
+
+## LongScreenshotStitcher：42个原stored声明（画布/成图持有稳定包）
+
+### 版本与范围
+
+唯一文件`Features/Capture/LongScreenshot/LongScreenshotStitcher.swift`实际阅读版`3387219dc3c05edddea1973ee42b8891d1b0c7cc`，读取时工作区差异为空；原CSV读取版`63e8e5baccaed079805d8a93c044f1db4c73e8c5`。42键从当前原表提取，无已交待导入重复键；既有canvas/preview、Session单槽与失败收尾执行体沿本MD527/562及3336–3494完整证据。本次连续补声明1–185、GraySignature767–771和字段新边；append236–399、recrop406–447、graySignature/meanAbsDiff189–228及strip/appendStrip/灰度消费者452–559已完整读，searchOffset573–762按563–624/625–771相接输出补齐。只补当前声明的初值、覆盖和持有，不新增函数完成量。
+
+### 原共同字段与完整键
+
+```json
+{
+  "module": "Capture",
+  "file": "Features/Capture/LongScreenshot/LongScreenshotStitcher.swift",
+  "has_body": "0",
+  "property_kind": "stored",
+  "accessors": "",
+  "lines": "0",
+  "complexity": "1",
+  "feature_id": "CAPTURE",
+  "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+  "perf_priority": "",
+  "review_status": "NOT_REVIEWED",
+  "reviewed_revision": "",
+  "review_note": "",
+  "action": "",
+  "measurement": "",
+  "perf_issue": "",
+  "review2": "",
+  "review3": ""
+}
+```
+
+| owner | kind | name | 原完整signature | 原line | 初值、直接消费者、覆盖/释放 |
+| --- | --- | --- | --- | ---: | --- |
+| `LongShotRGBA` | let | `w` | `let w: Int` | 25 | init50/52存image.width；drawToBuffer按w*h*4分配，grayBuffer/strip/FrameRef/searchOffset读取输入宽；局部值不持原图。 |
+| `LongShotRGBA` | let | `h` | `let h: Int` | 26 | init50/53存image.height；drawToBuffer、grayBuffer及首帧canvasHeight/anchorFrame使用；随局部RGBA值退场。 |
+| `LongShotRGBA` | var | `bytes` | `var bytes: [UInt8]` | 27 | init55为原色彩空间CGContext绘制所得RGBA数组，原指针作用域33–46内有效；append265建局部fb，首帧271赋bytes、后续strip452–475只取新条带；值赋可能共享写时复制存储，不按引用数算副本。 |
+| `LongShotRGBA` | let | `colorSpace` | `let colorSpace: CGColorSpace` | 30 | init51/54取image.colorSpace或原DeviceRGB回退；首帧272写canvasColorSpace，后续canvas/preview沿此空间成图，RGBA局部不强存原CGImage。 |
+| `LongScreenshotStitcher` | let | `scrollEpsilon` | `static let scrollEpsilon: Double` | 78 | 初值0.08；Session.onScroll309–310筛delta，原锁内累积；不影响图像保留。 |
+| `LongScreenshotStitcher` | let | `identityThreshold` | `static let identityThreshold: Double` | 80 | 初值1.2；append258–261用meanAbsDiff与上一次成功追加签名比较，内容不变返回unchanged。 |
+| `LongScreenshotStitcher` | let | `identitySignatureWidth` | `static let identitySignatureWidth` | 82 | 初值512；append254传graySignature，189–205按真实宽高比例生成独立单通道签名。 |
+| `LongScreenshotStitcher` | let | `minNewRows` | `static let minNewRows` | 84 | 初值2；append367/368判新行或向上滚，保持回弹不删已采画布。 |
+| `LongScreenshotStitcher` | let | `minOverlapFraction` | `static let minOverlapFraction: Double` | 88 | 初值0.18；searchOffset584算minOverlap，usableRows592–599限定有效比较区，非新的队列/资源。 |
+| `LongScreenshotStitcher` | let | `topSkipFraction` | `static let topSkipFraction: Double` | 90 | 初值0.13；searchOffset582跳顶部，append320重同步跳顶部，保留现有吸顶层语义。 |
+| `LongScreenshotStitcher` | let | `minNCC` | `static let minNCC: Double` | 92 | 初值0.90；searchOffset740决定是否走原峰值唯一性条件，752–753写诊断阈值。 |
+| `LongScreenshotStitcher` | let | `maxHorizontalDrift` | `static let maxHorizontalDrift` | 94 | 初值1；append361比较off.dx，超出返回failed；不更改输入图。 |
+| `LongScreenshotStitcher` | let | `maxCanvasSide` | `static let maxCanvasSide` | 96 | 初值20000；append333/376限制追加高度，appendStrip485限制容量增长值；本次不改阈值，不将该上限换算成整进程驻留。 |
+| `LongScreenshotStitcher` | var | `trace` | `static var trace: ((String) -> Void)?` | 98 | 可选初值nil；searchOffset696–704同步调用已配置闭包，未存图像；Capture目录未见外部赋值。静态可由调用者配置，未新增取消/资源链。 |
+| `LongScreenshotStitcher` | var | `lastNote` | `static var lastNote` | 100 | 初值字符串'-'；searchOffset578复位、734/752/756/760覆盖；append357与Session432输出诊断，只有字符串，不是历史帧缓存。 |
+| `LongScreenshotStitcher` | var | `canvasWidth` | `private(set) var canvasWidth` | 105 | 初值0；首帧275=fb.w，recrop439=newW；append245/288及canvas/preview/recrop/Session进度消费；只存Int。 |
+| `LongScreenshotStitcher` | var | `canvasHeight` | `private(set) var canvasHeight` | 107 | 初值0；首帧276=fb.h，成功追加344/388增行；canvas、preview与Session.finish/状态消费，recrop保持高度。 |
+| `LongScreenshotStitcher` | var | `bytes` | `private var bytes: [UInt8]` | 109 | 初值[]；首帧271接RGBA，appendStrip487追加strip，recrop437覆盖新宽数组；canvas152取所需全幅范围、preview176只取尾500行。随Session.stitcher释放，无静态画布。 |
+| `LongScreenshotStitcher` | var | `canvasColorSpace` | `private var canvasColorSpace` | 111 | 初值DeviceRGB；首帧272取fb.colorSpace；canvas156/preview180使用同一空间，recrop不另换空间。 |
+| `LongScreenshotStitcher` | var | `gray` | `private var gray: [UInt8]` | 113 | 初值[]；首帧273接单通道fg，appendStrip502追加新行、recrop438换窄图数组；searchOffset299读画布灰度，为真实独立计算缓冲，与RGBA不是同一像素格式。 |
+| `LongScreenshotStitcher` | var | `rowMeans` | `private var rowMeans: [Double]` | 115 | 初值[]；首帧274赋fRowMeans，appendStrip503追加、recrop440重算；searchOffset300粗搜读取，不保存CGImage。 |
+| `LongScreenshotStitcher` | var | `lastAppendedSignature` | `private var lastAppendedSignature: GraySignature?` | 117 | 可选初值nil；append277/347/391只在首帧或成功追加覆盖sig，258–261过滤相同帧；仅存降采样GraySignature，失败不覆盖基准。 |
+| `LongScreenshotStitcher` | var | `anchorFrame` | `private var anchorFrame: FrameRef?` | 119 | 可选初值nil；append278/348/392以FrameRef(gray:fg,w:fb.w,h:fb.h,rowMeans:fRowMeans)覆盖单槽，305–310仅失败对齐时读；recrop441=nil，旧灰度/均值随值覆盖释放，不持原彩色帧。 |
+| `LongScreenshotStitcher` | var | `appendedRows` | `private(set) var appendedRows` | 121 | 初值0；首帧280清0，344–345/388–389追加后累计；Session.finish280日志消费，不保存图像。 |
+| `LongScreenshotStitcher` | var | `lastOffset` | `private(set) var lastOffset` | 123 | 初值(dx:0,dy:0)；首帧279、重同步346、成功390、recrop442覆盖；searchOffset303/310以priorDY消费，Session日志431读取。 |
+| `LongScreenshotStitcher` | var | `lastAppendAt` | `private(set) var lastAppendAt: CFAbsoluteTime` | 125 | 初值0；首帧281及成功349/393记CFAbsoluteTime；失败328–330算停滞时长，原2.5秒与失败次数规则保持。 |
+| `LongScreenshotStitcher` | var | `lastReason` | `private(set) var lastReason` | 127 | 初值空串；append各失败/unchanged路径覆盖，成功清空；recrop445写裁剪说明，返回Outcome携带相同原因，字段不持图。 |
+| `LongScreenshotStitcher` | var | `didDropContent` | `private(set) var didDropContent` | 129 | 初值false；append338重同步或356连续失败>=3改true；Session.finish281/finalStatus460提示丢内容，随会话保留，不清除已采内容。 |
+| `LongScreenshotStitcher` | var | `consecutiveFailures` | `private var consecutiveFailures` | 131 | 初值0；append314/362增计数，330/356判阈值；成功353/397清0，原失败路径/计数维持。 |
+| `LongScreenshotStitcher` | var | `resyncCount` | `private var resyncCount` | 133 | 初值0；实际append331用resyncCount<2，337自增；不按旧注释上限4改写运行语义。只有计数。 |
+| `LongScreenshotStitcher` | var | `cachedImage` | `private var cachedImage: CGImage?` | 135 | 可选初值nil；canvas148同高度复用，152–158由独立临时数组成图后161存一图；首帧282/追加350/394/recrop443均清nil。结果窗可能另持返回图，字段不构成整屏原图provider链。 |
+| `LongScreenshotStitcher` | var | `cachedHeight` | `private var cachedHeight` | 136 | 初值-1；canvas162设当前canvasHeight，148与高度匹配才复用；所有画布改变路径283/351/395/444复位-1。 |
+| `FrameRef` | let | `gray` | `let gray: [UInt8]` | 140 | FrameRef隐式成员初始化接fg，append305–307/searchOffset对齐读取；单槽anchorFrame覆盖/recrop441解除，数组可与局部fg共享值存储，不机械算第二份。 |
+| `FrameRef` | let | `w` | `let w: Int` | 141 | 隐式成员初始化取fb.w；append305对输入宽、306传refW；Int随FrameRef值。 |
+| `FrameRef` | let | `h` | `let h: Int` | 142 | 隐式成员初始化取fb.h；append306传refH参与可比较行范围。 |
+| `FrameRef` | let | `rowMeans` | `let rowMeans: [Double]` | 143 | 隐式成员初始化取fRowMeans；append307传refRowMeans，searchOffset.ncc1D608–612读，单槽覆盖/recrop退出。 |
+| `Candidate` | let | `dx` | `let dx: Int` | 564 | Candidate在689/712/717/728构造，主要dx=0或精校横向候选；返回best.dx760–761，纯局部标量。 |
+| `Candidate` | let | `dy` | `let dy: Int` | 565 | Candidate在689/712/717/728构造，seeds精校dy；排序/滚动提示725–728/贴边733及返回使用，随searchOffset局部数组退场。 |
+| `Candidate` | let | `ncc` | `let ncc: Double` | 566 | Candidate.ncc由ncc2D得分构造，694排序，710–753接受/次峰/歧义选择；局部数值不持输入缓冲。 |
+| `GraySignature` | let | `width` | `public let width: Int` | 768 | graySignature205隐式成员初始化取w；meanAbsDiff210/216用真实行跨度，数组索引不以图像点尺寸代替。 |
+| `GraySignature` | let | `height` | `public let height: Int` | 769 | graySignature205取h；meanAbsDiff210限定共同行数；签名随lastAppendedSignature覆盖或局部返回退出。 |
+| `GraySignature` | let | `bytes` | `public let bytes: [UInt8]` | 770 | graySignature192分配w*h单通道，193–205 CGContext作用域绘制成功才返回；meanAbsDiff219读取。签名保存灰度数组不保存原CGImage；Stitcher.detectOverlap的必要消费链沿旧完整函数证据。 |
+
+### 必要完整执行体身份与调用边
+
+| owner | 完整signature | 原line+lines | 原状态 / 原reviewed_revision |
+| --- | --- | ---: | --- |
+| `LongShotRGBA` | `private static func drawToBuffer(_ image: CGImage, w: Int, h: Int, space: CGColorSpace) -> [UInt8]` | 33+15 | REVIEWED_OK / `70030300` |
+| `LongShotRGBA` | `init(image: CGImage)` | 49+8 | REVIEWED_OK / `70030300` |
+| `LongScreenshotStitcher` | `var canvas: CGImage?` | 147+18 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `LongScreenshotStitcher` | `var preview: CGImage?` | 169+16 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `LongScreenshotStitcher` | `static func graySignature(_ image: CGImage, width: Int) -> GraySignature?` | 189+18 | FIXED / `e37ccbfb+wt` |
+| `LongScreenshotStitcher` | `static func meanAbsDiff(_ a: GraySignature, _ b: GraySignature) -> Double` | 209+19 | REVIEWED_OK / `70030300` |
+| `LongScreenshotStitcher` | `func append(frame: CGImage, hintDY: Double, scrollSinceAppend: Double = 0) -> Outcome` | 236+164 | FIXED / `046e90f6+wt` |
+| `LongScreenshotStitcher` | `func recrop(xRange: Range<Int>) -> Bool` | 406+42 | REVIEWED_OK / `70030300` |
+| `LongScreenshotStitcher` | `private static func strip(_ fb: LongShotRGBA, startRow: Int, rows: Int, dx: Int, width: Int) -> [UInt8]` | 452+25 | REVIEWED_OK / `70030300` |
+| `LongScreenshotStitcher` | `private static func appendStrip(_ bytes: inout [UInt8], _ gray: inout [UInt8], _ rowMeans: inout [Double], strip: [UInt8], rows: Int, width: Int)` | 479+26 | REVIEWED_OK / `70030300` |
+| `LongScreenshotStitcher` | `private static func redraw(image: CGImage, width: Int) -> CGImage?` | 507+10 | REVIEWED_OK / `70030300` |
+| `LongScreenshotStitcher` | `private static func grayBuffer(_ fb: LongShotRGBA) -> [UInt8]` | 520+14 | REVIEWED_OK / `70030300` |
+| `LongScreenshotStitcher` | `private static func rowMeans(_ g: [UInt8], w: Int, h: Int) -> [Double]` | 535+16 | REVIEWED_OK / `70030300` |
+| `LongScreenshotStitcher` | `private static func isLowTexture(_ means: [Double]) -> Bool` | 553+7 | REVIEWED_OK / `70030300` |
+| `LongScreenshotStitcher` | `static func searchOffset(refGray: [UInt8], refW: Int, refH: Int, refRowMeans: [Double], frameGray: [UInt8], frameW: Int, frameH: Int, frameRowMeans: [Double], hintDY: Int, priorDY: Int) -> (dx: Int, dy: Int)?` | 573+190 | REVIEWED_OK / `70030300` |
+
+searchOffset内三个原局部完整键的owner均为`LongScreenshotStitcher::static func searchOffset(refGray: [UInt8], refW: Int, refH: Int, refRowMeans: [Double], frameGray: [UInt8], frameW: Int, frameH: Int, frameRowMeans: [Double], hintDY: Int, priorDY: Int) -> (dx: Int, dy: Int)?`；signature依次`func usableRows(_ dy: Int) -> (top: Int, start: Int, end: Int)?`592+8、`func ncc1D(_ dy: Int) -> Double`602+22、`func ncc2D(_ dx: Int, _ dy: Int, xStep: Int) -> Double`650+31，原REVIEWED_OK/3387219d，本次不重报为新增键。
+
+线程/生命周期复用Session34包：每Session一个stitcher，`LongScreenshotSession.captureTick()`在原`com.frset.long-screenshot`串行队列424调用append；467–470按原单槽发布preview至main，`finish()`270–290在同队列成canvas再主线程终态回调。`updateMotionCrop`506调用recrop；状态原getter566/569及诊断调用仅复用原证据。Coordinator终态清session，最后在途self退场时stitcher/画布/单槽引用一并退场；最终CGImage交结果窗后按前节关闭/编码出口独立保留。此类没有新增Task/取消机制，不把Session.cancel当成同步释放所有外部结果。
+
+像素口径：RGBA bytes、单通道gray、签名数组和最终CGImage是各自用途的真实缓冲/产物；FrameRef与局部fg、fRowMeans的值赋可能共享写时复制存储。canvas152显式取全幅临时数组，preview176显式只取尾部至多500行；CGContext.makeImage所得最终图可与画布同时存活，实际峰值/写时复制行为按原量测TODO。当前42声明没有新源码可证的多余整屏原provider长期持有，不以静态槽或引用计数归因约2GB。
+
+### 交接与下一入口
+
+42键建议REVIEWED_OK/KEEP，实际业务diff=0，本文件停读停写。准确路径仍本MD，工具无正式send_input，由主协调转Plato。本节稳定后立即处理已授权IslandController.stop的selectionGeneration退出代次；只改该Swift文件及本MD下一独立节。后续回Capture的Stitcher.swift剩余8声明，再Capture其它真实未读文件→Recording→Monitor/Storage仅存储相关；B的普通Monitor范围排除。
