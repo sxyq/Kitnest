@@ -66,7 +66,7 @@ public final class LanTransferServer: ObservableObject {
     /// （2026-10-20 用户需求：页面打开不再自动起服务，按需启动）
     public func startIfEnabled() {
         guard TransferDockPref.isOn(TransferDockPref.lanEnabled) else { return }
-        guard !running, listener == nil else { return }
+        guard !running else { return }
         start()
     }
 
@@ -109,8 +109,10 @@ public final class LanTransferServer: ObservableObject {
 
     /// 重新生成访问 token（旧二维码立即失效）
     public func rotateToken() {
-        listener?.cancel()
-        listener = nil
+        queue.async { [weak self] in
+            self?.listener?.cancel()
+            self?.listener = nil
+        }
         Self.regenerateToken()
         queue.asyncAfter(deadline: .now() + 0.2) { [weak self] in
             self?.selection = nil
@@ -202,8 +204,8 @@ public final class LanTransferServer: ObservableObject {
                     }
                 }
             case .cancelled:
-                DispatchQueue.main.async {
-                    if self.listener == nil { self.running = false }
+                if self.listener == nil {
+                    DispatchQueue.main.async { self.running = false }
                 }
             default:
                 break

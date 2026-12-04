@@ -1587,6 +1587,269 @@ helper顶层在自己的进程线程同步解码，77行临时BoxRequest的数�
 
 本节3个实际完整键：2个stored声明、1个init执行体，建议REVIEWED_OK；第四个Header.schema原键及消费者见原存储包新增节。本增量源码diff=0并停写。ScreenshotManager前包仍是原单文件+9/-7、FIXED；其1021–1510行独立整合，原量测/2GB字段保留TODO。
 
+## TransferDock：LAN-LISTENER-QUEUE源码修复（FIXED；独立稳定包）
+
+### 阅读版、唯一源码与当前差异
+
+唯一业务修改文件为`apps/FrsetNext/Sources/Features/TransferDock/Transfer/LanTransferServer.swift`。实际文件最后提交与B完整实现阅读版均为`0f00f957bfc80946ee0516fb2d7412295f0f78fa`；本次首次读取时该文件工作区差异为空。读取时树为`/Volumes/Lexar/Project/kitnest-performance`、分支`main`，当时仓库提交为`fbd615c678ac52405304b0a6f729d5d014d80cd1`；仓库提交只标识本次观察位置，不替换上述文件阅读版。修改后身份为该文件版加本节实际工作区diff，单文件`+7/-5`，状态FIXED。
+
+原证据来源为`/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/reviewer-b-transferdock.json`的`swift_stored_lan_server_increment.existing_source_findings`，对应普通listener在主线程与`frset.transfer.lan`队列交叉读写。本次完整补读原61–214生命周期及绑定函数、连接322–367和设置219–296、扫码566–577/1138–1172直接消费者；改后完整回读61–216及这些必要消费者。CodeGraph现有查询返回LanTransferServer、stop、selectionURL、startLocked、attemptBind、handle等原定义；实际行与关系以当前源码为准。
+
+### 实际原键与修改后映射
+
+以下身份来自本次读取的原`docs/00-总览/数据表/FrsetNext-函数清单.csv`。共同字段为`module=TransferDock`、`file=Features/TransferDock/Transfer/LanTransferServer.swift`、`owner=LanTransferServer`、`feature_id=TRANSFER`、`doc_path=docs/20-源码实现/Features/TransferDock/模块说明.md`。stored声明不是函数；queue原signature按产物保留，不补造类型字段。
+
+```json
+[
+  {"kind":"var","name":"listener","signature":"private var listener: NWListener?","has_body":"0","property_kind":"stored","accessors":"","line":"50","lines":"0","complexity":"1","after_line":50,"source_state":"FIXED","reason":"本槽所有生产读写统一到既有queue；声明自身不变"},
+  {"kind":"let","name":"queue","signature":"private let queue","has_body":"0","property_kind":"stored","accessors":"","line":"51","lines":"0","complexity":"1","after_line":51,"source_state":"REVIEWED_OK","reason":"复用frset.transfer.lan串行队列；声明自身不变"},
+  {"kind":"func","name":"startIfEnabled","signature":"public func startIfEnabled()","has_body":"1","property_kind":"","accessors":"","line":"67","lines":"5","complexity":"3","after_line":67,"after_lines":5,"source_state":"FIXED"},
+  {"kind":"func","name":"rotateToken","signature":"public func rotateToken()","has_body":"1","property_kind":"","accessors":"","line":"111","lines":"10","complexity":"1","after_line":111,"after_lines":12,"source_state":"FIXED"},
+  {"kind":"func","name":"attemptBind","signature":"private func attemptBind(startingAt candidate: UInt16, remaining: Int)","has_body":"1","property_kind":"","accessors":"","line":"152","lines":"63","complexity":"11","after_line":154,"after_lines":63,"source_state":"FIXED"}
+]
+```
+
+必要原执行体键沿相同共同字段：`func/start/public func start()`原61+3；`func/stop/public func stop()`原73+16；`func/restart/public func restart()`原92+17；`func/startLocked/private func startLocked(preferred: UInt16)`原146+5、现148+5；`func/regenerateToken/static func regenerateToken() -> String`原251+9、现253+9；`func/handle/private func handle(_ connection: NWConnection)`原322+14、现324+14。这些体沿用，不登记新增修复；其当前完整阅读及调用边见下节。
+
+### 真实原因、调用队列与消费者
+
+原`startIfEnabled`69在UI主线程同时读`running`与普通`listener`；`attemptBind`212在网络队列写`self.listener`。原`rotateToken`112–113由设置按钮在主线程执行cancel/置nil，与`.failed`192–193、stop/restart的队列内访问并发。原`.cancelled`205–206把对`self.listener`的判定带到main闭包，也与后续绑定赋值并发。
+
+最小处理有三处：`startIfEnabled`保留主线程`!running`和偏好判断，监听器幂等判断复用`start→queue.async→startLocked`；`rotateToken`仅把原cancel/置nil排到同一queue，`regenerateToken`仍在调用点同步执行、Toast仍沿原UI路径；`.cancelled`在回调所在queue读listener，main闭包只赋`running=false`。没有加入新的同步队列、锁或生命周期状态。原网络处理的`private static func onMain<T>(_ body: () -> T) -> T`原546–549内部使用`DispatchQueue.main.sync`，因此本次没有从主线程对网络队列使用sync等待。
+
+| 实际完整消费者/生产签名 | 已读位置、版本与时机 | listener或发布关系 |
+| --- | --- | --- |
+| `TransferDockSettingsPane.private var scanSection: some View` | `Features/TransferDock/UI/TransferDockSettingsPane.swift`219–296；文件版`8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`，本次该文件工作区差异为空 | SwiftUI按钮在主线程：257停止、258按偏好启动、267按已保存端口重启、283重新生成token；285保持仅运行时可换码。 |
+| `TransferDockContent.private func openUploadQR()` | `Features/TransferDock/UI/TransferDockView.swift`566–577；文件版`dec85856dd1c9c4aa207de222a2947435be88264`，本次该文件工作区差异为空 | 主线程按需调用startIfEnabled，再沿原waitForShareURL发布二维码。 |
+| `TransferDockContent.private func showPickQR()` | 同文件1138–1164，同阅读版 | 主线程取选中文件、按需启动；selectionURL完成回调仍在main，原requestedIDs相等判断及1秒等待保持。 |
+| `TransferDockContent.private func stopServiceIfStartedForTransfer()` | 同文件1167–1172，同阅读版 | 只停止由传输动作拉起的服务；stop把listener取消/置nil排到queue。 |
+| `LanTransferServer.public func start()` / `private func startLocked(preferred: UInt16)` | 当前61–63/148–152；文件版加本节diff | start只排队；startLocked队列内判断listener为空，随后调用attemptBind。移除入口的跨队列重复读取后，仍由这条原实现实现幂等。 |
+| `LanTransferServer.public func stop()` / `public func restart()` | 当前73–88/92–108；文件版加本节diff | 原有queue.async执行listener读取/取消/置nil；stop清selection并main发布停止状态；restart只在原有listener时重绑。 |
+| `LanTransferServer.private func attemptBind(startingAt candidate: UInt16, remaining: Int)` | 当前154–216；完整前后函数见下节 | startLocked及原延迟绑定均在queue；本地listener.start(queue: queue)决定stateUpdateHandler/newConnectionHandler回调队列；194–195失败取消/置nil、214赋值以及207的取消判定均在该queue。main只更新ObservableObject发布属性。 |
+| `LanTransferServer.private func handle(_ connection: NWConnection)` | 原322–335、当前324–337；原完整体本次已读 | newConnectionHandler在queue进入；connection.start沿相同queue。原300秒块持有context/connection，超时置done、cleanupBody、cancel。停止/换码只处理listener，已有连接的receive、上传等待响应与最终收尾均沿原执行体。 |
+| `LanTransferServer.static func regenerateToken() -> String` | 原251–259、当前253–261；本次已读完整体 | 仍同步生成8位token并写defaults，沿既有tokenLock更新缓存；本包不更改token或页面路由语义。 |
+
+LAN仍沿原NWParameters.tcp开放网络接口；allowLocalEndpointReuse、首选端口下限1024、remaining=9、失败后0.15秒顺延、换码后0.2秒重绑及原300秒连接截止块保持。该包完成listener跨队列读写修复；运行中启停、换码、端口占用与已有连接持续传输的实机行为留原TODO，源码状态FIXED，不登记为VERIFIED。
+
+### 实际完整源码diff
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/TransferDock/Transfer/LanTransferServer.swift b/apps/FrsetNext/Sources/Features/TransferDock/Transfer/LanTransferServer.swift
+--- a/apps/FrsetNext/Sources/Features/TransferDock/Transfer/LanTransferServer.swift
++++ b/apps/FrsetNext/Sources/Features/TransferDock/Transfer/LanTransferServer.swift
+@@ -66,7 +66,7 @@ public final class LanTransferServer: ObservableObject {
+     /// （2026-10-20 用户需求：页面打开不再自动起服务，按需启动）
+     public func startIfEnabled() {
+         guard TransferDockPref.isOn(TransferDockPref.lanEnabled) else { return }
+-        guard !running, listener == nil else { return }
++        guard !running else { return }
+         start()
+     }
+ 
+@@ -109,8 +109,10 @@ public final class LanTransferServer: ObservableObject {
+ 
+     /// 重新生成访问 token（旧二维码立即失效）
+     public func rotateToken() {
+-        listener?.cancel()
+-        listener = nil
++        queue.async { [weak self] in
++            self?.listener?.cancel()
++            self?.listener = nil
++        }
+         Self.regenerateToken()
+         queue.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+             self?.selection = nil
+@@ -202,8 +204,8 @@ public final class LanTransferServer: ObservableObject {
+                     }
+                 }
+             case .cancelled:
+-                DispatchQueue.main.async {
+-                    if self.listener == nil { self.running = false }
++                if self.listener == nil {
++                    DispatchQueue.main.async { self.running = false }
+                 }
+             default:
+                 break
+```
+
+### 修改前完整函数（实际文件版0f00f957）
+
+```swift
+    public func startIfEnabled() {
+        guard TransferDockPref.isOn(TransferDockPref.lanEnabled) else { return }
+        guard !running, listener == nil else { return }
+        start()
+    }
+
+    public func rotateToken() {
+        listener?.cancel()
+        listener = nil
+        Self.regenerateToken()
+        queue.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+            self?.selection = nil
+            self?.startLocked(preferred: TransferDockPref.lanPort)
+        }
+        Toast.show("已生成新二维码，旧链接失效", icon: "qrcode")
+    }
+
+    private func attemptBind(startingAt candidate: UInt16, remaining: Int) {
+        guard let nwPort = NWEndpoint.Port(rawValue: candidate) else { return }
+        let params = NWParameters.tcp
+        params.allowLocalEndpointReuse = true
+        params.includePeerToPeer = false
+        // 刻意监听所有接口：本服务就是给同一 Wi-Fi 的手机扫码用的，
+        // 不要按「HTTP 服务应绑 127.0.0.1」给它加 requiredLocalEndpoint——
+        // 那样二维码会立刻失效。本机专用的 MCP / WebDAV 已在各自文件里绑回环。
+
+        let listener: NWListener
+        do {
+            listener = try NWListener(using: params, on: nwPort)
+        } catch {
+            if remaining > 0, candidate < UInt16.max { attemptBind(startingAt: candidate + 1, remaining: remaining - 1) }
+            return
+        }
+
+        listener.newConnectionHandler = { [weak self] connection in
+            self?.handle(connection)
+        }
+        listener.stateUpdateHandler = { [weak self] state in
+            guard let self else { return }
+            switch state {
+            case .ready:
+                let ip = Self.lanIPv4() ?? "127.0.0.1"
+                let url = "http://\(ip):\(candidate)/s/\(Self.tokenCache)/"
+                DispatchQueue.main.async {
+                    self.running = true
+                    self.port = candidate
+                    self.shareURL = url
+                    // v291：连接页与直传页共用同一个监听器与 token
+                    self.connectURL = "http://\(ip):\(candidate)/c/\(Self.tokenCache)/"
+                    self.statusText = "手机与本机在同一 Wi-Fi 即可扫码传输"
+                    if candidate != TransferDockPref.lanPort {
+                        TransferDockPref.lanPort = candidate  // 顺延后的端口写回，避免每次重新试
+                    }
+                }
+                Log.info("TransferDock", "局域网直传已就绪（端口 \(candidate)）")
+            case .failed(let error):
+                Log.warn("TransferDock", "局域网直传端口 \(candidate) 绑定失败：\(error)")
+                self.listener?.cancel()
+                self.listener = nil
+                if remaining > 0, candidate < UInt16.max {
+                    self.queue.asyncAfter(deadline: .now() + 0.15) {
+                        self.attemptBind(startingAt: candidate + 1, remaining: remaining - 1)
+                    }
+                } else {
+                    DispatchQueue.main.async {
+                        self.running = false
+                        self.statusText = "端口被占用，请到设置里换一个端口"
+                    }
+                }
+            case .cancelled:
+                DispatchQueue.main.async {
+                    if self.listener == nil { self.running = false }
+                }
+            default:
+                break
+            }
+        }
+        self.listener = listener
+        listener.start(queue: queue)
+    }
+```
+
+### 修改后完整函数（文件版加上述+7/-5工作区diff）
+
+```swift
+    public func startIfEnabled() {
+        guard TransferDockPref.isOn(TransferDockPref.lanEnabled) else { return }
+        guard !running else { return }
+        start()
+    }
+
+    public func rotateToken() {
+        queue.async { [weak self] in
+            self?.listener?.cancel()
+            self?.listener = nil
+        }
+        Self.regenerateToken()
+        queue.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+            self?.selection = nil
+            self?.startLocked(preferred: TransferDockPref.lanPort)
+        }
+        Toast.show("已生成新二维码，旧链接失效", icon: "qrcode")
+    }
+
+    private func attemptBind(startingAt candidate: UInt16, remaining: Int) {
+        guard let nwPort = NWEndpoint.Port(rawValue: candidate) else { return }
+        let params = NWParameters.tcp
+        params.allowLocalEndpointReuse = true
+        params.includePeerToPeer = false
+        // 刻意监听所有接口：本服务就是给同一 Wi-Fi 的手机扫码用的，
+        // 不要按「HTTP 服务应绑 127.0.0.1」给它加 requiredLocalEndpoint——
+        // 那样二维码会立刻失效。本机专用的 MCP / WebDAV 已在各自文件里绑回环。
+
+        let listener: NWListener
+        do {
+            listener = try NWListener(using: params, on: nwPort)
+        } catch {
+            if remaining > 0, candidate < UInt16.max { attemptBind(startingAt: candidate + 1, remaining: remaining - 1) }
+            return
+        }
+
+        listener.newConnectionHandler = { [weak self] connection in
+            self?.handle(connection)
+        }
+        listener.stateUpdateHandler = { [weak self] state in
+            guard let self else { return }
+            switch state {
+            case .ready:
+                let ip = Self.lanIPv4() ?? "127.0.0.1"
+                let url = "http://\(ip):\(candidate)/s/\(Self.tokenCache)/"
+                DispatchQueue.main.async {
+                    self.running = true
+                    self.port = candidate
+                    self.shareURL = url
+                    // v291：连接页与直传页共用同一个监听器与 token
+                    self.connectURL = "http://\(ip):\(candidate)/c/\(Self.tokenCache)/"
+                    self.statusText = "手机与本机在同一 Wi-Fi 即可扫码传输"
+                    if candidate != TransferDockPref.lanPort {
+                        TransferDockPref.lanPort = candidate  // 顺延后的端口写回，避免每次重新试
+                    }
+                }
+                Log.info("TransferDock", "局域网直传已就绪（端口 \(candidate)）")
+            case .failed(let error):
+                Log.warn("TransferDock", "局域网直传端口 \(candidate) 绑定失败：\(error)")
+                self.listener?.cancel()
+                self.listener = nil
+                if remaining > 0, candidate < UInt16.max {
+                    self.queue.asyncAfter(deadline: .now() + 0.15) {
+                        self.attemptBind(startingAt: candidate + 1, remaining: remaining - 1)
+                    }
+                } else {
+                    DispatchQueue.main.async {
+                        self.running = false
+                        self.statusText = "端口被占用，请到设置里换一个端口"
+                    }
+                }
+            case .cancelled:
+                if self.listener == nil {
+                    DispatchQueue.main.async { self.running = false }
+                }
+            default:
+                break
+            }
+        }
+        self.listener = listener
+        listener.start(queue: queue)
+    }
+```
+
+### 稳定边界与交接
+
+本包3个函数FIXED，关联listener stored原键取得统一队列消费者证据；queue及其它必要执行体复用原实现。源码与必要消费者已完整回读，源码停写；编译、共享CSV/模块文档/索引与Git由Plato统一处理，实机与量测沿原TODO。本节追加到原Capture专项MD仅用于TransferDock定向包交接，不新增平行模块报告。
+
+正式接收者为Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。本轮在ALL_TOOLS按名称实际查找，运行时未提供multi_agent/send_input；本线程给主协调准确路径与稳定行范围，转上述入口，不重试已归档27或App跨线程投递。
+
 
 
 
