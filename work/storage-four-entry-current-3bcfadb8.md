@@ -164,3 +164,22 @@ DiskLayoutStore为@MainActor，resume完整195，suspend完整198–209：isActi
 
 本轮仅小型定向串行读取，原CSV逐行限速至16MiB/s；无重任务、构建、测试、UI、运行App操作或性能量测。源码停写，稳定包交主线程转27；原27应用路由此前返回archived，不重复失败路由。原共享资料与Git仅27写。
 
+## 本轮四入口当前源码结论（稳定增量）
+
+本轮实际读取树`9bc9d767c774f99442bfdddddd9090d0e44f61f2`，分支main；文件最后修改版仍为DiskIndex=`c41755c3fbe6678f7e617f0b247e62073e6d98df`，StorageManagerWindow/StorageTreemap/StorageVoronoi=`e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56`。Storage定向工作区及暂存区差异均为空。上述源码版与原包相同，保留原45键身份及其历史状态，不新增FIXED键，实际源码差异+0/-0。
+
+本轮完整读取原`work/storage-window-lifecycle-8daf1e6f.md`及本包；按实际源码复核关窗、布局、命中和快照消费者。既有CodeGraph query定位DiskLayoutStore；索引提示1个改动文件时直接以四个正式源文件为准，没有重建索引。Storage及其祖先目录无项目根AGENTS之外的附加规则。
+
+| 项目 | 当前完整函数与具体源码事实 | 结论及原TODO位置 |
+| --- | --- | --- |
+| 关窗 | `StorageManagerWindowController.public func windowWillClose(_ notification: Notification)`54–58先通知root撤可见子树，再suspend/unload；root.body508–611中的555–559轻量化导航。`DiskIndexStore.func unload()`744–755让既有串行队列收尾，再在main核`!loaded`并清snapshot；`func rescan()`832–864的扫描完成先于该队列后续卸载投递。关窗不调用cancelScan；快速重开恢复loaded时保留原结果。 | 保留当前已接受操作收尾和快速重开语义。原模块说明282、285行记录关窗/重开耗时、扫描及删除收尾的授权实机事项。 |
+| GeometryReader布局反馈 | `StorageManagerRootView.var body: some View`508–611只有可见时建立GeometryReader；529–532仅在可见、measured>1且差>0.5时写headerHeight。`HeaderHeightMeter.var body: some View`318–322只测背景高度；header按原内在高度布局，headerHeight只流向`StorageBodyLayout`/bodyColumns/曲面。 | 没有发现需要新增去抖或删除布局反馈的确定问题。`StorageManagerRootView.header`保留NEEDS_MEASUREMENT；本包“实机待确认字段”的布局项沿用。 |
+| 命中计算 | `StorageSwipeRegion.func updateNSView(_ nsView: SwipeView, context: Context)`161–167复用视图；hitTop/geometry的didSet179–184使缓存失效。`SwipeView.func refreshHitPathIfNeeded()`220–230只在有效尺寸且bounds/geometry变化时重算；`private func installSwipeMonitor()`238–298将窗口坐标转局部后命中共享曲面。`StorageTreemap.var body: some View`611–717量化鼠标位置、只在状态变化时写hover；`private func tileView(_ t: DiskTile, in size: CGSize) -> some View`719–753沿localHitPath命中，压力场绘制与稳定按钮边界保持原职责。 | 同源曲面、24项Path缓存、液态挤压、回弹和触控板原实现保留。地图body继续NEEDS_MEASUREMENT；原模块说明284行及本包命中/交互TODO沿用。 |
+| 快照释放 | `StorageManagerRootView.private func navigationReference(_ node: DiskNode) -> DiskNode`1142–1147清真实目录children及每项foldedCategorySummary，聚合仅递归保留成员身份；`private func refreshedNavigationNode(_ node: DiskNode) -> DiskNode?`1150–1169重开按当前树恢复。DiskIndex.snapshot.didSet664–674清候选/最大目录缓存并同步镜像。`DiskLayoutStore.func suspend()`198–209清缓存/pending并推进generation；`private func startLayout(_ request: Request)`247–273在旧结果发布前核活动状态/代次，并把made的额外持有交回原队列结束。 | 未发现本轮需追加的长期整树持有出口。演示Timer仅在原probe启用时捕获图块，stop859–862由suspend及onDisappear调用；Path缓存不持DiskNode。原模块说明283行及本包快照TODO保留对象存活/队列收尾/驻留对应字段。 |
+
+`DiskIndexStore.func reloadFromCache(autoScanIfMissing: Bool = false)`757–779仍只在发布时判scope/revision/isScanning，没有loaded条件；关窗期间允许已接受结果先到达，再由队列顺序安排卸载。此事实沿本包原结论，不改成新的取消或发布机制。真实鼠标hover同步更新，演示Timer与它分开；多个导航/快照值引用也不计作多份独立像素或整树分配。
+
+原模块说明`docs/20-源码实现/Features/Monitor/Storage/模块说明.md:21–27`已明确导入本包45键，38项REVIEWED_OK、5项历史FIXED、2项NEEDS_MEASUREMENT。本轮只补当前版本一致和四项结论，不重复导入45键，不修改其原阅读版；Voronoi算法完整证据沿原包复用。实机TODO仍在模块说明280–285及本包“实机待确认字段”，不标VERIFIED。
+
+稳定交付：本节追加后完整读回，业务源码停写。唯一共享资料/Git整合者为Plato（`01a23eb2-02b4-7311-89c0-926cf108251c`）；本运行时未提供正式send_input，交主协调转此原路径，不记录为已投递或已接收。
+
