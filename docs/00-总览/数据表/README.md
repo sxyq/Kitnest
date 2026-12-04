@@ -9,6 +9,8 @@
 
 后续驱动八键沿原20最终字段 `haptics_driver_declarations_eight_increment` 合入：四个存储声明 `REVIEWED_OK/KEEP`，四个协议要求在 action/台账status记 `DECLARATION`，review_status沿原枚举保持 `NOT_REVIEWED`，八键has_body均0。当前审查记录8,460行、台账5,709行、属性表7,924行；声明总数仍12,878，Haptics待补证32键。
 
+随后原B桥接头23键按包内九字段完整身份合入：非Swift表仍1,307项，23个无体声明的action及台账status为 `DECLARATION`，review_status仍 `NOT_REVIEWED`。22个现存自有定义的原执行体证据保留，另1个FSBarMergedButton为已删实现的遗留声明；C/ObjC原无体且NOT_REVIEWED筛选仍137，新执行体审阅0。当前审查记录8,483行、台账5,732行、属性表7,924行；源码及符号输入未变，两份原索引复用。
+
 | 文件 | 内容 | 生成方式 |
 |---|---|---|
 | `FrsetNext-函数清单.csv` | **Swift 声明清单**（属性 + 函数）。列：`module,file,owner,kind,name,signature,line,lines,complexity,feature_id,doc_path,perf_priority,review_status,reviewed_revision,review_note,action,measurement,perf_issue`；`signature` 为声明到 `{` 前的归一化文本，用于区分同名重载 | `python3 tools/func_table.py`（唯一解析器，勿手改） |
