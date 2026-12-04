@@ -7039,6 +7039,19 @@ current、init、isDirty、save58–103、discard104–111与restoreDefaults112�
 
 正式send_input本次实际ALL_TOOLS精确名称枚举结果仍为空；稳定路径留当前主线程转唯一整合者Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。本包原MD追加和六业务文件均停写；共享表/模块文档/Git仍归Plato。
 
+## 退出/约2GB：既有应用日志17:16截止后的定向增量
+
+本节续原341–409、3436–3493现场章节，只写本次新增范围。B原JSON`capture_exit_memory_existing_scene_increment.application_log`的已读快照为120398字节/1554行，末条2026-12-04 17:16:55.859+08:00；其证据快照时间为17:25:38.660265+08:00。旧2.4秒指令/时间链、原报告全文与持图消费者均直接复用，未重做。
+
+本次实际读取时间2026-12-04T19:36:50.389912+08:00，来源仍为`/Users/sunyiyang/Library/Application Support/FrsetNext/logs/2026-12-04.log`；从原字节偏移120398只读到本次固定文件快照130937字节（mtime19:35:55.900380+08:00），增量1555–1703行共149行。首条1555行17:17:55.859 footprint=305MB，末条1703行19:35:55.899 footprint=304MB。
+
+增量139条STATUS，最大1559行17:21:55.861的footprint=340MB；按原footprintMB生产语义，数值单位MiB、文本仍写MB。139条中无>=1024MiB记录；其余10行均为CloudLink既有剪贴板类型/长度及网盘链接匹配记录，没有Capture/OCR/挂起、退出/启动/termination/信号事件行。上述是该既有日志范围的实际内容，不据缺行判定用户所述退出是否发生。STATUS本身不含PID/UUID；原PID4116身份读取时点仍保持B17:16:52.553555，不把本次日志截止改写成新进程身份读取时点。
+
+路径访问已实际成功：Lexar挂载为/dev/disk4s1、exfat；四报告目录依次为`/Library/Logs/DiagnosticReports`、其Retired、`/Users/sunyiyang/Library/Logs/DiagnosticReports`、其Retired。按Kitnest/Frset/JetsamEvent/已知nsattributedstringagent名称定向枚举，匹配项依次3/12/0/51；本轮没有mtime晚于上述B证据快照的匹配报告，故不重读旧报告正文。安装可执行文件与Info.plist路径实际stat成功；可执行文件仍17085728字节/mtime2026-11-27T11:30:07.068016+08:00，原LC_UUID/安装身份沿既有读取，不将元信息相同宣称为本轮重读UUID。
+
+本次仅补既有日志截止和实际路径可达范围；退出时间/PID/termination字段、约2GB原指标/时刻/PID/原记录、峰值图像/provider身份与分配栈/存活字节/释放时点、安装UUID到精确提交映射仍沿原3491及B.missing_fields的具体缺项。旧源码FIXED、原实机/量测TODO保持；纯复用结论不另写同义报告。本节完整回读后停写，由主协调转Plato归入原现场章节。
+
+
 
 
 
