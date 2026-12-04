@@ -7529,3 +7529,55 @@ memmove未滑动入口`0x185555d60`在`.01`文件偏移`0x5155d60`；+208即`0x1
 本次已补齐条码请求类型、应用匿名调用目标、源/目标步幅、末行索引、12字节保护页读取和现有修复对应。当前仍缺旧安装的精确源码提交/可用Swift符号、故障时CGImage/provider对象ID及Native临时文件UUID的直接关联，以及修复后相同右下选区的授权行为记录。约2GB仍缺原始指标名、观察时间、对应PID和原始记录；本IPS没有总phys_footprint或约2GB字段，沿原7337–7443及更早341–409的指标范围保留。
 
 业务源码继续停写。本节为原MD尾部唯一稳定增量，前7337–7443保持原文；共享CSV/模块文档/索引/Git由Plato统一。当前ALL_TOOLS实际查询send_input/multi_agent为空，交主协调转`01a23eb2-02b4-7311-89c0-926cf108251c`，不记录为已投递或已接收。Recording本轮139个完整身份已与原表全部REVIEWED_OK及B十字段匹配，不生成重复声明证据。
+
+## Capture现行原表扣减：stored真实未审0键
+
+本节仅记录本轮原表、台账及A/B稳定证据的交叉定位，不增加源码阅读数。范围为`file`以`Features/Capture/`开头；旧696不是当前未审量。适用全局/项目AGENTS已读取，review-governance、kitnest-perf-lens、fast-anything文件长度及mtime与本代理此前全文阅读版相同，复用原规则。
+
+```json
+{
+  "state": "STABLE",
+  "source_tree": "/Volumes/Lexar/Project/kitnest-performance",
+  "selection": "file startswith Features/Capture/",
+  "table_snapshot": {
+    "path": "docs/00-总览/数据表/FrsetNext-函数清单.csv",
+    "bytes": 36123324,
+    "mtime_ns": 1796383223050000000,
+    "capture_rows": 2320,
+    "stored_rows": 960,
+    "stored_status": {"REVIEWED_OK": 958, "FIXED": 2},
+    "NOT_REVIEWED_stored": 0,
+    "NOT_REVIEWED_has_body_1": 0,
+    "NOT_REVIEWED_bodyless_declarations": 6
+  },
+  "ledger_snapshot": {
+    "path": "docs/00-总览/数据表/函数审阅台账.csv",
+    "bytes": 33477753,
+    "mtime_ns": 1796384717680000000,
+    "capture_rows": 2095,
+    "status_counts": {"KEEP": 1959, "REVIEWED_OK": 92, "FIXED": 38, "DECLARATION": 6}
+  },
+  "new_source_read_key_count": 0,
+  "new_execution_body_read_count": 0,
+  "new_findings": [],
+  "remaining_stored_keys": [],
+  "stop_writing": true
+}
+```
+
+剩余6个NOT_REVIEWED原键全部`has_body=0`，原表`action=DECLARATION`，台账逐完整身份也为DECLARATION。以下完整身份共用`module=Capture,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md,accessors=""`；源码阅读版本沿原B记录，不用本轮表快照代替源码版。
+
+| file | owner | kind | name | signature | property_kind | line | 原实际声明阅读版 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Features/Capture/Annotation/ObjectRemovalEngine.swift | RemovalEngine | var | name | `var name: String` | requirement | 23 | 8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e |
+| Features/Capture/Annotation/ObjectRemovalEngine.swift | RemovalEngine | func | inpaint | `func inpaint(image: CGImage, mask: CGImage) -> CGImage?` | 空 | 27 | 8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e |
+| Features/Capture/OCR/OCRRefiner.swift | OCRRefiner | var | id | `var id: String` | requirement | 14 | bf9483dedb6eb09fbf618b91b53ef75bd4e1e75f |
+| Features/Capture/OCR/OCRRefiner.swift | OCRRefiner | var | displayName | `var displayName: String` | requirement | 15 | bf9483dedb6eb09fbf618b91b53ef75bd4e1e75f |
+| Features/Capture/OCR/OCRRefiner.swift | OCRRefiner | var | summary | `var summary: String` | requirement | 16 | bf9483dedb6eb09fbf618b91b53ef75bd4e1e75f |
+| Features/Capture/OCR/OCRRefiner.swift | OCRRefiner | var | isAvailable | `var isAvailable: Bool` | requirement | 17 | bf9483dedb6eb09fbf618b91b53ef75bd4e1e75f |
+
+既有完整证据为`/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/reviewer-b-transferdock.json#/swift_protocol_requirements_fifty_increment/records`：本轮按file/owner/kind/name/signature匹配上述6项，实际记录已含complete_declaration、existing_implementation_mappings、direct_consumers、thread_evidence、cancellation_and_lifetime及proposed_fields。它们是无体协议要求，不承接独立图片存储或Task；沿原DECLARATION分类，无新源码待读。
+
+A包`/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/A-source-review-handoff.json`的`capture_workflow_storage_twentyfour_increment`及`capture_workflow_settings_storage_four_increment`分别24/4键，evidence_complete_key_count也为24/4、external_consumer_pending_key_count均0、stop_writing均true；原实际阅读版分别`0f00f957bfc80946ee0516fb2d7412295f0f78fa`和`7ae562053943a2744860aa7b343aaafd252da70a`。原本代理Capture完整文件证据保留原MD各稳定节，不再次阅读或复制原执行体。
+
+本轮Capture真实未审stored队列为空，新增可导入源码证据0键；6声明仅复用原身份、版本及DECLARATION映射。仅此增量节停写，供唯一整合者复用定位。
