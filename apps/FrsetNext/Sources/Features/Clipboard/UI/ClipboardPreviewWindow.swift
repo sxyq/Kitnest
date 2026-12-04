@@ -644,7 +644,7 @@ struct ClipboardPreviewWindowView: View {
         if let title = item.title, !title.isEmpty { return title }
         let text = item.content ?? ""
         // 2026-11-30：标题只用首个非空行，不拆完整正文，也不复制整行后再截到80字。
-        let firstLine = text.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: true)
+        let firstLine = text.split(maxSplits: 1, omittingEmptySubsequences: true, whereSeparator: { $0 == "\n" || $0 == "\r\n" })
             .first ?? "（空内容）"
         return String(firstLine.prefix(80))
     }

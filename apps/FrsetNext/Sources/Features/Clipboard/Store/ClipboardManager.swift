@@ -1209,7 +1209,7 @@ extension String {
         var count = 0
         var index = startIndex
         while index < endIndex {
-            if self[index] == "\n" { count += 1 }
+            if self[index] == "\n" || self[index] == "\r\n" { count += 1 }
             index = self.index(after: index)
         }
         return count + 1

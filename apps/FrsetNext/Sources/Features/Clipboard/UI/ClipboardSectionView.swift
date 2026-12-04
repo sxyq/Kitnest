@@ -541,7 +541,7 @@ public struct ClipboardRow: View {
         return ClipboardAppIconCache.icon(forAppName: name)
     }
 
-    /// 副行：「3分钟前 · 341 个字符」/「1分钟前 · 291×465 pt」/「1分钟前 · rgb(24,24,24) · /picker」
+    /// 副行：「3分钟前 · 341 个字符」/「1分钟前 · 291×465 px」/「1分钟前 · rgb(24,24,24) · /picker」
     private var subline: String {
         var parts: [String] = [item.timestamp.relativeText]
         if let detail = detailText, !detail.isEmpty { parts.append(detail) }
@@ -623,7 +623,7 @@ public struct ClipboardRow: View {
                 sizeTextCache.setObject("" as NSString, forKey: path as NSString)
                 return nil
             }
-            let text = "\(width)×\(height) pt"
+            let text = "\(width)×\(height) px"
             sizeTextCache.setObject(text as NSString, forKey: path as NSString)
             return text
         }
