@@ -4934,3 +4934,302 @@ index 3d4e7add..6a67f97d 100644
 ### 本批稳定交接与后续目录
 
 本批新增真实原stored键4+11+12=27，业务源码实际diff=0，新确定缺陷0。三节仅追加此原MD，shared CSV/台账/索引/模块文档/Git由Plato唯一整合；当前无send_input接口，准确路径与行段由主协调转交。此27键/三文件证据现停写。下一批仍在Capture/Annotation，原表尚列AnnotationCompositor、AnnotationEditorWindow、AnnotationSelfTest、AnnotationToolbarView、BeautifyPanel的NOT_REVIEWED stored；本批仅引用其中必要消费者。按原连续文件/原MD证据再扣除后接续Capture→Recording→仅Storage相关Monitor。
+
+## AnnotationCompositor：11个原stored声明（标注值/绘制与历史消费稳定包）
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationCompositor.swift`读取版`317a15f8d29cd45f280ed888b4d25c80ae9dd2f8`，当前源码diff=0；原CSV版`a9b1baa1deec94b35217060b58c902461a7e3f15`。仅补Annotation103–151的11个stored，既有wrappedTextCache164–169为stored_closure且原已审`cfa1de4b`，不重计。共同字段module=Capture、file=Features/Capture/Annotation/AnnotationCompositor.swift、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md；下列has_body=0、property_kind=stored、accessors为空、原状态NOT_REVIEWED/原reviewed_revision为空。
+
+| owner | kind | name | 原完整signature | 原line | 初值与必要消费者 |
+| --- | --- | --- | --- | ---: | --- |
+| `Annotation` | let | `id` | `public let id: UUID` | 104 | 无字段默认值；init128默认UUID()或显式id，139保存。画布按id选中/修改/删除与撤销，历史decode重新创建UUID，未把历史JSON当旧对象身份。 |
+| `Annotation` | var | `tool` | `public var tool: AnnotationTool` | 105 | 无字段默认值；init129必传并140保存；draw266 switch决定唯一绘制分支，画布isValid/命中/工具操作消费同一枚举。 |
+| `Annotation` | var | `points` | `public var points: [CGPoint]` | 107 | 无字段默认值；init130必传并141保存；保存原图左上原点像素点，拖动、描画、命中及snapshot扁平化消费。数组仅存CGPoint，无CGImage。 |
+| `Annotation` | var | `text` | `public var text: String?` | 108 | init默认nil并142保存；文字/备注/计数器分支消费String，字体弹层和输入框只改当前标注；历史JSON保存此值。 |
+| `Annotation` | var | `colorHex` | `public var colorHex: String` | 109 | init实际默认#FF3B30并143保存；draw265转NSColor，所有相应绘制分支使用，画布/工具条色板修改；值不持截图。 |
+| `Annotation` | var | `lineWidth` | `public var lineWidth: CGFloat` | 110 | init默认CGFloat3并144保存；路径线宽、荧光笔4倍宽、笔刷直径、文字字号与命中容差各有原语义；保存JSON时转Double。 |
+| `Annotation` | var | `shapeStyle` | `public var shapeStyle: AnnotationShapeStyle` | 112 | init默认.stroke并145保存；矩形/椭圆draw270/275与画布命中418/421分填充/描边，工具条改选中形状时沿原撤销链。 |
+| `Annotation` | var | `blockSize` | `public var blockSize: CGFloat` | 114 | init默认CGFloat10并146保存，画布实际创建会显式传mosaicBlock；draw305的像素化provider和blurRadius549默认强度消费，历史保存此值。 |
+| `Annotation` | var | `weight` | `public var weight: Int` | 116 | init默认Int1并147保存；文字324经fontWeight映射0/1/2到regular/semibold/bold，字体控件和历史恢复消费。 |
+| `Annotation` | var | `wrapWidth` | `public var wrapWidth: CGFloat` | 120 | init默认CGFloat0并148保存；文字329及textBounds共用displayText软换行，0走原单行语义，历史快照保存数值而非绘制结果。 |
+| `Annotation` | var | `aux` | `public var aux: CGFloat` | 126 | init默认CGFloat0并149保存；spotlight483取默认0.55或夹持自定值，magnifier511默认2或大于1值，blurRadius549取正aux或blockSize语义。当前非零生产者仅示例预置/既有自检；常规鼠标和字体路径未设置非零aux。 |
+
+### 完整执行体复用及新增边
+
+- 实际初始化完整签名：`public init(id: UUID = UUID(), tool: AnnotationTool, points: [CGPoint], text: String? = nil, colorHex: String = "#FF3B30", lineWidth: CGFloat = 3, blockSize: CGFloat = 10, weight: Int = 1, wrapWidth: CGFloat = 0, aux: CGFloat = 0, shapeStyle: AnnotationShapeStyle = .stroke)`128–150，逐字段保存；原表对该初始化签名中的字符串显示为空，保留原键不手改。本包不把初始化体另算新增审阅。
+- 已有完整执行体composite174–218、draw245–260/262–331、drawCounter459–477、drawSpotlight480–503、drawMagnifier506–545/blurRadius548–550及textBounds/displayText/wrapText原证据复用；本轮只读与11字段有关的相邻段。composite局部mosaicCache/blurCache与provider仅在单次同步导出内存活；makeImage返回值交上层，Annotation自身没有图像、任务或窗口字段。无标注直接返回base。
+- drawMagnifier518的cropped只在本次同步绘制范围保留并530画入当前context，没有存进Annotation或静态缓存；此前SDK裁剪持原图语义沿原Capture包，未重复成图改动。该局部裁剪与长期动作条/钉图槽职责不同。
+- `AnnotationStateSnapshot.static func encode(_ annotations: [Annotation]) -> String`52–64、`static func decode(_ json: String) -> [Annotation]?`66–84已补完整读取；消费者实际文件Features/Capture/History/CaptureHistoryStore.swift版`7ae562053943a2744860aa7b343aaafd252da70a`。JSON保存tool/points/text/colorHex/lineWidth/blockSize/weight/wrapWidth/shapeStyle，decode创建新id、aux沿默认0。当前Capture定向读到的非零aux创建仅AnnotationEditorWindow示例1532/1536及AnnotationSelfTest113/120，未将示例参数落盘差异报成正常用户缺陷。
+- 生产入口/生命周期复用AnnotationEditorWindow实际版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`：鼠标/文字提交构造Annotation→annotations/ops/redoOps；字体与形状修改保留id；restore141–146追加历史值，退出2185–2196按源路径保存JSON后清window/sourcePath。值数组在清除/撤销淘汰/画布最后引用结束时退出。全部绘制/交互在原UI路径同步执行，11字段无异步发布/取消状态，图像任务仍由既有调用者负责。
+
+### 稳定结论
+
+11个原stored键供Plato导入REVIEWED_OK，业务源码diff=0，新确定缺陷0。实际工具绘制/命中、Retina导出与关闭行为仍沿原实机TODO。此节及AnnotationCompositor.swift停写；下一完整文件为AnnotationEditorWindow，已读字体/抹除/撤销/控制器消费者复用4818–4936节，后续只补其余字段边。当前运行时无send_input接口，主协调据本原MD稳定节转Plato。
+
+## AnnotationEditorWindow：63个原stored声明（画布/手势/宿主/退出稳定包）
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationEditorWindow.swift`读取版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`、工作区diff=0；当前原CSV读取版`a9b1baa1deec94b35217060b58c902461a7e3f15`。前包完整applyRemoval/字体/撤销/成图/controller.open及close复用；本次连续补151–891、959–1029、1214–1380、1549–1928的字段消费者，未重复其已闭合体。原观察属性image/tool/lineWidth/brushWidth/leadingInset/cornerRadius不纳入63个has_body=0的stored键。
+
+共同原字段：module=Capture、file=Features/Capture/Annotation/AnnotationEditorWindow.swift、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md；下列原has_body=0/property_kind=stored/accessors为空/lines=0、review_status=NOT_REVIEWED、reviewed_revision为空。63项声明初始化及必要消费者已齐；另列1个原执行体新确定问题，不把声明包装成函数。
+
+| owner | kind | name | 原完整signature | 原line | 真实初值/消费/覆盖与退出 |
+| --- | --- | --- | --- | ---: | --- |
+| `AnnotationCanvasView` | var | `annotations` | `private(set) var annotations: [Annotation]` | 20 | 初值[]；鼠标完成734–736/文字提交1356、1370/restore143追加，改选中1014/1148替换，绘制295/导出1498读取；clear1487清空，随画布释放；元素无像素字段。 |
+| `AnnotationCanvasView` | var | `color` | `var color: NSColor` | 35 | 初值.systemRed；toolbarDidChangeColor1860覆盖，构造标注/输入框1250取色；选中回调同步工具条，保存原NSColor语义。 |
+| `AnnotationCanvasView` | var | `shapeStyle` | `var shapeStyle: AnnotationShapeStyle` | 37 | 初值.stroke；buildToolbar1823与已选形状变更1002更新；鼠标形状创建649/709传入Annotation，原撤销与命中语义保留。 |
+| `AnnotationCanvasView` | var | `mosaicBlock` | `var mosaicBlock: CGFloat` | 40 | 初值CGFloat16；初始化1765从toolbarModel覆盖、toolbarDidChangeBlock1888更新；构造笔刷638/703及blurRadius/像素化缓存消费；只存强度值。 |
+| `AnnotationCanvasView` | var | `textSize` | `var textSize: CGFloat` | 42 | 初值CGFloat1；初始化1764、切工具1921、工具条1877更新；beginTextEditing1217和finishTextEditing1354/1367作为字号刻度消费。 |
+| `AnnotationCanvasView` | var | `onChange` | `var onChange: (() -> Void)?` | 44 | 初值nil；init1739赋[weak self]→refreshActions；restore/编辑/撤销/清除等调用，反向弱窗口引用，无图像捕获。 |
+| `AnnotationCanvasView` | var | `onKey` | `var onKey: ((NSEvent) -> Bool)?` | 46 | 初值nil；init1740赋弱窗口闭包→handleKey，画布keyDown877在选中删除/Esc后调用；不保留窗口。 |
+| `AnnotationCanvasView` | var | `onSizeDelta` | `var onSizeDelta: ((CGFloat) -> Void)?` | 48 | 初值nil；init1741赋弱窗口闭包→adjustSize；scrollWheel1549–1556只在原纵向阈值通过后触发，横向事件交super；保留触控板路径。 |
+| `AnnotationCanvasView` | var | `ops` | `private var ops: [EditOp]` | 59 | 初值[]；record1389追加/合并，trimOps1426按原40项/8图快照淘汰；undo1442移出到redoOps，clear1488清；imageSnapshot持old/new供真实撤销。 |
+| `AnnotationCanvasView` | var | `redoOps` | `private var redoOps: [EditOp]` | 61 | 初值[]；undo1446追加，redo1453移出，record1398/1412和clear1489清；仅imageSnapshot项持图，画布退场解除数组根。 |
+| `AnnotationCanvasView` | let | `maxUndoDepth` | `private static let maxUndoDepth` | 65 | 初值Int40；trimOps1427–1428删除最旧超额ops；常量。 |
+| `AnnotationCanvasView` | let | `maxImageSnapshots` | `private static let maxImageSnapshots` | 66 | 初值Int8；trimOps1430–1437统计ops内imageSnapshot再删最旧超额；不按引用数估算像素份数。 |
+| `AnnotationCanvasView` | var | `coalesceToken` | `private var coalesceToken` | 71 | 初值0；新手势/切工具/选择breakCoalescing1418增代，undo/redo再增代；record1394比较合并会话。 |
+| `AnnotationCanvasView` | var | `lastModifyToken` | `private var lastModifyToken` | 72 | 初值-1；record1405设当前代，其余操作1409/break1419–1420/undo/redo归-1，避免跨动作合并。 |
+| `AnnotationCanvasView` | var | `lastModifyTime` | `private var lastModifyTime: CFTimeInterval` | 73 | 初值CFTimeInterval0；record1390读CACurrentMediaTime，1397/1406更新；与coalesceWindow控制原连续改写合并。 |
+| `AnnotationCanvasView` | let | `coalesceWindow` | `private static let coalesceWindow: CFTimeInterval` | 74 | 初值1.5秒；record1395与上次modify时间差比较，值本身无调度任务。 |
+| `AnnotationCanvasView` | var | `cursorPoint` | `private var cursorPoint: CGPoint?` | 76 | 初值nil；updateCursor834覆盖、mouseExited825/换工具更新nil；draw314与cursorRingRect846消费，旧新矩形脏区合并。 |
+| `AnnotationCanvasView` | var | `trackingAreaRef` | `private var trackingAreaRef: NSTrackingArea?` | 77 | 初值nil；updateTrackingAreas786–795先remove旧area再创建/保存活动窗口mouse跟踪；由视图管理，非后台任务。 |
+| `AnnotationCanvasView` | var | `mosaicPixelCache` | `private var mosaicPixelCache: [Int: CGImage]` | 79 | 初值[:]；draw254–267按底图身份先清再按Int(block)命中/生成；底图替换和undo会清槽，draw的共同底图切换清；画布释放解除字典持图。 |
+| `AnnotationCanvasView` | var | `blurImageCache` | `private var blurImageCache: [Int: CGImage]` | 85 | 初值[:]；draw269–282按Int(radius)持整幅处理结果，超过4档按blurCacheOrder移除最旧；底图身份变化256清，画布释放解除。 |
+| `AnnotationCanvasView` | var | `blurCacheOrder` | `private var blurCacheOrder: [Int]` | 86 | 初值[]；draw276–280移旧key/追加/逐首淘汰，底图变化257清；数组只存Int。 |
+| `AnnotationCanvasView` | let | `blurCacheLimit` | `private static let blurCacheLimit` | 87 | 初值4；draw278限制blurCacheOrder数量；维持既有缓存策略。 |
+| `AnnotationCanvasView` | var | `mosaicCacheBase` | `private var mosaicCacheBase: CGImage?` | 88 | 初值nil；draw254比较image身份、259覆盖，applyRemoval949/undo1480设nil；引用同一底图，不另复制像素。 |
+| `AnnotationCanvasView` | var | `textLineCache` | `private var textLineCache: [CGRect]?` | 90 | 初值nil；textLines751–757命中或存MosaicTextOnly返回CGRect数组，draw258在底图变化时归nil；只存几何。 |
+| `AnnotationCanvasView` | var | `removalStroke` | `private var removalStroke: [CGPoint]?` | 92 | 初值nil；mouseDown573建[ip]，mouseDragged603追加，draw326画预览；mouseUp669 defer归nil，后台applyRemoval另捕获本轮stroke。 |
+| `AnnotationCanvasView` | var | `removalInProgress` | `private var removalInProgress` | 93 | 初值false；applyRemoval893拒同画布重入，933置true；后台完成回main939置false，再核底图身份后提交/失败；无新增取消句柄。 |
+| `AnnotationCanvasView` | var | `isErasing` | `private var isErasing` | 95 | 初值false；mouseDown533置true、mouseDragged596判断、mouseUp665置false；只控制原滑动删标注手势。 |
+| `AnnotationCanvasView` | var | `draft` | `private var draft: Annotation?` | 96 | 初值nil；mouseDragged634–650创建/追加原标注值，draw297显示，mouseUp700读取并695 defer归nil；不含CGImage。 |
+| `AnnotationCanvasView` | var | `dragStart` | `private var dragStart: CGPoint?` | 97 | 初值nil；mouseDown488/497/563/578设置像素点；mouseDragged读、形状/文字/普通mouseUp各defer清；只存CGPoint。 |
+| `AnnotationCanvasView` | var | `selectedShapeID` | `private(set) var selectedShapeID: UUID?` | 98 | 初值nil；selectShape997赋id，换工具/空白/删除清，selectedShape990按当前annotations查；不持Annotation额外对象。 |
+| `AnnotationCanvasView` | var | `onShapeSelectionChange` | `var onShapeSelectionChange: ((Annotation?) -> Void)?` | 99 | 初值nil；init1750–1758赋弱窗口回调，同步模型tool/style/width/color；selectShape998、拖完660与修改1026触发。 |
+| `AnnotationCanvasView` | var | `shapeDragOld` | `private var shapeDragOld: Annotation?` | 100 | 初值nil；mouseDown486/495保存Annotation值，mouseDragged583按旧点计算，mouseUp659写撤销、657 defer清。 |
+| `AnnotationCanvasView` | var | `shapeEndpoint` | `private var shapeEndpoint: Int?` | 101 | 初值nil；直线端点487赋索引、整体拖动496归nil；mouseDragged586选择端点或整体，mouseUp657清。 |
+| `AnnotationCanvasView` | var | `remarkAnchor` | `private var remarkAnchor: CGPoint?` | 103 | 初值nil；备注首击525赋点，次击521归nil/转remarkStart；换工具30/非备注鼠标479清；draw304画提示。 |
+| `AnnotationCanvasView` | var | `remarkStart` | `private var remarkStart: CGPoint?` | 105 | 初值nil；备注次击522赋起点，finishTextEditing1347取消/空白清，1351成功提交前清；仅CGPoint。 |
+| `AnnotationCanvasView` | var | `counterSeq` | `private var counterSeq` | 107 | 初值0；mouseDown505取既有递增数和当前计数标注数量的较大值，508转文本；按原设计撤销不减此计数。 |
+| `AnnotationCanvasView` | var | `textEditor` | `private var textEditor: NSTextField?` | 1033 | 初值nil；beginTextEditing1265保存NSTextField并设target/delegate/action，控制器UI事件消费；finishTextEditing1341先清槽后移除容器，避免失焦重入；关联发现TEXT-WRAP-UNITS。 |
+| `AnnotationCanvasView` | var | `textEditorBox` | `private var textEditorBox: NSView?` | 1034 | 初值nil；beginTextEditing1264保存已加入画布的NSView，updateEditorBoxSize1283/1321布局，finish1344移树/1345归nil；关联TEXT-WRAP-UNITS。 |
+| `AnnotationCanvasView` | var | `textEditorBorder` | `private var textEditorBorder: CAShapeLayer?` | 1035 | 初值nil；begin1241保存CAShapeLayer，update1327按box.bounds更新path，finish1343清；边框不持底图。 |
+| `AnnotationCanvasView` | var | `textAnchor` | `private var textAnchor: CGPoint?` | 1036 | 初值nil；begin1266存imagePoint(视图点)所得原图像素锚点；update1292及finish1340/1364读取，finish1342清；此像素→点宽消费者存在TEXT-WRAP-UNITS。 |
+| `AnnotationCanvasView` | var | `selectedTextID` | `private(set) var selectedTextID: UUID?` | 1038 | 初值nil；selectText1117赋id/清，selectedText1062按annotations查，删除/换工具/Esc退出；不持图。 |
+| `AnnotationCanvasView` | var | `onTextSelectionChange` | `var onTextSelectionChange: ((Annotation?) -> Void)?` | 1040 | 初值nil；init1743–1749赋弱窗口回调，更新textSelectionActive/textSize/color；选择/文字变化/拖完/撤销消费。 |
+| `AnnotationCanvasView` | var | `textDragOld` | `private var textDragOld: Annotation?` | 1042 | 初值nil；mouseDown546/560保存原Annotation，拖动625按id修改，mouseUp687–691写单独撤销，679 defer清。 |
+| `AnnotationCanvasView` | var | `textDragAnchor` | `private var textDragAnchor: CGPoint?` | 1043 | 初值nil；mouseDown561抓文字首点，mouseDragged620–627加位移，mouseUp679清；无图像。 |
+| `AnnotationCanvasView` | var | `textDragMoved` | `private var textDragMoved` | 1044 | 初值false；鼠标按下562复位，拖动624置true，mouseUp687判断是否入栈并679归false。 |
+| `AnnotationCanvasView` | var | `activeHandle` | `private var activeHandle: TextHandle?` | 1046 | 初值nil；mouseDown542抓文字控制点，mouseDragged608决定字号缩放，mouseUp683通知当前样式后680归nil。 |
+| `AnnotationCanvasView` | var | `handleDragStart` | `private var handleDragStart: CGPoint?` | 1047 | 初值nil；mouseDown543保存视图点，mouseDragged608–613算中心距离比例，mouseUp680清。 |
+| `AnnotationCanvasView` | var | `handleStartScale` | `private var handleStartScale: CGFloat` | 1048 | 初值CGFloat1；mouseDown544改为选中文字lineWidth，mouseDragged613计算新刻度1...12；每次手势覆盖。 |
+| `AnnotationCanvasView` | var | `handleStartCenter` | `private var handleStartCenter: CGPoint?` | 1050 | 初值nil；mouseDown545保存视图选框中心，mouseDragged610读取，mouseUp680清。 |
+| `AnnotationCanvasView` | var | `fontPopover` | `private var fontPopover: NSPopover?` | 1052 | 初值nil；showFontPopover1183复用/1184保存，make设置applicationDefined；close1202只隐藏，画布/hosting根退出才解除存储；前包字体链复用。 |
+| `AnnotationCanvasView` | let | `fontModel` | `private let fontModel` | 1053 | 初值TextFontModel()；show1171–1181覆盖当前样式和5弱回调，make1197交hosting观察，同一对象随画布/弹层持有，未持源图。 |
+| `ToolRailHost` | let | `railLeft` | `static let railLeft: CGFloat` | 1617 | 初值CGFloat16；placeRail1645定位x，window.init1738算画布leadingInset，固定点值。 |
+| `ToolRailHost` | let | `host` | `private let host: NSView` | 1619 | 无默认；init1623–1627注入NSHostingView并addSubview；placeRail赋frame、hitTest划胶囊命中；随宿主视图树退出。 |
+| `ToolRailHost` | var | `bottomInset` | `var bottomInset: CGFloat` | 1621 | 初值CGFloat0；window.init1778改为toolbarHeight84，placeRail1642/1644排除底部区域，仅布局值。 |
+| `ToolRailHost` | let | `bubbleRoom` | `static let bubbleRoom: CGFloat` | 1650 | 初值CGFloat190；placeRail1646给气泡留宽，hitTest1661只让胶囊宽命中，其他区域穿透原画布。 |
+| `AnnotationEditorWindow` | let | `canvas` | `let canvas: AnnotationCanvasView` | 1701 | 无默认；init1721建AnnotationCanvasView(image:)，内容树1773同时持有；copy/save/composite/各工具/控制器窗口退出消费，实际图像根在画布及缓存/撤销。 |
+| `AnnotationEditorWindow` | let | `toolbarModel` | `let toolbarModel` | 1703 | 初值EditorToolbarModel()；init1761按图宽赋默认、buildToolRail1801/buildToolbar1817观察同对象；选中回调/refreshActions同步，模型只存样式与交互状态。 |
+| `AnnotationEditorWindow` | var | `onCopy` | `var onCopy: ((CGImage) -> Void)?` | 1705 | 初值nil；controller.open2157赋不捕获editor的闭包→ScreenshotManager.copyToPasteboard，copyTapped1943传刚composite结果；闭包不存上一图像。 |
+| `AnnotationEditorWindow` | var | `onSave` | `var onSave: ((CGImage) -> Void)?` | 1706 | 初值nil；controller.open2161赋独立闭包→编码/savePNG/registerCaptured，saveTapped1948传成图；无反向编辑窗持有。 |
+| `AnnotationEditorWindow` | let | `toolbarHeight` | `private static let toolbarHeight: CGFloat` | 1709 | 初值CGFloat84；构造窗口/画布/rail.bottomInset/底部hosting frame共用，原minCanvasHeight计算保留。 |
+| `AnnotationEditorController` | let | `shared` | `public static let shared` | 1999 | 初值AnnotationEditorController()；private init2005，进程期单例；ScreenshotManager/CaptureActionChain/历史窗调用open入口。 |
+| `AnnotationEditorController` | var | `window` | `private var window: AnnotationEditorWindow?` | 2001 | 初值nil；open(image:)2148关旧窗、2149清，2170保存新editor；windowWillClose2186身份匹配后2194清；isReleasedWhenClosed=false仍由该根/其他回调持有决定寿命。 |
+| `AnnotationEditorController` | var | `sourcePath` | `private var sourcePath: String?` | 2003 | 初值nil；open(url:annotationState:)2027记录URL.path，open(image:)2150清，windowWillClose2189保存标注JSON后2193清；路径String不存源像素。 |
+
+### 完整调用与线程/图像所有权
+
+- 实际入口复用CaptureActionChain.run的annotate分支、ScreenshotManager.apply/annotate/annotateLatest及CaptureHistoryView.annotate，当前定向边分别在CaptureActionChain138、ScreenshotManager1126/1562/1568、CaptureHistoryView69。上游原完整执行体继续用既有包；本节不改入口。Controller.open(url:annotationState:)2021–2032解码后open(image:tool:)2145–2183，window.init1714–1793同步建画布、工具模型、弱回调和两个hosting树。必要消费者AnnotationToolbarView实际版`43c907216dc2223ea7a5081d1c70c79bf3a98e32`，本次仅补完整EditorToolbarModel20–117与ToolRailMetrics124–149，工具条其他声明另批。
+- 原UI主线程：mouseDown468–579、mouseDragged581–652、mouseUp654–743、keyDown855–879、scrollWheel1549–1556；鼠标/触控板事件同步改手势槽，mouseUp按各分支defer结束，滚轮横向仍走super。新手势/选中/切工具打断撤销合并，旧手势值是Annotation/CGPoint而非CGImage。
+- 缓存消费完整draw191–404：底图身份变化254–260共同清mosaicPixelCache/blurImageCache/order/textLineCache并保存同一个image身份；模糊4档逐首淘汰，马赛克按block key持处理图。image didSet/抹除/撤销与前包一致；最后根包括canvas.image、mosaicCacheBase、缓存字典及ops/redoOps的imageSnapshot，多个根可能指同一CGImage。导出composite局部缓存与编辑画布持久字典职责不同，未由键数推算footprint或现场约2GB。
+- 唯一后台图像工作仍是applyRemoval892–957：后台捕获base/mask，main完成经弱self和图像身份确认后才写当前画布；前包4835–4862完整证据复用。close并不取消其纯同步计算，输入闭包保持到返回后解除；没有把此既有行为凭静态读当作泄漏。
+- 字体show/close及弱回调复用4864–4897，输入框beginTextEditing1214–1269/finishTextEditing1337–1379、NSTextFieldDelegate1585–1606本次补齐。结束先归nil textEditor/anchor/border并移除box，再决定提交、备注或取消；自检runAnnotateTextProbe的两段延迟是现有probe入口，本次只标已有动态消费者，未运行。
+- ToolRailHost完整init1623–1627、resizeSubviews1631–1634/placeRail1641–1647/hitTest1652–1664及EditorContainerView.hitTest1675–1682按原标题栏和胶囊范围透传；不改浮动工具栏、连续曲面、玻璃或焦点策略。toolbarDidSelect/Change/adjustSize/refreshActions/refocusCanvas/selectTool1849–1927完整补读，所有hosting回调弱持窗口；copy/save延续前包。
+
+### 新确定问题：TEXT-WRAP-UNITS（仅交定位，待唯一作者指派）
+
+完整原执行体身份：`module=Capture`、`file=Features/Capture/Annotation/AnnotationEditorWindow.swift`、`owner=AnnotationCanvasView`、`kind=func`、`name=updateEditorBoxSize`、`signature=private func updateEditorBoxSize()`、`line=1282`、`lines=47`、`has_body=1`、`property_kind/accessors为空`、`feature_id=CAPTURE`、`doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。原表REVIEWED_OK/阅读字段70030300，当前实际读取版为本节开头0f00f957…；新建议状态NEEDS_FIX。
+
+完整已读必要链：`private func imagePoint(_ viewPoint: NSPoint) -> CGPoint`183–187把视图点除imageScale变像素→`private func beginTextEditing(at viewPoint: CGPoint)`1214–1269将其保存textAnchor→`func controlTextDidChange(_ obj: Notification)`1590–1593调用`private func updateEditorBoxSize()`1282–1328→1292用textWrapWidth像素宽除imageScale→maxW1293/测字1301–1304/field.frame1325–1326决定输入框点宽。提交链为`func finishTextEditing(commit: Bool)`1337–1379→`private func textWrapWidth(for anchor: CGPoint) -> CGFloat`1273–1277保存Annotation.wrapWidth像素宽→AnnotationCompositor.draw按displayText断行，画布251–252乘imageScale映到视图。
+
+imageScale178–181明确定义为fitRect.width/image.width（视图点/图像像素）；所以图像宽转换到输入框点宽应乘比例，当前1292除比例方向相反。底图缩小显示且此表达式参与有效宽度时，输入框允许的换行宽度比实际成图更宽，正文在提交后更早断行。fallback fitRect.width本已是点，同样不应再除。此结论由单位与实际两个消费公式得出，未借助模拟或新现场采集。
+
+可直接分配的唯一业务文件就是本节AnnotationEditorWindow.swift；最小建议只改既有1292一行，保留min/max宽度、字体最小显示值、提交与取消流程：
+
+```diff
+-        let wrapPts = (textAnchor.map { textWrapWidth(for: $0) } ?? (fitRect.width * 0.82)) / max(imageScale, 0.01)
++        let wrapPts = textAnchor.map { textWrapWidth(for: $0) * imageScale } ?? (fitRect.width * 0.82)
+```
+
+受影响stored消费字段为textAnchor/textEditor/textEditorBox/textEditorBorder；声明及清槽代码自身保留。源码尚按本轮只读归属保持diff=0，等待主协调单文件开发授权；不修改原表状态。真实输入/成图在不同显示比例下的换行与取消交互仍为原实机TODO。
+
+### 本文件稳定结论
+
+63个原stored键证据稳定，另交1个确定函数NEEDS_FIX；未将已审观察属性/既有自检入口计入新增。原MD追加本节后停写，Plato接原表与模块文档；当前运行时无send_input，由主协调转本路径。后续仍是AnnotationToolbarView→BeautifyPanel，AnnotationSelfTest保留existing_test类别；2GB旧资料截止与缺字段沿原3436节，不重采集。
+
+## AnnotationToolbarView：52个原stored声明（工具模型/几何/弱动作稳定包）
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationToolbarView.swift`读取版`43c907216dc2223ea7a5081d1c70c79bf3a98e32`，工作区diff=0。1–153模型与尺寸定义已在上节作为必要消费者读到，继续连续补154–764到文件末尾；EditorBackdrop.color9–14及hoveredTool161–163属于既有REVIEWED_OK stored_closure，沿原`2cfdd61808c1a7749f3e7dc5f2d72492c659cb57`证据，不计52键。
+
+共同原字段：module=Capture、file=Features/Capture/Annotation/AnnotationToolbarView.swift、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md；原CSV读取版`a9b1baa1deec94b35217060b58c902461a7e3f15`，以下原NOT_REVIEWED/reviewed_revision空、has_body=0/property_kind=stored/accessors空/lines=0。
+
+| owner | kind | name | 原完整signature | 原line | 初值/注入及直接消费者 |
+| --- | --- | --- | --- | ---: | --- |
+| `EditorToolbarModel` | var | `toolIndex` | `@Published var toolIndex` | 21 | 初值2（箭头）；activeTool55–58取有效索引；rail高亮/提示消费，window.selectTool1918同路径更新。 |
+| `EditorToolbarModel` | var | `color` | `@Published var color: Color` | 22 | 初值Color(.systemRed)；色板494/ColorPicker519和window选中回调覆盖；onColor→画布写色，Color只存样式。 |
+| `EditorToolbarModel` | var | `lineWidth` | `@Published var lineWidth: Double` | 24 | 初值Double24；applyImageDefaults43以图宽给5...40，setSize109/选中形状回调1754覆盖；sizeValue及window消费。 |
+| `EditorToolbarModel` | var | `textSize` | `@Published var textSize: Double` | 26 | 初值Double1；applyImageDefaults45按图宽给2...12，setSize106及画布文字选中1747更新；输入/标注构造消费。 |
+| `EditorToolbarModel` | var | `highlighterWidth` | `@Published var highlighterWidth: Double` | 28 | 初值Double4；setSize107保存荧光工具刻度，sizeValue80/切工具1922消费，实际绘制仍4倍线宽。 |
+| `EditorToolbarModel` | var | `brushWidth` | `@Published var brushWidth: Double` | 30 | 初值Double120；applyImageDefaults44给48...200，setSize108保存笔刷刻度；window切工具和改尺寸消费。 |
+| `EditorToolbarModel` | var | `mosaicBlock` | `@Published var mosaicBlock: Int` | 32 | 初值Int16；applyImageDefaults46按图宽取16或10；blockPopover637给6/10/16/24，onBlock到画布。 |
+| `EditorToolbarModel` | var | `cornerRadius` | `@Published var cornerRadius: Double` | 35 | 初值Double0；corner滑杆419/预设430覆盖、onCorner写画布；单位保持编辑视图点，成图沿imageScale换算。 |
+| `EditorToolbarModel` | var | `canUndo` | `@Published var canUndo` | 48 | 初值false；window.refreshActions1900从canvas.canUndo同步，historyCluster659启用撤销/菜单693消费。 |
+| `EditorToolbarModel` | var | `canRedo` | `@Published var canRedo` | 49 | 初值false；window.refreshActions1901同步，historyCluster661和菜单693消费。 |
+| `EditorToolbarModel` | var | `textSelectionActive` | `@Published var textSelectionActive` | 51 | 初值false；canvas.onTextSelectionChange1745赋当前是否选中文字；size颜色提示561/帮助573消费。 |
+| `EditorToolbarModel` | var | `selectedShapeTool` | `@Published var selectedShapeTool: AnnotationTool?` | 52 | 初值nil；画布形状选中回调1752赋annotation?.tool，styleTool60/usesShapeStyle61用于控件显示；纯枚举。 |
+| `EditorToolbarModel` | var | `shapeStyle` | `@Published var shapeStyle: AnnotationShapeStyle` | 53 | 初值.stroke；选中回调1753/Picker367更新；onShapeStyle落画布及当前形状，沿原撤销行为。 |
+| `ToolRailMetrics` | let | `button` | `static let button: CGFloat` | 126 | 初值CGFloat28；rail按钮dimension266及height147布局共用。 |
+| `ToolRailMetrics` | let | `hPadding` | `static let hPadding: CGFloat` | 128 | 初值CGFloat8；width139与railCapsule295共用水平内边距。 |
+| `ToolRailMetrics` | let | `vPadding` | `static let vPadding: CGFloat` | 130 | 初值CGFloat7；railCapsule296与height147共用上下边距。 |
+| `ToolRailMetrics` | let | `groupGap` | `static let groupGap: CGFloat` | 132 | 初值CGFloat5；分割291及height147共用组间空白。 |
+| `ToolRailMetrics` | let | `separatorWidth` | `static let separatorWidth: CGFloat` | 134 | 初值CGFloat18；railCapsule290分割线宽度。 |
+| `ToolRailMetrics` | let | `groupBreaks` | `static let groupBreaks: Set<Int>` | 137 | 初值Set<Int>[3,7,9,13]；railCapsule287决定分割处，height146取其数量。 |
+| `ToolRailMetrics` | let | `width` | `static let width: CGFloat` | 139 | 初值button+hPadding*2=44；rail根297与ToolRailHost.placeRail1646/hitTest1661、canvas.leadingInset1738共用。 |
+| `ToolRailMetrics` | let | `hintHeight` | `static let hintHeight: CGFloat` | 141 | 初值CGFloat44；toolHint233与height147布局。 |
+| `ToolRailMetrics` | let | `hintGap` | `static let hintGap: CGFloat` | 142 | 初值CGFloat6；rail根VStack166与height147共用。 |
+| `AnnotationToolRailView` | var | `model` | `@ObservedObject var model: EditorToolbarModel` | 156 | 构造注入，无默认；window.buildToolRail1801交既有toolbarModel，ObservedObject观察同对象、提示和选中态读取。 |
+| `AnnotationToolRailView` | var | `onTool` | `var onTool: (Int) -> Void` | 157 | 构造注入，无默认；window.buildToolRail1802弱窗口闭包；railCapsule269点击触发统一toolbarDidSelectTool。 |
+| `AnnotationToolRailView` | let | `railSpace` | `static let railSpace` | 190 | 初值annot.rail；根coordinateSpace173、按钮GeometryReader275共用命名坐标，不持图片。 |
+| `RailButtonFrameKey` | var | `defaultValue` | `static var defaultValue: [Int: CGRect]` | 306 | 初值[:]；SwiftUI PreferenceKey.reduce307–309合并本轮按钮CGRect，overlay174读取，不手动累计历史。 |
+| `AnnotationToolbarView` | var | `colorScheme` | `@Environment(\.colorScheme) private var colorScheme` | 320 | 由Environment注入浅/深模式，预设选中背景439使用；随SwiftUI环境更新，不复制图像。 |
+| `AnnotationToolbarView` | var | `model` | `@ObservedObject var model: EditorToolbarModel` | 321 | 构造注入window.buildToolbar1817的同一toolbarModel，ObservedObject；所有样式/按钮状态读取。 |
+| `AnnotationToolbarView` | var | `onColor` | `var onColor: (Color) -> Void` | 322 | 构造注入1818弱窗口→toolbarDidChangeColor；palette495/ColorPicker520触发，原选中修改沿画布链。 |
+| `AnnotationToolbarView` | var | `onSize` | `var onSize: (Double) -> Void` | 323 | 构造注入1819弱窗口→toolbarDidChangeSize；commitSize592在model.setSize后触发。 |
+| `AnnotationToolbarView` | var | `onBlock` | `var onBlock: (Int) -> Void` | 324 | 构造注入1820弱窗口→toolbarDidChangeBlock；blockPopover637更新模型后触发。 |
+| `AnnotationToolbarView` | var | `onCorner` | `var onCorner: (Double) -> Void` | 325 | 构造注入1821弱窗口→canvas.cornerRadius；滑杆420/预设431触发，保持原点单位。 |
+| `AnnotationToolbarView` | var | `onShapeStyle` | `var onShapeStyle: (AnnotationShapeStyle) -> Void` | 326 | 构造注入1822–1826弱窗口→画布样式/当前形状/响应者；Picker367触发。 |
+| `AnnotationToolbarView` | var | `onUndo` | `var onUndo: () -> Void` | 327 | 构造注入1827弱窗口→undoTapped/refocusCanvas，historyCluster659按钮消费。 |
+| `AnnotationToolbarView` | var | `onRedo` | `var onRedo: () -> Void` | 328 | 构造注入1828弱窗口→redoTapped/refocusCanvas，historyCluster661消费。 |
+| `AnnotationToolbarView` | var | `onClear` | `var onClear: () -> Void` | 329 | 构造注入1829弱窗口→clearTapped/refocusCanvas；primaryCluster692菜单触发，沿原禁用规则。 |
+| `AnnotationToolbarView` | var | `onLong` | `var onLong: () -> Void` | 330 | 构造注入1830弱窗口→longScreenshotTapped；菜单690触发原清标注确认/切截图工作流。 |
+| `AnnotationToolbarView` | var | `onCopy` | `var onCopy: () -> Void` | 331 | 构造注入1831弱窗口→copyTapped；主按钮669触发当前composite。 |
+| `AnnotationToolbarView` | var | `onSave` | `var onSave: () -> Void` | 332 | 构造注入1832弱窗口→saveTapped；687图标按钮触发当前composite。 |
+| `AnnotationToolbarView` | var | `onClose` | `var onClose: () -> Void` | 333 | 构造注入1833弱窗口→closeTapped；706图标按钮触发正常performClose。 |
+| `AnnotationToolbarView` | var | `showPalette` | `@Stored private var showPalette` | 335 | @Stored初值false；颜色按钮459 toggle，色板496归false，popover479按此呈现；视图状态不持截图。 |
+| `AnnotationToolbarView` | var | `showBlock` | `@Stored private var showBlock` | 336 | @Stored初值false；马赛克按钮600 toggle，popover624消费；仅Bool。 |
+| `AnnotationToolbarView` | var | `showCorner` | `@Stored private var showCorner` | 337 | @Stored初值false；圆角按钮385 toggle，popover402消费；仅Bool。 |
+| `AnnotationToolbarView` | let | `palette` | `private static let palette: [String]` | 340 | 初值8个色串#FF3B30/#FF9500/#FFCC00/#34C759/#0A84FF/#AF52DE/#FFFFFF/#1C1C1E，ForEach491/选色消费。 |
+| `ToolIconButton` | let | `symbol` | `let symbol: String` | 733 | 构造必传String；body745创建SF Symbol，accessibilityLabel762在help空时使用。 |
+| `ToolIconButton` | var | `selected` | `var selected: Bool` | 734 | 默认false，可由rail265注入选中态；body748/752决定前景/背景。 |
+| `ToolIconButton` | var | `enabled` | `var enabled: Bool` | 735 | 默认true；撤销/重做按canUndo/canRedo注入，body759禁用，749/753决定禁用与悬停色。 |
+| `ToolIconButton` | var | `dimension` | `var dimension: CGFloat` | 736 | 默认CGFloat28，rail266注入ToolRailMetrics.button；body747用于命中框尺寸。 |
+| `ToolIconButton` | let | `help` | `let help: String` | 737 | 构造必传String；help761和无障碍标签762消费，rail为空以保留自绘气泡。 |
+| `ToolIconButton` | let | `action` | `let action: () -> Void` | 738 | 构造必传闭包；body744 Button直接触发，实际回调由原弱窗口onTool/onUndo/onRedo等注入。 |
+| `ToolIconButton` | var | `colorScheme` | `@Environment(\.colorScheme) private var colorScheme` | 740 | Environment注入；body752决定原选中颜色，随主题更新。 |
+| `ToolIconButton` | var | `hovering` | `@Stored private var hovering` | 741 | @Stored初值false；onHover760覆盖、body753只有enabled才用悬停色；随视图状态退出，无图像或任务。 |
+
+### 完整消费者与生命周期
+
+- `EditorToolbarModel.func applyImageDefaults(imageWidth: Int)`41–47、`func setSize(_ value: Double)`104–111、`func nudgeSize(by delta: Double)`113–116及activeTool/styleTool/sizeValue/range等55–102完整读到；都是原主线程样式数值/枚举操作。当前模型不持CGImage、Session、后台Task或窗口；window初始化及弱回调注入复用上一63键节。
+- `AnnotationToolRailView.var body: some View`165–188、toolHint220–239、usageTip241–259、railCapsule261–301、hoverBubble194–216已读。GeometryReader272–276只发布当前按钮frame，PreferenceKey.reduce307–309以new覆盖相同index；overlay气泡allowsHitTesting(false)，ToolRailHost只在44点胶囊区域接受点击，原悬停spring参数保留。无GeometryReader触发后台图片计算的消费边。
+- `AnnotationToolbarView.var body: some View`343–354及styleCluster360–379、cornerControl383–403/cornerPopover405–453、colorChip456–482/palettePopover484–527、sizeControl530–570/commitSize590–593、blockSlot597–628/blockPopover630–652、historyCluster656–663、primaryCluster667–708、isSameColor718–725均连续读到。值变化在原控件回调触发，body本身不编码/合成图像。
+- `ToolIconButton.var body: some View`743–763只渲染Symbol与命中/禁用/帮助状态并转发action；保持focusable(false)，窗口层refocusCanvas仍按原条件回到canvas。所有跨窗口动作注入已在AnnotationEditorWindow1813–1846完整读到且弱持窗口，未建立循环像素根。Stored三个弹层Bool和hover Bool只随各视图身份存在；无异步旧图发布/取消职责。
+
+### 稳定结论
+
+52个原stored键供Plato导入REVIEWED_OK，新确定缺陷0，业务源码diff=0。工具选择/悬停气泡/弹层/键盘与触控板真实交互、连续曲面及玻璃呈现沿原实机TODO。本节和该Swift停写；既有TEXT-WRAP-UNITS仍归前节单文件待授权，不扩散工具条逻辑。
+
+## BeautifyPanel：18个原stored声明（换图/预览/导出与关闭稳定包）
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/Annotation/BeautifyPanel.swift`读取版`a1efd49e3ed2489c7d5df2ab28c88bff424887d5`，工作区diff=0；本轮完整连续读取1–316到末尾。原options.didSet与controls.body完整旧证据`eee3a91d125d7ecda415a754ddce778ff9f97b37`复用；新增18个stored初值/持图/消费者。原CSV读取版`a9b1baa1deec94b35217060b58c902461a7e3f15`；共同module=Capture、file=Features/Capture/Annotation/BeautifyPanel.swift、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md，下列原has_body=0/property_kind=stored/accessors空/lines=0、NOT_REVIEWED/reviewed_revision空。
+
+| owner | kind | name | 原完整signature | 原line | 初值、真实消费者与退出 |
+| --- | --- | --- | --- | ---: | --- |
+| `BeautifyOptions` | var | `background` | `public var background: Background` | 18 | 默认.gradient；controls265 Picker写，renderer55按none/solid/gradient选择清透明/纯色/渐变。 |
+| `BeautifyOptions` | var | `colorA` | `public var colorA` | 20 | 初值NSColor(0.98,0.72,0.32,alpha1)；controls276–277更新，renderer59/62取纯色或渐变起点。 |
+| `BeautifyOptions` | var | `colorB` | `public var colorB` | 21 | 初值NSColor(0.99,0.45,0.42,alpha1)；controls281–282更新，renderer62取渐变终点。 |
+| `BeautifyOptions` | var | `padding` | `public var padding: CGFloat` | 23 | 初值CGFloat32；controls288–289范围0...100，renderer42/44增加背景边距，按既有scale换算。 |
+| `BeautifyOptions` | var | `cornerRadius` | `public var cornerRadius: CGFloat` | 25 | 初值CGFloat14；controls290–291范围0...44，renderer73/82/88圆角路径消费。 |
+| `BeautifyOptions` | var | `shadow` | `public var shadow: CGFloat` | 27 | 初值CGFloat18；controls292–293范围0...40，renderer43/77–85决定余量/偏移/阴影。 |
+| `BeautifyController` | let | `shared` | `public static let shared` | 101 | 初值BeautifyController()；private init105，进程期单例。ScreenshotManager1128与CaptureActionChain141美化入口消费。 |
+| `BeautifyController` | var | `window` | `private var window: BeautifyWindow?` | 103 | 初值nil；showOnMain119存在则update，否则125建窗/144保存；windowWillClose151只对同一通知窗归nil，不清他窗。 |
+| `BeautifyWindow` | let | `renderQueue` | `private static let renderQueue` | 158 | 初值DispatchQueue(label:com.kitnest.beautify.render,qos:userInitiated)，原串行后台队列；rerender248延迟20ms调度现有work。 |
+| `BeautifyWindow` | let | `imageView` | `private let imageView` | 160 | 初值NSImageView(.zero)；buildUI197–204加入预览树并等比缩放；rerender244发布NSImage；换底图188–191未清旧图，关联BEAUTIFY-STALE-OUTPUT。 |
+| `BeautifyWindow` | var | `image` | `private var image: CGImage` | 161 | 无默认；init176保存输入CGImage；update189覆盖新图，rerender234捕获本轮输入；窗口或在途闭包保持实际像素根。 |
+| `BeautifyWindow` | var | `onCopy` | `var onCopy: ((CGImage) -> Void)?` | 166 | 初值nil；showOnMain127–130赋不捕获win的闭包→ScreenshotManager.copyToPasteboard；copyTapped251仅取rendered触发。 |
+| `BeautifyWindow` | var | `onSave` | `var onSave: ((CGImage) -> Void)?` | 167 | 初值nil；showOnMain131–139赋不捕获win的闭包→PNG/savePNG/registerCaptured；saveTapped252仅取rendered。 |
+| `BeautifyWindow` | var | `onPin` | `var onPin: ((CGImage) -> Void)?` | 168 | 初值nil；showOnMain140–143赋不捕获win的闭包→PinnedScreenshotManager.show；pinTapped253仅取rendered。 |
+| `BeautifyWindow` | var | `rendered` | `private var rendered: CGImage?` | 170 | 初值nil；rerender243只在代次相符成功时覆盖，三动作251–253导出本槽；update换源不归nil，失败不覆盖，关联BEAUTIFY-STALE-OUTPUT。 |
+| `BeautifyWindow` | var | `renderWork` | `private var renderWork: DispatchWorkItem?` | 172 | 初值nil；rerender236 cancel旧work、247覆盖新work、248串行延迟；work弱捕获self、强捕获本轮image/options，开始后guard提升self持续到渲染/排入main完成。 |
+| `BeautifyWindow` | var | `renderGeneration` | `private var renderGeneration` | 173 | 初值0；rerender232增代/233捕获；后台239经main.sync比较、main242再比，丢弃换图/参数更改前的迟到结果。 |
+| `BeautifyControlsView` | var | `options` | `@Binding var options: BeautifyOptions` | 259 | 构造注入Binding，无额外存图；buildUI207–209用弱self getter/setter连窗口options，控件写入触发既有didSet→rerender；宿主退出解除绑定。 |
+
+### 完整线程/取消与像素所有权
+
+- `BeautifyController.public func show(image: CGImage)`108–116按Thread.isMainThread直接调用或弱self派main→`private func showOnMain(image: CGImage)`118–148复用现窗/创建新窗；`public func windowWillClose(_ notification: Notification)`150–152按窗身份清单例槽。现有show窗口/激活语句仅为源码消费者，本轮不执行。原上游函数复用既有完整包，当前文件版本定位为ScreenshotManager `000125b99d3809435d674e6d74e0c6b7831d0d34`、CaptureActionChain `c8d1b6529defe59c62d69c120e724d2db84cb6c2`、PinWindow `0f00f957bfc80946ee0516fb2d7412295f0f78fa`，定向diff均0；这些定位不替换各原包的实际旧阅读版。
+- `BeautifyWindow.init(image: CGImage)`175–186、`private func buildUI()`193–229、`func update(image newImage: CGImage)`188–191、`private func rerender()`231–249与三动作251–253完整读取。options在主线程didSet调rerender；捕获的image/options值进入同一静态串行队列，后台main.sync只读现代次，渲染成功回main二次比代次后覆盖rendered/imageView.image。原取消规则是cancel旧DispatchWorkItem加代次淘汰；正在同步render的计算无中途取消点。
+- `BeautifyRenderer.public static func render(image: CGImage, options: BeautifyOptions) -> CGImage?`35–95完整读：原宽>=1400取scale2，否则1；保持原padding/圆角/阴影及背景算法，CGContext输出尺寸=原像素加两边margin。返回的CGImage是本次context成图；rendered和ImageProcessor.nsImage包装可指向同一输出像素，未按两引用记两份副本；窗口image继续保留源图。CGSize/NSColor/Binding不是整屏像素副本。
+- 换参数/换图下一rerender会取消旧work并增代，旧发布被242拒；关闭只清Controller.window，文件没有close/deinit取消work的实现。排队时weak self已释放则238退出；若后台已guard提升self，窗口连同输入/输出会活到计算及main完成块结束，之后解除本次闭包引用。该有限在途持有按真实路径记录，没有新增取消层或把它归因现场2GB。
+- 三个动作读当前rendered并交既有ScreenshotManager/钉图链；后续剪贴板/钉图长期持有与关闭证据沿原32stored包，不重读未变消费者。此处确定问题是换源后的槽内容身份，见下。
+
+### 新确定问题：BEAUTIFY-STALE-OUTPUT（只读定位，待唯一作者指派）
+
+主原键：`module=Capture`、`file=Features/Capture/Annotation/BeautifyPanel.swift`、`owner=BeautifyWindow`、`kind=func`、`name=update`、`signature=func update(image newImage: CGImage)`、`line=188`、`lines=4`、`has_body=1`、property_kind/accessors空、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md；原状态REVIEWED_OK/原阅读字段70030300，当前实际读取版为本节a1efd49e…，建议NEEDS_FIX。相关原stored为image161/rendered170/imageView160/renderGeneration173；既有完整动作键如下：
+
+| owner | kind/name | 完整原signature | 原line+lines | 原阅读字段 |
+| --- | --- | --- | --- | --- |
+| BeautifyController | func/showOnMain | `private func showOnMain(image: CGImage)` | 118+31 | 70030300 |
+| BeautifyWindow | func/rerender | `private func rerender()` | 231+19 | 70030300 |
+| BeautifyWindow | func/copyTapped | `@objc private func copyTapped()` | 251+1 | 70030300 |
+| BeautifyWindow | func/saveTapped | `@objc private func saveTapped()` | 252+1 | 70030300 |
+| BeautifyWindow | func/pinTapped | `@objc private func pinTapped()` | 253+1 | 70030300 |
+
+真实完整路径：先成功渲染A使rendered/imageView.image持A→showOnMain119复用同窗传新源B→update189只改image、190排rerender→至少等待原20ms及后台render→成功发布前，copyTapped/saveTapped/pinTapped只判断旧rendered非nil，分别发送A到剪贴板/保存/钉图；若B渲染返回nil，240直接退出，旧A可持续被导出。generation淘汰的是旧异步发布，未使已经保存的A失效。此路径无需假设关闭竞态或新增采集。
+
+唯一建议修改文件即BeautifyPanel.swift；最小在现有换图函数清除两个旧输出槽，复用rerender既有取消/代次，不增加任务、标志、额外失败分支或动参数重绘路径：
+
+```diff
+     func update(image newImage: CGImage) {
+         image = newImage
++        rendered = nil
++        imageView.image = nil
+         rerender()
+     }
+```
+
+这样仅更换输入图时三动作沿现有if let等待当前成图，旧预览同时退场；同源滑杆防抖仍保留原显示流程。此为待授权建议，真实源码diff=0。输入换图后快速动作、B渲染失败及关闭在途渲染的实机行为/footprint仍沿原TODO，本轮不量测。
+
+### 本文件稳定结论
+
+18个原stored声明持有与退出证据完整；新确定函数缺陷1项，源码保持只读。原MD本节停写交Plato，开发范围由主协调再明确；与前节TEXT-WRAP-UNITS是不同单文件问题。AnnotationSelfTest按既有existing_test属性保留，不归入生产截图/2GB原因；后续Capture→Recording→仅Monitor/Storage顺序不变。
+
+## AnnotationSelfTest：10个原stored声明（保留existing_test归类的只读补证）
+
+原文件`apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationSelfTest.swift`实际读取版`8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、工作区diff=0；沿用户指定existing_test归类保留。本次只补声明1–64、原run32–56与结果消费者249–310，不重审已完整交过的sample/makeBase/pixels/diff执行体。sample/makeBase/diff旧原审70030300、pixels修复20261126及嵌套pad3387219d证据继续保留；本节不产生执行结果。
+
+共同原字段：module=Capture、file=Features/Capture/Annotation/AnnotationSelfTest.swift、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md，原CSV读取版`a9b1baa1deec94b35217060b58c902461a7e3f15`；下列has_body=0/property_kind=stored/accessors空/lines=0、原NOT_REVIEWED/reviewed_revision空。原键身份照表，existing_test用途单独保留，不当作生产截图实现。
+
+| owner | kind | name | 原完整signature | 原line | 初值/生产和消费 |
+| --- | --- | --- | --- | ---: | --- |
+| `Result` | let | `tool` | `public let tool: AnnotationTool` | 20 | 无字段默认；run45以当前allCases迭代tool构造Result，writeReport262取rawValue，App failed.map501–502输出工具名。 |
+| `Result` | let | `diffPixels` | `public let diffPixels: Int` | 21 | 无默认；run46取d.count；writeReport263转String，仅Int差异数量。 |
+| `Result` | let | `changedRect` | `public let changedRect: CGRect` | 22 | 无默认；run47取d.rect；writeReport259–261处理零矩形或转坐标尺寸，不保存位图。 |
+| `Result` | let | `pass` | `public let pass: Bool` | 23 | 无默认；run43–48按spec.expectsNoInk和差异数量生成Bool；writeReport264/268与App500–502筛失败。 |
+| `Result` | let | `note` | `public let note: String` | 24 | 无默认；run49从spec.note复制String，writeReport266显示说明。 |
+| `AnnotationSelfTest` | let | `canvasW` | `static let canvasW` | 27 | 初值Int420；原makeBase尺寸/像素遍历与writeReport256/Sheet294包装尺寸消费；原自检固定宽。 |
+| `AnnotationSelfTest` | let | `canvasH` | `static let canvasH` | 28 | 初值Int320；原makeBase/像素遍历与writeReport256/Sheet294消费；原自检固定高。 |
+| `Spec` | let | `annotations` | `let annotations: [Annotation]` | 61 | 无默认；既有sample(for:)66–157返回的样例Annotation数组；run41交现有composite，只值元素，无静态像素槽。 |
+| `Spec` | let | `expectsNoInk` | `let expectsNoInk: Bool` | 62 | 无默认；sample(for:)按原工具预期传Bool，run43取反决定既有判据。 |
+| `Spec` | let | `note` | `let note: String` | 63 | 无默认；sample(for:)传说明String，run49进Result，报告消费。 |
+
+### 入口、线程与对象退出
+
+- `AnnotationSelfTest.public static func run() -> [Result]`32–56在调用线程同步构底图、枚举原allCases、复用composite并产Result；本函数没有Task/queue/取消层。每轮out保存到局部previews，writeSheet返回、run退出后解除数组图像引用；返回Result只含枚举/Int/CGRect/Bool/String，不返回CGImage。
+- `private static func writeReport(_ results: [Result])`249–276及`private static func writeSheet(_ previews: [(AnnotationTool, CGImage)])`279–309是既有结果输出消费者，完整消费原Result五字段及canvasW/H。NSImage/cg/data只在原函数执行时创建；本轮保持静态读取。
+- App/FrsetNextApp.swift实际文件版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，只补现有annotest深链分支496–502直接调用/结果消费；原完整路由证据继续复用。该分支为显式自检入口，保留existing_test类别。
+
+### 稳定结论与下一文件
+
+10个原stored静态证据齐，保留existing_test，源码diff=0、新确定缺陷0；工具实际效果与原量测TODO维持。此节与该Swift停写。扣本轮AnnotationCompositor11/Editor63/Toolbar52/Beautify18/本文件10后，本轮新增stored合计154；两项函数NEEDS_FIX各在本MD5049与5175节，等待主协调唯一文件授权。
+
+当前原表其余Capture目录仍列Curtain、History、OCR、Pin、Screenshot、Workflow，部分行可能已交待导入，不能把原NOT_REVIEWED总量当真实未读。下一入口是CurtainController.swift原13 stored，先与已交MD扣除，再逐完整相邻文件推进；Recording→仅Monitor/Storage顺序保持。当前ALL_TOOLS按send_input查询为空，主协调转本MD稳定节给Plato（01a23eb2-02b4-7311-89c0-926cf108251c），未重试跨线程App路由。
