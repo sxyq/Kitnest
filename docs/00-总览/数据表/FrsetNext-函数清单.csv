@@ -3435,22 +3435,22 @@ Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryWindowCo
 Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryWindowController,func,dismiss,public func dismiss(),1,,,383,6,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,收起历史窗：移监视器+orderOut+置 nil+清过滤状态。窗口对象释放（isReleasedWhenClosed=false 时 orderOut+nil 引用即释放）。保留。,保留,—,—,capture-c:CONFIRM,
 Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureHistoryWindowController,func,windowWillClose,public func windowWillClose(_ notification: Notification),1,,,390,6,2,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,窗口代理：窗关闭时清监视器与引用，防悬挂。保留。,保留,—,—,capture-c:CONFIRM,
 Capture,Features/Capture/History/CaptureHistoryView.swift,CaptureDeepLink,func,handle,public static func handle(url: URL) -> Bool,1,,,404,83,17,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,FIXED,20261126,"深链分流 kitnest://capture?...：scheme 兼容 frsetnext/kitnest（v264 修复），按 action 分发 history/region/window/delayed/probe/ocr。发现问题：`case ""region""` 在 L372-375 与 L423-424 出现两次，第二个分支不可达（死代码，疑为复制粘贴遗留，建议清理）；probe 分支是排障探针（写 /tmp 探针图，仅显式深链触发）。功能正确。保留。；【二轮新问题·low】switch 里 `case ""region""` 写了两遍（376-377 与 427-428），后一个分支永远不可达（编译器会报 case is already handled 的 warning），是改名/合并时的漏删痕迹。两处实现恰好相同（ScreenshotManager.shared.captureRegion()），当前无功能差异，但以后只改一处会静默失效。修法：删掉 427-428 那一份。；【2026-11-26 复核已修】handle 的 region 分支只剩一处 captureRegion()（:416），重复实现已删",保留,—,—,capture-c:NEW_ISSUE,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,var,loggedFirstScroll,private static var loggedFirstScroll,0,stored,,16,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,var,session,private weak var session: LongScreenshotSession?,0,stored,,18,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,var,scrollMonitor,private var scrollMonitor: Any?,0,stored,,19,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,var,globalKeyMonitor,private var globalKeyMonitor: Any?,0,stored,,20,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,var,localKeyMonitor,private var localKeyMonitor: Any?,0,stored,,22,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,var,loggedFirstScroll,private static var loggedFirstScroll,0,stored,,16,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCaptureStream"", ""kind"": ""var"", ""name"": ""loggedFirstScroll"", ""signature"": ""private static var loggedFirstScroll""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=静态初值false；start的全局scrollWheel回调32–34首事件改true并记一条日志，跨会话保留；stop不复位，字段不持Session/图片。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,var,session,private weak var session: LongScreenshotSession?,0,stored,,18,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCaptureStream"", ""kind"": ""var"", ""name"": ""session"", ""signature"": ""private weak var session: LongScreenshotSession?""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=weak可选槽初值nil；start27先stop旧监视器再28赋输入Session；滚轮37–38读此弱槽，Esc/Return44/50/53排main后再读；stop69=nil。真正强持有在Coordinator.session，不因事件回调延长旧Session。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,var,scrollMonitor,private var scrollMonitor: Any?,0,stored,,19,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCaptureStream"", ""kind"": ""var"", ""name"": ""scrollMonitor"", ""signature"": ""private var scrollMonitor: Any?""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=可选初值nil；start31注册全局scrollWheel并保存token，回调weak self；stop63–65移除、66=nil；deinit72同样stop。回调转发delta到Session原锁内累积。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,var,globalKeyMonitor,private var globalKeyMonitor: Any?,0,stored,,20,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCaptureStream"", ""kind"": ""var"", ""name"": ""globalKeyMonitor"", ""signature"": ""private var globalKeyMonitor: Any?""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=初值nil；start42注册全局keyDown，仅Esc43–44排main取消当时Session，回调weak self；stop移除并67=nil。不全局拦Return。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,var,localKeyMonitor,private var localKeyMonitor: Any?,0,stored,,22,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCaptureStream"", ""kind"": ""var"", ""name"": ""localKeyMonitor"", ""signature"": ""private var localKeyMonitor: Any?""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=初值nil；start47注册本地keyDown，Esc/Return50/53排main，返回nil只消费原这两键，其余返回event；stop移除并68=nil。没有图片输入。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
 Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,func,start,func start(session: LongScreenshotSession),1,,,25,35,5,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,注册 3 个事件监视器（全局滚轮累积位移提示、全局 Esc 观察、本地 Esc/Return），先调 stop() 清旧监视器再挂新会话（v137 修复）。会话期常驻，会话结束 stop 移除。全局监视器回调只做轻量取负与转发。保留。,保留,—,—,capture-c:CONFIRM,
 Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,func,stop,func stop(),1,,,62,9,3,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be,移除全部监视器并置 nil、断开会话引用。与 start 配对，deinit 也兜底。无泄漏。保留。；【2026-12-03 PKG=SCREENSHOT；actor=01a23a20-7591-7aa2-9a75-90ec4c1437c8；read=81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be；完整执行体/访问器 62–70；完整62–70的已交停止入口；只登记该体。；previous_reviewed_revision=70030300】,保留,—,—,capture-c:CONFIRM,
 Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCaptureStream,deinit,deinit,deinit,1,,,72,1,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,deinit 兜底调 stop()，防监视器残留。一行。保留。,保留,—,—,capture-c:CONFIRM,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,let,shared,static let shared,0,stored,,83,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,var,session,private var session: LongScreenshotSession?,0,stored,,85,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,var,hud,private var hud: LongScreenshotHUDController?,0,stored,,87,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,var,livePreview,private var livePreview: LongScreenshotLivePreviewPanel?,0,stored,,89,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,var,borderWindow,private var borderWindow: LongScreenshotSelectionBorderWindow?,0,stored,,90,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,let,stream,private let stream,0,stored,,91,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,var,selectionOverlays,private var selectionOverlays: [ScreenshotOverlayWindow],0,stored,,93,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,var,selectionTask,"private var selectionTask: Task<Void, Never>?",0,stored,,94,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,let,shared,static let shared,0,stored,,83,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCoordinator"", ""kind"": ""let"", ""name"": ""shared"", ""signature"": ""static let shared""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=初值LongScreenshotCoordinator()，private override init96仅super.init；进程期单例，拥有stream及各采集/选区槽，业务入口由captureLongScreenshot/动作条/标注工具条复用。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,var,session,private var session: LongScreenshotSession?,0,stored,,85,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCoordinator"", ""kind"": ""var"", ""name"": ""session"", ""signature"": ""private var session: LongScreenshotSession?""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=强可选槽初值nil；startSession223拒绝已有Session，229–247创建并保存、248–249启动事件流/会话；handleSessionFinished283先stream.stop，284=nil。Session回调weak self/weak session、HUD动作weak session，终态queued/成图使用方按原出口释放。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,var,hud,private var hud: LongScreenshotHUDController?,0,stored,,87,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCoordinator"", ""kind"": ""var"", ""name"": ""hud"", ""signature"": ""private var hud: LongScreenshotHUDController?""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=初值nil；startSession255创建、256/257以weak session接完成/取消、259显示、260强存；onProgress238–240只weak self更新当前hud。终态286 close再287=nil，具体label/panel清槽复用3495–3542五键包。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,var,livePreview,private var livePreview: LongScreenshotLivePreviewPanel?,0,stored,,89,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCoordinator"", ""kind"": ""var"", ""name"": ""livePreview"", ""signature"": ""private var livePreview: LongScreenshotLivePreviewPanel?""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=初值nil；startSession242创建、243强存，Session.onPreview244只weak preview；handleSessionFinished288–290 orderOut/close并nil。排障runLiveCardCheck370–371另取weak checkedSession/checkedPreview，feed377–378用会话身份校验，旧回调不转向新窗。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,var,borderWindow,private var borderWindow: LongScreenshotSelectionBorderWindow?,0,stored,,90,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCoordinator"", ""kind"": ""var"", ""name"": ""borderWindow"", ""signature"": ""private var borderWindow: LongScreenshotSelectionBorderWindow?""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=初值nil；startSession251–253建立原选区边框窗并保存；终态291 orderOut、292=nil。它的内容只画边框，不接CGImage；原sharingType/点击穿透保持。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,let,stream,private let stream,0,stored,,91,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCoordinator"", ""kind"": ""let"", ""name"": ""stream"", ""signature"": ""private let stream""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=初值LongScreenshotCaptureStream()，单例长期持事件流对象；startSession248调用start，终态283 stop。事件流本身弱持Session，三个监视器分别解除；保持滚轮、Esc及本地Return。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,var,selectionOverlays,private var selectionOverlays: [ScreenshotOverlayWindow],0,stored,,93,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCoordinator"", ""kind"": ""var"", ""name"": ""selectionOverlays"", ""signature"": ""private var selectionOverlays: [ScreenshotOverlayWindow]""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=初值[]；beginSelectionUI170逐屏追加原ScreenshotOverlayWindow，prepared本地数组179–180完成交付；onCommit/onCancel164–169弱持self/window。commitSelection/cancelSelection转closeSelectionOverlays271–278，orderOut全部窗275后276.removeAll；pending/局部结果按原任务退场，不据清数组推断所有像素即时释放。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,var,selectionTask,"private var selectionTask: Task<Void, Never>?",0,stored,,94,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,346e5e32bd070953412a9b74b856f165917000c6,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift"", ""owner"": ""LongScreenshotCoordinator"", ""kind"": ""var"", ""name"": ""selectionTask"", ""signature"": ""private var selectionTask: Task<Void, Never>?""}；实际文件阅读版=346e5e32bd070953412a9b74b856f165917000c6；初始化/线程/消费者/覆盖与退出=初值nil；beginSelection125先close旧选区，再129固定epoch、130创建@MainActor Task，权限await后137筛Task取消/epoch再139调用原beginSelectionUI；其hitsTask151–159以withTaskCancellationHandler传播cancel。closeSelectionOverlays272取消并273=nil；旧异步结果149/159及提交166都沿原epoch过滤。Task闭包使用self，但self为单例；图片生命周期沿已交上游包，不新建执行通道。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；终态先停事件、清session再关HUD/preview/border，选区Task及命中detached沿原handler取消/epoch过滤；排障生成图与weak checkedSession/checkedPreview身份链保留，不计普通采样入口。",KEEP,,,,scope=stored_declaration
 Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,init,init,private override init(),1,,,96,1,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,单例 init。保留。,保留,—,—,capture-c:CONFIRM,
 Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,func,confirmClearAnnotations,static func confirmClearAnnotations(hasAnnotations: Bool) -> Bool,1,,,102,10,2,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,有标注时弹 NSAlert.runModal 确认是否清除标注（spec 15 F1）。模态阻塞等待用户选择，属「点长截图按钮」的用户动作路径，可接受。保留。,保留,—,—,capture-c:CONFIRM,
 Capture,Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift,LongScreenshotCoordinator,func,beginSelection,func beginSelection(),1,,,116,26,3,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,进入选区阶段：先 Toast 提示（v108），已有会话则忽略；Task 异步做权限检查后调 beginSelectionUI（v139 不再因权限探测假阴性直接 return，覆盖层先出）。注意 Toast 在 guard 之前，已有会话时也会弹提示，轻微冗余，无碍。保留。,保留,—,—,capture-c:CONFIRM,
@@ -3517,11 +3517,11 @@ Capture,Features/Capture/LongScreenshot/LongScreenshotFrameStream.swift,LongScre
 Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotSelectionBorderWindow,init,init,init(rect: NSRect),1,,,17,19,2,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,选区边框窗：borderless 透明窗、.statusBar 层级、点击穿透、sharingType=.none（v139 实证：SCK 的 excludingApplications 对该层级覆盖窗不生效，只有 .none 能保证边框不被截进帧；probe.cardCapture=1 时临时放开用于核对）。每会话建一个。保留。,保留,—,—,capture-c:CONFIRM,
 Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,BorderView,var,isFlipped,override var isFlipped: Bool,1,computed,get,39,1,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,a76e963b08839572257b18dd63c77883c147d999,"【逐键交付；作者=Linnaeus（Capture/Recording原逐键交付及改后回读）；来源=exec-d518fdc4-51af-4a72-ae97-b1816c33afa2；原阅读版本=a76e963b08839572257b18dd63c77883c147d999；完整签名=override var isFlipped: Bool】恒定false，与HUD边框CoreGraphics左下原点一致，draw只画原边线。；原交付字段={""start_line"":39,""end_line"":39,""property_kind"":""computed"",""accessors"":""get"",""doc_path"":""docs/20-源码实现/Features/Capture/模块说明.md"",""_source_prefix"":""Capture/Recording只读包15：10键；现索引Coordinator.isRunning438已漂到444、captureRectCG120漂到123，按实际行号交付。\n""}",KEEP,,,,
 Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,BorderView,func,draw,override func draw(_ dirtyRect: NSRect),1,,,40,23,2,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,边框绘制：圆角矩形描边+四角短标（复杂背景上辨认边界），一次 path 构建+stroke，重绘频率低（静态窗）。轻量。保留。,保留,—,—,capture-c:CONFIRM,
-Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotHUDController,var,panel,private var panel: NSPanel?,0,stored,,68,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotHUDController,var,rowsLabel,private var rowsLabel: NSTextField?,0,stored,,69,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotHUDController,var,statusLabel,private var statusLabel: NSTextField?,0,stored,,70,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotHUDController,var,onFinish,var onFinish: (() -> Void)?,0,stored,,71,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotHUDController,var,onCancel,var onCancel: (() -> Void)?,0,stored,,72,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
+Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotHUDController,var,panel,private var panel: NSPanel?,0,stored,,68,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,f5f5b0038bc520654fa20993a8e8b228b532ef23,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotHUD.swift"", ""owner"": ""LongScreenshotHUDController"", ""kind"": ""var"", ""name"": ""panel"", ""signature"": ""private var panel: NSPanel?""}；实际文件阅读版=f5f5b0038bc520654fa20993a8e8b228b532ef23；初始化/线程/消费者/覆盖与退出=初值nil；show79先close旧HUD，109新建NSPanel，185交glass正文、186原orderFrontRegardless、187存p。close214–219先orderOut再216=nil；Coordinator.handleSessionFinished286–287调用close并清hud槽。无CGImage/Session强引用。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；HUD动作弱持Session，close清窗口/文本控件；NumberFormatter仅沿原性能候选。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotHUDController,var,rowsLabel,private var rowsLabel: NSTextField?,0,stored,,69,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,f5f5b0038bc520654fa20993a8e8b228b532ef23,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotHUD.swift"", ""owner"": ""LongScreenshotHUDController"", ""kind"": ""var"", ""name"": ""rowsLabel"", ""signature"": ""private var rowsLabel: NSTextField?""}；实际文件阅读版=f5f5b0038bc520654fa20993a8e8b228b532ef23；初始化/线程/消费者/覆盖与退出=初值nil；show166建立原“0 px”文本并170加到glass、171存引用，update196只改stringValue；close217=nil，与panel正文所有权一同结束。只持文本控件，不持截图。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；HUD动作弱持Session，close清窗口/文本控件；NumberFormatter仅沿原性能候选。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotHUDController,var,statusLabel,private var statusLabel: NSTextField?,0,stored,,70,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,f5f5b0038bc520654fa20993a8e8b228b532ef23,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotHUD.swift"", ""owner"": ""LongScreenshotHUDController"", ""kind"": ""var"", ""name"": ""statusLabel"", ""signature"": ""private var statusLabel: NSTextField?""}；实际文件阅读版=f5f5b0038bc520654fa20993a8e8b228b532ef23；初始化/线程/消费者/覆盖与退出=初值nil；show158创建提示文本、162加到glass、163存引用；update197–211按collecting/idle/unstable/lost四态更新原文案/颜色；close218=nil。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；HUD动作弱持Session，close清窗口/文本控件；NumberFormatter仅沿原性能候选。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotHUDController,var,onFinish,var onFinish: (() -> Void)?,0,stored,,71,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,f5f5b0038bc520654fa20993a8e8b228b532ef23,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotHUD.swift"", ""owner"": ""LongScreenshotHUDController"", ""kind"": ""var"", ""name"": ""onFinish"", ""signature"": ""var onFinish: (() -> Void)?""}；实际文件阅读版=f5f5b0038bc520654fa20993a8e8b228b532ef23；初始化/线程/消费者/覆盖与退出=初值nil；Coordinator.startSession256赋[weak session]闭包，finishTapped221直接调用Session.finish；原finish收尾main回调再清Coordinator.session/hud。HUD.close不单独置nil闭包，但闭包弱持有Session，hud释放时闭包退场。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；HUD动作弱持Session，close清窗口/文本控件；NumberFormatter仅沿原性能候选。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotHUDController,var,onCancel,var onCancel: (() -> Void)?,0,stored,,72,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,f5f5b0038bc520654fa20993a8e8b228b532ef23,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotHUD.swift"", ""owner"": ""LongScreenshotHUDController"", ""kind"": ""var"", ""name"": ""onCancel"", ""signature"": ""var onCancel: (() -> Void)?""}；实际文件阅读版=f5f5b0038bc520654fa20993a8e8b228b532ef23；初始化/线程/消费者/覆盖与退出=初值nil；Coordinator257赋[weak session]闭包，cancelTapped222直接调用Session.cancel，原取消置标志、停timer/帧流、main发布cancelled后清HUD/Session。没有在该闭包中保留图像。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；HUD动作弱持Session，close清窗口/文本控件；NumberFormatter仅沿原性能候选。",KEEP,,,,scope=stored_declaration
 Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotHUDController,func,show,"func show(near point: NSPoint, avoiding selection: NSRect? = nil)",1,,,79,111,10,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,HUD 展示（111 行）：每会话新建 NSPanel（close 先行防残留），落点以鼠标为基准 clamp 到可视区，v139 避开选区（优先下方→上方→回退，防 HUD 被逐帧截进图）；玻璃底走 LiquidGlass 工厂（v181 统一配方），红点呼吸动画尊重减弱动态（accessibilityDisplayShouldReduceMotion）。按钮 target-action 指向 self，随 close 释放。保留。,保留,—,—,capture-c:CONFIRM,
 Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,"LongScreenshotHUDController::func show(near point: NSPoint, avoiding selection: NSRect? = nil)",func,fits,func fits(_ o: NSPoint) -> Bool,1,,,93,4,3,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,3387219d,【2026-12-01完整体交付；作者01a230e0-c658-7a01-8559-b6708db0baa8；原消息fco_01a23178-4eb8-7b53-9a5f-39de41c6552f】证据方式=NEW_COMPLETE_BODY_AND_DIRECT_CONSUMERS；实际来源=3387219d；作者在cfa1de4b工作区对当前完整体及直接调用补证；93–96 KEEP：同size/vf/扩大选区算纵向可容纳与非相交；横坐标父函数89已限制、上下候选沿用origin.x；全文show79–189，Coordinator.startSession255消费已读。,KEEP,,—,,
 Capture,Features/Capture/LongScreenshot/LongScreenshotHUD.swift,LongScreenshotHUDController,func,update,"func update(height: Int, status: LongScreenshotCaptureStatus)",1,,,192,21,5,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,进度更新：画布像素高度+状态文案（collecting/idle/unstable/lost 四态，unstable 给出「每屏约 2 秒」可执行提示）。问题：**每次调用都新建一个 NumberFormatter**（L193）——update 在采集期每次进度回调都执行（采样 60-200ms 一次，追加时高频），NumberFormatter 创建开销不小，应提为静态缓存格式化器或直接用整数千分位手拼。功能正确，量级中等，建议顺手修。,优化,—,每次 update 新建 NumberFormatter（采集期每秒可达 5-16 次）,capture-c:CONFIRM,
@@ -3594,41 +3594,777 @@ Capture,Features/Capture/LongScreenshot/LongScreenshotPreviewWindow.swift,LongSc
 Capture,Features/Capture/LongScreenshot/LongScreenshotPreviewWindow.swift,LongScreenshotLivePreviewPanel,func,clampX,"private func clampX(_ x: CGFloat, width w: CGFloat, vf: NSRect, margin: CGFloat) -> CGFloat",1,,,603,3,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,clamp X 到可视区，一行。保留。,保留,—,—,capture-c:CONFIRM,
 Capture,Features/Capture/LongScreenshot/LongScreenshotPreviewWindow.swift,LongScreenshotLivePreviewPanel,func,screen,private func screen(containing rect: NSRect) -> NSScreen?,1,,,608,10,5,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,选区所在屏：遍历屏取交集面积最大者（注释：不能只用 NSScreen.main，副屏框选会跑主屏），兜底 NSScreen.main/first。O(屏数)。保留。,保留,—,—,capture-c:CONFIRM,
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotState,var,isActive,var isActive: Bool,1,computed,get,18,1,3,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,a76e963b08839572257b18dd63c77883c147d999,"【逐键交付；作者=Linnaeus（Capture/Recording原逐键交付及改后回读）；来源=exec-d518fdc4-51af-4a72-ae97-b1816c33afa2；原阅读版本=a76e963b08839572257b18dd63c77883c147d999；完整签名=var isActive: Bool】仅running/capturing/processing三态为true；串行tick、终态guard/发布消费，不在属性中建任务。；原交付字段={""start_line"":18,""end_line"":18,""property_kind"":""computed"",""accessors"":""get"",""doc_path"":""docs/20-源码实现/Features/Capture/模块说明.md"",""_source_prefix"":""Capture/Recording只读包15：10键；现索引Coordinator.isRunning438已漂到444、captureRectCG120漂到123，按实际行号交付。\n""}",KEEP,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,selectionRectAppKit,let selectionRectAppKit: CGRect,0,stored,,50,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,selectionRectCG,let selectionRectCG: CGRect,0,stored,,52,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,displayID,let displayID: CGDirectDisplayID,0,stored,,53,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,windowID,let windowID: CGWindowID,0,stored,,54,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,queue,let queue,0,stored,,58,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,lock,private let lock,0,stored,,59,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,selectionRectAppKit,let selectionRectAppKit: CGRect,0,stored,,50,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""let"", ""name"": ""selectionRectAppKit"", ""signature"": ""let selectionRectAppKit: CGRect""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=init158–164取参数；Coordinator.startSession222–265传入选区，Session的采样启动/诊断沿原179–214使用。CGRect值随Session，无图像所有权。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,selectionRectCG,let selectionRectCG: CGRect,0,stored,,52,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""let"", ""name"": ""selectionRectCG"", ""signature"": ""let selectionRectCG: CGRect""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=init161保存CG全局选区；captureRectCG123–127按原3pt内收，captureFrameSync520–561/FrameStream.start沿原完整体使用；值型几何不持图。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,displayID,let displayID: CGDirectDisplayID,0,stored,,53,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""let"", ""name"": ""displayID"", ""signature"": ""let displayID: CGDirectDisplayID""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=init162保存目标显示器ID；start185–190交帧流，captureFrameSync原完整体确定显示器。无独立资源释放动作。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,windowID,let windowID: CGWindowID,0,stored,,54,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""let"", ""name"": ""windowID"", ""signature"": ""let windowID: CGWindowID""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=init163保存参数，默认0；原captureFrameSync525–541交CG/legacy/SCK抓帧通道，保持原目标选择；只存ID。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,queue,let queue,0,stored,,58,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""let"", ""name"": ""queue"", ""signature"": ""let queue""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值DispatchQueue(label:""com.frset.long-screenshot"",qos:.userInitiated)；start195排初帧、startSampling221承接timer事件、finish270排收尾，captureTick/运动检测/拼接串行；对象随Session。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,lock,private let lock,0,stored,,59,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""let"", ""name"": ""lock"", ""signature"": ""private let lock""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值NSLock()；state132–140、定时器217–245、cancel/finish248–290、帧流292–301、onScroll311–315、captureTick337起及enqueuePreview475–494共用原锁；SCK/CG抓帧与成图不跨持锁await。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,func,samplingInterval,static func samplingInterval(frameHeight: Int) -> TimeInterval,1,,,68,5,2,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,"采样间隔换算（v151）：目标「单次位移 ≤ 帧高 45%」→[60ms,200ms]，guard 帧高≤0 给 0.12。静态纯函数。保留。",保留,源码注释口径 v151：443px 选区≈63ms、1200px≈135ms,—,capture-c:CONFIRM,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,idleThreshold,static let idleThreshold: TimeInterval,0,stored,,74,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,maxFrameAge,static let maxFrameAge: TimeInterval,0,stored,,78,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,stitcher,private let stitcher,0,stored,,82,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,pendingDelta,private var pendingDelta: Double,0,stored,,84,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,scrollSinceAppend,private var scrollSinceAppend: Double,0,stored,,86,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,cropRange,private var cropRange: Range<Int>?,0,stored,,88,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,pendingCrop,private var pendingCrop: Range<Int>?,0,stored,,90,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,lastRawFrame,private var lastRawFrame: CGImage?,0,stored,,92,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,pendingDeltaX,private var pendingDeltaX: Double,0,stored,,93,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,sampleTimer,private var sampleTimer: DispatchSourceTimer?,0,stored,,95,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,lastContentAt,private var lastContentAt: CFAbsoluteTime,0,stored,,97,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,isStopped,private var isStopped,0,stored,,99,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,isCancelled,private var isCancelled,0,stored,,101,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,captureFailures,private var captureFailures,0,stored,,103,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,lastSyncFallbackAt,private var lastSyncFallbackAt: CFAbsoluteTime,0,stored,,105,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,pendingPreview,"private var pendingPreview: (image: CGImage, canvasSize: CGSize)?",0,stored,,107,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,previewDeliveryScheduled,private var previewDeliveryScheduled,0,stored,,108,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,contentScale,private(set) var contentScale: Double,0,stored,,111,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,captureScaleClamp,var captureScaleClamp: ClosedRange<Double>,0,stored,,113,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,frameStream,private var frameStream: AnyObject?,0,stored,,116,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,frameStreamStarted,private var frameStreamStarted,0,stored,,117,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,idleThreshold,static let idleThreshold: TimeInterval,0,stored,,74,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""let"", ""name"": ""idleThreshold"", ""signature"": ""static let idleThreshold: TimeInterval""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=静态初值1.2秒；captureTick447比较距lastContentAt时间，驱动HUD.idle/collecting，不控制图片存活。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,maxFrameAge,static let maxFrameAge: TimeInterval,0,stored,,78,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""let"", ""name"": ""maxFrameAge"", ""signature"": ""static let maxFrameAge: TimeInterval""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=静态初值0.15秒；captureTick353按此向FrameStream.latestFrame取新鲜图；阈值不代表底层驻留。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,stitcher,private let stitcher,0,stored,,82,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""let"", ""name"": ""stitcher"", ""signature"": ""private let stitcher""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值LongScreenshotStitcher()；captureTick424追加、finish280成图、updateMotionCrop506重裁画布，queued工作持有Session时仍保留它；Coordinator.session284=nil后，最后在途self退场时随Session释放。画布成图/preview像素语义复用原包。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,pendingDelta,private var pendingDelta: Double,0,stored,,84,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""pendingDelta"", ""signature"": ""private var pendingDelta: Double""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值0；onScroll314锁内累积，captureTick405/407同一锁段取走清零，作为原搜索位移提示；Double不持图。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,scrollSinceAppend,private var scrollSinceAppend: Double,0,stored,,86,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""scrollSinceAppend"", ""signature"": ""private var scrollSinceAppend: Double""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值0；只在会话串行captureTick412累积、424消费，成功分支429清零；并非另一帧/像素副本。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,cropRange,private var cropRange: Range<Int>?,0,stored,,88,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""cropRange"", ""signature"": ""private var cropRange: Range<Int>?""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值nil；updateMotionCrop500–507在两次相近运动区且stitcher.recrop成功后锁定；captureTick417–423据其裁选区帧。Range本身不存图片，裁剪provider语义沿原独立成图/画布包。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,pendingCrop,private var pendingCrop: Range<Int>?,0,stored,,90,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""pendingCrop"", ""signature"": ""private var pendingCrop: Range<Int>?""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值nil；updateMotionCrop501–511以连续两轮运动列比较承接/覆盖，无法检测时502=nil；只存Int区间。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,lastRawFrame,private var lastRawFrame: CGImage?,0,stored,,92,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""lastRawFrame"", ""signature"": ""private var lastRawFrame: CGImage?""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值nil；updateMotionCrop499以defer每轮覆盖为本轮未按运动列裁剪的输入图，500–501借上一帧比较；锁定cropRange后仍沿原defer覆盖。该CGImage引用保留到下次覆盖或Session退场；未见额外重绘调用，不能把一个引用计成一份独立像素。取消/完成不单独清此槽，Coordinator终态清Session，weak回调不成环。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,pendingDeltaX,private var pendingDeltaX: Double,0,stored,,93,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""pendingDeltaX"", ""signature"": ""private var pendingDeltaX: Double""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值0；onScroll315锁内累积，captureTick406/408同锁取走清零；横向位移提示，不持图。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,sampleTimer,private var sampleTimer: DispatchSourceTimer?,0,stored,,95,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""sampleTimer"", ""signature"": ""private var sampleTimer: DispatchSourceTimer?""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值nil；startSampling217–233在lock下登记原DispatchSourceTimer，事件handler225 weak self；stopSampling235–245取走/置nil后清handler并cancel，cancel/finish/deinit/三次失败沿原完整体调用。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,lastContentAt,private var lastContentAt: CFAbsoluteTime,0,stored,,97,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""lastContentAt"", ""signature"": ""private var lastContentAt: CFAbsoluteTime""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值0；captureTick428在成功追加时更新，447与idleThreshold比较；只存CFAbsoluteTime。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,isStopped,private var isStopped,0,stored,,99,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""isStopped"", ""signature"": ""private var isStopped""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值false；cancel251、finish265、三次失败385在原锁下置true；startSampling219/onScroll313拒绝新工作，captureTick339与收尾force分支沿原体处理。停止不把正在执行的系统抓帧变成即时完成。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,isCancelled,private var isCancelled,0,stored,,101,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""isCancelled"", ""signature"": ""private var isCancelled""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值false；cancel252锁内置true；FrameStream登记188、captureTick340/374、finish278及captureFrameSync522的取消闭包读取。取消拒绝迟到结果并跳过完成成图；不改原force补采语义。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,captureFailures,private var captureFailures,0,stored,,103,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""captureFailures"", ""signature"": ""private var captureFailures""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值0；会话串行captureTick382累加，402成功清零；达到3次384–396停timer/帧流、main且状态仍active发布failed；finish274拒绝3次失败后成图。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,lastSyncFallbackAt,private var lastSyncFallbackAt: CFAbsoluteTime,0,stored,,105,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""lastSyncFallbackAt"", ""signature"": ""private var lastSyncFallbackAt: CFAbsoluteTime""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值0；captureTick366将有滚动提示时的原同步抓帧间隔限制为>0.3秒，成功后368更新；force分支沿原逻辑，不新增重试。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,pendingPreview,"private var pendingPreview: (image: CGImage, canvasSize: CGSize)?",0,stored,,107,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""pendingPreview"", ""signature"": ""private var pendingPreview: (image: CGImage, canvasSize: CGSize)?""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值nil；enqueuePreview475–494锁内仅保留最新(image,canvasSize)，main回调取出并清槽；state139在终态清图。消费者Coordinator.onPreview244–246仅weak捕获预览窗。槽中CGImage为原preview成图结果，像素副本范围沿原画布包。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,previewDeliveryScheduled,private var previewDeliveryScheduled,0,stored,,108,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""previewDeliveryScheduled"", ""signature"": ""private var previewDeliveryScheduled""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值false；enqueuePreview479–480仅首个待投递块置true，main489复位，搭配pendingPreview实现单槽发布；已有终态过滤和clear保持。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,contentScale,private(set) var contentScale: Double,0,stored,,111,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""contentScale"", ""signature"": ""private(set) var contentScale: Double""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值1.0；captureFrameSync556按实际图宽/选区宽计算，再按captureScaleClamp557–558限定；当前Capture必要消费者只有该函数的赋值/读取，无图像根。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,captureScaleClamp,var captureScaleClamp: ClosedRange<Double>,0,stored,,113,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""captureScaleClamp"", ""signature"": ""var captureScaleClamp: ClosedRange<Double>""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值1.0...3.0；captureFrameSync557–558消费原上下界；本目录没有外部赋值。仅诊断比例标量，不擅改Retina分辨率。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,frameStream,private var frameStream: AnyObject?,0,stored,,116,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""frameStream"", ""signature"": ""private var frameStream: AnyObject?""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值nil；macOS14+ start185–190先登记fs再启动，stopFrameStream292–301锁内取走置nil、锁外fs.stop；captureTick352读出引用。FrameStream.latest/SCStream清理见本MD2413–2472十声明包，本节只补Session这条真实原键。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,frameStreamStarted,private var frameStreamStarted,0,stored,,117,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""frameStreamStarted"", ""signature"": ""private var frameStreamStarted""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值false；start183–184在一次会话初启置true，Session对象不复用。只阻止同实例重复启动帧流，不是帧缓存。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,captureRectCG,var captureRectCG: CGRect,1,computed,get,123,5,2,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,a76e963b08839572257b18dd63c77883c147d999,"【逐键交付；作者=Linnaeus（Capture/Recording原逐键交付及改后回读）；来源=exec-d518fdc4-51af-4a72-ae97-b1816c33afa2；原阅读版本=a76e963b08839572257b18dd63c77883c147d999；完整签名=var captureRectCG: CGRect】选区宽高>20pt才向内收3pt，避免原边框进入画面；其余返回原矩形。采集函数之后按实际图像/显示器倍率转像素，原几何保持点。；原交付字段={""start_line"":123,""end_line"":127,""property_kind"":""computed"",""accessors"":""get"",""doc_path"":""docs/20-源码实现/Features/Capture/模块说明.md"",""_source_prefix"":""Capture/Recording只读包15：10键；现索引Coordinator.isRunning438已漂到444、captureRectCG120漂到123，按实际行号交付。\n""}",KEEP,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,currentState,private var currentState: LongScreenshotState,0,stored,,130,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,currentState,private var currentState: LongScreenshotState,0,stored,,130,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""currentState"", ""signature"": ""private var currentState: LongScreenshotState""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值.idle；state131–144在原锁内比较/修改，终态不可被在途tick覆盖，139清pendingPreview；changed后在调用线程执行onStateChange。captureTick在Session.queue改capturing/processing/running；终态onFinish发布另走main。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,state,private(set) var state: LongScreenshotState,1,computed,get|set,131,14,5,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be,【2026-12-01完整体交付；作者01a230e0-c658-7a01-8559-b6708db0baa8；原消息fco_01a2317d-7bb7-7882-94df-506185c95901】证据方式=REUSED_ACTUAL_SECOND_PACKAGE_BODY；实际来源=43b8ef15（第二包真实完整体复用）；get131/set132–144（declaration130，当前第二包） | KEEP。43b8ef15复用：同锁读写currentState，终态不可恢复，进入终态清pendingPreview，解锁后onStateChange；start/tick/cancel/finish/enqueuePreview及Coordinator回调原作者和Sartre均全读，不再重复计数。；【2026-12-03 PKG=SCREENSHOT；actor=01a23a20-7591-7aa2-9a75-90ec4c1437c8；read=81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be；完整执行体/访问器 131–144；完整getter/setter131–144；终态清pendingPreview，已排主线程投递取到终态返回nil；会话不复用。；previous_reviewed_revision=43b8ef15】,KEEP,,—,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,onStateChange,var onStateChange: ((LongScreenshotState) -> Void)?,0,stored,,148,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,onFinish,"var onFinish: ((LongScreenshotState, CGImage?) -> Void)?",0,stored,,150,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,onProgress,"var onProgress: ((Int, LongScreenshotCaptureStatus) -> Void)?",0,stored,,152,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,onPreview,"var onPreview: ((CGImage, CGSize) -> Void)?",0,stored,,154,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,onStateChange,var onStateChange: ((LongScreenshotState) -> Void)?,0,stored,,148,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""onStateChange"", ""signature"": ""var onStateChange: ((LongScreenshotState) -> Void)?""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值nil；state142仅changed才调用，调用线程随setter；本Capture目录没有给该闭包赋值的消费者。不能凭回调类型补猜主线程保证，当前nil不触发UI。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,onFinish,"var onFinish: ((LongScreenshotState, CGImage?) -> Void)?",0,stored,,150,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""onFinish"", ""signature"": ""var onFinish: ((LongScreenshotState, CGImage?) -> Void)?""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值nil；Coordinator233–236赋闭包weak self/weak session；cancel257、finish282–288、采帧失败391–395在main调用。handleSessionFinished282–320先停事件监视器、session=nil，再关HUD/预览/边框；finished图交既有剪贴板/结果窗，cancelled/failed不另持图。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,onProgress,"var onProgress: ((Int, LongScreenshotCaptureStatus) -> Void)?",0,stored,,152,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""onProgress"", ""signature"": ""var onProgress: ((Int, LongScreenshotCaptureStatus) -> Void)?""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值nil；Coordinator238–240赋weak self闭包更新HUD；captureTick460–464 main且state仍active消费高度/状态，保持旧结果过滤；无图片参数。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,onPreview,"var onPreview: ((CGImage, CGSize) -> Void)?",0,stored,,154,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""onPreview"", ""signature"": ""var onPreview: ((CGImage, CGSize) -> Void)?""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值nil；Coordinator244–246只weak捕获preview，CGImage参数只在原更新调用使用；enqueuePreview main出槽后发布，终态拒绝。真实预览窗换图/关窗持有复用既有完整链，不另推算像素复制。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,init,init,"init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)",1,,,158,7,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,70030300,init：存四个几何字段，无其他工作。保留。,保留,—,—,capture-c:CONFIRM,
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,deinit,deinit,deinit,1,,,166,9,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,FIXED,47e72939+wt,2026-11-27：最后引用释放时共用stopSampling与stopFrameStream；两者均锁内取引用并清空、锁外停止原生资源，删除重复timer清理代码。,已优化,本轮完整会话源码及调用方阅读；实时交互待实测。,,capture-c:NEW_ISSUE,
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,func,start,func start(),1,,,179,36,10,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,FIXED,47e72939+wt,2026-11-27：创建LongScreenshotFrameStream后先在锁内登记frameStream所有权，再按同一临界段的停止标志决定是否调用start；取消可插在登记与启动之间时由FrameStream.stopped拒绝迟到启动。其余SCK启动、首帧等待和强制首采保持。,已优化,正式Session与FrameStream定向类型编译通过；交错取消的无UI源码路径已核对，实际SCK录制指示灯仍待独占时段。,,capture-c:CONFIRM,
@@ -3638,8 +4374,54 @@ Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreensh
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,func,finish,func finish(),1,,,261,30,10,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,FIXED,81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be,"【历史原文；阅读版=47e72939+wt】2026-11-27：完成请求在锁内只接收一次，保留原强制补采；补采后读取取消标志再取canvas，主线程仅在会话仍活动时一并发布finished与结果。Esc或失败已先进入终态时丢弃晚到结果，避免取消后弹编辑器和重复收尾。；【逐键交付；作者=Linnaeus；整合者Zeno完整体回读；来源=exec-6c8b841a-c908-4875-97a4-cdb602c7e78c；原阅读版本=ee4e5075b874ecd03c18ff9fa6c496cd981811ce+WORKTREE（Linnaeus最终停写+2/-3）；完整签名=func finish()】强制补采与失败计数均位于同一原串行队列；补采返回后captureFailures>=3即沿已排出的.failed出口返回，避免再次生成整幅canvas并排.finished。有效补采清零计数；不足三次、静止帧跳过、成功/用户完成成图及取消判断保留。完整回读finish、captureTick和Coordinator.startSession/handleSessionFinished；仅.finished消费image/dropped，.failed只日志和提示。；原交付字段={""doc_path"":""docs/20-源码实现/Features/Capture/Screenshot/模块说明.md"",""start_line"":261,""end_line"":290}；历史measurement=[""正式定向类型编译通过；快速完成后Esc、重复完成及失败收尾的实机交互待独占时段。""]；【2026-12-03 PKG=SCREENSHOT；actor=01a23a20-7591-7aa2-9a75-90ec4c1437c8；read=81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be；完整执行体/访问器 261–290；串行队列补采/停流并生成canvas，取消不生成；主线程仅在active发布，保留历史FIXED；仅静态所有权，不给驻留或释放时点。；previous_reviewed_revision=ee4e5075b874ecd03c18ff9fa6c496cd981811ce+WORKTREE（Linnaeus最终停写+2/-3）】",FIXED,SOURCE_ONLY；Linnaeus及整合者完整函数/直接消费链回读；本版尚待Hooke正式类型编译，原系统交互与性能TODO保留。,完成补采触发第三次失败后仍构造未消费整图并排出finished,capture-c:CONFIRM,
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,func,stopFrameStream,private func stopFrameStream(),1,,,292,10,2,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,FIXED,81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be,2026-11-27：锁内取走并清空frameStream，锁外调用原fs.stop；start发布、首帧等待和captureTick均通过同锁取得强引用快照，避免取消与会话队列同时改写引用。；【2026-12-03 PKG=SCREENSHOT；actor=01a23a20-7591-7aa2-9a75-90ec4c1437c8；read=81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be；完整执行体/访问器 292–301；锁内取出并清frameStream后停止流，保留历史FIXED；仅静态所有权，不给驻留或释放时点。；previous_reviewed_revision=47e72939+wt】,已优化,本轮完整会话源码及调用方阅读；实时交互待实测。,,capture-c:CONFIRM,
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,func,onScroll,"func onScroll(deltaY: Double, deltaX: Double)",1,,,307,10,5,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,47e72939+wt,2026-11-27：HUD所在应用及全局滚轮入口只累积位移；保留活动态与0.08阈值，现有锁内同时读取停止标志并更新pendingDelta/pendingDeltaX，不再锁外读取停止标志。,保留,本轮完整会话源码及调用方阅读；实时交互待实测。,,capture-c:CONFIRM,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,logPacedAt,private static var logPacedAt: [String: CFAbsoluteTime],0,stored,,319,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
-Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,logPacedLock,private static let logPacedLock,0,stored,,323,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,NOT_REVIEWED,,,,,,,
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,var,logPacedAt,private static var logPacedAt: [String: CFAbsoluteTime],0,stored,,319,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""logPacedAt"", ""signature"": ""private static var logPacedAt: [String: CFAbsoluteTime]""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=静态初值[:]；logOnce324–333在logPacedLock下按tag更新CFAbsoluteTime，2秒节流；跨Session共用，只存字符串/时间，不存Session或图像。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
+Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,let,logPacedLock,private static let logPacedLock,0,stored,,323,0,1,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,c798d663b50ff996aada21777a98ecf902f5454f,"2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""let"", ""name"": ""logPacedLock"", ""signature"": ""private static let logPacedLock""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=静态初值NSLock()；logOnce326–330围住原字典读写，锁外Log.info；与每个Session.lock分开且本调用不嵌套持锁。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",KEEP,,,,scope=stored_declaration
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,func,logOnce,"static func logOnce(_ tag: String, _ message: String)",1,,,324,10,3,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,FIXED,20261126,日志节流：同一 tag 2s 内只记一条，静态字典。注意 logPacedAt 无锁，但当前仅从 captureTick（会话串行队列）调用，单队列访问安全；若未来跨队列调用需加锁（note 供后续维护者知悉）。保留。；【二轮新问题·low】`logPacedAt` 是 static 可变 Dictionary，读写都没有加锁（272-277）。单会话时 tick 都在自己的串行队列上，碰巧安全；但上一条会话收尾前仍有 tick 在跑、同时新会话已开始 tick 时，会并发写同一个 Dictionary → Swift 运行时的独占访问检查可能直接 trap（不只是日志错乱）。修法：加一把锁，或把它改成会话实例字段。；【2026-11-26 已修】`logPacedAt` 增加 `NSLock`（`logPacedLock`），读写全部入锁后写日志（LongScreenshotSession.swift:277-292），新旧会话 tick 并发写同一 static 字典不再可能触发独占访问 trap。,保留,—,—,capture-c:NEW_ISSUE,
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,func,captureTick,private func captureTick(force: Bool),1,,,337,137,38,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,FIXED,81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be,"【历史原文；阅读版=cb728a8bd5a64a0d2c9fd45727bda0801b3cdccd】【历史原文】2026-11-27：锁内读取停止标志并只处理活动会话；取帧后若已取消或进入终态，跳过后续NCC及预览构造。失败终态与结果在主线程成对发布，进度和预览回调消费前确认会话仍活动；采样间隔、帧龄、三次失败及补采规则保持。；【本轮实际源码修复；作者01a230e0-c658-7a01-8559-b6708db0baa8；提交=cb728a8bd5a64a0d2c9fd45727bda0801b3cdccd；完整签名=private func captureTick(force: Bool)；L336–474】Mencius实际读体66498a70及工作区；Linnaeus在127bb7cc加本包增量完整复审captureTick及start/startSampling/stopSampling/cancel/finish和Coordinator直接收尾链。三次失败后的stitcher.canvas留在原串行队列，成图前复用锁内isCancelled；主线程只沿原state.isActive发布失败与图像。源码FIXED；像素、采样和原失败回调保持；无新增运行量测。；【逐键交付；作者=Linnaeus；整合者Zeno完整体回读；来源=exec-6c8b841a-c908-4875-97a4-cdb602c7e78c；原阅读版本=ee4e5075b874ecd03c18ff9fa6c496cd981811ce+WORKTREE（Linnaeus最终停写+2/-3）；完整签名=private func captureTick(force: Bool)】三次非streamStale采帧失败后，沿原停止采样/帧流和取消/终态判断，以onFinish(.failed,nil)通知；删除stitcher.canvas求值，不再捕获无人消费的失败整图。成功成图、用户完成及有效预览沿原路。cb728a8b/127bb7cc阶段失败成图移后台的旧证据保留；本轮删除该失败成图。完整回读全部captureTick、finish及Coordinator直接.failed消费者；源码FIXED，非实机VERIFIED。；原交付字段={""doc_path"":""docs/20-源码实现/Features/Capture/Screenshot/模块说明.md"",""start_line"":337,""end_line"":473}；历史measurement=[""源码完整体及直接调用链回读；实机/UI/性能沿原TODO。""]；【2026-12-03 PKG=SCREENSHOT；actor=01a23a20-7591-7aa2-9a75-90ec4c1437c8；read=81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be；完整执行体/访问器 337–473；完整337–473；失败发布failed,nil不在主线程复制全canvas；HUD闭包只取高度/status；appended且有preview才入队；仅静态所有权，不给驻留或释放时点。；previous_reviewed_revision=ee4e5075b874ecd03c18ff9fa6c496cd981811ce+WORKTREE（Linnaeus最终停写+2/-3）】",FIXED,SOURCE_ONLY；Linnaeus及整合者完整函数/直接消费链回读；本版尚待Hooke正式类型编译，原系统交互与性能TODO保留。,无消费者的失败canvas分配及等待主线程消费期间持图；约2GB现场因果仍未知,Linnaeus:POST_CHANGE_FULL_BODY,source_thread=01a230e0-c658-7a01-8559-b6708db0baa8
 Capture,Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,func,enqueuePreview,"private func enqueuePreview(_ image: CGImage, canvasSize: CGSize)",1,,,475,20,7,CAPTURE,docs/20-源码实现/Features/Capture/模块说明.md,,REVIEWED_OK,81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be,【2026-12-03 PKG=SCREENSHOT；actor=01a23a20-7591-7aa2-9a75-90ec4c1437c8；read=81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be；完整执行体/访问器 475–494；完整475–494；同锁覆盖pendingPreview，只安排一个主线程投递；弱self闭包取最新tuple并清slot/scheduled，只有active发布；仅静态所有权，不给驻留或释放时点。】,,,,,

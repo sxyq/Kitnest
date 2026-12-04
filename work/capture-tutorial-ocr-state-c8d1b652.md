@@ -3333,9 +3333,304 @@ index 24af1264..512ceac3 100644
 
 本轮运行时没有multi_agent/send_input工具；准确稳定路径与行范围交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。不向已归档27或App路由投递。
 
+## LongScreenshotSession：34个原stored声明（独立只读稳定增量）
 
+### 真实原表、范围及读取版
 
+本节只承接`Features/Capture/LongScreenshot/LongScreenshotSession.swift`当前34个`NOT_REVIEWED/stored`原键。原CSV实际文件版`84729e309f0befbcd664637080bda75e4158bc36`，读取时工作区diff=0；完整原行已串行读取。前批FrameStream十键、ScreenshotManager31键及已交画布/预览执行体不重复计数，853仅是主协调旧快照，不用作剩余量。
 
+实际文件版：Session=`c798d663b50ff996aada21777a98ecf902f5454f`，Coordinator=`346e5e32bd070953412a9b74b856f165917000c6`，两文件工作区diff=0。CodeLexer上一包保持停写并已交主协调/Plato。本节沿现有CodeGraph只读query定位；适用路径没有新增目录AGENTS，原规则与技能沿用。
 
+Session未变的完整start179–214、deinit166–174、cancel248–258、finish261–290、stopFrameStream292–301、captureTick337–474、enqueuePreview475–494及captureFrameSync520–561，按本MD514–562、913–917、2452–2469和原执行体证据复用。本次仅连续补1–165的声明/初始化/state与217–245、307–333、498–513的缺少消费边；Coordinator12–73、222–265、282–320的直接消费者已完整读取，输出遗漏的262–265注释/日志已定向补齐。
 
+### 完整原键
 
+34键共同原字段如下；逐行kind/name/signature/line与共同字段组成实际完整原身份。没有独立执行体的stored声明不充作函数。建议声明状态`REVIEWED_OK`；无新增确定源码缺陷，真实运行/驻留仍沿原TODO。
+
+```json
+{
+  "module": "Capture",
+  "file": "Features/Capture/LongScreenshot/LongScreenshotSession.swift",
+  "owner": "LongScreenshotSession",
+  "has_body": "0",
+  "property_kind": "stored",
+  "accessors": "",
+  "lines": "0",
+  "complexity": "1",
+  "feature_id": "CAPTURE",
+  "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+  "perf_priority": "",
+  "review_status": "NOT_REVIEWED",
+  "reviewed_revision": "",
+  "review_note": "",
+  "action": "",
+  "measurement": "",
+  "perf_issue": "",
+  "review2": "",
+  "review3": ""
+}
+```
+
+| kind | name | 原完整signature | 原line | 初值、线程、覆盖/取消/释放与真实消费者 |
+| --- | --- | --- | ---: | --- |
+| let | `selectionRectAppKit` | `let selectionRectAppKit: CGRect` | 50 | init158–164取参数；Coordinator.startSession222–265传入选区，Session的采样启动/诊断沿原179–214使用。CGRect值随Session，无图像所有权。 |
+| let | `selectionRectCG` | `let selectionRectCG: CGRect` | 52 | init161保存CG全局选区；captureRectCG123–127按原3pt内收，captureFrameSync520–561/FrameStream.start沿原完整体使用；值型几何不持图。 |
+| let | `displayID` | `let displayID: CGDirectDisplayID` | 53 | init162保存目标显示器ID；start185–190交帧流，captureFrameSync原完整体确定显示器。无独立资源释放动作。 |
+| let | `windowID` | `let windowID: CGWindowID` | 54 | init163保存参数，默认0；原captureFrameSync525–541交CG/legacy/SCK抓帧通道，保持原目标选择；只存ID。 |
+| let | `queue` | `let queue` | 58 | 初值DispatchQueue(label:"com.frset.long-screenshot",qos:.userInitiated)；start195排初帧、startSampling221承接timer事件、finish270排收尾，captureTick/运动检测/拼接串行；对象随Session。 |
+| let | `lock` | `private let lock` | 59 | 初值NSLock()；state132–140、定时器217–245、cancel/finish248–290、帧流292–301、onScroll311–315、captureTick337起及enqueuePreview475–494共用原锁；SCK/CG抓帧与成图不跨持锁await。 |
+| let | `idleThreshold` | `static let idleThreshold: TimeInterval` | 74 | 静态初值1.2秒；captureTick447比较距lastContentAt时间，驱动HUD.idle/collecting，不控制图片存活。 |
+| let | `maxFrameAge` | `static let maxFrameAge: TimeInterval` | 78 | 静态初值0.15秒；captureTick353按此向FrameStream.latestFrame取新鲜图；阈值不代表底层驻留。 |
+| let | `stitcher` | `private let stitcher` | 82 | 初值LongScreenshotStitcher()；captureTick424追加、finish280成图、updateMotionCrop506重裁画布，queued工作持有Session时仍保留它；Coordinator.session284=nil后，最后在途self退场时随Session释放。画布成图/preview像素语义复用原包。 |
+| var | `pendingDelta` | `private var pendingDelta: Double` | 84 | 初值0；onScroll314锁内累积，captureTick405/407同一锁段取走清零，作为原搜索位移提示；Double不持图。 |
+| var | `scrollSinceAppend` | `private var scrollSinceAppend: Double` | 86 | 初值0；只在会话串行captureTick412累积、424消费，成功分支429清零；并非另一帧/像素副本。 |
+| var | `cropRange` | `private var cropRange: Range<Int>?` | 88 | 初值nil；updateMotionCrop500–507在两次相近运动区且stitcher.recrop成功后锁定；captureTick417–423据其裁选区帧。Range本身不存图片，裁剪provider语义沿原独立成图/画布包。 |
+| var | `pendingCrop` | `private var pendingCrop: Range<Int>?` | 90 | 初值nil；updateMotionCrop501–511以连续两轮运动列比较承接/覆盖，无法检测时502=nil；只存Int区间。 |
+| var | `lastRawFrame` | `private var lastRawFrame: CGImage?` | 92 | 初值nil；updateMotionCrop499以defer每轮覆盖为本轮未按运动列裁剪的输入图，500–501借上一帧比较；锁定cropRange后仍沿原defer覆盖。该CGImage引用保留到下次覆盖或Session退场；未见额外重绘调用，不能把一个引用计成一份独立像素。取消/完成不单独清此槽，Coordinator终态清Session，weak回调不成环。 |
+| var | `pendingDeltaX` | `private var pendingDeltaX: Double` | 93 | 初值0；onScroll315锁内累积，captureTick406/408同锁取走清零；横向位移提示，不持图。 |
+| var | `sampleTimer` | `private var sampleTimer: DispatchSourceTimer?` | 95 | 初值nil；startSampling217–233在lock下登记原DispatchSourceTimer，事件handler225 weak self；stopSampling235–245取走/置nil后清handler并cancel，cancel/finish/deinit/三次失败沿原完整体调用。 |
+| var | `lastContentAt` | `private var lastContentAt: CFAbsoluteTime` | 97 | 初值0；captureTick428在成功追加时更新，447与idleThreshold比较；只存CFAbsoluteTime。 |
+| var | `isStopped` | `private var isStopped` | 99 | 初值false；cancel251、finish265、三次失败385在原锁下置true；startSampling219/onScroll313拒绝新工作，captureTick339与收尾force分支沿原体处理。停止不把正在执行的系统抓帧变成即时完成。 |
+| var | `isCancelled` | `private var isCancelled` | 101 | 初值false；cancel252锁内置true；FrameStream登记188、captureTick340/374、finish278及captureFrameSync522的取消闭包读取。取消拒绝迟到结果并跳过完成成图；不改原force补采语义。 |
+| var | `captureFailures` | `private var captureFailures` | 103 | 初值0；会话串行captureTick382累加，402成功清零；达到3次384–396停timer/帧流、main且状态仍active发布failed；finish274拒绝3次失败后成图。 |
+| var | `lastSyncFallbackAt` | `private var lastSyncFallbackAt: CFAbsoluteTime` | 105 | 初值0；captureTick366将有滚动提示时的原同步抓帧间隔限制为>0.3秒，成功后368更新；force分支沿原逻辑，不新增重试。 |
+| var | `pendingPreview` | `private var pendingPreview: (image: CGImage, canvasSize: CGSize)?` | 107 | 初值nil；enqueuePreview475–494锁内仅保留最新(image,canvasSize)，main回调取出并清槽；state139在终态清图。消费者Coordinator.onPreview244–246仅weak捕获预览窗。槽中CGImage为原preview成图结果，像素副本范围沿原画布包。 |
+| var | `previewDeliveryScheduled` | `private var previewDeliveryScheduled` | 108 | 初值false；enqueuePreview479–480仅首个待投递块置true，main489复位，搭配pendingPreview实现单槽发布；已有终态过滤和clear保持。 |
+| var | `contentScale` | `private(set) var contentScale: Double` | 111 | 初值1.0；captureFrameSync556按实际图宽/选区宽计算，再按captureScaleClamp557–558限定；当前Capture必要消费者只有该函数的赋值/读取，无图像根。 |
+| var | `captureScaleClamp` | `var captureScaleClamp: ClosedRange<Double>` | 113 | 初值1.0...3.0；captureFrameSync557–558消费原上下界；本目录没有外部赋值。仅诊断比例标量，不擅改Retina分辨率。 |
+| var | `frameStream` | `private var frameStream: AnyObject?` | 116 | 初值nil；macOS14+ start185–190先登记fs再启动，stopFrameStream292–301锁内取走置nil、锁外fs.stop；captureTick352读出引用。FrameStream.latest/SCStream清理见本MD2413–2472十声明包，本节只补Session这条真实原键。 |
+| var | `frameStreamStarted` | `private var frameStreamStarted` | 117 | 初值false；start183–184在一次会话初启置true，Session对象不复用。只阻止同实例重复启动帧流，不是帧缓存。 |
+| var | `currentState` | `private var currentState: LongScreenshotState` | 130 | 初值.idle；state131–144在原锁内比较/修改，终态不可被在途tick覆盖，139清pendingPreview；changed后在调用线程执行onStateChange。captureTick在Session.queue改capturing/processing/running；终态onFinish发布另走main。 |
+| var | `onStateChange` | `var onStateChange: ((LongScreenshotState) -> Void)?` | 148 | 初值nil；state142仅changed才调用，调用线程随setter；本Capture目录没有给该闭包赋值的消费者。不能凭回调类型补猜主线程保证，当前nil不触发UI。 |
+| var | `onFinish` | `var onFinish: ((LongScreenshotState, CGImage?) -> Void)?` | 150 | 初值nil；Coordinator233–236赋闭包weak self/weak session；cancel257、finish282–288、采帧失败391–395在main调用。handleSessionFinished282–320先停事件监视器、session=nil，再关HUD/预览/边框；finished图交既有剪贴板/结果窗，cancelled/failed不另持图。 |
+| var | `onProgress` | `var onProgress: ((Int, LongScreenshotCaptureStatus) -> Void)?` | 152 | 初值nil；Coordinator238–240赋weak self闭包更新HUD；captureTick460–464 main且state仍active消费高度/状态，保持旧结果过滤；无图片参数。 |
+| var | `onPreview` | `var onPreview: ((CGImage, CGSize) -> Void)?` | 154 | 初值nil；Coordinator244–246只weak捕获preview，CGImage参数只在原更新调用使用；enqueuePreview main出槽后发布，终态拒绝。真实预览窗换图/关窗持有复用既有完整链，不另推算像素复制。 |
+| var | `logPacedAt` | `private static var logPacedAt: [String: CFAbsoluteTime]` | 319 | 静态初值[:]；logOnce324–333在logPacedLock下按tag更新CFAbsoluteTime，2秒节流；跨Session共用，只存字符串/时间，不存Session或图像。 |
+| let | `logPacedLock` | `private static let logPacedLock` | 323 | 静态初值NSLock()；logOnce326–330围住原字典读写，锁外Log.info；与每个Session.lock分开且本调用不嵌套持锁。 |
+
+### 必要完整消费者及入口映射
+
+| 实际文件 | 完整signature | 行段/对应职责 |
+| --- | --- | --- |
+| LongScreenshotSession.swift | `init(selectionRectAppKit: CGRect, selectionRectCG: CGRect, displayID: CGDirectDisplayID, windowID: CGWindowID = 0)` | 158–164；初始化4个目标几何/ID |
+| 同文件 | `private(set) var state: LongScreenshotState` | 131–144；锁内状态和终态清预览，锁外onStateChange |
+| 同文件 | `private func startSampling(frameHeight: Int)` | 217–233；原串行timer与weak self |
+| 同文件 | `private func stopSampling()` | 235–245；取走/清空timer，再清handler/cancel |
+| 同文件 | `func onScroll(deltaY: Double, deltaX: Double)` | 307–316；原锁内累积位移 |
+| 同文件 | `static func logOnce(_ tag: String, _ message: String)` | 324–333；静态原锁及2秒字典 |
+| 同文件 | `private func updateMotionCrop(with frame: CGImage)` | 498–513；上一原帧替换、两轮运动列及原画布recrop |
+| LongScreenshotCoordinator.swift / LongScreenshotCaptureStream | `func start(session: LongScreenshotSession)`、`func stop()`、`deinit` | 25–59、62–70、72；weak Session，注册/移除原滚轮与Esc/Return监视器 |
+| LongScreenshotCoordinator.swift / LongScreenshotCoordinator | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222–265；唯一Session构造、弱闭包、强session槽、原HUD动作 |
+| 同文件 | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282–320；清Session及采集期窗，成功成图移交原结果链 |
+
+### 所有权与结束条件判定
+
+Coordinator.session是采集期的明确强持有；事件流、HUD动作、onFinish和onProgress对Session/Coordinator均为weak，onPreview对预览窗为weak，没有从这些回调构成Session强环。queued初帧/finish块执行时会把weak self升为本地强引用；取消或终态不会同步销毁正在执行的局部self。最后在途块返回后Session释放，随之释放stitcher画布、lastRawFrame及字段；FrameStream异步stop和外部成图消费者有各自结束时机。
+
+lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPreview是一个最新预览槽。多个使用方各按自身出口退场；读取这两个槽只交接已有引用。真正的画布/预览成图及独立裁图沿原已交执行体，不按stored数或CGImage宽高推算驻留。
+
+本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
+
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。
+
+## 退出/约2GB：旧截止后现场增量（只读既有资料）
+
+### 范围与旧记录复用
+
+本节由本代理承接现场职责；本MD2468的B负责字句不再适用。旧MD341–409的12-02 disk writes累计2147.49MB、独立footprint max326.88MB、12-03 Jetsam rpages/lifetimeMax及PID/UUID/启动时间均复用，不重扫原报告。本节不新增量测或源码修改。
+
+2026-12-04 13:15:08+08:00实际仅枚举`/Library/Logs/DiagnosticReports`及其`Retired`、`/Users/sunyiyang/Library/Logs/DiagnosticReports`及其`Retired`四个目录一层的Kitnest/Frset/Jetsam文件名与size/mtime。实际找到3份Kitnest.diag、12份Jetsam，用户目录无匹配项。3份Kitnest分别11-27、11-29、12-02，最新mtime为12-02 12:35:28.626211，无旧截止12-03 12:37:50.100之后的Kitnest报告；新增内容只读12-04两份Jetsam完整JSON，不重读旧.diag/旧Jetsam。报告读取单串行、块≤1MiB且显式16MiB/s。
+
+### 两份新增Jetsam实际字段
+
+两份`memoryStatus.pageSize=16384`；Kitnest均`pid=4116,uuid=6348e03c-994f-39a9-ba6a-9896ff39e8b4,states=[active]`。以下rpages和lifetimeMax各按原字段独立换算，不替换成新采样的物理footprint。
+
+| 原报告绝对路径 | date | incident | Kitnest完整项行段 | rpages / 换算 | lifetimeMax / 换算 | largestProcess |
+| --- | --- | --- | ---: | --- | --- | --- |
+| `/Library/Logs/DiagnosticReports/Retired/JetsamEvent-2026-12-04-022306.ips` | 2026-12-04 02:23:06.56 +0800 | `C6F4F9E1-428B-48F1-99EA-A5FB8FD4A92A` | 13448–13473 | 19046 / 297.59375MiB | 57025 / 891.015625MiB | codex |
+| `/Library/Logs/DiagnosticReports/Retired/JetsamEvent-2026-12-04-025745.ips` | 2026-12-04 02:57:45.71 +0800 | `29AAC634-3556-49F7-8BE9-2AAB1402EE18` | 12967–12992 | 19024 / 297.25MiB | 57025 / 891.015625MiB | Microsoft Edge Helper (Aperitif  |
+
+两报告顶层及Kitnest项没有termination、terminationReason、terminationStatus、signal、killed字段。报告内另有`com.sxyq.frsetnext.memoryhelper` PID622/不同UUID，未混入主进程指标。两份Kitnest项持续存在与active状态照实记录；无法从本字段补出用户所述退出时点。
+
+### 12-03后段与12-04现存日志
+
+实际增量路径`/Users/sunyiyang/Library/Application Support/FrsetNext/logs/2026-12-03.log`只取时间≥12:37:50.100的1782–3111行，至23:59:55.695；683条STATUS，最大488MB在2946行23:30:55.692，2947行23:31:55.692为304MB。24条截图冻结完成/取消/失败筛选结果中，首条13:00:14.761、末条23:34:13.478；没有应用退出/启动完成/termination/terminate/SIGABRT/SEGV/KILL/TERM/BUS/crash/fatal或1–2GB、1000–2999MB单位记录。
+
+路径`/Users/sunyiyang/Library/Application Support/FrsetNext/logs/2026-12-04.log`读取快照2–1310行，00:00:55.695至13:17:55.781；798条STATUS，最大524MB在153行00:29:55.703，最后305MB。18条截图冻结完成/取消/失败筛选结果中，首条00:17:31.120、末条08:52:21.031；同组退出/信号/大内存指标查询无匹配。STATUS按已读appendStatus/footprintMB语义为MiB计算后以MB文本整数记录，行自身仍无PID/UUID。
+
+524MB附近145–152行为截图完成触感、image剪贴板条目及99/263字符OCR完成；488MB附近2942–2945行为image剪贴板条目、574字符OCR完成及截图已复制Toast。仅能确定同一日志的先后关系；本日志无分配栈、图像/provider身份、单对象字节与释放时间，不能把这些邻近动作直接归为该峰值的分配来源。
+
+新增既有hang文件只读每份前8192字节头，不采集新sample。原hang-123748-1.txt跳过；旧截止后其余13份头均为Kitnest[4116]、1.0.0(1)、Launch Time=2026-12-01 16:39:17.373+0800，Physical footprint(peak)=891.0M。头字段原行2/3/5/6/12/13/18/19依次给PID/路径/identifier/版本/采样时刻/启动时刻/footprint/peak。
+
+| logs/下原文件 | 原Date/Time（+0800） | 原Physical footprint / peak |
+| --- | --- | --- |
+| hang-123754-2.txt | 2026-12-03 12:37:54.952 | 297.8M / 891.0M |
+| hang-124232-1.txt | 2026-12-03 12:42:33.206 | 359.8M / 891.0M |
+| hang-124636-1.txt | 2026-12-03 12:46:46.918 | 357.7M / 891.0M |
+| hang-124650-1.txt | 2026-12-03 12:46:53.133 | 323.3M / 891.0M |
+| hang-124718-1.txt | 2026-12-03 12:47:20.848 | 321.6M / 891.0M |
+| hang-124727-1.txt | 2026-12-03 12:47:44.942 | 361.6M / 891.0M |
+| hang-124747-1.txt | 2026-12-03 12:47:48.671 | 361.6M / 891.0M |
+| hang-125148-1.txt | 2026-12-03 12:51:49.331 | 323.6M / 891.0M |
+| hang-003358-1.txt | 2026-12-04 00:34:07.139 | 338.0M / 891.0M |
+| hang-003410-1.txt | 2026-12-04 00:34:15.996 | 333.8M / 891.0M |
+| hang-003415-1.txt | 2026-12-04 00:34:16.973 | 333.8M / 891.0M |
+| hang-003449-1.txt | 2026-12-04 00:34:55.696 | 297.9M / 891.0M |
+| hang-003502-1.txt | 2026-12-04 00:35:08.876 | 299.5M / 891.0M |
+
+### 安装身份与现有进程元信息对齐
+
+`/Applications/Kitnest.app/Contents/MacOS/Kitnest`只读Mach-O头及load commands中的LC_UUID=`6348E03C-994F-39A9-BA6A-9896FF39E8B4`，与旧报告和新增Jetsam相同；文件17085728字节、mtime=2026-11-27 11:30:07.068016+08:00。Info.plist仍为com.sxyq.frsetnext、1.0.0、build1，没有GitCommit/GitRevision/BuildCommit字段。没有重做原2.4秒反汇编。
+
+13:20:05.977718+08:00只读proc_pidpath(4116)仍指向该安装路径；proc_pidinfo(PROC_PIDTBSDINFO)实际返回136字节，PID4116、PPID1、status2、start_sec1796114357/start_usec373262，即2026-12-01 16:39:17.373262+08:00。结构字段依据本机SDK`/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/proc_info.h:59–82`，该调用只读元信息，不读取或生成新内存/CPU量测。
+
+原包和现有构建/工作流记录没有把这个安装UUID绑定到精确Git提交；mtime与build1也没有提供该映射，安装版源码提交仍未知。当前工作树源码FIXED/编译成果继续按各自真实文件版记录，不替代安装版身份。
+
+### 仍缺字段与交接
+
+缺用户所述退出的确切时刻/PID/退出信号或terminationReason/terminationStatus；缺约2GB观察的指标名、确切时刻/PID和原始记录；缺峰值Capture请求ID、图像/provider身份、分配栈、单对象字节及释放时点；缺安装UUID至Git提交的构建映射。此次新增报告/日志没有补齐这些字段。旧累计写入2147.49MB仍是disk writes，和本节rpages、lifetimeMax、STATUS及sample头各自保留单位与范围。
+
+本现场小节稳定后停写，业务diff=0；主协调转Plato整合原模块文档/Git。随后恢复Capture真实未读声明队列，不新增平行现场报告或日志框架。
+
+## LongScreenshotHUD：五个原stored声明（现场增量后接续只读包）
+
+文件完整连续读取1–223行；实际文件版`f5f5b0038bc520654fa20993a8e8b228b532ef23`，工作区diff=0。当前原CSV版沿本轮`84729e309f0befbcd664637080bda75e4158bc36`；5键均NOT_REVIEWED/stored，与前批32键、FrameStream十键及Session34键无重复。CodeGraph只读query定位show/update/close及字段，未创建索引。建议声明状态REVIEWED_OK，无新增确定源码缺陷。
+
+### 原完整身份与消费者
+
+以下共同原字段与各行name/signature/line组成实际完整键；本节只补5个声明，原执行体不重复计数。
+
+```json
+{
+  "module": "Capture",
+  "file": "Features/Capture/LongScreenshot/LongScreenshotHUD.swift",
+  "owner": "LongScreenshotHUDController",
+  "kind": "var",
+  "has_body": "0",
+  "property_kind": "stored",
+  "accessors": "",
+  "lines": "0",
+  "complexity": "1",
+  "feature_id": "CAPTURE",
+  "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+  "perf_priority": "",
+  "review_status": "NOT_REVIEWED",
+  "reviewed_revision": "",
+  "review_note": "",
+  "action": "",
+  "measurement": "",
+  "perf_issue": "",
+  "review2": "",
+  "review3": ""
+}
+```
+
+| 原name | 原完整signature | 原line | 初始化、覆盖、消费者及退场 |
+| --- | --- | ---: | --- |
+| `panel` | `private var panel: NSPanel?` | 68 | 初值nil；show79先close旧HUD，109新建NSPanel，185交glass正文、186原orderFrontRegardless、187存p。close214–219先orderOut再216=nil；Coordinator.handleSessionFinished286–287调用close并清hud槽。无CGImage/Session强引用。 |
+| `rowsLabel` | `private var rowsLabel: NSTextField?` | 69 | 初值nil；show166建立原“0 px”文本并170加到glass、171存引用，update196只改stringValue；close217=nil，与panel正文所有权一同结束。只持文本控件，不持截图。 |
+| `statusLabel` | `private var statusLabel: NSTextField?` | 70 | 初值nil；show158创建提示文本、162加到glass、163存引用；update197–211按collecting/idle/unstable/lost四态更新原文案/颜色；close218=nil。 |
+| `onFinish` | `var onFinish: (() -> Void)?` | 71 | 初值nil；Coordinator.startSession256赋[weak session]闭包，finishTapped221直接调用Session.finish；原finish收尾main回调再清Coordinator.session/hud。HUD.close不单独置nil闭包，但闭包弱持有Session，hud释放时闭包退场。 |
+| `onCancel` | `var onCancel: (() -> Void)?` | 72 | 初值nil；Coordinator257赋[weak session]闭包，cancelTapped222直接调用Session.cancel，原取消置标志、停timer/帧流、main发布cancelled后清HUD/Session。没有在该闭包中保留图像。 |
+
+必要完整体：`LongScreenshotHUDController.func show(near point: NSPoint, avoiding selection: NSRect? = nil)`79–189（含局部`func fits(_ o: NSPoint) -> Bool`93–96）、`func update(height: Int, status: LongScreenshotCaptureStatus)`192–212、`func close()`214–219、`@objc private func finishTapped()`221、`@objc private func cancelTapped()`222。同文件边框窗init17–35与BorderView39–62也随整文件连续读取，未发现新增stored键，既有执行体状态复用。
+
+直接消费者复用本MD3336起刚稳定的Coordinator文件版`346e5e32bd070953412a9b74b856f165917000c6`：startSession222–265在main构建HUD，256/257设weak Session动作，259 show、260存hud；onProgress238–240沿Session.captureTick的main发布更新HUD。handleSessionFinished282–320在main关闭并清HUD。该链只有文本、按钮和窗口，无截图CGImage/画布槽；UI操作没有在本轮执行。
+
+原NumberFormatter在update193每次创建仍按旧函数CSV审阅备注保留为既有性能候选，未列为新增NEEDS_FIX；本轮不引入缓存或改变数字/px单位、四态文案、选区避让、玻璃、呼吸动画及完成/取消工作流。频繁更新/关窗的真实开销和交互沿原量测TODO。
+
+本节完整证据落盘后停写；业务diff=0，源码仍只读。稳定路径为本MD，主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`导入5键。现场职责已按3436起新节完成本次已有资料增量；下一原目录未读文件按现行原表继续，不复采现场。
+
+## LongScreenshotCoordinator：13个原stored声明（HUD后接续只读稳定包）
+
+### 范围、版本与排除
+
+当前原CSV读取版`3086f6de1c2a6a3e233165516443bcac683ac3b1`，读取时diff=0；该快照原NOT_REVIEWED/stored为Capture853/50文件、Recording139/10文件、Monitor808/34文件，仅作本次原表定位数。Capture快照仍包含Session34/HUD5等已交待导入项，本节不把原状态数量直接当剩余未读量。HUD五键继续复用本MD3495–3542完整证据及原读取版`f5f5b0038bc520654fa20993a8e8b228b532ef23`，不重读或重复申报。
+
+本节唯一声明文件`Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift`实际文件版`346e5e32bd070953412a9b74b856f165917000c6`，当前diff=0，与3336节刚读Session消费者时一致。现有CodeGraph query定位入口，原25–73、83–96、222–320及旧选区完整体沿原已读版复用；本次仅补1–24声明、130任务创建、151–180取消/覆盖边及344–447排障分支/查询体缺边。输出中间被截的374–394已定向补齐，不把截断输出计为完整体。
+
+业务源码只读，无新增确定缺陷，13声明建议REVIEWED_OK；原执行体的FIXED/REVIEWED_OK及旧阅读版不改写。后续队列仍先Capture，再Recording→Monitor及独立Storage剩余项，按届时原表减掉已稳定成果；本轮没有周期扫描现场。
+
+### 原完整键与初值/消费者/退出
+
+共同字段如下；逐行owner/kind/name/signature/line与共同字段组成实际完整键。stored声明has_body=0，无函数体，不计作新增函数。
+
+```json
+{
+  "module": "Capture",
+  "file": "Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift",
+  "has_body": "0",
+  "property_kind": "stored",
+  "accessors": "",
+  "lines": "0",
+  "complexity": "1",
+  "feature_id": "CAPTURE",
+  "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+  "perf_priority": "",
+  "review_status": "NOT_REVIEWED",
+  "reviewed_revision": "",
+  "review_note": "",
+  "action": "",
+  "measurement": "",
+  "perf_issue": "",
+  "review2": "",
+  "review3": ""
+}
+```
+
+| owner | kind | name | 原完整signature | 原line | 初值、持有、消费者及退场 |
+| --- | --- | --- | --- | ---: | --- |
+| `LongScreenshotCaptureStream` | var | `loggedFirstScroll` | `private static var loggedFirstScroll` | 16 | 静态初值false；start的全局scrollWheel回调32–34首事件改true并记一条日志，跨会话保留；stop不复位，字段不持Session/图片。 |
+| `LongScreenshotCaptureStream` | var | `session` | `private weak var session: LongScreenshotSession?` | 18 | weak可选槽初值nil；start27先stop旧监视器再28赋输入Session；滚轮37–38读此弱槽，Esc/Return44/50/53排main后再读；stop69=nil。真正强持有在Coordinator.session，不因事件回调延长旧Session。 |
+| `LongScreenshotCaptureStream` | var | `scrollMonitor` | `private var scrollMonitor: Any?` | 19 | 可选初值nil；start31注册全局scrollWheel并保存token，回调weak self；stop63–65移除、66=nil；deinit72同样stop。回调转发delta到Session原锁内累积。 |
+| `LongScreenshotCaptureStream` | var | `globalKeyMonitor` | `private var globalKeyMonitor: Any?` | 20 | 初值nil；start42注册全局keyDown，仅Esc43–44排main取消当时Session，回调weak self；stop移除并67=nil。不全局拦Return。 |
+| `LongScreenshotCaptureStream` | var | `localKeyMonitor` | `private var localKeyMonitor: Any?` | 22 | 初值nil；start47注册本地keyDown，Esc/Return50/53排main，返回nil只消费原这两键，其余返回event；stop移除并68=nil。没有图片输入。 |
+| `LongScreenshotCoordinator` | let | `shared` | `static let shared` | 83 | 初值LongScreenshotCoordinator()，private override init96仅super.init；进程期单例，拥有stream及各采集/选区槽，业务入口由captureLongScreenshot/动作条/标注工具条复用。 |
+| `LongScreenshotCoordinator` | var | `session` | `private var session: LongScreenshotSession?` | 85 | 强可选槽初值nil；startSession223拒绝已有Session，229–247创建并保存、248–249启动事件流/会话；handleSessionFinished283先stream.stop，284=nil。Session回调weak self/weak session、HUD动作weak session，终态queued/成图使用方按原出口释放。 |
+| `LongScreenshotCoordinator` | var | `hud` | `private var hud: LongScreenshotHUDController?` | 87 | 初值nil；startSession255创建、256/257以weak session接完成/取消、259显示、260强存；onProgress238–240只weak self更新当前hud。终态286 close再287=nil，具体label/panel清槽复用3495–3542五键包。 |
+| `LongScreenshotCoordinator` | var | `livePreview` | `private var livePreview: LongScreenshotLivePreviewPanel?` | 89 | 初值nil；startSession242创建、243强存，Session.onPreview244只weak preview；handleSessionFinished288–290 orderOut/close并nil。排障runLiveCardCheck370–371另取weak checkedSession/checkedPreview，feed377–378用会话身份校验，旧回调不转向新窗。 |
+| `LongScreenshotCoordinator` | var | `borderWindow` | `private var borderWindow: LongScreenshotSelectionBorderWindow?` | 90 | 初值nil；startSession251–253建立原选区边框窗并保存；终态291 orderOut、292=nil。它的内容只画边框，不接CGImage；原sharingType/点击穿透保持。 |
+| `LongScreenshotCoordinator` | let | `stream` | `private let stream` | 91 | 初值LongScreenshotCaptureStream()，单例长期持事件流对象；startSession248调用start，终态283 stop。事件流本身弱持Session，三个监视器分别解除；保持滚轮、Esc及本地Return。 |
+| `LongScreenshotCoordinator` | var | `selectionOverlays` | `private var selectionOverlays: [ScreenshotOverlayWindow]` | 93 | 初值[]；beginSelectionUI170逐屏追加原ScreenshotOverlayWindow，prepared本地数组179–180完成交付；onCommit/onCancel164–169弱持self/window。commitSelection/cancelSelection转closeSelectionOverlays271–278，orderOut全部窗275后276.removeAll；pending/局部结果按原任务退场，不据清数组推断所有像素即时释放。 |
+| `LongScreenshotCoordinator` | var | `selectionTask` | `private var selectionTask: Task<Void, Never>?` | 94 | 初值nil；beginSelection125先close旧选区，再129固定epoch、130创建@MainActor Task，权限await后137筛Task取消/epoch再139调用原beginSelectionUI；其hitsTask151–159以withTaskCancellationHandler传播cancel。closeSelectionOverlays272取消并273=nil；旧异步结果149/159及提交166都沿原epoch过滤。Task闭包使用self，但self为单例；图片生命周期沿已交上游包，不新建执行通道。 |
+
+### 必要完整执行体原身份映射
+
+以下20项映射本节声明用到的既有执行体（含局部feed及computed isRunning），不计为新增声明。完整体沿原读取版复用，排障分支缺边已实际补读。
+
+| 原owner | 原完整signature | 原line+lines | 原状态/原reviewed_revision |
+| --- | --- | ---: | --- |
+| `LongScreenshotCaptureStream` | `func start(session: LongScreenshotSession)` | 25+35 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCaptureStream` | `func stop()` | 62+9 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `LongScreenshotCaptureStream` | `deinit` | 72+1 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCoordinator` | `private override init()` | 96+1 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCoordinator` | `static func confirmClearAnnotations(hasAnnotations: Bool) -> Bool` | 102+10 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCoordinator` | `func beginSelection()` | 116+26 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCoordinator` | `private func beginSelectionUI(screens: [NSScreen], priority: NSScreen?, epoch: Int) async` | 144+39 | REVIEWED_OK / `3387219d` |
+| `LongScreenshotCoordinator` | `private func commitSelection(rect: CGRect, window: ScreenshotOverlayWindow)` | 185+18 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCoordinator` | `func beginFromLastSelection() -> Bool` | 207+13 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCoordinator` | `private func startSession(appKit: CGRect, displayID: CGDirectDisplayID)` | 222+44 | FIXED / `656f1143beea1aa66c3379b06d12673643b30c26+WORKTREE:author24-long-start-single-session` |
+| `LongScreenshotCoordinator` | `private func cancelSelection()` | 267+3 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCoordinator` | `private func closeSelectionOverlays()` | 271+8 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCoordinator` | `private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false)` | 282+39 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| `LongScreenshotCoordinator` | `func beginDemoSession()` | 325+8 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCoordinator` | `func finishCurrentSession()` | 335+3 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCoordinator` | `func cancelCurrentSession()` | 340+3 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCoordinator` | `func runLiveCardCheck(anchor: String, growTo: Int = 5200)` | 350+66 | FIXED / `127bb7ccbef6bea5f05a6f3d17679a8ffc45400c` |
+| `LongScreenshotCoordinator::func runLiveCardCheck(anchor: String, growTo: Int = 5200)` | `func feed()` | 376+34 | FIXED / `127bb7ccbef6bea5f05a6f3d17679a8ffc45400c` |
+| `LongScreenshotCoordinator` | `private static func makeLiveCardSource(width: Int, height: Int) -> CGImage?` | 418+26 | REVIEWED_OK / `70030300` |
+| `LongScreenshotCoordinator` | `var isRunning: Bool` | 446+1 | REVIEWED_OK / `a76e963b08839572257b18dd63c77883c147d999` |
+
+### 必要业务入口与非业务排障分支
+
+`ScreenshotManager.public func captureLongScreenshot()`1554–1556直接转单例beginSelection；该文件当前读取版`000125b99d3809435d674e6d74e0c6b7831d0d34`，本节只读3行入口，不重审已交截图链。动作条`CaptureActionTool(id:"longShot",...)`151–155先beginFromLastSelection再按原Bool转beginSelection，文件`CaptureActionChain.swift`版`c8d1b6529defe59c62d69c120e724d2db84cb6c2`，原完整注册与handler链复用。`AnnotationEditorWindow.@objc private func longScreenshotTapped()`1934–1939完整读取：确认清标注、clear、closeTapped、beginSelection，文件版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`。这些入口沿原用户动作执行，本轮未调用。
+
+原选区Task在MainActor创建，await后先比较取消及固定epoch；窗口命中detached取消由原handler转发；覆盖窗回调weak self/window并在提交前再比较epoch。Session完整消费者复用3336–3434节：采样/画布在Session.queue，finish/cancel/failed的onFinish经main进handleSessionFinished，按顺序停事件、清会话、关采集期窗。HUD/preview闭包均弱持目标，旧任务不为本节增设generation或引用槽。
+
+排障入口`func runLiveCardCheck(anchor: String, growTo: Int = 5200)`350–415（含`func feed()`376–409）与`private static func makeLiveCardSource(width: Int, height: Int) -> CGImage?`418–443已完整补读。该原分支才生成NSBitmapImageRep网页式图像，延时feed通过checkedSession身份与weak checkedPreview筛旧回调；370/371为weak，src是该分支的局部CGImage，被有限延时闭包使用。cropping保留src提供者的语义沿已读SDK规则；这里是原显式排障输入，不归入正常长图采样像素预算，也未在本轮执行或生成图像。isRunning446只读session?.state.isActive，不取画布。
+
+### 交接
+
+13键完整原字段/阅读版及初始化、取消、图片/窗口/Session持有和释放边已稳定；本文件停读停写，实际业务diff=0。实机TODO沿原：事件监视器注销、取消到系统采集结束的时差、旧异步结果实际退场与最终像素驻留；不转作源码缺陷，不周期复扫2GB现场。
+
+稳定节仍在本MD，当前无正式multi_agent/send_input工具，由主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git继续由Plato唯一整合。
