@@ -13,6 +13,8 @@
 
 原24持图存储声明32键随后合入：原Swift表仍12,878项，32键has_body=0并补REVIEWED_OK/KEEP；审查记录8,515行、台账5,764行、属性表7,926行。两条属性新增为PinnedScreenshotManager.hasHidden/lastImage；原函数体证据和性能TODO保留，执行体新增0。原CSV缺失的内联Box.image交原生成器单列处理。
 
+原B部件头51键随后合入：49个现存ObjC定义映射、2个已删实现的遗留声明，51键action/台账status为DECLARATION，原NOT_REVIEWED和has_body0保持。非Swift表仍1,307项、审查8,566行、台账5,815行、属性7,926行；两头累计74个已读无体声明，新执行体0，原符号索引复用。
+
  | 文件 | 内容 | 生成方式 |
 |---|---|---|
 | `FrsetNext-函数清单.csv` | **Swift 声明清单**（属性 + 函数）。列：`module,file,owner,kind,name,signature,line,lines,complexity,feature_id,doc_path,perf_priority,review_status,reviewed_revision,review_note,action,measurement,perf_issue`；`signature` 为声明到 `{` 前的归一化文本，用于区分同名重载 | `python3 tools/func_table.py`（唯一解析器，勿手改） |
