@@ -5,6 +5,8 @@
 
 2026-12-04 存储四入口45键沿 `work/storage-four-entry-current-3bcfadb8.md` 按原完整键合入：四个存储声明补 `REVIEWED_OK/KEEP`，其余追加原体与消费者证据，header及地图body两项继续 `NEEDS_MEASUREMENT`。清单保留12,878项，声明签名、行号、has_body未变；定向复用 `func_table.apply_reviews/write_csv`，符号索引及模块依赖图沿当前348文件规模复用。模块说明定位 `Features/Monitor/Storage/模块说明.md`。
 
+同日 `HapticConfiguration.swift` 九个原存储键沿原20字段 `haptics_configuration_stored_nine_increment` 补 `REVIEWED_OK/KEEP`；实际文件版 `4c62dd75`，保留 `has_body=0/lines=0`。声明清单仍12,878项，审查记录8,452行、审阅台账5,704行、属性与ObjC表7,924行；两包合计仅13个原未读存储声明补状态，执行体增量0。具体初始化与消费链见 Haptics 原模块说明。
+
 | 文件 | 内容 | 生成方式 |
 |---|---|---|
 | `FrsetNext-函数清单.csv` | **Swift 声明清单**（属性 + 函数）。列：`module,file,owner,kind,name,signature,line,lines,complexity,feature_id,doc_path,perf_priority,review_status,reviewed_revision,review_note,action,measurement,perf_issue`；`signature` 为声明到 `{` 前的归一化文本，用于区分同名重载 | `python3 tools/func_table.py`（唯一解析器，勿手改） |
