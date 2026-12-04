@@ -4081,3 +4081,188 @@ index 323082cc..010c4f8e 100644
 
 本包实际唯一业务源码差异`+1/-0`，完整前后stop、异步发布、普通collapse及后置消费者均已回读。状态FIXED；源码自此停写，保留普通collapse后的选区消费，真实退出/快速重新启用/迟到结果退场与既有实机字段仍沿TODO。当前无正式multi_agent/send_input，准确路径和本节由主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`，不投归档27、不重试App中转。此后回Capture连续stored声明，先Stitcher.swift剩余8键；Recording后只接Monitor/Storage存储范围，排除B普通Monitor。
 
+## Stitcher：八个原stored声明（多图成图/结果释放稳定包）
+
+### 版本与范围
+
+唯一文件`Features/Capture/LongScreenshot/Stitcher.swift`实际阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，读取时差异为空；当前原CSV本次读取版`08d6fb5066756893d9efb23e929b95a25ca40651`，LongScreenshot目录此时只余本节8个NOT_REVIEWED/stored，先前已交Session/HUD/Coordinator/Preview20/Stitcher42排除。本节不以旧快照剩余数替代当前表，不重算已审函数。CodeGraph query定位后连续补本文件1–145的声明/初值与其必要输入、Result承接；三完整原函数与局部sig的阅读身份保持如下。
+
+### 原共同字段与完整身份
+
+```json
+{
+  "module": "Capture",
+  "file": "Features/Capture/LongScreenshot/Stitcher.swift",
+  "kind": "let",
+  "has_body": "0",
+  "property_kind": "stored",
+  "accessors": "",
+  "lines": "0",
+  "complexity": "1",
+  "feature_id": "CAPTURE",
+  "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+  "perf_priority": "",
+  "review_status": "NOT_REVIEWED",
+  "reviewed_revision": "",
+  "review_note": "",
+  "action": "",
+  "measurement": "",
+  "perf_issue": "",
+  "review2": "",
+  "review3": ""
+}
+```
+
+| owner | name | 原完整signature | 原line | 初值、直接消费者、图像/取消/释放 |
+| --- | --- | --- | ---: | --- |
+| `Result` | `image` | `public let image: CGImage` | 22 | Result在stitch98由ctx.makeImage产物output初始化；pickAndStitch219–224后台取result.image编码、main交saveStitchedResult。Result不保存images/normalized/CGContext；这些局部在stitch返回后退场。main闭包持result/PNG至动作完成，最终图按在途消费者释放，不能把Result引用当新增像素副本。 |
+| `Result` | `overlaps` | `public let overlaps: [Int]` | 24 | Result在stitch98接相邻图overlaps数组，长度为输入数-1；saveStitchedResult1535求和生成状态消息，仅Int数组，不持原图；与Result/闭包一同退场。 |
+| `Stitcher` | `signatureWidth` | `private static let signatureWidth` | 28 | 静态初值128；detectOverlap.sig123交LongScreenshotStitcher.graySignature，真实width取min(image.width,128)，签名单通道数组不存裁剪CGImage。 |
+| `Stitcher` | `diffThreshold` | `private static let diffThreshold: Double` | 30 | 静态初值22.0；detectOverlap143将bestScore不大于阈值的bestOverlap返回，否则0，保持非连续图片零重叠语义。 |
+| `Stitcher` | `minOverlapRatio` | `private static let minOverlapRatio: CGFloat` | 32 | 静态初值0.02；detectOverlap114与minOverlapRows共同算最小搜索行数，不持图片。 |
+| `Stitcher` | `maxOverlapRatio` | `private static let maxOverlapRatio: CGFloat` | 33 | 静态初值0.6；detectOverlap113还以shorter-1钳制maxOverlap，129–139从大到小枚举；同分保持更大重叠。 |
+| `Stitcher` | `minOverlapRows` | `private static let minOverlapRows` | 35 | 静态初值2；detectOverlap114保证最小重叠2行，115处理搜索区为空，不新增阈值或分支。 |
+| `Stitcher` | `maxStitchFrames` | `public static let maxStitchFrames` | 39 | 静态初值24；实际UI入口pickAndStitch210在解码前按同一值拒绝超额并提示，stitch(images:)45复用限制。stitch(urls:)103先compactMap解码再交images版；本包已追到正式UI入口的预先数量规则，不凭独立公开静态入口假设新业务。 |
+
+### 完整执行体原身份与必要消费链
+
+| owner | 完整signature | 原line+lines | 原状态/原reviewed_revision |
+| --- | --- | ---: | --- |
+| `Stitcher` | `public static func stitch(_ images: [CGImage]) -> Result?` | 42+58 | REVIEWED_OK / `70030300` |
+| `Stitcher` | `public static func stitch(urls: [URL]) -> Result?` | 102+5 | REVIEWED_OK / `70030300` |
+| `Stitcher` | `private static func detectOverlap(top: CGImage, bottom: CGImage) -> Int` | 111+34 | REVIEWED_OK / `70030300` |
+| `Stitcher::private static func detectOverlap(top: CGImage, bottom: CGImage) -> Int` | `func sig(_ image: CGImage, rows: Int, fromTop: Bool) -> GraySignature?` | 118+7 | REVIEWED_OK / `3387219d` |
+
+实际直接调用入口`CaptureSectionView.private func pickAndStitch()`199–230，本次完整读取版`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`且差异为空，与本MD1155原完整体一致。UI选择/数量规则后218在GCD global(userInitiated)执行stitch(urls:)，220沿既有ImageProcessor.pngData编码；221回main清isStitching，成功224交`ScreenshotManager.public func saveStitchedResult(_ image: CGImage, pngData: Data?, overlaps: [Int]) -> URL?`1518–1539。本消费者实际文件阅读版`000125b99d3809435d674e6d74e0c6b7831d0d34`，本次函数完整回读且工作区差异为空，旧STITCH-FILENAME-MODE修复已含mode:"long"，不重复修改。
+
+初始化/持有边：stitch(urls:)局部images解码各URL，images版50的normalized对同宽图复用同一CGImage，不按数组条目再计一份像素；宽不符时按现有ImageProcessor.resized入口处理。局部heights/overlaps为值数组。detectOverlap.sig122的cropping临时piece可保留输入provider，但123立即生成独立灰度签名，piece不进入Result或长期槽；签名只在当前评分迭代使用。最终81–98新建RGBA画布绘制normalized并makeImage，Result只有output和重叠数组；输入图与归一化图不被Result字段强存，局部随返回退场。ctx绘制是实际合成，不能把所有引用当同一像素，也不能仅按Result个数断言内存峰值。
+
+消费者1518–1539只利用image尺寸、PNG数据与重叠合计；recent存CapturedImage(url,createdAt)，历史record也存URL/mode，未把传入CGImage再存入manager图像槽。onImageCaptured继续沿原事件/工作流完整证据消费URL/data。本次主线程回调结束后其result/PNG局部解除；已有下游持图按原消费出口另算。该手动动作是既有GCD闭包，无Task/取消句柄或窗口关闭取消分支；本节记录真实行为，不增取消层，不把显式接受的拼接动作继续执行判为新缺陷。
+
+前节3727的成功状态文字completed对应实际`LongScreenshotState.finished`（LongScreenshotSession.swift14）；该处应采用真实枚举名finished。前节3835的采样完整签名为`private func captureTick(force: Bool)`，原337+137，已在本MD913/2460完整记载。本节补准名称，不改两项既有执行体或已交键数。
+
+### 稳定交接
+
+8原stored键建议REVIEWED_OK/KEEP，新确定源码缺陷0，实际业务diff=0，本文件停读停写。Plato按原MD本节定向整合；当前无正式send_input，主协调可直接转本节标题/路径/8键，接收回执不由本代理虚报。后续Capture仅按当前原表扣除已交包选连续完整文件，再Recording→Monitor/Storage存储相关；IslandController源码已交Plato且保持停写。
+
+## ImageProcessor：三个RGBABuffer原stored声明（独立像素所有权稳定包）
+
+### 实际版本与范围
+
+本文件`Features/Capture/Annotation/ImageProcessor.swift`实际读取版`cc463efb53513bd522486d161a2791285464855d`，读取时工作区差异为空。原CSV读取版`08d6fb5066756893d9efb23e929b95a25ca40651`，本节3键仍为NOT_REVIEWED/stored，原字段如下，建议REVIEWED_OK/KEEP；无源码修改。前节Stitcher八键及Island单行包保持停写。
+
+### 原共同字段与逐键证据
+
+```json
+{
+  "module": "Capture",
+  "file": "Features/Capture/Annotation/ImageProcessor.swift",
+  "owner": "RGBABuffer",
+  "kind": "let",
+  "has_body": "0",
+  "property_kind": "stored",
+  "accessors": "",
+  "lines": "0",
+  "complexity": "1",
+  "feature_id": "CAPTURE",
+  "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+  "perf_priority": "",
+  "review_status": "NOT_REVIEWED",
+  "reviewed_revision": "",
+  "review_note": "",
+  "action": "",
+  "measurement": "",
+  "perf_issue": "",
+  "review2": "",
+  "review3": ""
+}
+```
+
+| kind | name | 原完整signature | 原line | 初值、直接消费者、持有/覆盖/退出 |
+| --- | --- | --- | ---: | --- |
+| let | `width` | `public let width: Int` | 93 | init97–101接width，rgbaBuffer115取targetWidth或image.width，133按实际绘制宽度构造；colorAt107作行跨度，Eyedropper.pixel39–44将点坐标按buffer.width换设备像素；ScreenSnapshot.averageDifference269–281以同宽高比较单通道样本。 |
+| let | `height` | `public let height: Int` | 94 | init99接height，rgbaBuffer117–118在指定宽时按原比例算高，否则取image.height；colorAt106限高，Eyedropper.pixel40–43按height与视图高换算，保持Retina点/像素区分。 |
+| let | `pixels` | `public let pixels: [UInt8]` | 95 | init100接像素数组；rgbaBuffer124分配独立base、CGContext131绘制，133以Array(buf)复制为返回数组，125 defer释放原raw指针。RGBABuffer不存CGImage/provider；colorAt108及averageDifference281直接读RGB通道。结构值复制不必等于第二份数组，写时复制按真实写入行为计。 |
+
+### 必要完整执行体原身份
+
+| owner | 完整signature | 原line+lines | 原状态/原reviewed_revision |
+| --- | --- | ---: | --- |
+| `RGBABuffer` | `public init(width: Int, height: Int, pixels: [UInt8])` | 97+5 | REVIEWED_OK / `70030300` |
+| `RGBABuffer` | `public func colorAt(x: Int, y: Int) -> (r: UInt8, g: UInt8, b: UInt8)?` | 105+5 | REVIEWED_OK / `70030300` |
+| `ImageProcessor` | `static func rgbaBuffer(_ image: CGImage, targetWidth: Int? = nil) -> RGBABuffer?` | 114+21 | FIXED / `20261125` |
+
+完整新字段体覆盖ImageProcessor.swift92–135；其它既有编码/裁剪函数原完整证据保持，未重审。直接持有者EyedropperView.snapshot/buffer在init24–32各接输入图及独立RGBA，pixel37–45读取维度和colorAt；视图绘放大镜用snapshot、取色用buffer，属于两种实际用途，不伪称同一背板，也不将临时let buffer另算副本。Eyedropper文件实际阅读版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`，本次只补必要消费者；controller.buildPickerWindow325–362的onPick弱捕获self/window并判身份/取消，finish282–292取消snapshotCancellation、增sessionGeneration、orderOut并清window和等待者。view随实际窗口对象最终释放时解除buffer；不把清window等同即时回收所有AppKit资源。
+
+另一个生产消费者ScreenSnapshot.swift实际阅读版`46b1d793dd7a4ab80bbf054ca689f777803425d1`，`private static func averageDifference(_ lhs: CGImage, _ rhs: CGImage, screenFrame: CGRect, excluding rect: CGRect? = nil) -> Double?`265–286完整补字段边；两次rgbaBuffer以targetWidth:32得到局部a/b，比较后不写长寿命槽，随函数返回解除。它在原截图候选/Toast排除链运行；本节不重读该已闭合上游，线程与epoch/取消沿873–950原包。
+
+本enum没有Task/缓存，rgbaBuffer同步由调用线程执行，指针仅在当前函数作用域；任一现有guard失败返回nil且defer释放已分配base。取色初始化/事件主线程路径与截图后台比较路径分别沿原消费者，不新增线程保证。当前三字段无新确定源码缺陷，实际raw/数组/图像并存驻留仍沿原量测TODO。
+
+### 稳定交接
+
+3个原stored键稳定，业务diff=0，新确定问题0，本文件停读停写。仅原MD追加本节，工具无正式send_input，由主协调转Plato整合原表/docs/Git；不新建报告。当前Capture两文件收束后优先已授权FloatingClipboardDesk.goBackFilter选中恢复，源码唯一文件按主协调归属，随后回Capture→Recording→存储相关Monitor。
+
+## MosaicTextOnly：五个原stored声明（预热/换图/终态缓存稳定包）
+
+### 实际版本与范围
+
+本文件`Features/Capture/Annotation/MosaicTextOnly.swift`实际读取版`2fa0a7558324d35b1b3058b3a70cd4cadab83337`，读取时工作区差异为空。原CSV读取版`08d6fb5066756893d9efb23e929b95a25ca40651`，本节5键仍为NOT_REVIEWED/stored，原字段如下，建议REVIEWED_OK/KEEP；无源码修改。前节Stitcher八键及Island单行包保持停写。
+
+### 原共同字段与逐键证据
+
+```json
+{
+  "module": "Capture",
+  "file": "Features/Capture/Annotation/MosaicTextOnly.swift",
+  "owner": "MosaicTextOnly",
+  "has_body": "0",
+  "property_kind": "stored",
+  "accessors": "",
+  "lines": "0",
+  "complexity": "1",
+  "feature_id": "CAPTURE",
+  "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+  "perf_priority": "",
+  "review_status": "NOT_REVIEWED",
+  "reviewed_revision": "",
+  "review_note": "",
+  "action": "",
+  "measurement": "",
+  "perf_issue": "",
+  "review2": "",
+  "review3": ""
+}
+```
+
+| kind | name | 原完整signature | 原line | 初值、直接消费者、持有/覆盖/退出 |
+| --- | --- | --- | ---: | --- |
+| let | `keyEnabled` | `static let keyEnabled` | 15 | 初值annotate.mosaic.textOnly字符串；isEnabled18–21用Preferences值false默认及set读写；AnnotationCanvasView.init116仅启用时调用prewarm，用户偏好/工具行为保持。 |
+| let | `cacheLock` | `private static let cacheLock` | 104 | 静态初值NSLock()；prewarm45–49与53–59、clearCache64–70、cachedRects110–113、store117–120同一锁同步访问缓存槽；Vision.perform不持锁。 |
+| var | `cachedImage` | `private static var cachedImage: CGImage?` | 105 | 可选初值nil；prewarm55在inFlightImage身份仍匹配才存image，store118同步识别后覆盖；cachedRects112===匹配返回矩形，clearCache65–67只清同一图。缓存强持图，不把同一CGImage在canvas/槽中两引用当两份像素。 |
+| var | `cachedLineRects` | `private static var cachedLineRects: [CGRect]` | 106 | 静态初值[]；prewarm56/store119与cachedImage成对在同锁覆盖，cachedRects113按同一身份返回，clearCache67清[]；CGRect数组不保留源CGImage或Vision请求。 |
+| var | `inFlightImage` | `private static var inFlightImage: CGImage?` | 107 | 可选初值nil；prewarm48登记当前图，51的GCD闭包另强捕获该图直至recognize完成；54身份匹配才发布并57清槽。clearCache69或新图prewarm48可使旧发布失效，旧Vision本体仍结束后退场；不是Task取消，也不是缓存历史图数组。 |
+
+### 必要完整执行体原身份
+
+| owner | 完整signature | 原line+lines | 原状态/原reviewed_revision |
+| --- | --- | ---: | --- |
+| `MosaicTextOnly` | `public static var isEnabled: Bool` | 18+4 | REVIEWED_OK / `eee3a91d125d7ecda415a754ddce778ff9f97b37` |
+| `MosaicTextOnly` | `public static func textLineRects(in image: CGImage) -> [CGRect]` | 32+6 | FIXED / `20261126` |
+| `MosaicTextOnly` | `public static func prewarm(in image: CGImage)` | 44+18 | REVIEWED_OK / `c7e2f9e0+wt` |
+| `MosaicTextOnly` | `static func clearCache(for image: CGImage)` | 63+9 | REVIEWED_OK / `9e6ee8b5+wt` |
+| `MosaicTextOnly` | `private static func recognize(in image: CGImage) -> [CGRect]` | 74+23 | REVIEWED_OK / `c7e2f9e0+wt` |
+| `MosaicTextOnly` | `private static func cachedRects(for image: CGImage) -> [CGRect]?` | 109+6 | REVIEWED_OK / `c7e2f9e0+wt` |
+| `MosaicTextOnly` | `private static func store(_ rects: [CGRect], for image: CGImage)` | 116+6 | REVIEWED_OK / `c7e2f9e0+wt` |
+
+连续补本文件1–121，完整预热44–61、clearCache63–71、recognize74–96、cachedRects109–114/store116–121均有真实体；几何stroke/segmentIntersects原完整体不重读、不增审阅量。recognize的VNImageRequestHandler仅当前调用局部，perform完成输出CGRect后退场；没有把VNRequest/handler存进静态槽。
+
+实际生产消费者AnnotationEditorWindow.swift文件阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，窄读AnnotationCanvasView.init(image:)109–119完整体：先Self.decoded输入，再仅isEnabled时prewarm该self.image；image.didSet13–18在身份改变时clearCache(for:oldValue)，deinit121对当前image同样clearCache。`private func textLines() -> [CGRect]`751–757完整体优先其局部textLineCache，否则调用MosaicTextOnly.textLineRects并保存矩形；只为本文件五字段补消费者，不把画布其它stored键提前计已审。
+
+线程/迟到发布：init/换图/鼠标工具调用在原AppKit主线程；prewarm将recognize放global.utility，锁内比较inFlightImage身份后才发布。canvas销毁或换图会清同图inFlightImage，令该旧闭包54条件失败；GCD无法主动取消Vision.perform，强捕获图在实际返回后解除。同步textLineRects未命中时仍按原需求立即recognize并store，不改成异步空结果或等待后台任务。实际可同时存在缓存图、当前inFlight图及尚未返回旧GCD闭包；不能将槽位数当实时图像总数，更不能据此推算2GB。
+
+CaptureModule.swift42–57另有环境变量FRSET_MOSAIC_PROBE=1的原诊断消费者：main.asyncAfter中解码最近图并textLineRects，默认不执行；本轮只读该入口未触发。生产正常缓存释放由canvas换图/销毁承担，诊断路径的静态留图语义按原源码记录，无本轮现场关联。五字段未发现新确定源码缺陷；Vision请求结束/图像退场时差、内存峰值保持原实机TODO。
+
+### 稳定交接
+
+5个原stored键稳定，业务diff=0，新确定问题0，本文件停读停写。仅原MD追加本节，工具无正式send_input，由主协调转Plato整合原表/docs/Git；不新建报告。当前Capture两文件收束后优先已授权FloatingClipboardDesk.goBackFilter选中恢复，源码唯一文件按主协调归属，随后回Capture→Recording→存储相关Monitor。
+
