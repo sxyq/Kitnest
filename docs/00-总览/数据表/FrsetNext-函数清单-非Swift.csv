@@ -1640,11 +1640,11 @@ python,tools/func_table.py,-,func,load_mapping,def load_mapping(path: str=MAP_CS
 python,tools/func_table.py,-,func,map_decl,"def map_decl(rel_file: str, owner: str, name: str, rules, *, repo_relative=False) -> tuple[str, str]",1,,,330,15,tools,tool,TOOLS,docs/20-源码实现/README.md,,REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,两个main调用；规范分隔符，Swift相对路径补Sources前缀，repo_relative不补；符号>文件>最长前缀，没匹配返回未映射，不造链接。 线程/频率：离线CLI单进程串行；各调用频率见note；逐键来源Hooke exec-f9ceec2c-dcbe-439f-a37a-fe619989420e；真实阅读版与当前源码定向Git比较无差异。,KEEP,仅完整源码和六生成器直接调用链；未执行,无确证新缺陷/性能收益,,
 python,tools/func_table.py,-,func,function_details,"def function_details(codes: list[str], start: int)",1,,,347,28,tools,tool,TOOLS,docs/20-源码实现/README.md,,REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,括号/方括号内默认闭包不作为外层体；确定首个外层{后追配对结束；无体声明看下一有效续行->/where/async/throws等，返回signature+has_body给scan_file。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。,KEEP,只读完整体及调用链,无本批确证新缺陷；不估算批处理成本,,
 python,tools/func_table.py,-,func,property_details,"def property_details(codes: list[str], start: int)",1,,,377,44,tools,tool,TOOLS,docs/20-源码实现/README.md,,FIXED,c8d1b6529defe59c62d69c120e724d2db84cb6c2+WORKTREE,追完整属性括号/花括号；签名截初始化=前，顶层访问器识别get/set/willSet/didSet等；区分stored/observed/stored_closure/requirement/computed，局部作用域交scan_file处理。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。；【2026-12-04完整property_details及scan_file消费者读回】previewTools三项action均空，无顶层IIFE；仅将数组初始化且全部花括号为空的实际情形归stored，保留非空闭包/IIFE/观察器/访问器分类。既有扫描器对本批4个真实源码文件执行，previewTools正式元数据has_body=0/property_kind=stored/accessors空；未按生成成功代逐键阅读。,FIXED,原扫描器处理4个真实变更输入；完整函数与调用者静态阅读。,含空动作的普通数组被误计stored_closure；已沿原property_details处理。,,
-python,tools/func_table.py,-,func,scan_file,"def scan_file(path: str, rel: str)",1,,,423,116,tools,tool,TOOLS,docs/20-源码实现/README.md,,REVIEWED_OK,4cc2454a4ca74bca5601ff828bc7a8a56b94547d+WORKTREE:INLINE-DECLARATIONS,"一次限速读源码及strip_codes；类型栈与执行域按配对结束行出栈，局部func保留父完整签名/类型深度，执行体普通局部var不伪作成员；属性体逐行走以保留内层真实函数；主表与其他工具共享。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。
+python,tools/func_table.py,-,func,scan_file,"def scan_file(path: str, rel: str)",1,,,423,116,tools,tool,TOOLS,docs/20-源码实现/README.md,,FIXED,4cc2454a4ca74bca5601ff828bc7a8a56b94547d+WORKTREE:INLINE-DECLARATIONS,"一次限速读源码及strip_codes；类型栈与执行域按配对结束行出栈，局部func保留父完整签名/类型深度，执行体普通局部var不伪作成员；属性体逐行走以保留内层真实函数；主表与其他工具共享。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。
 2026-12-04 Plato读取完整改后函数；实际阅读版=4cc2454a4ca74bca5601ff828bc7a8a56b94547d+WORKTREE:INLINE-DECLARATIONS；一次strip_codes后仅拆同物理行闭合类型；括号/方括号/花括号深度为0的分号划分成员，沿原类型栈/执行域/func及属性解析，source_lines映射真实起止行；实际四文件新增6个stored及1个Box.init，人工状态与历史签名不变",KEEP,只读完整体及调用链,无本批确证新缺陷；不估算批处理成本,,
 python,tools/func_table.py,-,func,load_reviews,def load_reviews() -> dict,1,,,556,9,tools,tool,TOOLS,docs/20-源码实现/README.md,,REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,BOM记录表按file/owner/name/signature完整四元键建字典；缺表为空。空签名旧记录保留但不向新签名自动迁移。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。,KEEP,只读完整体及调用链,无本批确证新缺陷；不估算批处理成本,,
 python,tools/func_table.py,-,func,apply_reviews,def apply_reviews(rows: list) -> Counter,1,,,567,23,tools,tool,TOOLS,docs/20-源码实现/README.md,,FIXED,3ba68615f3d71226f21efd3f27e7c4abc8030c92+WORKTREE:tools/func_table.py,仅精确四元键且行有signature才覆盖REVIEW_FIELDS；缺记录沿行已有字段/NOT_REVIEWED；未知状态显式转NOT_REVIEWED。仅来源合并，不自动把任一函数标已读。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。；【2026-12-03资料整合者实读；previous_reviewed_revision=4ae7879bced4241bb1ef4273a81390ad501ecbc8；完整阅读apply_reviews及REVIEW_STATUSES；原记录DEAD_CANDIDATE被枚举排除后落入NOT_REVIEWED，现沿原枚举接纳该既有状态，其余来源/精确签名匹配不变。实际执行原生成入口，reconcile退出0；不把生成成功记作其他函数已审】,KEEP,只读完整体及调用链,无本批确证新缺陷；不估算批处理成本,,
-python,tools/func_table.py,-,func,main,def main() -> int,1,,,592,77,tools,tool,TOOLS,docs/20-源码实现/README.md,,REVIEWED_OK,4cc2454a4ca74bca5601ff828bc7a8a56b94547d+WORKTREE:INLINE-DECLARATIONS,"读旧表按完整四元键，串行os.walk/scan_file，填真实映射并保留同键旧字段，再apply_reviews；--check仅打印统计不写；正式输出UTF8 BOM、func/property分类字段和原人工状态；不执行编译/索引器外子进程。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。
+python,tools/func_table.py,-,func,main,def main() -> int,1,,,592,77,tools,tool,TOOLS,docs/20-源码实现/README.md,,FIXED,4cc2454a4ca74bca5601ff828bc7a8a56b94547d+WORKTREE:INLINE-DECLARATIONS,"读旧表按完整四元键，串行os.walk/scan_file，填真实映射并保留同键旧字段，再apply_reviews；--check仅打印统计不写；正式输出UTF8 BOM、func/property分类字段和原人工状态；不执行编译/索引器外子进程。 线程/频率：离线CLI串行；解析每文件/声明，人工记录每轮载入；逐键来源Hooke exec-0b365c10-ed5d-4366-be8a-3267eefe8e71；真实阅读版与当前源码定向Git比较无差异。
 2026-12-04 Plato读取完整改后函数；实际阅读版=4cc2454a4ca74bca5601ff828bc7a8a56b94547d+WORKTREE:INLINE-DECLARATIONS；原正式CLI增加--files定向读取；保留非目标原行，目标扫描沿原映射和apply_reviews，输出按真实物理行排序；本次实际定向四文件退出0、声明12878→12885；串行I/O由原read_text/write_csv16/8MiB每秒限速",KEEP,只读完整体及调用链,无本批确证新缺陷；不估算批处理成本,,
 python,tools/make_manual_site.py,-,script,<top-level>,<top-level>,1,,,1,131,tools,tool,未映射,未映射,,REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,"【逐键交付；作者=Hooke（原396键完整逐体及入口交付）；来源=exec-35b9215a-1719-4a0a-ab2d-87bad6bc5224；原阅读版本=4ae7879bced4241bb1ef4273a81390ad501ecbc8；完整签名=<top-level>】官网手册离线生成入口；导入配置路径、分组和HTML/JS模板，__main__才build；deploy_site仅手册产物缺失时调用。模板内JS不计本Python执行函数。；原交付字段={""start_line"":1,""end_line"":131,""doc_path"":""docs/20-源码实现/Features/Manual/模块说明.md"",""thread_frequency"":""显式离线CLI串行/手动部署；非主程序常驻"",""_source_prefix"":""工具第10包8键（2 Shell顶层、nginx2、手册4）。所有完整体与直接调用已读；前7文件对4ae7879b定向diff为空，make_manual是当前读取4ae同实现（后续源码差异若你有需按完整键另保留）。没有执行任何部署/诊断/生成。第9包ui_lint原文档已定位实际现有路径docs/20-源码实现/Core/UI/UI-一致性审计与规范.md，请用此路径替其过时自引用，不新建文档。\n""}",KEEP,源码及上述直接调用链只读；未操作本地/远端,无确证新缺陷；部署/图片/遍历成本未量测,,
 python,tools/make_manual_site.py,-,func,inline,def inline(text: str) -> str,1,,,19,6,tools,tool,未映射,未映射,,REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,"【逐键交付；作者=Hooke（原396键完整逐体及入口交付）；来源=exec-35b9215a-1719-4a0a-ab2d-87bad6bc5224；原阅读版本=4ae7879bced4241bb1ef4273a81390ad501ecbc8；完整签名=def inline(text: str) -> str】article逐正文块调用，先html.escape再渲染粗体/行内code/http(s)链接；保留既有Markdown子集，不引入任意原HTML执行。；原交付字段={""start_line"":19,""end_line"":24,""doc_path"":""docs/20-源码实现/Features/Manual/模块说明.md"",""thread_frequency"":""显式离线CLI串行/手动部署；非主程序常驻"",""_source_prefix"":""工具第10包8键（2 Shell顶层、nginx2、手册4）。所有完整体与直接调用已读；前7文件对4ae7879b定向diff为空，make_manual是当前读取4ae同实现（后续源码差异若你有需按完整键另保留）。没有执行任何部署/诊断/生成。第9包ui_lint原文档已定位实际现有路径docs/20-源码实现/Core/UI/UI-一致性审计与规范.md，请用此路径替其过时自引用，不新建文档。\n""}",KEEP,源码及上述直接调用链只读；未操作本地/远端,无确证新缺陷；部署/图片/遍历成本未量测,,
@@ -1923,77 +1923,6 @@ shell,tools/deploy_site.sh,-,script,<top-level>,<top-level>,1,,,1,109,tools,tool
 shell,tools/launch_smoke.sh,-,script,<top-level>,<top-level>,1,,,1,116,tools,tool,未映射,docs/00-总览/开发工作流.md,,REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,"【逐键交付；作者=Hooke（原396键完整逐体及入口交付）；来源=exec-35b9215a-1719-4a0a-ab2d-87bad6bc5224；原阅读版本=4ae7879bced4241bb1ef4273a81390ad501ecbc8；完整签名=<top-level>】显式打断型诊断入口，会pkill/按instance pid结束App、探原flock，再open -n；仅认启动后新增日志，成功需两个标志且无失败词，旧锁无法释放返回2。单进程轮询、无RAM disk；来源开发诊断，不是主App常驻代码，本轮只读。；原交付字段={""start_line"":1,""end_line"":116,""doc_path"":""docs/00-总览/开发工作流.md"",""thread_frequency"":""显式离线CLI串行/手动部署；非主程序常驻"",""_source_prefix"":""工具第10包8键（2 Shell顶层、nginx2、手册4）。所有完整体与直接调用已读；前7文件对4ae7879b定向diff为空，make_manual是当前读取4ae同实现（后续源码差异若你有需按完整键另保留）。没有执行任何部署/诊断/生成。第9包ui_lint原文档已定位实际现有路径docs/20-源码实现/Core/UI/UI-一致性审计与规范.md，请用此路径替其过时自引用，不新建文档。\n""}",KEEP,源码及上述直接调用链只读；未操作本地/远端,无确证新缺陷；部署/图片/遍历成本未量测,,
 shell,tools/publish_update.sh,-,script,<top-level>,<top-level>,1,,,1,127,tools,build,未映射,docs/00-总览/开发工作流.md,,REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,手动授权发布入口；改/核对build后默认顺序调用build.sh，继承KITNEST_BUILD_ROOT；skip-build仅同build且部署包匹配。ditto zip、计算外部更新格式sha256、内嵌Python分组说明生成feed，再scp/ssh发布，curl -f消费HTTP失败。无独立RAM disk或额外编译并发。 原完整键交付Hooke exec-3447f38a-4c45-4b1d-9f6d-15302e7a9515；与真实阅读版至本次工作区的定向比较另附原工作流。,KEEP,真实当前完整体127行；索引脚本顶层lines=125已漂移，交你更新；不把此行数差写成已审代码缺陷。,无本批确证新缺陷；不声明性能收益,,
 shell,tools/sync_variant.sh,-,script,<top-level>,<top-level>,1,,,1,73,tools,build,未映射,docs/00-总览/开发工作流.md,,REVIEWED_OK,4ae7879bced4241bb1ef4273a81390ad501ecbc8,只有--sync/--build才继续；无参/帮助退出，不自动创建/prune/重建工作树。针对已有Lite树timeout5读取，取完整版当前提交merge，冲突保留；--build才以变体自身CFBundleExecutable调用该树build.sh。没有RAM disk/并发调度；变体build具体实现未在本包读，不外推main参数。 原完整键交付Hooke exec-3447f38a-4c45-4b1d-9f6d-15302e7a9515；与真实阅读版至本次工作区的定向比较另附原工作流。,KEEP,当前Lite路径状态与构建行为未实操；保留产品差异。,无本批确证新缺陷；不声明性能收益,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,script,<top-level>,<top-level>,1,,,1,114,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,func,fail,"func fail(_ code: Int32, _ message: String) -> Never",1,,,20,4,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,args,let args,0,stored,,25,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,libPath,let libPath,0,stored,,29,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,modelPath,let modelPath,0,stored,,30,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,dictPath,let dictPath,0,stored,,31,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,rawPath,let rawPath,0,stored,,32,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,boxesPath,let boxesPath,0,stored,,33,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,func,u32,func u32(_ offset: Int) -> Int,1,,,47,4,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,width,let width,0,stored,,51,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,height,let height,0,stored,,52,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,pixelStart,let pixelStart,0,stored,,56,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,expected,let expected,0,stored,,57,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,pixels,let pixels,0,stored,,62,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,image,let image,1,stored_closure,init,64,8,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,BoxRequest,let,boxes,let boxes: [[Double]],0,stored,,75,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,REVIEWED_OK,e7facb517cd3fc10a446030a855c7101454bc111,"2026-12-04 原扫描器漏列补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""OCRHelper/main.swift"", ""owner"": ""BoxRequest"", ""kind"": ""let"", ""name"": ""boxes"", ""signature"": ""let boxes: [[Double]]""}；原作者实际文件阅读版=e7facb517cd3fc10a446030a855c7101454bc111；完整证据=## Plato原扫描器四项漏列补证：Capture三键（身份已齐；独立稳定增量）
-
-本节承接1512–1539行的OCR缓存证据。Plato现已确认Box.init的原完整身份，前节“待完整键”状态由本节补齐；本次三键源码结论均为REVIEWED_OK，源码diff=0。第四键Header.schema在原`work/storage-window-lifecycle-8daf1e6f.md`新增节交付，合计三项stored声明、一项init执行体；不再登记为原32键增量。
-
-### 实际原键、执行体类别与阅读版
-
-下列file/owner/kind/name/signature/has_body/property_kind/line来自主协调转交的Plato原扫描器输出；module与原同文件行对应。init未提供的property_kind不补造，原lines/complexity/初始review字段由Plato保留实际产物值。
-
-```json
-[
-{""module"":""Capture"",""file"":""Features/Capture/OCR/OCRService.swift"",""owner"":""Box"",""kind"":""let"",""name"":""image"",""signature"":""let image: CGImage"",""has_body"":0,""property_kind"":""stored"",""line"":13,""read_revision"":""0f00f957bfc80946ee0516fb2d7412295f0f78fa""},
-{""module"":""Capture"",""file"":""Features/Capture/OCR/OCRService.swift"",""owner"":""Box"",""kind"":""init"",""name"":""init"",""signature"":""init(_ image: CGImage)"",""has_body"":1,""line"":13,""read_revision"":""0f00f957bfc80946ee0516fb2d7412295f0f78fa""},
-{""module"":""OCRHelper"",""file"":""OCRHelper/main.swift"",""owner"":""BoxRequest"",""kind"":""let"",""name"":""boxes"",""signature"":""let boxes: [[Double]]"",""has_body"":0,""property_kind"":""stored"",""line"":75,""read_revision"":""e7facb517cd3fc10a446030a855c7101454bc111""}
-]
-```
-
-两个实际文件版均与原全文阅读版相同，当前两文件源码工作区差异0。OCRService全文及缓存持图边复用616–720、1512–1539行；OCRHelper入口、图像/crop、父级取消与一次性进程生命周期复用410–469行。只对原包没有展开的BoxRequest75–89及生产JSON75–106补读，没有重审完整文件。
-
-### Box.image / Box.init完整体与消费者复用
-
-完整同一行原文见1527行：`private final class Box { let image: CGImage; init(_ image: CGImage) { self.image = image } }`。image是不可变stored声明；init是完整可执行初始化体，只执行self.image = image。同步保存调用者传入的同一个CGImage引用，没有成图、重新解码、像素复制或取消逻辑。
-
-直接消费者是原`ScreenshotOCRDirectImageStore.image(for:)`20–26：22行命中后取Box.image，24行缓存成图后Box(image)入NSCache。Box本身没有Actor或新队列，初始化同步跟随该调用栈；复用的ScreenshotManager识别发布及结果窗消费者在既有MainActor路径调用。全局cache→Box→image是长期持有根，关窗/取消没有清此缓存；缓存覆盖、驱逐或条目退出解除对应Box持有，窗口/控制器其它引用沿原换图和关闭出口各自解除。cache.countLimit=12与驱逐/驻留字段沿原TODO，不新增缓存策略，也不按引用数推导像素副本。
-
-### BoxRequest.boxes完整声明、生产与消费
-
-完整声明及直接解码入口是本次窄读75–81：
-
-```swift
-struct BoxRequest: Decodable { let boxes: [[Double]] }
-let boxesData = (try? Data(contentsOf: URL(fileURLWithPath: boxesPath))) ?? Data()
-let boxes = (try? JSONDecoder().decode(BoxRequest.self, from: boxesData))?.boxes ?? []
-guard !boxes.isEmpty else {
-    // 没有行就不必加载模型（省掉这次进程的 100ms 加载）
-    FileHandle.standardOutput.write(Data(#""{""results"":[]}""#.utf8))
-    exit(0)
-}
-```
-
-它是Decodable结构体的stored数组声明，初始化由合成解码完成，不是局部闭包或函数。生产者完整签名`PPOCROCREmote.static func recognize(image: CGImage, boxes: [CGRect]) -> [Result?]`，原阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`：93–98将每个CGRect的x/y/width/height四项转为Double数组，以{""boxes"":...}写boxes.json；102行将该路径作为helper进程参数。
-
-helper顶层在自己的进程线程同步解码，77行临时BoxRequest的数组赋给顶层boxes，90–106旧完整循环按每行前四个Double构造CGRect、裁到bounds、同步识别。boxes只包含坐标数值，没有CGImage/CGDataProvider/Data图像背板字段；不按它的数组层数计算像素副本。数组由本次helper的顶层boxes消费到正常exit(0)，空/无效请求沿既有空结果出口提前退出。
-
-取消沿已读父链：thorough分支的withTaskCancellationHandler取消detached任务，PPOCROCREmote检测任务取消后结束helper并等待退出，原defer清临时目录。BoxRequest本身没有异步任务或取消槽，JSON文本结果回父进程，坐标数组/原图不跨进程返回。该链未发现新增确定源码缺陷，Retina、坐标、原图裁剪及OCR流程保持。
-
-### 本增量交付
-
-本节3个实际完整键：2个stored声明、1个init执行体，建议REVIEWED_OK；第四个Header.schema原键及消费者见原存储包新增节。本增量源码diff=0并停写。ScreenshotManager前包仍是原单文件+9/-7、FIXED；其1021–1510行独立整合，原量测/2GB字段保留TODO。",KEEP,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,boxesData,let boxesData,0,stored,,76,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,boxes,let boxes,0,stored,,77,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,bounds,let bounds,0,stored,,86,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,var,results,var results: [Any],0,stored,,87,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,var,recognised,var recognised,0,stored,,89,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,rect,let rect,0,stored,,95,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,crop,let crop,1,stored_closure,init,99,5,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
-swift,apps/FrsetNext/Sources/OCRHelper/main.swift,-,let,payload,let payload: [String: Any],0,stored,,108,0,apps,runtime,OCRHELPER,docs/20-源码实现/README.md,,NOT_REVIEWED,,,,,,,
 swift,tools/pasteboard_backup.swift,-,script,<top-level>,<top-level>,1,,,1,57,tools,tool,未映射,未映射,,REVIEWED_OK,3de45398b5a3ec57b8694174bbb141437b7676c6,【2026-12-03 TOOL-SWIFT-4】原作者call_WMsOVdjRDVV8828niuqePNq8；完整1–57；save逐item/type写dat及meta，restore先完整读取再clear/write，失败非零退出。capture_latest_shots.main148–183先确认备份成功才灌内容，finally还原与恢复置顶并传播失败。,保留；静态实读，运行沿原TODO,,,,
 swift,tools/pasteboard_backup.swift,-,let,pb,let pb,0,stored,,11,0,tools,tool,未映射,未映射,,NOT_REVIEWED,,,,,,,
 swift,tools/pasteboard_backup.swift,-,let,args,let args,0,stored,,12,0,tools,tool,未映射,未映射,,NOT_REVIEWED,,,,,,,
