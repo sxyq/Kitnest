@@ -6900,3 +6900,186 @@ current、init、isDirty、save58–103、discard104–111与restoreDefaults112�
 实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
 
 12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。
+
+## Eyedropper20：原stored声明与取色会话持图出口稳定增量
+
+实际原file=`Features/Capture/Screenshot/Eyedropper.swift`（源码根apps/FrsetNext/Sources/），当前文件阅读版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`，实际工作区源码diff=0；与原MD968/4195完整执行体证据同版，复用、不重审全文件。仅补1–23、182–185、217–236声明/初值与新字段缺失消费者引用。20行原表均NOT_REVIEWED、reviewed_revision空，共同`module=Capture,has_body=0,property_kind=stored,accessors="",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。
+
+### owner=EyedropperView（7键）
+
+| kind | name | 完整signature | 原line | 初值、实际使用与退出 |
+|---|---|---|---|---|
+| let | labelFont | `private static let labelFont` | 9 | NSFont.monospacedSystemFont(size:12,weight:.medium)；静态labelAttrs10–12持有同一字体，原F0343绘制缓存继续保留，不新建每帧字体。 |
+| let | labelAttrs | `private static let labelAttrs: [NSAttributedString.Key: Any]` | 10 | 初始font=labelFont、foregroundColor=.white；draw147复用属性字典计算/画文字；没有截图或会话捕获。 |
+| let | snapshot | `private let snapshot: CGImage?` | 15 | init24–32接当前屏幕CGImage；绘制放大镜直接使用；与本视图同寿命，非单例静态图像槽，替换会话通过替换窗口/视图进行。 |
+| let | buffer | `private let buffer: RGBABuffer?` | 17 | 同init由输入图调用ImageProcessor.rgbaBuffer生成；pixel37–45/colorAt读取单点颜色。RGBABuffer.pixels独立像素数组，和原CGImage确为两种用途的数据，不以两个引用计两张图。 |
+| var | currentPoint | `private var currentPoint: NSPoint?` | 18 | 默认nil；mouseMoved58用view坐标覆盖，draw81读；视图释放时结束，仅点值。 |
+| var | currentColor | `private var currentColor: NSColor?` | 19 | 默认nil；mouseMoved59–60从pixel生成NSColor，draw82用它；只留最近颜色，不留源图provider。 |
+| var | onPick | `var onPick: ((NSColor?) -> Void)?` | 22 | 默认nil；buildPickerWindow327赋weak self/weak window闭包，鼠标单击68/70、右键75、窗口close201/Esc207用颜色或nil完成。回调先核窗口身份与本轮取消，再允许发布。 |
+
+### owner=EyedropperWindow（1键）
+
+| kind | name | 完整signature | 原line | 初值、实际使用与退出 |
+|---|---|---|---|---|
+| let | pickerView | `let pickerView: EyedropperView` | 182 | init185创建唯一EyedropperView(frame:屏幕点尺寸,snapshot:本轮图)，194也设为contentView；这是同一视图的两条引用，不是两次RGBA分配。close/Esc调用它的onPick；窗口实际释放时解除该视图及图像/缓冲持有。 |
+
+### owner=Eyedropper（12键）
+
+| kind | name | 完整signature | 原line | 初值、任务/发布与释放 |
+|---|---|---|---|---|
+| let | shared | `public static let shared` | 215 | Eyedropper()单例；主面板picker原StateObject与程序化bridge复用；该字段不直接存屏幕图，活动窗口由window槽持有。 |
+| var | isPicking | `@Published public private(set) var isPicking` | 217 | 初值false；beginSnapshot308及buildPickerWindow358设true，finish289设false；主面板/原观察者消费进行态。 |
+| var | hex | `@Published public var hex: String` | 218 | 初值空String；有效onPick333写格式化HEX，主面板与原脚本消费者显示/返回；finish后保留最近结果文本。 |
+| var | rgbText | `@Published public var rgbText: String` | 219 | 初值空String；onPick334写RGB文本；只保留颜色结果，换次取色覆盖。 |
+| var | message | `@Published public var message: String?` | 220 | 默认nil；权限失败251/273、快照失败316、复制结果339/342或取消347更新；主面板body26已有消费证据。 |
+| var | recentColors | `@Published public private(set) var recentColors: [String]` | 222 | 初始[]，private init236读UserDefaults；有效取色pushRecentColor372–377去重置顶、截10、回存；结果面板只接字符串数组，不接屏幕图。 |
+| var | window | `private var window: EyedropperWindow?` | 224 | 默认nil；buildPickerWindow357赋当前窗口，finish287–288 orderOut后nil；onPick先校验self.window===回调window，旧窗口不会发布新会话状态。 |
+| var | sessionGeneration | `private var sessionGeneration` | 225 | 初值0；finish286递增；start244在Task入队前捕获，245/249前后守卫；pickColor266/269/271与抓帧314守卫同代次，过期权限/快照结果不能建窗。 |
+| var | snapshotCancellation | `private var snapshotCancellation: DispatchWorkItem?` | 227 | 默认nil；程序化pickColor264接每请求对象，手动beginSnapshot309–310复用或创建本轮对象；captureScreenAdaptive313查询isCancelled，返回314再核取消/代次；finish284–285 cancel后nil。对象身份保留到会话关闭，原带token的finish隔离旧请求取消。 |
+| var | pendingPick | `private var pendingPick: ((String?) -> Void)?` | 229 | 默认nil；pickColor265存完成者；成功onPick350 resolvePending(hex)，取消/失败finish291 resolvePending(nil)；resolvePending365–368先取局部并清槽再调用，避免同一等待者二次恢复及闭包长留。 |
+| var | wantsValuePanel | `private var wantsValuePanel` | 231 | 初值false；手动start243设true、程序化pickColor263设false；有效onPick331先取本轮值，finish后352–354据此只为手动颜色弹原值面板。 |
+| let | keyRecentColors | `private static let keyRecentColors` | 233 | "capture.eyedropper.recent"；init236读历史、pushRecentColor377回存；静态偏好键无图像生命周期。 |
+
+### 复用完整执行体、取消归属及图像所有权
+
+原表完整签名分别是`public func start()`（240）、`public func pickColor(cancellation: DispatchWorkItem? = nil, completion: @escaping (String?) -> Void)`（260）、`public func finish(_ color: NSColor?, cancellation: DispatchWorkItem? = nil)`（282）、`private func buildPickerWindow(on screen: NSScreen, snapshot: CGImage?)`（325）；原reviewed_revision均保留d6bb6a1047ecdd399bfadf2c9fa52f116f558e31。窗口close原FIXED/e0a3130ae8c54c9753c5aa11172a92f63ea8b5c2保留。实际当前33b62版同版全文/必要边见原MD968–989和4195，不用新声明版覆盖旧执行体阅读版。
+
+程序化直接消费者为EyedropperBridge.swift，当前实际文件版`d6bb6a1047ecdd399bfadf2c9fa52f116f558e31`，原表`EyedropperPickBridge / func / pickColor / public static func pickColor() async -> String?`已REVIEWED_OK/同版。原完整记录含withTaskCancellationHandler：每请求唯一DispatchWorkItem；主线程排队开始前消费取消；33传同一对象到Eyedropper.pickColor，onCancel39先cancel、40–41主线程finish(nil,cancellation:同对象)。本次只复核该消费者缺边，不重读完整bridge。取消对象身份、会话代次、continuation清槽为原同一条通道，不加另一取消层。
+
+真实像素链：captureScreenAdaptive结果→buildPickerWindow→一个EyedropperWindow.pickerView（也是contentView）→snapshot及独立RGBABuffer。原ImageProcessor92–135/MD4180–4195已证实RGBA构建中raw缓冲绘制后Array复制、defer释放raw；返回数组按真实写入/COW语义处理，局部同名变量不算新像素副本。绘放大镜用CGImage、颜色取样用RGBA，两者当前都有消费。视图用buffer宽高/视图点尺寸换算采样，保持Retina语义。
+
+手动/程序化新请求先finish，权限Task捕获旧generation后await、发布前再次守卫；抓帧也以本轮取消对象和generation守卫。有效选色/右键/Esc/关闭/失败都进原finish或resolvePending出口；window清槽、等待闭包清槽，过期快照不建窗口。AppKit最终窗口析构、RGBA/原图实际峰值与后台取消返回时点继续原量测TODO，不据这些静态持有推算现场2GB。
+
+20个原stored声明建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。完整证据回读后本节停写；本轮新稳定累计98键/12文件，A的28键另计，本代理只余ScreenshotOverlay44。下一包仅补该文件真实声明/直接持有出口，原AX耗时等NEEDS_MEASUREMENT保持。
+
+## ScreenshotOverlay44：原stored声明、同图引用与关窗清槽稳定增量
+
+原file=`Features/Capture/Screenshot/ScreenshotOverlay.swift`（源码根apps/FrsetNext/Sources/），实际文件阅读版`02befd7159075546e4021dd23d0228db3b8a436a`，源码工作区diff=0。当前原表实际44行均`NOT_REVIEWED,has_body=0,property_kind=stored,accessors=""`；共同`module=Capture,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。旧执行体及FIXED标签保留，不将观察属性snapshot重复算进44声明。
+
+### DeleteKeyMonitor2／ScreenshotMagnifierView3／ScreenshotMagnifierContainerView2（7键）
+
+| owner | kind | name | 完整signature | 原line | 初值、消费者及释放 |
+|---|---|---|---|---|---|
+| DeleteKeyMonitor | var | monitor | `private var monitor: Any?` | 10 | 初值nil；init14–20存NSEvent本地keyDown/rightMouseDown token，事件闭包weak self；deinit22–24 removeMonitor。视图/倒计时控制器各自持有该对象，随实际清槽/析构走原移除路径。 |
+| DeleteKeyMonitor | let | handler | `private let handler: (NSEvent) -> Bool` | 11 | init接调用者闭包；Overlay.init350以weak self建处理器，Esc/Delete/右键取消整次截图，Return只处理event.window===self.window；不反向强留view。倒计时消费者沿MD6855，不重计。 |
+| ScreenshotMagnifierView | var | snapshot | `var snapshot: CGImage?` | 31 | 默认nil；容器update99接覆盖层同一个CGImage，draw42–64取局部image并绘裁剪小块；小块不逃逸到stored。root.installSnapshot184在源图为nil时清该槽。 |
+| ScreenshotMagnifierView | var | samplePoint | `var samplePoint: CGPoint` | 33 | 初值.zero；容器update104按snapshot像素尺寸/视图点尺寸换算并翻转y，draw以左上原点像素点取块，保留Retina点/像素关系。 |
+| ScreenshotMagnifierView | var | zoom | `var zoom: CGFloat` | 35 | 初值8；draw42守zoom>0，46以bounds.width/zoom得采样边长；只影响放大倍率，不存新屏幕帧。 |
+| ScreenshotMagnifierContainerView | let | magnifierView | `let magnifierView` | 73 | 初值ScreenshotMagnifierView()，容器持有唯一放大视图；layout94给内框、update99–104传同图和采样点；主覆盖层持有容器，源清槽同步清其图像槽。 |
+| ScreenshotMagnifierContainerView | let | inset | `private let inset: CGFloat` | 74 | 初值4pt；layout94以bounds.insetBy布局内部放大视图，不是图片裁剪/缩放缓存。 |
+
+### owner=ScreenshotOverlayView（30键）
+
+| kind | name | 完整signature | 原line | 初值、实际消费与退出 |
+|---|---|---|---|---|
+| var | recentClipboardHint | `var recentClipboardHint: String?` | 136 | 默认nil；Manager.makeOverlay513只在toolbar flow赋文本；原drawHint文案消费/单槽hintCache排版，不接剪贴板图片。 |
+| var | presentedAt | `var presentedAt: UInt64` | 139 | 初值0；Manager.showOverlays487赋同一t0，noteFirstInput143–146按DispatchTime.uptimeNanoseconds记首次真实输入距显示请求；不是合成呈现计时。 |
+| var | didLogFirstInput | `private var didLogFirstInput` | 140 | 初值false；noteFirstInput143–144在有锚点时置true，后续输入不重复记；新view重置，无后台任务或定时器。 |
+| let | labelFont | `private static let labelFont` | 149 | NSFont.systemFont(size:12,weight:.medium)，原F0553字体缓存供labelAttrs/drawSizeLabel复用；静态无截图捕获。 |
+| let | labelAttrs | `private static let labelAttrs: [NSAttributedString.Key: Any]` | 150 | 初值font=labelFont、foregroundColor=.white；大小标签复用；不随鼠标新建字典，无图像值。 |
+| var | onCommit | `var onCommit: ((CGRect) -> Void)?` | 156 | 默认nil；mouseUp541发视图内左下原点pt矩形；Manager.makeOverlay原weak self/window闭包接finishRegion，长图选区同型回调沿MD3594。不在该参数中复制像素。 |
+| var | onCancel | `var onCancel: (() -> Void)?` | 157 | 默认nil；keyMonitor355/357、无效选区538调用；Manager弱self取消/长图弱self取消沿原包；关窗后原持有者清数组，不增另一取消通道。 |
+| let | snapshotView | `private let snapshotView` | 169 | NSView()；init加入底层，installSnapshot180–183把当前同一CGImage交layer.contents并设隐藏；layout196仅frame变化才赋；置源nil时contents同步nil。 |
+| let | dimView | `private let dimView` | 171 | NSView()；init设置静态压暗层并加入层级；layout197按bounds变化赋frame；该字段没有项目级屏幕像素数组或CGImage重绘。 |
+| var | crosshairLayer | `private var crosshairLayer` | 173 | CAShapeLayer()；init336–340设描边/无填充/初始hidden并加sublayer，后续只更新准线路径；layout199–203禁隐式动画改frame。 |
+| let | canvas | `private let canvas` | 175 | OverlayCanvas()；init342–345赋weak owner并加view；只drawCanvas提示/高亮，局部失效，不存截图。 |
+| var | hintCache | `private var hintCache: (key: String, text: NSAttributedString, size: NSSize)?` | 177 | 默认nil；drawHint786–795比较key并替换唯一(text,size)元组；不是增长字典或像素缓存，随view释放。 |
+| var | startPoint | `private var startPoint: NSPoint?` | 224 | 默认nil；mouseDown410写起点，拖动/比例约束读取，mouseUp defer521清nil；值以view点坐标保存。 |
+| var | currentPoint | `private var currentPoint: NSPoint?` | 225 | 默认nil；mouseDown411、拖动458/462/465、移动490及mouseUp513/515覆盖；defer522清nil，画框/准线读取。 |
+| let | magnifier | `private let magnifier` | 226 | ScreenshotMagnifierContainerView(frame:120×120pt)；init347–348隐藏并加view，拖动显示/更新；installSnapshot185每次装图先隐藏，184源nil时同时清其image槽。 |
+| var | keyMonitor | `private var keyMonitor: DeleteKeyMonitor?` | 227 | 默认nil；init350赋唯一监视器，handler弱view；不强留overlay，实际view析构释放monitor后走removeMonitor。关窗的图片清槽不依赖token何时析构。 |
+| var | draggingRegion | `private var draggingRegion` | 231 | 初值false；mouseDown412复位，超过原死区448设true，mouseUp defer523复位；区分框选/单击，不变手势。 |
+| var | onDesktopCommit | `var onDesktopCommit: (() -> Void)?` | 235 | 默认nil；mouseUp564在原空白桌面分支调用；Manager原弱self/window处理整屏，类型无图像参数。 |
+| var | onWindowCommit | `var onWindowCommit: ((CGRect, CGWindowID, CGPoint) -> Void)?` | 238 | 默认nil；mouseUp557发AX矩形+id0，559发窗口矩形/真实ID，点为globalPoint；Manager现有窗口职责接收，原裁剪/原生捕获工作流不变。 |
+| var | onWindowsCommit | `var onWindowsCommit: (([(rect: CGRect, windowID: CGWindowID, clickPoint: CGPoint)]) -> Void)?` | 240 | 默认nil；commitMultiWindows375交值类型条目数组；Manager原多窗口链消费。仅矩形/ID/坐标，不是多张图片。 |
+| var | lockedRatio | `var lockedRatio: CGSize?` | 243 | 默认nil；Manager.makeOverlay原比例配置赋值，constrained474–484读宽:高比；是无量纲比例值，沿MD6794旧完整约束体，不另读/改原比例模型。 |
+| var | lockedRatioLabel | `var lockedRatioLabel: String?` | 245 | 默认nil；同配置赋原比例标签，drawSizeLabel884读取；只影响文字，保留原筛选/像素尺寸显示语义。 |
+| var | multiSelected | `private var multiSelected: [WindowHit]` | 248 | 初值[]；toggleWindowSelection427–431按ID增删并记录clickPoint；commitMultiWindows370–375先映射条目、374清数组后交付；拖动452清旧勾选，draw消费计数/标签。 |
+| var | suppressWindowCommit | `private var suppressWindowCommit` | 250 | 初值false；⌘点选405置true，mouseUp519读取后在defer525复位，防同一次抬鼠又重复交付；无Task。 |
+| var | windowHits | `private var windowHits: [WindowHit]` | 259 | 初值[]；init接预置列表，参数nil才349同步回退枚举；replaceWindowHits268–270接受非空新列表覆盖。生产每会话后台枚举的现有代次/发布链沿Manager完整证据；不加额外guard。 |
+| var | highlightedWindow | `private var highlightedWindow: WindowHit?` | 260 | 默认nil；mouseMoved492按viewRect命中赋值，mouseDown409另存按下态；拖动450清nil；原绘制/窗口单击消费。 |
+| var | highlightedElement | `private var highlightedElement: (rect: CGRect, label: String)?` | 273 | 默认nil；mouseMoved497接AX命中元组，拖动451清nil；无AXUIElement/截图对象逃逸，ElementSnap四字段沿MD6889–6902。 |
+| var | lastAXQuery | `private var lastAXQuery: TimeInterval` | 274 | 初值0；mouseMoved495–497及updateSnapHighlight592–594共用0.09s节流；只保存Date秒值。原AX单次耗时NEEDS_MEASUREMENT不变。 |
+| var | highlightedAtMouseDown | `private var highlightedAtMouseDown: WindowHit?` | 276 | 默认nil；mouseDown409复制当前命中，拖动449及mouseUp defer524清nil；保留原单击窗口判定，不固定图像。 |
+| var | snapHighlight | `private var snapHighlight: (rect: CGRect, label: String)?` | 279 | 默认nil；updateSnapHighlight588在不适用时nil、599置新值；区域吸附/绘制取同一(rect,label)，无静态图像缓存。 |
+
+### WindowHit4／OverlayCanvas2／ScreenshotOverlayWindow1（7键）
+
+| owner | kind | name | 完整signature | 原line | 构造、消费与释放 |
+|---|---|---|---|---|---|
+| WindowHit | let | globalRect | `let globalRect: CGRect` | 253 | collectWindowHits306接CG窗口信息换算Cocoa全局pt矩形；viewRect用于命中/高亮，提交前转视图矩形；值字段不存窗口位图。 |
+| WindowHit | let | windowID | `let windowID: CGWindowID` | 254 | 同306接wid；选择按ID增删，窗口/多窗口提交交原捕获方；整数ID不持有CGImage/provider。 |
+| WindowHit | let | label | `let label: String` | 255 | 305按owner/name拼接，306赋值；高亮/多选标签消费；无图片。 |
+| WindowHit | var | clickPoint | `var clickPoint: CGPoint?` | 256 | 初值nil；⌘点选430–431构造条目时写globalPoint，commitMultiWindows370–373用原点击点或矩形中点；保持窗口路由。 |
+| OverlayCanvas | var | owner | `weak var owner: ScreenshotOverlayView?` | 917 | 默认nil；父init342赋self；draw923经owner?.drawCanvas回调，弱引用避免父canvas互留；hitTest922返回nil，输入仍交根view。 |
+| OverlayCanvas | var | lastHighlightBounds | `var lastHighlightBounds: CGRect` | 919 | 初值.zero；局部失效695–699取previous、存current，按union扩大2pt请求重绘；仅CGRect，不是上一帧bitmap。 |
+| ScreenshotOverlayWindow | let | overlayView | `let overlayView: ScreenshotOverlayView` | 930 | init933–934创建唯一根view，946也设contentView，947传源snapshot；同一对象两引用。Manager.overlays/长图selectionOverlays持该window，退出按各自原closeOverlays/closeSelectionOverlays清持有。 |
+
+### 原执行体身份与真实图片/取消出口
+
+观察属性`ScreenshotOverlayView / var / snapshot / var snapshot: CGImage?`原`has_body=1,property_kind=observed,REVIEWED_OK/81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be`，不是本节44个普通stored新身份。其didSet163–165→`private func installSnapshot()`179–186（原FIXED/同81e1版）把源图赋snapshotView.layer.contents；置nil再清magnifier.magnifierView.snapshot。根snapshot、图层contents和放大镜snapshot是同图引用，赋值中没有另一次ImageProcessor全屏成图；放大镜draw的临时cropping块仅用于该次绘制，未存入新持有槽。
+
+主截图原完整退出链继续MD755：`ScreenshotManager.private func closeOverlays()`逐窗orderOut并把overlayView.snapshot置nil，再removeAll；本次实际匹配到清槽804。因而图层/放大镜不必等AppKit最终销毁window才解除这几条图像引用。窗口prepared数组、in-flight Task及其它截图上下文分别沿原所属任务退出，不能用这一数组清空替代所有像素所有权判定。长图选区沿MD3594：onCommit/onCancel弱self/window，commitSelection/cancelSelection→closeSelectionOverlays271–278，orderOut后removeAll；不把它改写成主截图的显式nil路径。CGImage与系统合成资源的实际最终回收仍原实机TODO。
+
+当前必要调用方实际文件版：ScreenshotManager=`000125b99d3809435d674e6d74e0c6b7831d0d34`，LongScreenshotCoordinator=`346e5e32bd070953412a9b74b856f165917000c6`。Manager完整40位串本次由git log原文取得；原MD6794/6857版本串不完整，旧稳定行保留，本节供Plato补准确版本字段，不拿HEAD重写历史执行体阅读版。
+
+键鼠/绘制/布局字段由原AppKit主线程事件消费，Manager显示锚点/比例/回调及截图结果发布沿原主线程/代次完整证据；字段本身不新增任务。DeleteKeyMonitor事件闭包弱monitor、handler弱view，OverlayCanvas.owner弱父；取消由原持有者收口，监视器实际析构移除token，图片释放另有上述显式nil出口。没有以关闭计时器或静态引用数代替内存量测。
+
+其它完整体阅读标识原样保留：DeleteKeyMonitor.init/deinit、magnifier.draw/container.layout、commitMultiWindows等49cd59ed；noteFirstInput为49cd59ed+wt；根view.init为FIXED/重构：图层化、layout为FIXED/新增：布局、replaceWindowHits为FIXED/新增：会话共享、drawCanvas为FIXED/重构：分层；mouseDown为FIXED/20261126、mouseMoved为FIXED/优化：局部失效、mouseUp为FIXED/优化：分层重绘；overlayWindow.init为FIXED/81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be。新增声明阅读版只用于本节44键。
+
+44个原stored声明建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。完整回读后本文件稳定停写，本轮新增稳定累计142键/13文件；A的Workflow28另计。接下来仅对当前原表扣已稳定键作最终剩余定位，DECLARATION/旧body与NEEDS_MEASUREMENT不冒充新未读/源码缺陷。
+
+## Capture本轮六文件89键交接与原表真实余项
+
+前53键6678–6815已交；本轮新增可交稳定范围为6817–6859（CaptureOCRNotify7＋DelayedCaptureHUD6）、6861–6902（ColorValuePanel8＋ElementSnap4）、6904–6953（Eyedropper20）、6955–7030（ScreenshotOverlay44），合计89个普通stored键/6文件。各节完整原身份、实际文件阅读版、初值/必要消费者/取消与持有出口已经一次回读；新增确定源码缺陷0、业务源码diff=0，均建议REVIEWED_OK。A的Workflow两文件28键独立计，不重读、不占本包。
+
+本次原CSV实际文件版`f18b09ebbdfb38b4c6a9b90d7e9d140d8fb779a6`，定向工作区numstat空。串行16MiB/s读取所得Capture原NOT_REVIEWED共70行：Eyedropper.swift普通stored20＋ScreenshotOverlay.swift普通stored44均已在上述稳定节；另6行是原MD6765已归action=DECLARATION的无体协议项：ObjectRemovalEngine.swift中RemovalEngine.name/inpaint，OCRRefiner.swift中OCRRefiner.id/displayName/summary/isAvailable。后者has_body均0，其中5个requirement、1个无体func，不是待补执行体或新存储声明。
+
+按当前原表扣上述已交64键及既有6个DECLARATION，本代理Capture真正尚缺读取的普通stored为0键/0文件；尚需Plato导入的实际原身份仍是两文件64键，协议6行沿原分类处理。旧body、已导入项及NEEDS_MEASUREMENT不重复计。原AX耗时、AppKit/合成资源最终回收时点继续实机TODO；本节不新增量测结论。
+
+正式send_input本次实际ALL_TOOLS精确名称枚举结果仍为空；稳定路径留当前主线程转唯一整合者Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。本包原MD追加和六业务文件均停写；共享表/模块文档/Git仍归Plato。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
