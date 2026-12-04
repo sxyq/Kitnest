@@ -506,7 +506,7 @@ public enum CodeLexer {
                 q("\"\'`")
             case "powershell":
                 s.keywords = set("function param if else elseif foreach for while do switch return begin process end try catch finally throw filter in not and or true false null")
-                s.types = set("Get-ChildItem Set-Location Get-Content Write-Host Write-Output Where-Object ForEach-Object Select-Object New-Item Remove-Item Copy-Item Move-Item Test-Path")
+                s.types = set("get-childitem set-location get-content write-host write-output where-object foreach-object select-object new-item remove-item copy-item move-item test-path")
                 lineComments = ["#"]
                 blockComments = [("<#", "#>")]
                 q("\"\'")

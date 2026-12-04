@@ -2471,6 +2471,869 @@ Session原完整退出体：`deinit`166–174、`func cancel()`248–258、`func
 
 本节新增10个原stored键的初始化/取消/持图/释放与消费者证据，无新增确定源码缺陷，实际业务源码diff=0。仅本交付MD追加，读取完成后本小包停写；共享表/模块文档/索引/Git由Plato整合。稳定路径与行范围留本线程，当前运行时没有正式send_input可用，由主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。
 
+## CodePreview：PowerShell内置命令大小写匹配（FIXED；独立稳定包）
+
+### 来源、唯一文件与实际版本
+
+来源为A的`/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/A-source-review-handoff.json#codepreview_lexer_storage_eighteen_increment.source_findings[0]`。本轮串行提取该原字段，保留A的18声明包身份；本节只补该确定缺陷的开发和必要连字符边，不重复申报18个新键。
+
+唯一业务可写文件为`apps/FrsetNext/Sources/Features/CodePreview/CodeLexer.swift`，实际文件最后提交`4931b44b6a64a546ded9ede89e65c159cc0743d5`，与A原阅读版相同；首次读取该文件工作区diff=0。修复后版本为该文件版加本节工作区`+1/-1`；不以当前仓库HEAD代替。只改509行PowerShell.types原13个命令的字母大小写，函数签名和行数保持。
+
+适用项目/上级规则及三份已读未变技能复用；CodePreview目录没有新增AGENTS。现有CodeGraph只读query定位markWordsAndNumbers142；实际完整forLanguage374–566、markWordsAndNumbers142–236、tokens48–64及必要消费者均按原文件读取并于修改后回读。
+
+### 完整原键及修改映射
+
+以下9项从当前原函数CSV实际读取：1个改动函数forLanguage、2个受影响stored声明types/caseInsensitive、6个必要原执行体。9项不等于本节新增9个未读键，A的18声明包按原范围独立合入。原status/reviewed_revision保留在字段中；本缺陷结果为FIXED，真实着色行为及统一编译交Plato，不能提前标VERIFIED。
+
+```json
+[
+  {
+    "module": "CodePreview",
+    "file": "Features/CodePreview/CodeLexer.swift",
+    "owner": "CodeLexer",
+    "kind": "func",
+    "name": "tokens",
+    "signature": "public static func tokens(in code: String, language: String) -> [CodeToken]",
+    "has_body": "1",
+    "property_kind": "",
+    "accessors": "",
+    "line": "48",
+    "lines": "17",
+    "complexity": "4",
+    "feature_id": "CODEPREVIEW",
+    "doc_path": "docs/20-源码实现/Features/CodePreview/模块说明.md",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300",
+    "actual_file_read_revision": "4931b44b6a64a546ded9ede89e65c159cc0743d5",
+    "source_change": "必要原消费者复用；diff=0"
+  },
+  {
+    "module": "CodePreview",
+    "file": "Features/CodePreview/CodeLexer.swift",
+    "owner": "CodeLexer",
+    "kind": "func",
+    "name": "markWordsAndNumbers",
+    "signature": "private static func markWordsAndNumbers(units: [UInt16], marks: inout [UInt8], spec: Spec)",
+    "has_body": "1",
+    "property_kind": "",
+    "accessors": "",
+    "line": "142",
+    "lines": "95",
+    "complexity": "41",
+    "feature_id": "CODEPREVIEW",
+    "doc_path": "docs/20-源码实现/Features/CodePreview/模块说明.md",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300",
+    "actual_file_read_revision": "4931b44b6a64a546ded9ede89e65c159cc0743d5",
+    "source_change": "必要原消费者复用；diff=0"
+  },
+  {
+    "module": "CodePreview",
+    "file": "Features/CodePreview/CodeLexer.swift",
+    "owner": "CodeLexer",
+    "kind": "func",
+    "name": "compress",
+    "signature": "private static func compress(marks: [UInt8]) -> [CodeToken]",
+    "has_body": "1",
+    "property_kind": "",
+    "accessors": "",
+    "line": "294",
+    "lines": "14",
+    "complexity": "6",
+    "feature_id": "CODEPREVIEW",
+    "doc_path": "docs/20-源码实现/Features/CodePreview/模块说明.md",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300",
+    "actual_file_read_revision": "4931b44b6a64a546ded9ede89e65c159cc0743d5",
+    "source_change": "必要原消费者复用；diff=0"
+  },
+  {
+    "module": "CodePreview",
+    "file": "Features/CodePreview/CodeLexer.swift",
+    "owner": "CodeLexer",
+    "kind": "func",
+    "name": "isWordStart",
+    "signature": "private static func isWordStart(_ u: UInt16) -> Bool",
+    "has_body": "1",
+    "property_kind": "",
+    "accessors": "",
+    "line": "345",
+    "lines": "3",
+    "complexity": "7",
+    "feature_id": "CODEPREVIEW",
+    "doc_path": "docs/20-源码实现/Features/CodePreview/模块说明.md",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300",
+    "actual_file_read_revision": "4931b44b6a64a546ded9ede89e65c159cc0743d5",
+    "source_change": "必要原消费者复用；diff=0"
+  },
+  {
+    "module": "CodePreview",
+    "file": "Features/CodePreview/CodeLexer.swift",
+    "owner": "CodeLexer",
+    "kind": "func",
+    "name": "isWordBody",
+    "signature": "private static func isWordBody(_ u: UInt16) -> Bool",
+    "has_body": "1",
+    "property_kind": "",
+    "accessors": "",
+    "line": "349",
+    "lines": "3",
+    "complexity": "4",
+    "feature_id": "CODEPREVIEW",
+    "doc_path": "docs/20-源码实现/Features/CodePreview/模块说明.md",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300",
+    "actual_file_read_revision": "4931b44b6a64a546ded9ede89e65c159cc0743d5",
+    "source_change": "必要原消费者复用；diff=0"
+  },
+  {
+    "module": "CodePreview",
+    "file": "Features/CodePreview/CodeLexer.swift",
+    "owner": "Spec",
+    "kind": "var",
+    "name": "types",
+    "signature": "var types: Set<String>",
+    "has_body": "0",
+    "property_kind": "stored",
+    "accessors": "",
+    "line": "359",
+    "lines": "0",
+    "complexity": "1",
+    "feature_id": "CODEPREVIEW",
+    "doc_path": "docs/20-源码实现/Features/CodePreview/模块说明.md",
+    "review_status": "NOT_REVIEWED",
+    "reviewed_revision": "4931b44b6a64a546ded9ede89e65c159cc0743d5",
+    "actual_file_read_revision": "4931b44b6a64a546ded9ede89e65c159cc0743d5",
+    "source_change": "FIXED缺陷的声明/消费者对应；声明本身diff=0"
+  },
+  {
+    "module": "CodePreview",
+    "file": "Features/CodePreview/CodeLexer.swift",
+    "owner": "Spec",
+    "kind": "var",
+    "name": "caseInsensitive",
+    "signature": "var caseInsensitive",
+    "has_body": "0",
+    "property_kind": "stored",
+    "accessors": "",
+    "line": "364",
+    "lines": "0",
+    "complexity": "1",
+    "feature_id": "CODEPREVIEW",
+    "doc_path": "docs/20-源码实现/Features/CodePreview/模块说明.md",
+    "review_status": "NOT_REVIEWED",
+    "reviewed_revision": "4931b44b6a64a546ded9ede89e65c159cc0743d5",
+    "actual_file_read_revision": "4931b44b6a64a546ded9ede89e65c159cc0743d5",
+    "source_change": "FIXED缺陷的声明/消费者对应；声明本身diff=0"
+  },
+  {
+    "module": "CodePreview",
+    "file": "Features/CodePreview/CodeLexer.swift",
+    "owner": "Spec",
+    "kind": "func",
+    "name": "forLanguage",
+    "signature": "static func forLanguage(_ id: String) -> Spec",
+    "has_body": "1",
+    "property_kind": "",
+    "accessors": "",
+    "line": "374",
+    "lines": "193",
+    "complexity": "30",
+    "feature_id": "CODEPREVIEW",
+    "doc_path": "docs/20-源码实现/Features/CodePreview/模块说明.md",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300",
+    "actual_file_read_revision": "4931b44b6a64a546ded9ede89e65c159cc0743d5",
+    "source_change": "FIXED:+1/-1"
+  },
+  {
+    "module": "CodePreview",
+    "file": "Features/CodePreview/CodeLexer.swift",
+    "owner": "Spec",
+    "kind": "func",
+    "name": "set",
+    "signature": "static func set(_ text: String) -> Set<String>",
+    "has_body": "1",
+    "property_kind": "",
+    "accessors": "",
+    "line": "568",
+    "lines": "3",
+    "complexity": "1",
+    "feature_id": "CODEPREVIEW",
+    "doc_path": "docs/20-源码实现/Features/CodePreview/模块说明.md",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300",
+    "actual_file_read_revision": "4931b44b6a64a546ded9ede89e65c159cc0743d5",
+    "source_change": "必要原消费者复用；diff=0"
+  }
+]
+```
+
+### 连字符、大小写与真实消费链
+
+1. `CodeLanguageCatalog.all`在CodeLanguage.swift46登记id=powershell，aliases为ps1/pwsh，扩展名ps1/psm1。`public static func normalize(_ raw: String) -> String?`66–72将输入语言归一为目录id；CodeLexer.tokens51–52取specs[langID]。静态specs41–43通过CodeLanguageCatalog.all调用原Spec.forLanguage，不另建配置路径。
+2. `private static func isWordStart(_ u: UInt16) -> Bool`345–347包含ASCII大小写字母；`private static func isWordBody(_ u: UInt16) -> Bool`349–351明确包含`u == 45`，即连字符。markWordsAndNumbers182–186从字母起始持续扫描isWordBody，所以原13个动词-名词命令会以完整连字符word交给后续匹配，当前没有拆词缺陷。
+3. PowerShell分支513置caseInsensitive=true，扫描187把整个word.lowercased()，但旧509以混合大小写填充types；`Spec.set(_:)`568–570只按空格拆分，不做归一。因此192的Set.contains无法命中该13项；仅首字母大写且不全大写的写法可能在206–208被autoTypes归.type，掩盖实际词表未命中。全小写/全大写命令在无其它位置特征时落plain。
+4. 本次仅把PowerShell.types的原13个词写成小写，使187与192使用同一字符串表示。扫描边界、其他语言配置、autoTypes、注释/字符串的首遍标记和.range计算沿原实现；没有添加语言特判、包装、缓存或另一条扫描路径。
+5. 命中后193得到.type，213把完整word含连字符的区间设为该kind；`compress(marks:)`294–307压成CodeToken。`CodeHighlighter.public static func attributed(_ code: String, options: CodeRenderOptions) -> NSAttributedString`91–115在102调用tokens，109按theme.color取色；`CodeTheme.public func color(for kind: CodeTokenKind) -> NSColor`37–50的.type分支41返回原type色。
+
+直接消费者实际文件版：`CodeHighlighter.swift=5bb6213da60fa4a7504ce75bb33bf9c5fe924167`，`CodeLanguage.swift=3f22888e139677da908faaf1425bf29f7df068ab`，`CodeTheme.swift=f85643d7cc1a8c87c90787d36654b147838369ea`。这里只窄读必要消费者，不接管A在其余CodePreview文件的只读工作。调用为普通同步函数链，按原调用线程扫描并返回token/属性字符串；本修复未引入Task、窗口或新的异步发布。
+
+### 实际完整diff
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/CodePreview/CodeLexer.swift b/apps/FrsetNext/Sources/Features/CodePreview/CodeLexer.swift
+index 24af1264..512ceac3 100644
+--- a/apps/FrsetNext/Sources/Features/CodePreview/CodeLexer.swift
++++ b/apps/FrsetNext/Sources/Features/CodePreview/CodeLexer.swift
+@@ -506,7 +506,7 @@ public enum CodeLexer {
+                 q("\"\'`")
+             case "powershell":
+                 s.keywords = set("function param if else elseif foreach for while do switch return begin process end try catch finally throw filter in not and or true false null")
+-                s.types = set("Get-ChildItem Set-Location Get-Content Write-Host Write-Output Where-Object ForEach-Object Select-Object New-Item Remove-Item Copy-Item Move-Item Test-Path")
++                s.types = set("get-childitem set-location get-content write-host write-output where-object foreach-object select-object new-item remove-item copy-item move-item test-path")
+                 lineComments = ["#"]
+                 blockComments = [("<#", "#>")]
+                 q("\"\'")
+```
+
+### 修改前完整forLanguage（374–566）
+
+```swift
+        static func forLanguage(_ id: String) -> Spec {
+            var s = Spec()
+            var lineComments: [String] = []
+            var blockComments: [(String, String)] = []
+            func q(_ chars: String) { s.quoteUnits = chars.utf16.map { $0 } }
+
+            switch id {
+            case "swift":
+                s.keywords = set("func let var class struct enum protocol extension import if else guard switch case default for while repeat break continue return nil true false try catch throw throws async await actor some any in where self super init deinit public private fileprivate internal open static mutating override final lazy weak unowned typealias associatedtype subscript operator precedencegroup nonisolated convenience required dynamic indirect isolated")
+                s.types = set("Int String Double Float Bool Array Dictionary Set Optional Result Void Any AnyObject Never Character UInt Int8 Int16 Int32 Int64 Error Codable Hashable Equatable Comparable Identifiable")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"")
+                s.supportsTripleQuote = true
+                s.hasPreprocessor = true
+            case "objc":
+                s.keywords = set("@interface @implementation @end @property @synthesize @dynamic @protocol @class @selector @encode @try @catch @finally @throw @autoreleasepool @synchronized if else for while do switch case default break continue return self super nil YES NO id instancetype typeof sizeof")
+                s.types = set("void int char float double BOOL NSInteger NSUInteger CGFloat CGRect CGPoint CGSize NSString NSArray NSDictionary NSObject NSError NSData NSURL UIView NSWindow NSColor NSFont")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"")
+                s.hasPreprocessor = true
+            case "c":
+                s.keywords = set("int char float double void struct union enum typedef static const unsigned signed long short if else for while do switch case default break continue return sizeof goto extern volatile inline register restrict true false NULL")
+                s.types = set("size_t int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t FILE va_list bool")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+                s.hasPreprocessor = true
+            case "cpp":
+                s.keywords = set("int char float double void struct class enum typedef static const constexpr unsigned signed long short if else for while do switch case default break continue return sizeof namespace using template typename public private protected virtual override new delete nullptr auto true false try catch throw const_cast static_cast dynamic_cast reinterpret_cast this operator friend explicit mutable decltype noexcept concept requires")
+                s.types = set("std string vector map set unordered_map unique_ptr shared_ptr size_t int8_t uint8_t int32_t int64_t uint64_t bool")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+                s.hasPreprocessor = true
+            case "csharp":
+                s.keywords = set("using namespace class struct interface enum public private protected internal static readonly const sealed abstract virtual override async await var new return if else for foreach while do switch case default break continue try catch finally throw null true false this base out ref in params is as typeof sizeof lock yield get set record init")
+                s.types = set("int long short byte sbyte uint ulong float double decimal bool string char object void Task List Dictionary IEnumerable Exception Console")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+                s.hasPreprocessor = true
+            case "java":
+                s.keywords = set("public private protected class interface enum extends implements static final abstract synchronized volatile transient native void int long short byte char boolean float double if else for while do switch case default break continue return new null true false try catch finally throw throws import package this super instanceof record var yield")
+                s.types = set("String Integer Long Double Float Boolean Object List Map Set ArrayList HashMap Exception System Math Thread")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+            case "kotlin":
+                s.keywords = set("fun val var class object interface data sealed enum if else when for while do break continue return try catch finally throw import package is as in null true false override open private public protected internal companion init constructor suspend inline lateinit by where this super")
+                s.types = set("Int Long Short Byte Float Double Boolean String Char Any Unit List Map Set Array Exception")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"")
+                s.supportsTripleQuote = true
+            case "go":
+                s.keywords = set("func package import var const type struct interface map chan go defer select switch case default if else for range break continue return nil true false make new len cap append copy delete panic recover fallthrough goto")
+                s.types = set("int int8 int16 int32 int64 uint uint8 uint16 uint32 uint64 float32 float64 string bool byte rune error any complex64 complex128")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"`\'")
+                s.autoTypes = false
+            case "rust":
+                s.keywords = set("fn let mut const static struct enum trait impl use mod pub crate self super if else match for while loop break continue return true false Some None Ok Err unsafe async await move ref type where dyn box as in extern")
+                s.types = set("i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64 bool char str String Vec Option Result Box HashMap")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"")
+            case "python":
+                s.keywords = set("def class import from as if elif else for while break continue return yield lambda try except finally raise with pass None True False and or not in is global nonlocal assert del async await match case")
+                s.types = set("int float str bool list dict set tuple bytes bytearray object type Exception ValueError TypeError NoneType self")
+                lineComments = ["#"]
+                blockComments = [("\"\"\"", "\"\"\""), ("'''", "'''")]
+                q("\"\'")
+                s.supportsTripleQuote = true
+            case "ruby":
+                s.keywords = set("def end class module if elsif else unless while until for in do begin rescue ensure raise return yield break next redo retry self nil true false and or not then when case require require_relative attr_accessor attr_reader attr_writer puts")
+                s.types = set("String Integer Float Array Hash Symbol Range Proc Exception")
+                lineComments = ["#"]
+                q("\"\'")
+            case "php":
+                s.keywords = set("function class interface trait extends implements public private protected static abstract final const new return if elseif else for foreach while do switch case default break continue try catch finally throw echo print require require_once include include_once use namespace null true false this self parent")
+                s.types = set("int float string bool array object callable iterable void mixed")
+                lineComments = ["//", "#"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+            case "javascript", "typescript":
+                s.keywords = set("function const let var class extends implements interface type enum namespace import export from default if else for while do switch case break continue return new null undefined true false try catch finally throw typeof instanceof delete void in of this super yield async await static get set public private protected readonly as satisfies declare abstract constructor")
+                s.types = set("String Number Boolean Object Array Promise Map Set Date RegExp Error JSON Math console document window any unknown never void string number boolean object symbol bigint")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'`")
+            case "dart":
+                s.keywords = set("void class abstract extends implements mixin with import library part export if else for while do switch case default break continue return new const final var late static async await yield try catch finally throw this super null true false get set required")
+                s.types = set("int double num String bool List Map Set Future Stream Object dynamic var")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+            case "lua":
+                s.keywords = set("function end local if then else elseif for while do repeat until return break nil true false and or not in goto")
+                s.types = set("string number boolean table")
+                lineComments = ["--"]
+                blockComments = [("--[[", "]]")]
+                q("\"\'")
+            case "perl":
+                s.keywords = set("sub my our local if elsif else unless while until for foreach do return use require package last next redo undef true false and or not")
+                lineComments = ["#"]
+                q("\"\'")
+            case "r":
+                s.keywords = set("function if else for while repeat break next return library require TRUE FALSE NULL NA Inf")
+                s.types = set("numeric character logical integer double list data.frame matrix factor vector")
+                lineComments = ["#"]
+                q("\"\'")
+            case "matlab":
+                s.keywords = set("function if elseif else for while break continue return end switch case otherwise try catch global persistent classdef properties methods")
+                s.types = set("double single int8 int16 int32 int64 uint8 uint16 uint32 uint64 logical char cell struct table")
+                lineComments = ["%"]
+                blockComments = [("%{", "%}")]
+                q("\"\'")
+            case "sql":
+                s.keywords = set("select from where insert into values update set delete create table alter drop index view join left right inner outer full on group by order having limit offset as and or not null is in like between distinct union all case when then else end exists primary key foreign references default unique constraint begin commit rollback transaction")
+                s.types = set("int integer bigint smallint varchar nvarchar char text date datetime timestamp decimal numeric float double boolean blob")
+                lineComments = ["--"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+                s.caseInsensitive = true
+                s.autoTypes = false
+            case "shell":
+                s.keywords = set("if then else elif fi for while until do done case esac function return exit export local readonly source alias unset shift set declare typeset break continue in")
+                s.types = set("echo cd ls grep awk sed cat chmod mkdir pwd rm mv cp touch sudo curl wget git docker ssh scp find xargs tee head tail sort uniq wc")
+                lineComments = ["#"]
+                q("\"\'`")
+            case "powershell":
+                s.keywords = set("function param if else elseif foreach for while do switch return begin process end try catch finally throw filter in not and or true false null")
+                s.types = set("Get-ChildItem Set-Location Get-Content Write-Host Write-Output Where-Object ForEach-Object Select-Object New-Item Remove-Item Copy-Item Move-Item Test-Path")
+                lineComments = ["#"]
+                blockComments = [("<#", "#>")]
+                q("\"\'")
+                s.caseInsensitive = true
+            case "html", "xml":
+                blockComments = [("<!--", "-->")]
+                q("\"\'")
+                s.markup = true
+                s.autoTypes = false
+            case "css", "scss":
+                s.keywords = set("important media import charset keyframes font-face supports layer")
+                s.types = set("px em rem vh vw percent calc var rgba rgb hsl url none auto inherit initial unset block flex grid absolute relative fixed sticky")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+                s.propertyBeforeColon = true
+                s.autoTypes = false
+            case "json":
+                s.keywords = set("true false null")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"")
+                s.autoTypes = false
+            case "yaml":
+                s.keywords = set("true false null yes no on off")
+                lineComments = ["#"]
+                q("\"\'")
+                s.propertyBeforeColon = true
+                s.autoTypes = false
+            case "toml":
+                s.keywords = set("true false")
+                lineComments = ["#"]
+                q("\"\'")
+                s.propertyBeforeEquals = true
+                s.autoTypes = false
+            case "markdown":
+                q("\"`")
+                s.lineBasedMarkdown = true
+                s.autoTypes = false
+            case "diff":
+                s.diffMode = true
+                s.autoTypes = false
+            case "asm":
+                s.keywords = set("mov add sub mul div push pop call ret jmp je jne jz jnz cmp test lea inc dec and or xor not shl shr section global extern")
+                s.types = set("eax ebx ecx edx esi edi esp ebp rax rbx rcx rdx rsi rdi rsp rbp")
+                lineComments = [";", "#"]
+                s.autoTypes = false
+            default:
+                s.keywords = set("if else for while return func function class struct let var const import def true false null nil new")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+            }
+            s.lineComments = lineComments.map { Array($0.utf16) }
+            s.blockComments = blockComments.map { (Array($0.0.utf16), Array($0.1.utf16)) }
+            return s
+        }
+```
+
+### 修改后完整forLanguage（374–566）
+
+```swift
+        static func forLanguage(_ id: String) -> Spec {
+            var s = Spec()
+            var lineComments: [String] = []
+            var blockComments: [(String, String)] = []
+            func q(_ chars: String) { s.quoteUnits = chars.utf16.map { $0 } }
+
+            switch id {
+            case "swift":
+                s.keywords = set("func let var class struct enum protocol extension import if else guard switch case default for while repeat break continue return nil true false try catch throw throws async await actor some any in where self super init deinit public private fileprivate internal open static mutating override final lazy weak unowned typealias associatedtype subscript operator precedencegroup nonisolated convenience required dynamic indirect isolated")
+                s.types = set("Int String Double Float Bool Array Dictionary Set Optional Result Void Any AnyObject Never Character UInt Int8 Int16 Int32 Int64 Error Codable Hashable Equatable Comparable Identifiable")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"")
+                s.supportsTripleQuote = true
+                s.hasPreprocessor = true
+            case "objc":
+                s.keywords = set("@interface @implementation @end @property @synthesize @dynamic @protocol @class @selector @encode @try @catch @finally @throw @autoreleasepool @synchronized if else for while do switch case default break continue return self super nil YES NO id instancetype typeof sizeof")
+                s.types = set("void int char float double BOOL NSInteger NSUInteger CGFloat CGRect CGPoint CGSize NSString NSArray NSDictionary NSObject NSError NSData NSURL UIView NSWindow NSColor NSFont")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"")
+                s.hasPreprocessor = true
+            case "c":
+                s.keywords = set("int char float double void struct union enum typedef static const unsigned signed long short if else for while do switch case default break continue return sizeof goto extern volatile inline register restrict true false NULL")
+                s.types = set("size_t int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t FILE va_list bool")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+                s.hasPreprocessor = true
+            case "cpp":
+                s.keywords = set("int char float double void struct class enum typedef static const constexpr unsigned signed long short if else for while do switch case default break continue return sizeof namespace using template typename public private protected virtual override new delete nullptr auto true false try catch throw const_cast static_cast dynamic_cast reinterpret_cast this operator friend explicit mutable decltype noexcept concept requires")
+                s.types = set("std string vector map set unordered_map unique_ptr shared_ptr size_t int8_t uint8_t int32_t int64_t uint64_t bool")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+                s.hasPreprocessor = true
+            case "csharp":
+                s.keywords = set("using namespace class struct interface enum public private protected internal static readonly const sealed abstract virtual override async await var new return if else for foreach while do switch case default break continue try catch finally throw null true false this base out ref in params is as typeof sizeof lock yield get set record init")
+                s.types = set("int long short byte sbyte uint ulong float double decimal bool string char object void Task List Dictionary IEnumerable Exception Console")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+                s.hasPreprocessor = true
+            case "java":
+                s.keywords = set("public private protected class interface enum extends implements static final abstract synchronized volatile transient native void int long short byte char boolean float double if else for while do switch case default break continue return new null true false try catch finally throw throws import package this super instanceof record var yield")
+                s.types = set("String Integer Long Double Float Boolean Object List Map Set ArrayList HashMap Exception System Math Thread")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+            case "kotlin":
+                s.keywords = set("fun val var class object interface data sealed enum if else when for while do break continue return try catch finally throw import package is as in null true false override open private public protected internal companion init constructor suspend inline lateinit by where this super")
+                s.types = set("Int Long Short Byte Float Double Boolean String Char Any Unit List Map Set Array Exception")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"")
+                s.supportsTripleQuote = true
+            case "go":
+                s.keywords = set("func package import var const type struct interface map chan go defer select switch case default if else for range break continue return nil true false make new len cap append copy delete panic recover fallthrough goto")
+                s.types = set("int int8 int16 int32 int64 uint uint8 uint16 uint32 uint64 float32 float64 string bool byte rune error any complex64 complex128")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"`\'")
+                s.autoTypes = false
+            case "rust":
+                s.keywords = set("fn let mut const static struct enum trait impl use mod pub crate self super if else match for while loop break continue return true false Some None Ok Err unsafe async await move ref type where dyn box as in extern")
+                s.types = set("i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64 bool char str String Vec Option Result Box HashMap")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"")
+            case "python":
+                s.keywords = set("def class import from as if elif else for while break continue return yield lambda try except finally raise with pass None True False and or not in is global nonlocal assert del async await match case")
+                s.types = set("int float str bool list dict set tuple bytes bytearray object type Exception ValueError TypeError NoneType self")
+                lineComments = ["#"]
+                blockComments = [("\"\"\"", "\"\"\""), ("'''", "'''")]
+                q("\"\'")
+                s.supportsTripleQuote = true
+            case "ruby":
+                s.keywords = set("def end class module if elsif else unless while until for in do begin rescue ensure raise return yield break next redo retry self nil true false and or not then when case require require_relative attr_accessor attr_reader attr_writer puts")
+                s.types = set("String Integer Float Array Hash Symbol Range Proc Exception")
+                lineComments = ["#"]
+                q("\"\'")
+            case "php":
+                s.keywords = set("function class interface trait extends implements public private protected static abstract final const new return if elseif else for foreach while do switch case default break continue try catch finally throw echo print require require_once include include_once use namespace null true false this self parent")
+                s.types = set("int float string bool array object callable iterable void mixed")
+                lineComments = ["//", "#"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+            case "javascript", "typescript":
+                s.keywords = set("function const let var class extends implements interface type enum namespace import export from default if else for while do switch case break continue return new null undefined true false try catch finally throw typeof instanceof delete void in of this super yield async await static get set public private protected readonly as satisfies declare abstract constructor")
+                s.types = set("String Number Boolean Object Array Promise Map Set Date RegExp Error JSON Math console document window any unknown never void string number boolean object symbol bigint")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'`")
+            case "dart":
+                s.keywords = set("void class abstract extends implements mixin with import library part export if else for while do switch case default break continue return new const final var late static async await yield try catch finally throw this super null true false get set required")
+                s.types = set("int double num String bool List Map Set Future Stream Object dynamic var")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+            case "lua":
+                s.keywords = set("function end local if then else elseif for while do repeat until return break nil true false and or not in goto")
+                s.types = set("string number boolean table")
+                lineComments = ["--"]
+                blockComments = [("--[[", "]]")]
+                q("\"\'")
+            case "perl":
+                s.keywords = set("sub my our local if elsif else unless while until for foreach do return use require package last next redo undef true false and or not")
+                lineComments = ["#"]
+                q("\"\'")
+            case "r":
+                s.keywords = set("function if else for while repeat break next return library require TRUE FALSE NULL NA Inf")
+                s.types = set("numeric character logical integer double list data.frame matrix factor vector")
+                lineComments = ["#"]
+                q("\"\'")
+            case "matlab":
+                s.keywords = set("function if elseif else for while break continue return end switch case otherwise try catch global persistent classdef properties methods")
+                s.types = set("double single int8 int16 int32 int64 uint8 uint16 uint32 uint64 logical char cell struct table")
+                lineComments = ["%"]
+                blockComments = [("%{", "%}")]
+                q("\"\'")
+            case "sql":
+                s.keywords = set("select from where insert into values update set delete create table alter drop index view join left right inner outer full on group by order having limit offset as and or not null is in like between distinct union all case when then else end exists primary key foreign references default unique constraint begin commit rollback transaction")
+                s.types = set("int integer bigint smallint varchar nvarchar char text date datetime timestamp decimal numeric float double boolean blob")
+                lineComments = ["--"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+                s.caseInsensitive = true
+                s.autoTypes = false
+            case "shell":
+                s.keywords = set("if then else elif fi for while until do done case esac function return exit export local readonly source alias unset shift set declare typeset break continue in")
+                s.types = set("echo cd ls grep awk sed cat chmod mkdir pwd rm mv cp touch sudo curl wget git docker ssh scp find xargs tee head tail sort uniq wc")
+                lineComments = ["#"]
+                q("\"\'`")
+            case "powershell":
+                s.keywords = set("function param if else elseif foreach for while do switch return begin process end try catch finally throw filter in not and or true false null")
+                s.types = set("get-childitem set-location get-content write-host write-output where-object foreach-object select-object new-item remove-item copy-item move-item test-path")
+                lineComments = ["#"]
+                blockComments = [("<#", "#>")]
+                q("\"\'")
+                s.caseInsensitive = true
+            case "html", "xml":
+                blockComments = [("<!--", "-->")]
+                q("\"\'")
+                s.markup = true
+                s.autoTypes = false
+            case "css", "scss":
+                s.keywords = set("important media import charset keyframes font-face supports layer")
+                s.types = set("px em rem vh vw percent calc var rgba rgb hsl url none auto inherit initial unset block flex grid absolute relative fixed sticky")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+                s.propertyBeforeColon = true
+                s.autoTypes = false
+            case "json":
+                s.keywords = set("true false null")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"")
+                s.autoTypes = false
+            case "yaml":
+                s.keywords = set("true false null yes no on off")
+                lineComments = ["#"]
+                q("\"\'")
+                s.propertyBeforeColon = true
+                s.autoTypes = false
+            case "toml":
+                s.keywords = set("true false")
+                lineComments = ["#"]
+                q("\"\'")
+                s.propertyBeforeEquals = true
+                s.autoTypes = false
+            case "markdown":
+                q("\"`")
+                s.lineBasedMarkdown = true
+                s.autoTypes = false
+            case "diff":
+                s.diffMode = true
+                s.autoTypes = false
+            case "asm":
+                s.keywords = set("mov add sub mul div push pop call ret jmp je jne jz jnz cmp test lea inc dec and or xor not shl shr section global extern")
+                s.types = set("eax ebx ecx edx esi edi esp ebp rax rbx rcx rdx rsi rdi rsp rbp")
+                lineComments = [";", "#"]
+                s.autoTypes = false
+            default:
+                s.keywords = set("if else for while return func function class struct let var const import def true false null nil new")
+                lineComments = ["//"]
+                blockComments = [("/*", "*/")]
+                q("\"\'")
+            }
+            s.lineComments = lineComments.map { Array($0.utf16) }
+            s.blockComments = blockComments.map { (Array($0.0.utf16), Array($0.1.utf16)) }
+            return s
+        }
+```
+
+### 必要消费者完整体及配置入口
+
+#### specs_and_tokens
+
+```swift
+    /// 超过这个长度不再着色（长日志/大文件保流畅；纯文本也能看）
+    public static let maxHighlightLength = 300_000
+    private static let specs = Dictionary(uniqueKeysWithValues: CodeLanguageCatalog.all.map {
+        ($0.id, Spec.forLanguage($0.id))
+    })
+    private static let genericSpec = Spec.forLanguage("")
+
+    // MARK: 入口
+
+    public static func tokens(in code: String, language: String) -> [CodeToken] {
+        let utf16 = code.utf16
+        guard !utf16.isEmpty, utf16.count <= maxHighlightLength else { return [] }
+        let langID = CodeLanguageCatalog.normalize(language) ?? language
+        let spec = specs[langID] ?? genericSpec
+        let units = Array(utf16)
+
+        var marks = [UInt8](repeating: 0, count: units.count)
+        if spec.diffMode {
+            markDiff(units: units, marks: &marks)
+        } else {
+            markCommentsAndStrings(units: units, marks: &marks, spec: spec)
+        }
+        markWordsAndNumbers(units: units, marks: &marks, spec: spec)
+        if spec.lineBasedMarkdown { markMarkdownLines(units: units, marks: &marks) }
+        return compress(marks: marks)
+    }
+```
+
+#### scan
+
+```swift
+    private static func markWordsAndNumbers(units: [UInt16], marks: inout [UInt8], spec: Spec) {
+        let n = units.count
+        var i = 0
+        var inTag = false          // 标记语言（HTML/XML）的标签内状态
+        var lastMeaningful: UInt16 = 0   // 上一个非空白字符（判成员访问 / 属性）
+
+        while i < n {
+            if marks[i] != 0 {
+                if units[i] != 32 && units[i] != 9 { lastMeaningful = units[i] }
+                i += 1
+                continue
+            }
+            let u = units[i]
+
+            // 标记语言：<tag / </tag / <tag ... >
+            if spec.markup, u == 60 {   // '<'
+                inTag = true
+                marks[i] = CodeTokenKind.punctuation.rawValue
+                lastMeaningful = u
+                i += 1
+                continue
+            }
+            if spec.markup, inTag, u == 62 {   // '>'
+                inTag = false
+                marks[i] = CodeTokenKind.punctuation.rawValue
+                lastMeaningful = u
+                i += 1
+                continue
+            }
+
+            // 语言特性标记：@State / @interface / @Override（连同后面的名字一起着色）
+            if u == 64, i + 1 < n, isWordStart(units[i + 1]) {
+                let start = i
+                i += 1
+                while i < n && isWordBody(units[i]) { i += 1 }
+                fill(&marks, from: start, to: i, value: CodeTokenKind.attribute.rawValue)
+                lastMeaningful = units[i - 1]
+                continue
+            }
+
+            if isWordStart(u) {
+                let start = i
+                i += 1
+                while i < n && isWordBody(units[i]) { i += 1 }
+                let word = String(decoding: units[start..<i], as: UTF16.self)
+                let lower = spec.caseInsensitive ? word.lowercased() : word
+                var kind: CodeTokenKind = .plain
+
+                if spec.keywords.contains(lower) {
+                    kind = .keyword
+                } else if spec.types.contains(lower) {
+                    kind = .type
+                } else {
+                    let next = nextMeaningful(units, from: i)
+                    if spec.markup, inTag {
+                        if next == 61 { kind = .attribute }
+                        else if lastMeaningful == 60 || lastMeaningful == 47 { kind = .type }
+                    } else if (spec.propertyBeforeColon && next == 58) ||
+                                (spec.propertyBeforeEquals && next == 61) {
+                        kind = .property
+                    } else if next == 40 {
+                        kind = .function
+                    } else if lastMeaningful == 46 {
+                        kind = .property
+                    } else if spec.autoTypes, let first = word.first, first.isUppercase,
+                              word.count >= 2, word != word.uppercased() {
+                        kind = .type
+                    }
+                }
+
+                if kind != .plain {
+                    fill(&marks, from: start, to: i, value: kind.rawValue)
+                }
+                lastMeaningful = units[i - 1]
+                continue
+            }
+
+            if isDigit(u) {
+                let start = i
+                i += 1
+                while i < n {
+                    let c = units[i]
+                    let hexish = (c >= 48 && c <= 57) || (c >= 65 && c <= 70) || (c >= 97 && c <= 102)
+                    if hexish || c == 46 || c == 95 || c == 120 || c == 88 { i += 1; continue }
+                    break
+                }
+                fill(&marks, from: start, to: i, value: CodeTokenKind.number.rawValue)
+                lastMeaningful = units[i - 1]
+                continue
+            }
+
+            if u > 32 { lastMeaningful = u }
+            i += 1
+        }
+    }
+```
+
+#### word_boundaries
+
+```swift
+    private static func isWordStart(_ u: UInt16) -> Bool {
+        (u >= 65 && u <= 90) || (u >= 97 && u <= 122) || u == 95 || u == 36 || u > 127
+    }
+
+    private static func isWordBody(_ u: UInt16) -> Bool {
+        isWordStart(u) || (u >= 48 && u <= 57) || u == 45
+    }
+```
+
+#### set
+
+```swift
+        static func set(_ text: String) -> Set<String> {
+            Set(text.split(separator: " ").map(String.init))
+        }
+```
+
+#### compress
+
+```swift
+    private static func compress(marks: [UInt8]) -> [CodeToken] {
+        var out: [CodeToken] = []
+        var i = 0
+        let n = marks.count
+        while i < n {
+            let v = marks[i]
+            if v == 0 { i += 1; continue }
+            let start = i
+            while i < n && marks[i] == v { i += 1 }
+            guard let kind = CodeTokenKind(rawValue: v) else { continue }
+            out.append(CodeToken(range: NSRange(location: start, length: i - start), kind: kind))
+        }
+        return out
+    }
+```
+
+#### attributed
+
+```swift
+    public static func attributed(_ code: String, options: CodeRenderOptions) -> NSAttributedString {
+        let text = normalize(code, tabWidth: options.tabWidth)
+        let font = font(size: options.fontSize)
+        let style = paragraphStyle(fontSize: options.fontSize)
+        let result = NSMutableAttributedString(string: text, attributes: [
+            .font: font,
+            .foregroundColor: options.theme.plain,
+            .paragraphStyle: style,
+        ])
+        guard (text as NSString).length > 0 else { return result }
+
+        let tokens = CodeLexer.tokens(in: text, language: options.language)
+        let italicFont = italic(font)
+        let full = NSRange(location: 0, length: (text as NSString).length)
+        for token in tokens {
+            let range = NSIntersectionRange(token.range, full)
+            guard range.length > 0 else { continue }
+            var attrs: [NSAttributedString.Key: Any] = [
+                .foregroundColor: options.theme.color(for: token.kind)
+            ]
+            if token.kind == .comment { attrs[.font] = italicFont }
+            result.addAttributes(attrs, range: range)
+        }
+        return result
+    }
+```
+
+#### normalize
+
+```swift
+    public static func normalize(_ raw: String) -> String? {
+        let key = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !key.isEmpty else { return nil }
+        if byID[key] != nil { return key }
+        // 带版本后缀时取最长匹配，避免 c++11 命中 c、javascript1.8 命中 java。
+        return markers.first { key.hasPrefix($0.prefix) }?.id
+    }
+```
+
+#### color
+
+```swift
+    public func color(for kind: CodeTokenKind) -> NSColor {
+        switch kind {
+        case .plain:      return plain
+        case .keyword:    return keyword
+        case .type:       return type
+        case .function:   return function
+        case .property:   return property
+        case .string:     return string
+        case .number:     return number
+        case .comment:    return comment
+        case .attribute:  return attribute
+        case .punctuation: return punctuation
+        }
+    }
+```
+
+### 稳定交接
+
+实际源码仅CodeLexer.swift `+1/-1`；源码已停写，状态FIXED。前后完整forLanguage及必要直接消费者已回读，13项原命令数量与范围保持。Plato负责统一无UI编译、原CSV/模块文档/索引及Git整合；实际主题/大小写预览仍按原实机TODO。本节与前节FrameStream十声明分别交付。
+
+本轮运行时没有multi_agent/send_input工具；准确稳定路径与行范围交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。不向已归档27或App路由投递。
+
+
 
 
 
