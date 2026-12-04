@@ -7973,15 +7973,169 @@ Features/Capture/Screenshot/CaptureFileName.swift,CaptureFileName,isDefault,var,
 Features/Capture/Screenshot/CaptureFileName.swift,NSWorkspaceFrontmost,name,var,CONFIRM,REVIEWED_OK,,计算 NSWorkspace.frontmostApplication?.localizedName；{app} 展开时调用一次，轻,Features/Capture/Screenshot/CaptureFileName.swift:189,Capture-b
 Features/Capture/Screenshot/CaptureModule.swift,CaptureModule,identifier,let,CONFIRM,REVIEWED_OK,,"static let 模块标识字符串
 2026-12-04 Capture事件/区段/缩略图存储声明；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:952–1020；完整键={""file"": ""Features/Capture/Screenshot/CaptureModule.swift"", ""owner"": ""CaptureModule"", ""kind"": ""let"", ""name"": ""identifier"", ""signature"": ""public static let identifier""}；实际文件阅读版=261738798ec0e446cc3d20a8cab058cb05594903；has_body=0/stored/lines=0；初始化/消费者/退出=初值""capture""；AppBootstrap.start29注册类型，ModuleRegistry.register45–47按identifier去重/记录，startAll52–53读标识并调用start。静态String不持窗口、任务或图像。；事件槽保存处理闭包而非每次参数；StoredBox与thumbCache可持同一NSImage，取消请求及页面退出不写成像素即时释放。",Features/Capture/Screenshot/CaptureModule.swift:10,Capture
-Features/Capture/Screenshot/CaptureOCRNotify.swift,CaptureOCRNotify,keySilent,let,CONFIRM,REVIEWED_OK,,偏好键常量,Features/Capture/Screenshot/CaptureOCRNotify.swift:13,Capture-b
-Features/Capture/Screenshot/CaptureOCRNotify.swift,CaptureOCRNotify,keySeconds,let,CONFIRM,REVIEWED_OK,,偏好键常量,Features/Capture/Screenshot/CaptureOCRNotify.swift:14,Capture-b
+Features/Capture/Screenshot/CaptureOCRNotify.swift,CaptureOCRNotify,keySilent,let,CONFIRM,REVIEWED_OK,,"偏好键常量
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/CaptureOCRNotify.swift"", ""owner"": ""CaptureOCRNotify"", ""kind"": ""let"", ""name"": ""keySilent"", ""signature"": ""static let keySilent""}；实际声明阅读版=7ae562053943a2744860aa7b343aaafd252da70a；初值/直接消费/退出=""capture.ocr.silent""；isSilent17–20用Bool默认false读写；前节草稿current及OCR分区save86、ScreenshotManager1449消费，静态字符串无图像所有权。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/CaptureOCRNotify.swift:13,Capture
+Features/Capture/Screenshot/CaptureOCRNotify.swift,CaptureOCRNotify,keySeconds,let,CONFIRM,REVIEWED_OK,,"偏好键常量
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/CaptureOCRNotify.swift"", ""owner"": ""CaptureOCRNotify"", ""kind"": ""let"", ""name"": ""keySeconds"", ""signature"": ""static let keySeconds""}；实际声明阅读版=7ae562053943a2744860aa7b343aaafd252da70a；初值/直接消费/退出=""capture.ocr.notifySeconds""；seconds23–26以Int默认4读，setter按2...12收范围；前节Stepper和save87提交，show31读取作为本轮等待秒数。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/CaptureOCRNotify.swift:14,Capture
 Features/Capture/Screenshot/CaptureOCRNotify.swift,CaptureOCRNotify,isSilent,var,CONFIRM,REVIEWED_OK,,计算 Preferences 读写,Features/Capture/Screenshot/CaptureOCRNotify.swift:17,Capture-b
 Features/Capture/Screenshot/CaptureOCRNotify.swift,CaptureOCRNotify,seconds,var,CONFIRM,REVIEWED_OK,,计算读写，set 钳 2–12 秒,Features/Capture/Screenshot/CaptureOCRNotify.swift:23,Capture-b
-Features/Capture/Screenshot/CaptureOCRNotify.swift,OCRNotePanel,shared,let,CONFIRM,REVIEWED_OK,,@MainActor 单例 let,Features/Capture/Screenshot/CaptureOCRNotify.swift:40,Capture-b
-Features/Capture/Screenshot/CaptureOCRNotify.swift,OCRNotePanel,label,let,CONFIRM,REVIEWED_OK,,存储 let 文本标签,Features/Capture/Screenshot/CaptureOCRNotify.swift:42,Capture-b
-Features/Capture/Screenshot/CaptureOCRNotify.swift,OCRNotePanel,icon,let,CONFIRM,REVIEWED_OK,,存储 let 图标视图,Features/Capture/Screenshot/CaptureOCRNotify.swift:43,Capture-b
-Features/Capture/Screenshot/CaptureOCRNotify.swift,OCRNotePanel,presentToken,var,CONFIRM,REVIEWED_OK,,代次 token：fadeOut 完成块校验 presentToken，防旧淡出藏掉新提示（2026-11-25 修复），正确,Features/Capture/Screenshot/CaptureOCRNotify.swift:44,Capture-b
-Features/Capture/Screenshot/CaptureOCRNotify.swift,OCRNotePanel,hideTask,var,CONFIRM,REVIEWED_OK,,Task 可选，show 先 cancel 再新建，无重叠,Features/Capture/Screenshot/CaptureOCRNotify.swift:45,Capture-b
+Features/Capture/Screenshot/CaptureOCRNotify.swift,OCRNotePanel,shared,let,CONFIRM,REVIEWED_OK,,"@MainActor 单例 let
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/CaptureOCRNotify.swift"", ""owner"": ""OCRNotePanel"", ""kind"": ""let"", ""name"": ""shared"", ""signature"": ""static let shared""}；实际声明阅读版=7ae562053943a2744860aa7b343aaafd252da70a；初值/直接消费/退出=初值OCRNotePanel()，类与CaptureOCRNotify.show均@MainActor；首次show取单例，contentView及控件随该复用面板保留。原styleMask为borderless/nonactivating，canBecomeKey/Main均false。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/CaptureOCRNotify.swift:40,Capture
+Features/Capture/Screenshot/CaptureOCRNotify.swift,OCRNotePanel,label,let,CONFIRM,REVIEWED_OK,,"存储 let 文本标签
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/CaptureOCRNotify.swift"", ""owner"": ""OCRNotePanel"", ""kind"": ""let"", ""name"": ""label"", ""signature"": ""private let label""}；实际声明阅读版=7ae562053943a2744860aa7b343aaafd252da70a；初值/直接消费/退出=初值空NSTextField，init72–76配置并加入host；show91–93换平铺文字；fadeOut只隐藏，当前字符串留到下次show覆盖，生命周期归单例，无源截图CGImage/Data。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/CaptureOCRNotify.swift:42,Capture
+Features/Capture/Screenshot/CaptureOCRNotify.swift,OCRNotePanel,icon,let,CONFIRM,REVIEWED_OK,,"存储 let 图标视图
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/CaptureOCRNotify.swift"", ""owner"": ""OCRNotePanel"", ""kind"": ""let"", ""name"": ""icon"", ""signature"": ""private let icon""}；实际声明阅读版=7ae562053943a2744860aa7b343aaafd252da70a；初值/直接消费/退出=NSImageView()，init67赋系统text.viewfinder图标、70加入host；固定系统素材随单例持有，生产调用只传文字，不接收截图像素。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/CaptureOCRNotify.swift:43,Capture
+Features/Capture/Screenshot/CaptureOCRNotify.swift,OCRNotePanel,presentToken,var,CONFIRM,REVIEWED_OK,,"代次 token：fadeOut 完成块校验 presentToken，防旧淡出藏掉新提示（2026-11-25 修复），正确
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/CaptureOCRNotify.swift"", ""owner"": ""OCRNotePanel"", ""kind"": ""var"", ""name"": ""presentToken"", ""signature"": ""private var presentToken""}；实际声明阅读版=7ae562053943a2744860aa7b343aaafd252da70a；初值/直接消费/退出=初值0；show104递增并把token带入hideTask；fadeOut125完成块只在代次相等时orderOut/恢复alpha。原2026-11-25修复已在，不重复改动。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/CaptureOCRNotify.swift:44,Capture
+Features/Capture/Screenshot/CaptureOCRNotify.swift,OCRNotePanel,hideTask,var,CONFIRM,REVIEWED_OK,,"Task 可选，show 先 cancel 再新建，无重叠
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/CaptureOCRNotify.swift"", ""owner"": ""OCRNotePanel"", ""kind"": ""var"", ""name"": ""hideTask"", ""signature"": ""private var hideTask: Task<Void, Never>?""}；实际声明阅读版=7ae562053943a2744860aa7b343aaafd252da70a；初值/直接消费/退出=默认nil；show100取消上一Task，112–116存新Task，弱self；原sleep之后114检查Task.isCancelled，再fadeOut(token:)。本轮完成句柄留槽至下次覆盖，不持截图或原OCR imageData。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/CaptureOCRNotify.swift:45,Capture
 Features/Capture/Screenshot/CaptureOCRNotify.swift,OCRNotePanel,canBecomeKey,var,CONFIRM,REVIEWED_OK,,override false，不抢焦点提示面板,Features/Capture/Screenshot/CaptureOCRNotify.swift:87,Capture-b
 Features/Capture/Screenshot/CaptureOCRNotify.swift,OCRNotePanel,canBecomeMain,var,CONFIRM,REVIEWED_OK,,override false,Features/Capture/Screenshot/CaptureOCRNotify.swift:88,Capture-b
 Features/Capture/Screenshot/CaptureSectionView.swift,CaptureSectionView,manager,var,CONFIRM,REVIEWED_OK,,"@StateObject 持 shared 单例（模块生命周期）
@@ -8313,12 +8467,144 @@ Features/Capture/Screenshot/ColorValuePanel.swift,ColorValuePanel,canBecomeKey,v
 Features/Capture/Screenshot/ColorValuePanel.swift,ColorValuePanel,onClose,var,CONFIRM,REVIEWED_OK,,var 关闭回调,Features/Capture/Screenshot/ColorValuePanel.swift:135,Capture-b
 Features/Capture/Screenshot/ColorValuePanel.swift,ColorValuePanelController,shared,let,CONFIRM,REVIEWED_OK,,单例 let,Features/Capture/Screenshot/ColorValuePanel.swift:141,Capture-b
 Features/Capture/Screenshot/ColorValuePanel.swift,ColorValuePanelController,panel,var,CONFIRM,REVIEWED_OK,,可选 panel，close 置 nil,Features/Capture/Screenshot/ColorValuePanel.swift:142,Capture-b
-Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCaptureController,shared,let,CONFIRM,REVIEWED_OK,,单例 let，同一时刻至多一个倒计时,Features/Capture/Screenshot/DelayedCaptureHUD.swift:12,Capture-b
-Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCaptureController,hud,var,CONFIRM,REVIEWED_OK,,可选 HUD 窗，cancel/finish orderOut+nil,Features/Capture/Screenshot/DelayedCaptureHUD.swift:14,Capture-b
-Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCaptureController,timer,var,CONFIRM,REVIEWED_OK,,1s 重复 Timer，cancel/finish invalidate，无重叠,Features/Capture/Screenshot/DelayedCaptureHUD.swift:15,Capture-b
-Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCaptureController,keyMonitor,var,CONFIRM,REVIEWED_OK,,DeleteKeyMonitor，deinit removeMonitor,Features/Capture/Screenshot/DelayedCaptureHUD.swift:16,Capture-b
-Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCaptureController,remaining,var,CONFIRM,REVIEWED_OK,,倒计时计数,Features/Capture/Screenshot/DelayedCaptureHUD.swift:17,Capture-b
-Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCountdownWindow,label,let,CONFIRM,REVIEWED_OK,,let 大数字标签,Features/Capture/Screenshot/DelayedCaptureHUD.swift:82,Capture-b
+Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCaptureController,shared,let,CONFIRM,REVIEWED_OK,,"单例 let，同一时刻至多一个倒计时
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/DelayedCaptureHUD.swift"", ""owner"": ""DelayedCaptureController"", ""kind"": ""let"", ""name"": ""shared"", ""signature"": ""static let shared""}；实际声明阅读版=85b9f7b9b12117c25c9abc02785a398b191af08d；初值/直接消费/退出=DelayedCaptureController()，private init19；ScreenshotManager.captureDelayed861–863与CaptureDeepLink.handle的delayed分支419–423取同一控制器，保留单实例倒计时。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/DelayedCaptureHUD.swift:12,Capture
+Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCaptureController,hud,var,CONFIRM,REVIEWED_OK,,"可选 HUD 窗，cancel/finish orderOut+nil
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/DelayedCaptureHUD.swift"", ""owner"": ""DelayedCaptureController"", ""kind"": ""var"", ""name"": ""hud"", ""signature"": ""private var hud: DelayedCountdownWindow?""}；实际声明阅读版=85b9f7b9b12117c25c9abc02785a398b191af08d；初值/直接消费/退出=默认nil；start23先cancel，27–30新建/显示并赋槽；cancel56–57与finish67–68均orderOut后nil，再结束或转captureFullScreen。只存数字HUD，不存截图CGImage/Data。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/DelayedCaptureHUD.swift:14,Capture
+Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCaptureController,timer,var,CONFIRM,REVIEWED_OK,,"1s 重复 Timer，cancel/finish invalidate，无重叠
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/DelayedCaptureHUD.swift"", ""owner"": ""DelayedCaptureController"", ""kind"": ""var"", ""name"": ""timer"", ""signature"": ""private var timer: Timer?""}；实际声明阅读版=85b9f7b9b12117c25c9abc02785a398b191af08d；初值/直接消费/退出=默认nil；start40存1秒repeats Timer，closure弱self；每tick减remaining，0时finish；cancel53–54/finish64–65 invalidate并nil。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/DelayedCaptureHUD.swift:15,Capture
+Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCaptureController,keyMonitor,var,CONFIRM,REVIEWED_OK,,"DeleteKeyMonitor，deinit removeMonitor
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/DelayedCaptureHUD.swift"", ""owner"": ""DelayedCaptureController"", ""kind"": ""var"", ""name"": ""keyMonitor"", ""signature"": ""private var keyMonitor: DeleteKeyMonitor?""}；实际声明阅读版=85b9f7b9b12117c25c9abc02785a398b191af08d；初值/直接消费/退出=默认nil；start32–39存monitor，handler弱self；右键/Esc/Delete触发cancel(withToast:true)；cancel55/finish66清槽，monitor.deinit移除NSEvent token。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/DelayedCaptureHUD.swift:16,Capture
+Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCaptureController,remaining,var,CONFIRM,REVIEWED_OK,,"倒计时计数
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/DelayedCaptureHUD.swift"", ""owner"": ""DelayedCaptureController"", ""kind"": ""var"", ""name"": ""remaining"", ""signature"": ""private var remaining""}；实际声明阅读版=85b9f7b9b12117c25c9abc02785a398b191af08d；初值/直接消费/退出=初值0；start24–25取max(1,seconds)赋值，窗口先showValue(total)；Timer42递减，<=0 finish，否则更新HUD。重启倒计时先取消旧Timer并覆盖remaining。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/DelayedCaptureHUD.swift:17,Capture
+Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCountdownWindow,label,let,CONFIRM,REVIEWED_OK,,"let 大数字标签
+2026-12-04 Capture提示/倒计时13稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6817–6870；完整键={""file"": ""Features/Capture/Screenshot/DelayedCaptureHUD.swift"", ""owner"": ""DelayedCountdownWindow"", ""kind"": ""let"", ""name"": ""label"", ""signature"": ""private let label""}；实际声明阅读版=85b9f7b9b12117c25c9abc02785a398b191af08d；初值/直接消费/退出=空NSTextField；init106–110设88pt等宽数字并119加入container；showValue129–131只写整数String；生命周期随对应HUD窗口。；共同消费与生命周期=## CaptureOCRNotify7／DelayedCaptureHUD6：13个原stored声明稳定增量
+
+本节接前53键后的相邻文件，当前原CSV13行均NOT_REVIEWED、reviewed_revision空，共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。源码完整文件只读，必要消费者补缺边；两者此前完整执行体/历史修复继续沿原版，不另记新FIXED。
+
+
+### file=Features/Capture/Screenshot/CaptureOCRNotify.swift（7键）
+
+
+130行完整文件与show/fadeOut完整体已读。真实生产入口仅ScreenshotManager.recognize分支1449–1452：`CaptureOCRNotify.isSilent && !forceWindow && !autoTranslate && !inline`成立时copyOCRText()→show(text:)→return；其recognitionTask1416显式@MainActor，await OCR1425之后1426校验Task取消/原captureGeneration才发布。教程active/historyPath、强制窗口/翻译/inline与原消费链不改、不重做旧修复。
+
+连续show先取消旧等待Task，presentToken另覆盖旧淡出完成块；两种异步归属均有原处理。面板隐藏不清label或销毁单例，这一真实持有出口按源码列明；传入对象只有String，不能据此推导全屏图片或现场内存。实机连发时淡入淡出/焦点与资源释放时点继续原TODO，本批不触发UI。
+
+### file=Features/Capture/Screenshot/DelayedCaptureHUD.swift（6键）
+
+
+132行完整文件已读。完整start22–49、cancel52–61、finish63–70及窗口init84–124/showValue129–131没有异步抓帧Task；Timer在start的当前RunLoop注册、闭包直接执行，控制器本身无actor注解。当前入口为主面板CaptureSectionView80的原UI按钮→manager.captureDelayed()、CaptureModule.capture(.delayed)241，以及App URL分流→CaptureDeepLink.handle(url:)419–423；这里按实际同步调用/RunLoop记录线程，不另造后台取消或新代次。
+
+关键释放补边：ScreenshotOverlay中的`DeleteKeyMonitor.init(handler: @escaping (NSEvent) -> Bool)`14–20把本地keyDown/rightMouseDown token留monitor，事件闭包弱self；`deinit`22–24调用NSEvent.removeMonitor。倒计时cancel/finish清keyMonitor即可走原移除出口。HUD两个退出均清控制器强引用，窗口最终析构/玻璃资源成本沿原实机TODO；手势、激活、玻璃、原秒数不改。
+
+必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
+
+13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。",Features/Capture/Screenshot/DelayedCaptureHUD.swift:82,Capture
 Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCountdownWindow,canBecomeKey,var,CONFIRM,REVIEWED_OK,,override true，接收 Esc,Features/Capture/Screenshot/DelayedCaptureHUD.swift:126,Capture-b
 Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCountdownWindow,canBecomeMain,var,CONFIRM,REVIEWED_OK,,override false,Features/Capture/Screenshot/DelayedCaptureHUD.swift:127,Capture-b
 Features/Capture/Screenshot/ElementSnap.swift,ElementSnapHit,rect,let,CONFIRM,REVIEWED_OK,,let cocoa 全局矩形,Features/Capture/Screenshot/ElementSnap.swift:18,Capture-b
