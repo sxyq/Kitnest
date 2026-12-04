@@ -21719,3 +21719,267 @@ Capture,Features/Capture/Screenshot/DelayedCaptureHUD.swift,DelayedCountdownWind
 必要消费者实际读取版：ScreenshotManager=`000125b99d3809435d674e0c6b7831d0d34`；ScreenshotOverlay=`02befd7159075546e4021dd23d0228db3b8a436a`；CaptureHistoryView=`4764a1ec66dba63f5022966616dfed93debbcc8b`；CaptureModule=`261738798ec0e446cc3d20a8cab058cb05594903`；CaptureSectionView=`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`；App/FrsetNextApp.swift=`0f00f957bfc80946ee0516fb2d7412295f0f78fa`（599–602的现有capture URL分流切片）。本节必要切片与前已有完整执行体复用，相关实际工作区diff均0；不重读App/History完整体，也不增加其声明数。
 
 13键建议REVIEWED_OK；新增确定源码缺陷0、业务源码diff=0。本节完整回读后停写，连同本轮前三节共66个原stored新键/9文件。已稳定53键继续6678–6815，不能因本节新交付重新计原body或6项DECLARATION。下一剩余为ColorValuePanel8、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4，共104键/6文件；按当前CSV再扣已稳定证据，继续相邻完整文件。当前正式send_input在ALL_TOOLS实际枚举为空，路径与行段留本线程供主协调转唯一整合者Plato，原MD为本代理唯一写入文件。"
+Capture,Features/Capture/Screenshot/ColorValuePanel.swift,ColorValueView,color,let,let color: NSColor,32,KEEP,"2026-12-04 Capture颜色面板/AX声明12稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6861–6902；完整键={""file"": ""Features/Capture/Screenshot/ColorValuePanel.swift"", ""owner"": ""ColorValueView"", ""kind"": ""let"", ""name"": ""color"", ""signature"": ""let color: NSColor""}；实际声明阅读版=44d4a327a95180af6e9562fae64a66563b37ac5b；初值/直接消费/退出=Controller.show147–151从参数赋成员；格式化HEX/RGB/HSB用于body/formatRow，不保存原截图CGImage。生产来源是Eyedropper完成后的NSColor，353–354仅传颜色/历史。；共同消费与生命周期=## ColorValuePanel8／ElementSnap4：12个原stored声明稳定增量
+
+范围更新：Workflow24+WorkflowSettingsPane4已由主协调划A/原20只读；本代理后续不读这两份源码，业务源码唯一作者边界沿主协调安排。A可复用当前原CSV这两文件has_body=1的原执行体记录及review_note，保留原70030300、b37338950add598839924576672b4f0c1a688370、20261125和70030300+fix3阅读标识，不抬成当前文件版。尤其`CaptureWorkflowRunner.public func imageCaptured(url: URL, data: Data)`、`private func run(_ workflow: CaptureWorkflow, url: URL, data: Data, from startIndex: Int = 0, context: Context? = nil) -> StepFailure?`、`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`均原REVIEWED_OK/70030300；`WorkflowSettingsContent.private func workflowBlock(index: Int) -> some View`保留FIXED/70030300+fix3。原MD6407还有OCRService.shared→CaptureWorkflow识别消费映射。此处只交原记录引用，不计A的28键或新执行体。
+
+当前原表排除已稳定66键、A28键与DECLARATION后，本代理实际76键/4文件；本节读其中12键。共同原字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`，原行NOT_REVIEWED、reviewed_revision空。已有ColorValueView.body/格式化/close及ElementSnap执行体证据直接沿原CSV，当前仅补声明、初始化和缺失持有边。
+
+
+### file=Features/Capture/Screenshot/ColorValuePanel.swift（8键）
+
+
+当前show缺边147–180/190–204与close212–221已补读，原240行文件其它body/格式化完整体沿原CSV：ColorValueView.body与canBecomeKey为b37338950add598839924576672b4f0c1a688370；show/close等为70030300，阅读标识分别保留。TransientWindowCenter注册200–203弱self/weak panel并校验self.panel===panel；失焦206–209经原requestDismiss，Esc/按钮/外点闭合到close。
+
+真实持有是controller→当前panel→NSHostingView→颜色/字符串/回调。关闭动画局部p暂时持旧视图，到完成块清注册后结束该局部持有；本节只判定源码强引用出口，AppKit最终析构/交互成本继续实机TODO。直接上游Eyedropper实际当前文件版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`；本次只补颜色交接353–354与历史372–377，旧finish/buildPickerWindow全文继续原MD968证据，不复审未变执行体。
+
+### file=Features/Capture/Screenshot/ElementSnap.swift（4键）
+
+
+当前声明16–35、四个构造/常量使用点和覆盖层缺边已读，snap/deepestElement完整体沿原表70030300阅读证据。原完整签名`static func snap(atCocoaGlobal point: NSPoint) -> ElementSnapHit?`、`private static func deepestElement(in element: AXUIElement, atAXPoint point: CGPoint, depth d: Int) -> AXUIElement?`均保持NEEDS_MEASUREMENT：主线程同步AX跨进程查询，调用方已有90ms节流，但单次多AX往返耗时未测。四个stored声明的初始化/消费者已闭合，不改变这两执行体状态、不新增缓存或重做采样。
+
+实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
+
+12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。"
+Capture,Features/Capture/Screenshot/ColorValuePanel.swift,ColorValueView,recentColors,let,let recentColors: [String],33,KEEP,"2026-12-04 Capture颜色面板/AX声明12稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6861–6902；完整键={""file"": ""Features/Capture/Screenshot/ColorValuePanel.swift"", ""owner"": ""ColorValueView"", ""kind"": ""let"", ""name"": ""recentColors"", ""signature"": ""let recentColors: [String]""}；实际声明阅读版=44d4a327a95180af6e9562fae64a66563b37ac5b；初值/直接消费/退出=同一show参数赋值；历史按钮78传所选HEX给onPickRecent。上游Eyedropper.pushRecentColor372–377去重置顶并截10；数组元素是String，不接原屏幕快照。；共同消费与生命周期=## ColorValuePanel8／ElementSnap4：12个原stored声明稳定增量
+
+范围更新：Workflow24+WorkflowSettingsPane4已由主协调划A/原20只读；本代理后续不读这两份源码，业务源码唯一作者边界沿主协调安排。A可复用当前原CSV这两文件has_body=1的原执行体记录及review_note，保留原70030300、b37338950add598839924576672b4f0c1a688370、20261125和70030300+fix3阅读标识，不抬成当前文件版。尤其`CaptureWorkflowRunner.public func imageCaptured(url: URL, data: Data)`、`private func run(_ workflow: CaptureWorkflow, url: URL, data: Data, from startIndex: Int = 0, context: Context? = nil) -> StepFailure?`、`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`均原REVIEWED_OK/70030300；`WorkflowSettingsContent.private func workflowBlock(index: Int) -> some View`保留FIXED/70030300+fix3。原MD6407还有OCRService.shared→CaptureWorkflow识别消费映射。此处只交原记录引用，不计A的28键或新执行体。
+
+当前原表排除已稳定66键、A28键与DECLARATION后，本代理实际76键/4文件；本节读其中12键。共同原字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`，原行NOT_REVIEWED、reviewed_revision空。已有ColorValueView.body/格式化/close及ElementSnap执行体证据直接沿原CSV，当前仅补声明、初始化和缺失持有边。
+
+
+### file=Features/Capture/Screenshot/ColorValuePanel.swift（8键）
+
+
+当前show缺边147–180/190–204与close212–221已补读，原240行文件其它body/格式化完整体沿原CSV：ColorValueView.body与canBecomeKey为b37338950add598839924576672b4f0c1a688370；show/close等为70030300，阅读标识分别保留。TransientWindowCenter注册200–203弱self/weak panel并校验self.panel===panel；失焦206–209经原requestDismiss，Esc/按钮/外点闭合到close。
+
+真实持有是controller→当前panel→NSHostingView→颜色/字符串/回调。关闭动画局部p暂时持旧视图，到完成块清注册后结束该局部持有；本节只判定源码强引用出口，AppKit最终析构/交互成本继续实机TODO。直接上游Eyedropper实际当前文件版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`；本次只补颜色交接353–354与历史372–377，旧finish/buildPickerWindow全文继续原MD968证据，不复审未变执行体。
+
+### file=Features/Capture/Screenshot/ElementSnap.swift（4键）
+
+
+当前声明16–35、四个构造/常量使用点和覆盖层缺边已读，snap/deepestElement完整体沿原表70030300阅读证据。原完整签名`static func snap(atCocoaGlobal point: NSPoint) -> ElementSnapHit?`、`private static func deepestElement(in element: AXUIElement, atAXPoint point: CGPoint, depth d: Int) -> AXUIElement?`均保持NEEDS_MEASUREMENT：主线程同步AX跨进程查询，调用方已有90ms节流，但单次多AX往返耗时未测。四个stored声明的初始化/消费者已闭合，不改变这两执行体状态、不新增缓存或重做采样。
+
+实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
+
+12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。"
+Capture,Features/Capture/Screenshot/ColorValuePanel.swift,ColorValueView,onCopy,let,let onCopy: (String) -> Void,34,KEEP,"2026-12-04 Capture颜色面板/AX声明12稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6861–6902；完整键={""file"": ""Features/Capture/Screenshot/ColorValuePanel.swift"", ""owner"": ""ColorValueView"", ""kind"": ""let"", ""name"": ""onCopy"", ""signature"": ""let onCopy: (String) -> Void""}；实际声明阅读版=44d4a327a95180af6e9562fae64a66563b37ac5b；初值/直接消费/退出=show152–160建立闭包；formatRow107传格式化String；原NSPasteboard写失败提示/成功提示保留。闭包不捕获截图或controller。；共同消费与生命周期=## ColorValuePanel8／ElementSnap4：12个原stored声明稳定增量
+
+范围更新：Workflow24+WorkflowSettingsPane4已由主协调划A/原20只读；本代理后续不读这两份源码，业务源码唯一作者边界沿主协调安排。A可复用当前原CSV这两文件has_body=1的原执行体记录及review_note，保留原70030300、b37338950add598839924576672b4f0c1a688370、20261125和70030300+fix3阅读标识，不抬成当前文件版。尤其`CaptureWorkflowRunner.public func imageCaptured(url: URL, data: Data)`、`private func run(_ workflow: CaptureWorkflow, url: URL, data: Data, from startIndex: Int = 0, context: Context? = nil) -> StepFailure?`、`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`均原REVIEWED_OK/70030300；`WorkflowSettingsContent.private func workflowBlock(index: Int) -> some View`保留FIXED/70030300+fix3。原MD6407还有OCRService.shared→CaptureWorkflow识别消费映射。此处只交原记录引用，不计A的28键或新执行体。
+
+当前原表排除已稳定66键、A28键与DECLARATION后，本代理实际76键/4文件；本节读其中12键。共同原字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`，原行NOT_REVIEWED、reviewed_revision空。已有ColorValueView.body/格式化/close及ElementSnap执行体证据直接沿原CSV，当前仅补声明、初始化和缺失持有边。
+
+
+### file=Features/Capture/Screenshot/ColorValuePanel.swift（8键）
+
+
+当前show缺边147–180/190–204与close212–221已补读，原240行文件其它body/格式化完整体沿原CSV：ColorValueView.body与canBecomeKey为b37338950add598839924576672b4f0c1a688370；show/close等为70030300，阅读标识分别保留。TransientWindowCenter注册200–203弱self/weak panel并校验self.panel===panel；失焦206–209经原requestDismiss，Esc/按钮/外点闭合到close。
+
+真实持有是controller→当前panel→NSHostingView→颜色/字符串/回调。关闭动画局部p暂时持旧视图，到完成块清注册后结束该局部持有；本节只判定源码强引用出口，AppKit最终析构/交互成本继续实机TODO。直接上游Eyedropper实际当前文件版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`；本次只补颜色交接353–354与历史372–377，旧finish/buildPickerWindow全文继续原MD968证据，不复审未变执行体。
+
+### file=Features/Capture/Screenshot/ElementSnap.swift（4键）
+
+
+当前声明16–35、四个构造/常量使用点和覆盖层缺边已读，snap/deepestElement完整体沿原表70030300阅读证据。原完整签名`static func snap(atCocoaGlobal point: NSPoint) -> ElementSnapHit?`、`private static func deepestElement(in element: AXUIElement, atAXPoint point: CGPoint, depth d: Int) -> AXUIElement?`均保持NEEDS_MEASUREMENT：主线程同步AX跨进程查询，调用方已有90ms节流，但单次多AX往返耗时未测。四个stored声明的初始化/消费者已闭合，不改变这两执行体状态、不新增缓存或重做采样。
+
+实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
+
+12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。"
+Capture,Features/Capture/Screenshot/ColorValuePanel.swift,ColorValueView,onPickRecent,let,let onPickRecent: (String) -> Void,35,KEEP,"2026-12-04 Capture颜色面板/AX声明12稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6861–6902；完整键={""file"": ""Features/Capture/Screenshot/ColorValuePanel.swift"", ""owner"": ""ColorValueView"", ""kind"": ""let"", ""name"": ""onPickRecent"", ""signature"": ""let onPickRecent: (String) -> Void""}；实际声明阅读版=44d4a327a95180af6e9562fae64a66563b37ac5b；初值/直接消费/退出=show161–169建立，只把所选HEX写剪贴板并显示原结果提示；按钮78调用；这里没有再抓屏或改变传入color的行为。；共同消费与生命周期=## ColorValuePanel8／ElementSnap4：12个原stored声明稳定增量
+
+范围更新：Workflow24+WorkflowSettingsPane4已由主协调划A/原20只读；本代理后续不读这两份源码，业务源码唯一作者边界沿主协调安排。A可复用当前原CSV这两文件has_body=1的原执行体记录及review_note，保留原70030300、b37338950add598839924576672b4f0c1a688370、20261125和70030300+fix3阅读标识，不抬成当前文件版。尤其`CaptureWorkflowRunner.public func imageCaptured(url: URL, data: Data)`、`private func run(_ workflow: CaptureWorkflow, url: URL, data: Data, from startIndex: Int = 0, context: Context? = nil) -> StepFailure?`、`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`均原REVIEWED_OK/70030300；`WorkflowSettingsContent.private func workflowBlock(index: Int) -> some View`保留FIXED/70030300+fix3。原MD6407还有OCRService.shared→CaptureWorkflow识别消费映射。此处只交原记录引用，不计A的28键或新执行体。
+
+当前原表排除已稳定66键、A28键与DECLARATION后，本代理实际76键/4文件；本节读其中12键。共同原字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`，原行NOT_REVIEWED、reviewed_revision空。已有ColorValueView.body/格式化/close及ElementSnap执行体证据直接沿原CSV，当前仅补声明、初始化和缺失持有边。
+
+
+### file=Features/Capture/Screenshot/ColorValuePanel.swift（8键）
+
+
+当前show缺边147–180/190–204与close212–221已补读，原240行文件其它body/格式化完整体沿原CSV：ColorValueView.body与canBecomeKey为b37338950add598839924576672b4f0c1a688370；show/close等为70030300，阅读标识分别保留。TransientWindowCenter注册200–203弱self/weak panel并校验self.panel===panel；失焦206–209经原requestDismiss，Esc/按钮/外点闭合到close。
+
+真实持有是controller→当前panel→NSHostingView→颜色/字符串/回调。关闭动画局部p暂时持旧视图，到完成块清注册后结束该局部持有；本节只判定源码强引用出口，AppKit最终析构/交互成本继续实机TODO。直接上游Eyedropper实际当前文件版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`；本次只补颜色交接353–354与历史372–377，旧finish/buildPickerWindow全文继续原MD968证据，不复审未变执行体。
+
+### file=Features/Capture/Screenshot/ElementSnap.swift（4键）
+
+
+当前声明16–35、四个构造/常量使用点和覆盖层缺边已读，snap/deepestElement完整体沿原表70030300阅读证据。原完整签名`static func snap(atCocoaGlobal point: NSPoint) -> ElementSnapHit?`、`private static func deepestElement(in element: AXUIElement, atAXPoint point: CGPoint, depth d: Int) -> AXUIElement?`均保持NEEDS_MEASUREMENT：主线程同步AX跨进程查询，调用方已有90ms节流，但单次多AX往返耗时未测。四个stored声明的初始化/消费者已闭合，不改变这两执行体状态、不新增缓存或重做采样。
+
+实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
+
+12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。"
+Capture,Features/Capture/Screenshot/ColorValuePanel.swift,ColorValueView,onClose,let,let onClose: () -> Void,36,KEEP,"2026-12-04 Capture颜色面板/AX声明12稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6861–6902；完整键={""file"": ""Features/Capture/Screenshot/ColorValuePanel.swift"", ""owner"": ""ColorValueView"", ""kind"": ""let"", ""name"": ""onClose"", ""signature"": ""let onClose: () -> Void""}；实际声明阅读版=44d4a327a95180af6e9562fae64a66563b37ac5b；初值/直接消费/退出=show170传weak self的close闭包，body57调用；UIView不经该闭包强留controller。；共同消费与生命周期=## ColorValuePanel8／ElementSnap4：12个原stored声明稳定增量
+
+范围更新：Workflow24+WorkflowSettingsPane4已由主协调划A/原20只读；本代理后续不读这两份源码，业务源码唯一作者边界沿主协调安排。A可复用当前原CSV这两文件has_body=1的原执行体记录及review_note，保留原70030300、b37338950add598839924576672b4f0c1a688370、20261125和70030300+fix3阅读标识，不抬成当前文件版。尤其`CaptureWorkflowRunner.public func imageCaptured(url: URL, data: Data)`、`private func run(_ workflow: CaptureWorkflow, url: URL, data: Data, from startIndex: Int = 0, context: Context? = nil) -> StepFailure?`、`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`均原REVIEWED_OK/70030300；`WorkflowSettingsContent.private func workflowBlock(index: Int) -> some View`保留FIXED/70030300+fix3。原MD6407还有OCRService.shared→CaptureWorkflow识别消费映射。此处只交原记录引用，不计A的28键或新执行体。
+
+当前原表排除已稳定66键、A28键与DECLARATION后，本代理实际76键/4文件；本节读其中12键。共同原字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`，原行NOT_REVIEWED、reviewed_revision空。已有ColorValueView.body/格式化/close及ElementSnap执行体证据直接沿原CSV，当前仅补声明、初始化和缺失持有边。
+
+
+### file=Features/Capture/Screenshot/ColorValuePanel.swift（8键）
+
+
+当前show缺边147–180/190–204与close212–221已补读，原240行文件其它body/格式化完整体沿原CSV：ColorValueView.body与canBecomeKey为b37338950add598839924576672b4f0c1a688370；show/close等为70030300，阅读标识分别保留。TransientWindowCenter注册200–203弱self/weak panel并校验self.panel===panel；失焦206–209经原requestDismiss，Esc/按钮/外点闭合到close。
+
+真实持有是controller→当前panel→NSHostingView→颜色/字符串/回调。关闭动画局部p暂时持旧视图，到完成块清注册后结束该局部持有；本节只判定源码强引用出口，AppKit最终析构/交互成本继续实机TODO。直接上游Eyedropper实际当前文件版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`；本次只补颜色交接353–354与历史372–377，旧finish/buildPickerWindow全文继续原MD968证据，不复审未变执行体。
+
+### file=Features/Capture/Screenshot/ElementSnap.swift（4键）
+
+
+当前声明16–35、四个构造/常量使用点和覆盖层缺边已读，snap/deepestElement完整体沿原表70030300阅读证据。原完整签名`static func snap(atCocoaGlobal point: NSPoint) -> ElementSnapHit?`、`private static func deepestElement(in element: AXUIElement, atAXPoint point: CGPoint, depth d: Int) -> AXUIElement?`均保持NEEDS_MEASUREMENT：主线程同步AX跨进程查询，调用方已有90ms节流，但单次多AX往返耗时未测。四个stored声明的初始化/消费者已闭合，不改变这两执行体状态、不新增缓存或重做采样。
+
+实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
+
+12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。"
+Capture,Features/Capture/Screenshot/ColorValuePanel.swift,ColorValuePanel,onClose,var,var onClose: (() -> Void)?,135,KEEP,"2026-12-04 Capture颜色面板/AX声明12稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6861–6902；完整键={""file"": ""Features/Capture/Screenshot/ColorValuePanel.swift"", ""owner"": ""ColorValuePanel"", ""kind"": ""var"", ""name"": ""onClose"", ""signature"": ""var onClose: (() -> Void)?""}；实际声明阅读版=44d4a327a95180af6e9562fae64a66563b37ac5b；初值/直接消费/退出=初值nil；show192赋weak self关闭回调；cancelOperation137把Esc交同一路close。；共同消费与生命周期=## ColorValuePanel8／ElementSnap4：12个原stored声明稳定增量
+
+范围更新：Workflow24+WorkflowSettingsPane4已由主协调划A/原20只读；本代理后续不读这两份源码，业务源码唯一作者边界沿主协调安排。A可复用当前原CSV这两文件has_body=1的原执行体记录及review_note，保留原70030300、b37338950add598839924576672b4f0c1a688370、20261125和70030300+fix3阅读标识，不抬成当前文件版。尤其`CaptureWorkflowRunner.public func imageCaptured(url: URL, data: Data)`、`private func run(_ workflow: CaptureWorkflow, url: URL, data: Data, from startIndex: Int = 0, context: Context? = nil) -> StepFailure?`、`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`均原REVIEWED_OK/70030300；`WorkflowSettingsContent.private func workflowBlock(index: Int) -> some View`保留FIXED/70030300+fix3。原MD6407还有OCRService.shared→CaptureWorkflow识别消费映射。此处只交原记录引用，不计A的28键或新执行体。
+
+当前原表排除已稳定66键、A28键与DECLARATION后，本代理实际76键/4文件；本节读其中12键。共同原字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`，原行NOT_REVIEWED、reviewed_revision空。已有ColorValueView.body/格式化/close及ElementSnap执行体证据直接沿原CSV，当前仅补声明、初始化和缺失持有边。
+
+
+### file=Features/Capture/Screenshot/ColorValuePanel.swift（8键）
+
+
+当前show缺边147–180/190–204与close212–221已补读，原240行文件其它body/格式化完整体沿原CSV：ColorValueView.body与canBecomeKey为b37338950add598839924576672b4f0c1a688370；show/close等为70030300，阅读标识分别保留。TransientWindowCenter注册200–203弱self/weak panel并校验self.panel===panel；失焦206–209经原requestDismiss，Esc/按钮/外点闭合到close。
+
+真实持有是controller→当前panel→NSHostingView→颜色/字符串/回调。关闭动画局部p暂时持旧视图，到完成块清注册后结束该局部持有；本节只判定源码强引用出口，AppKit最终析构/交互成本继续实机TODO。直接上游Eyedropper实际当前文件版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`；本次只补颜色交接353–354与历史372–377，旧finish/buildPickerWindow全文继续原MD968证据，不复审未变执行体。
+
+### file=Features/Capture/Screenshot/ElementSnap.swift（4键）
+
+
+当前声明16–35、四个构造/常量使用点和覆盖层缺边已读，snap/deepestElement完整体沿原表70030300阅读证据。原完整签名`static func snap(atCocoaGlobal point: NSPoint) -> ElementSnapHit?`、`private static func deepestElement(in element: AXUIElement, atAXPoint point: CGPoint, depth d: Int) -> AXUIElement?`均保持NEEDS_MEASUREMENT：主线程同步AX跨进程查询，调用方已有90ms节流，但单次多AX往返耗时未测。四个stored声明的初始化/消费者已闭合，不改变这两执行体状态、不新增缓存或重做采样。
+
+实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
+
+12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。"
+Capture,Features/Capture/Screenshot/ColorValuePanel.swift,ColorValuePanelController,shared,let,public static let shared,141,KEEP,"2026-12-04 Capture颜色面板/AX声明12稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6861–6902；完整键={""file"": ""Features/Capture/Screenshot/ColorValuePanel.swift"", ""owner"": ""ColorValuePanelController"", ""kind"": ""let"", ""name"": ""shared"", ""signature"": ""public static let shared""}；实际声明阅读版=44d4a327a95180af6e9562fae64a66563b37ac5b；初值/直接消费/退出=单例构造、private override init144；Eyedropper的完成块353读取；保留控制器本身，面板另由可清槽持有。；共同消费与生命周期=## ColorValuePanel8／ElementSnap4：12个原stored声明稳定增量
+
+范围更新：Workflow24+WorkflowSettingsPane4已由主协调划A/原20只读；本代理后续不读这两份源码，业务源码唯一作者边界沿主协调安排。A可复用当前原CSV这两文件has_body=1的原执行体记录及review_note，保留原70030300、b37338950add598839924576672b4f0c1a688370、20261125和70030300+fix3阅读标识，不抬成当前文件版。尤其`CaptureWorkflowRunner.public func imageCaptured(url: URL, data: Data)`、`private func run(_ workflow: CaptureWorkflow, url: URL, data: Data, from startIndex: Int = 0, context: Context? = nil) -> StepFailure?`、`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`均原REVIEWED_OK/70030300；`WorkflowSettingsContent.private func workflowBlock(index: Int) -> some View`保留FIXED/70030300+fix3。原MD6407还有OCRService.shared→CaptureWorkflow识别消费映射。此处只交原记录引用，不计A的28键或新执行体。
+
+当前原表排除已稳定66键、A28键与DECLARATION后，本代理实际76键/4文件；本节读其中12键。共同原字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`，原行NOT_REVIEWED、reviewed_revision空。已有ColorValueView.body/格式化/close及ElementSnap执行体证据直接沿原CSV，当前仅补声明、初始化和缺失持有边。
+
+
+### file=Features/Capture/Screenshot/ColorValuePanel.swift（8键）
+
+
+当前show缺边147–180/190–204与close212–221已补读，原240行文件其它body/格式化完整体沿原CSV：ColorValueView.body与canBecomeKey为b37338950add598839924576672b4f0c1a688370；show/close等为70030300，阅读标识分别保留。TransientWindowCenter注册200–203弱self/weak panel并校验self.panel===panel；失焦206–209经原requestDismiss，Esc/按钮/外点闭合到close。
+
+真实持有是controller→当前panel→NSHostingView→颜色/字符串/回调。关闭动画局部p暂时持旧视图，到完成块清注册后结束该局部持有；本节只判定源码强引用出口，AppKit最终析构/交互成本继续实机TODO。直接上游Eyedropper实际当前文件版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`；本次只补颜色交接353–354与历史372–377，旧finish/buildPickerWindow全文继续原MD968证据，不复审未变执行体。
+
+### file=Features/Capture/Screenshot/ElementSnap.swift（4键）
+
+
+当前声明16–35、四个构造/常量使用点和覆盖层缺边已读，snap/deepestElement完整体沿原表70030300阅读证据。原完整签名`static func snap(atCocoaGlobal point: NSPoint) -> ElementSnapHit?`、`private static func deepestElement(in element: AXUIElement, atAXPoint point: CGPoint, depth d: Int) -> AXUIElement?`均保持NEEDS_MEASUREMENT：主线程同步AX跨进程查询，调用方已有90ms节流，但单次多AX往返耗时未测。四个stored声明的初始化/消费者已闭合，不改变这两执行体状态、不新增缓存或重做采样。
+
+实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
+
+12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。"
+Capture,Features/Capture/Screenshot/ColorValuePanel.swift,ColorValuePanelController,panel,var,private var panel: NSPanel?,142,KEEP,"2026-12-04 Capture颜色面板/AX声明12稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6861–6902；完整键={""file"": ""Features/Capture/Screenshot/ColorValuePanel.swift"", ""owner"": ""ColorValuePanelController"", ""kind"": ""var"", ""name"": ""panel"", ""signature"": ""private var panel: NSPanel?""}；实际声明阅读版=44d4a327a95180af6e9562fae64a66563b37ac5b；初值/直接消费/退出=初值nil；show148先close旧，194赋新panel；close213–214先取局部p并清槽，216–220原动画完成后仅对p orderOut/reset/unregister。新show不会被旧动画完成块改写当前panel槽。；共同消费与生命周期=## ColorValuePanel8／ElementSnap4：12个原stored声明稳定增量
+
+范围更新：Workflow24+WorkflowSettingsPane4已由主协调划A/原20只读；本代理后续不读这两份源码，业务源码唯一作者边界沿主协调安排。A可复用当前原CSV这两文件has_body=1的原执行体记录及review_note，保留原70030300、b37338950add598839924576672b4f0c1a688370、20261125和70030300+fix3阅读标识，不抬成当前文件版。尤其`CaptureWorkflowRunner.public func imageCaptured(url: URL, data: Data)`、`private func run(_ workflow: CaptureWorkflow, url: URL, data: Data, from startIndex: Int = 0, context: Context? = nil) -> StepFailure?`、`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`均原REVIEWED_OK/70030300；`WorkflowSettingsContent.private func workflowBlock(index: Int) -> some View`保留FIXED/70030300+fix3。原MD6407还有OCRService.shared→CaptureWorkflow识别消费映射。此处只交原记录引用，不计A的28键或新执行体。
+
+当前原表排除已稳定66键、A28键与DECLARATION后，本代理实际76键/4文件；本节读其中12键。共同原字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`，原行NOT_REVIEWED、reviewed_revision空。已有ColorValueView.body/格式化/close及ElementSnap执行体证据直接沿原CSV，当前仅补声明、初始化和缺失持有边。
+
+
+### file=Features/Capture/Screenshot/ColorValuePanel.swift（8键）
+
+
+当前show缺边147–180/190–204与close212–221已补读，原240行文件其它body/格式化完整体沿原CSV：ColorValueView.body与canBecomeKey为b37338950add598839924576672b4f0c1a688370；show/close等为70030300，阅读标识分别保留。TransientWindowCenter注册200–203弱self/weak panel并校验self.panel===panel；失焦206–209经原requestDismiss，Esc/按钮/外点闭合到close。
+
+真实持有是controller→当前panel→NSHostingView→颜色/字符串/回调。关闭动画局部p暂时持旧视图，到完成块清注册后结束该局部持有；本节只判定源码强引用出口，AppKit最终析构/交互成本继续实机TODO。直接上游Eyedropper实际当前文件版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`；本次只补颜色交接353–354与历史372–377，旧finish/buildPickerWindow全文继续原MD968证据，不复审未变执行体。
+
+### file=Features/Capture/Screenshot/ElementSnap.swift（4键）
+
+
+当前声明16–35、四个构造/常量使用点和覆盖层缺边已读，snap/deepestElement完整体沿原表70030300阅读证据。原完整签名`static func snap(atCocoaGlobal point: NSPoint) -> ElementSnapHit?`、`private static func deepestElement(in element: AXUIElement, atAXPoint point: CGPoint, depth d: Int) -> AXUIElement?`均保持NEEDS_MEASUREMENT：主线程同步AX跨进程查询，调用方已有90ms节流，但单次多AX往返耗时未测。四个stored声明的初始化/消费者已闭合，不改变这两执行体状态、不新增缓存或重做采样。
+
+实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
+
+12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。"
+Capture,Features/Capture/Screenshot/ElementSnap.swift,ElementSnapHit,rect,let,let rect: CGRect,18,KEEP,"2026-12-04 Capture颜色面板/AX声明12稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6861–6902；完整键={""file"": ""Features/Capture/Screenshot/ElementSnap.swift"", ""owner"": ""ElementSnapHit"", ""kind"": ""let"", ""name"": ""rect"", ""signature"": ""let rect: CGRect""}；实际声明阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初值/直接消费/退出=snap在50/56/62/72返回时由AX frame经toCocoa构造成全局点坐标矩形；ScreenshotOverlay.elementHit615–620换成本视图矩形，再存highlightedElement元组。只交CGRect，不把AXUIElement或图片交给覆盖层。；共同消费与生命周期=## ColorValuePanel8／ElementSnap4：12个原stored声明稳定增量
+
+范围更新：Workflow24+WorkflowSettingsPane4已由主协调划A/原20只读；本代理后续不读这两份源码，业务源码唯一作者边界沿主协调安排。A可复用当前原CSV这两文件has_body=1的原执行体记录及review_note，保留原70030300、b37338950add598839924576672b4f0c1a688370、20261125和70030300+fix3阅读标识，不抬成当前文件版。尤其`CaptureWorkflowRunner.public func imageCaptured(url: URL, data: Data)`、`private func run(_ workflow: CaptureWorkflow, url: URL, data: Data, from startIndex: Int = 0, context: Context? = nil) -> StepFailure?`、`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`均原REVIEWED_OK/70030300；`WorkflowSettingsContent.private func workflowBlock(index: Int) -> some View`保留FIXED/70030300+fix3。原MD6407还有OCRService.shared→CaptureWorkflow识别消费映射。此处只交原记录引用，不计A的28键或新执行体。
+
+当前原表排除已稳定66键、A28键与DECLARATION后，本代理实际76键/4文件；本节读其中12键。共同原字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`，原行NOT_REVIEWED、reviewed_revision空。已有ColorValueView.body/格式化/close及ElementSnap执行体证据直接沿原CSV，当前仅补声明、初始化和缺失持有边。
+
+
+### file=Features/Capture/Screenshot/ColorValuePanel.swift（8键）
+
+
+当前show缺边147–180/190–204与close212–221已补读，原240行文件其它body/格式化完整体沿原CSV：ColorValueView.body与canBecomeKey为b37338950add598839924576672b4f0c1a688370；show/close等为70030300，阅读标识分别保留。TransientWindowCenter注册200–203弱self/weak panel并校验self.panel===panel；失焦206–209经原requestDismiss，Esc/按钮/外点闭合到close。
+
+真实持有是controller→当前panel→NSHostingView→颜色/字符串/回调。关闭动画局部p暂时持旧视图，到完成块清注册后结束该局部持有；本节只判定源码强引用出口，AppKit最终析构/交互成本继续实机TODO。直接上游Eyedropper实际当前文件版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`；本次只补颜色交接353–354与历史372–377，旧finish/buildPickerWindow全文继续原MD968证据，不复审未变执行体。
+
+### file=Features/Capture/Screenshot/ElementSnap.swift（4键）
+
+
+当前声明16–35、四个构造/常量使用点和覆盖层缺边已读，snap/deepestElement完整体沿原表70030300阅读证据。原完整签名`static func snap(atCocoaGlobal point: NSPoint) -> ElementSnapHit?`、`private static func deepestElement(in element: AXUIElement, atAXPoint point: CGPoint, depth d: Int) -> AXUIElement?`均保持NEEDS_MEASUREMENT：主线程同步AX跨进程查询，调用方已有90ms节流，但单次多AX往返耗时未测。四个stored声明的初始化/消费者已闭合，不改变这两执行体状态、不新增缓存或重做采样。
+
+实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
+
+12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。"
+Capture,Features/Capture/Screenshot/ElementSnap.swift,ElementSnapHit,label,let,let label: String,20,KEEP,"2026-12-04 Capture颜色面板/AX声明12稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6861–6902；完整键={""file"": ""Features/Capture/Screenshot/ElementSnap.swift"", ""owner"": ""ElementSnapHit"", ""kind"": ""let"", ""name"": ""label"", ""signature"": ""let label: String""}；实际声明阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初值/直接消费/退出=同四个构造点调用label(of:)得到角色/标题；elementHit619一起复制到元组、drawSnapHighlight显示；下一次命中覆盖、重置451清nil。；共同消费与生命周期=## ColorValuePanel8／ElementSnap4：12个原stored声明稳定增量
+
+范围更新：Workflow24+WorkflowSettingsPane4已由主协调划A/原20只读；本代理后续不读这两份源码，业务源码唯一作者边界沿主协调安排。A可复用当前原CSV这两文件has_body=1的原执行体记录及review_note，保留原70030300、b37338950add598839924576672b4f0c1a688370、20261125和70030300+fix3阅读标识，不抬成当前文件版。尤其`CaptureWorkflowRunner.public func imageCaptured(url: URL, data: Data)`、`private func run(_ workflow: CaptureWorkflow, url: URL, data: Data, from startIndex: Int = 0, context: Context? = nil) -> StepFailure?`、`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`均原REVIEWED_OK/70030300；`WorkflowSettingsContent.private func workflowBlock(index: Int) -> some View`保留FIXED/70030300+fix3。原MD6407还有OCRService.shared→CaptureWorkflow识别消费映射。此处只交原记录引用，不计A的28键或新执行体。
+
+当前原表排除已稳定66键、A28键与DECLARATION后，本代理实际76键/4文件；本节读其中12键。共同原字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`，原行NOT_REVIEWED、reviewed_revision空。已有ColorValueView.body/格式化/close及ElementSnap执行体证据直接沿原CSV，当前仅补声明、初始化和缺失持有边。
+
+
+### file=Features/Capture/Screenshot/ColorValuePanel.swift（8键）
+
+
+当前show缺边147–180/190–204与close212–221已补读，原240行文件其它body/格式化完整体沿原CSV：ColorValueView.body与canBecomeKey为b37338950add598839924576672b4f0c1a688370；show/close等为70030300，阅读标识分别保留。TransientWindowCenter注册200–203弱self/weak panel并校验self.panel===panel；失焦206–209经原requestDismiss，Esc/按钮/外点闭合到close。
+
+真实持有是controller→当前panel→NSHostingView→颜色/字符串/回调。关闭动画局部p暂时持旧视图，到完成块清注册后结束该局部持有；本节只判定源码强引用出口，AppKit最终析构/交互成本继续实机TODO。直接上游Eyedropper实际当前文件版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`；本次只补颜色交接353–354与历史372–377，旧finish/buildPickerWindow全文继续原MD968证据，不复审未变执行体。
+
+### file=Features/Capture/Screenshot/ElementSnap.swift（4键）
+
+
+当前声明16–35、四个构造/常量使用点和覆盖层缺边已读，snap/deepestElement完整体沿原表70030300阅读证据。原完整签名`static func snap(atCocoaGlobal point: NSPoint) -> ElementSnapHit?`、`private static func deepestElement(in element: AXUIElement, atAXPoint point: CGPoint, depth d: Int) -> AXUIElement?`均保持NEEDS_MEASUREMENT：主线程同步AX跨进程查询，调用方已有90ms节流，但单次多AX往返耗时未测。四个stored声明的初始化/消费者已闭合，不改变这两执行体状态、不新增缓存或重做采样。
+
+实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
+
+12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。"
+Capture,Features/Capture/Screenshot/ElementSnap.swift,ElementSnapEngine,minSize,let,private static let minSize,26,KEEP,"2026-12-04 Capture颜色面板/AX声明12稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6861–6902；完整键={""file"": ""Features/Capture/Screenshot/ElementSnap.swift"", ""owner"": ""ElementSnapEngine"", ""kind"": ""let"", ""name"": ""minSize"", ""signature"": ""private static let minSize""}；实际声明阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初值/直接消费/退出=CGSize(width:24,height:12)，单位pt；snap49/55/71与deepestElement90筛小控件；AX窗口回退为原独立路径。没有缓存、图像或Task。；共同消费与生命周期=## ColorValuePanel8／ElementSnap4：12个原stored声明稳定增量
+
+范围更新：Workflow24+WorkflowSettingsPane4已由主协调划A/原20只读；本代理后续不读这两份源码，业务源码唯一作者边界沿主协调安排。A可复用当前原CSV这两文件has_body=1的原执行体记录及review_note，保留原70030300、b37338950add598839924576672b4f0c1a688370、20261125和70030300+fix3阅读标识，不抬成当前文件版。尤其`CaptureWorkflowRunner.public func imageCaptured(url: URL, data: Data)`、`private func run(_ workflow: CaptureWorkflow, url: URL, data: Data, from startIndex: Int = 0, context: Context? = nil) -> StepFailure?`、`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`均原REVIEWED_OK/70030300；`WorkflowSettingsContent.private func workflowBlock(index: Int) -> some View`保留FIXED/70030300+fix3。原MD6407还有OCRService.shared→CaptureWorkflow识别消费映射。此处只交原记录引用，不计A的28键或新执行体。
+
+当前原表排除已稳定66键、A28键与DECLARATION后，本代理实际76键/4文件；本节读其中12键。共同原字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`，原行NOT_REVIEWED、reviewed_revision空。已有ColorValueView.body/格式化/close及ElementSnap执行体证据直接沿原CSV，当前仅补声明、初始化和缺失持有边。
+
+
+### file=Features/Capture/Screenshot/ColorValuePanel.swift（8键）
+
+
+当前show缺边147–180/190–204与close212–221已补读，原240行文件其它body/格式化完整体沿原CSV：ColorValueView.body与canBecomeKey为b37338950add598839924576672b4f0c1a688370；show/close等为70030300，阅读标识分别保留。TransientWindowCenter注册200–203弱self/weak panel并校验self.panel===panel；失焦206–209经原requestDismiss，Esc/按钮/外点闭合到close。
+
+真实持有是controller→当前panel→NSHostingView→颜色/字符串/回调。关闭动画局部p暂时持旧视图，到完成块清注册后结束该局部持有；本节只判定源码强引用出口，AppKit最终析构/交互成本继续实机TODO。直接上游Eyedropper实际当前文件版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`；本次只补颜色交接353–354与历史372–377，旧finish/buildPickerWindow全文继续原MD968证据，不复审未变执行体。
+
+### file=Features/Capture/Screenshot/ElementSnap.swift（4键）
+
+
+当前声明16–35、四个构造/常量使用点和覆盖层缺边已读，snap/deepestElement完整体沿原表70030300阅读证据。原完整签名`static func snap(atCocoaGlobal point: NSPoint) -> ElementSnapHit?`、`private static func deepestElement(in element: AXUIElement, atAXPoint point: CGPoint, depth d: Int) -> AXUIElement?`均保持NEEDS_MEASUREMENT：主线程同步AX跨进程查询，调用方已有90ms节流，但单次多AX往返耗时未测。四个stored声明的初始化/消费者已闭合，不改变这两执行体状态、不新增缓存或重做采样。
+
+实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
+
+12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。"
+Capture,Features/Capture/Screenshot/ElementSnap.swift,ElementSnapEngine,maxDepth,let,private static let maxDepth,28,KEEP,"2026-12-04 Capture颜色面板/AX声明12稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6861–6902；完整键={""file"": ""Features/Capture/Screenshot/ElementSnap.swift"", ""owner"": ""ElementSnapEngine"", ""kind"": ""let"", ""name"": ""maxDepth"", ""signature"": ""private static let maxDepth""}；实际声明阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初值/直接消费/退出=Int12；父链hops69和子树depth86共用上限；函数局部AX对象在查询内使用，没有静态AX持有槽。；共同消费与生命周期=## ColorValuePanel8／ElementSnap4：12个原stored声明稳定增量
+
+范围更新：Workflow24+WorkflowSettingsPane4已由主协调划A/原20只读；本代理后续不读这两份源码，业务源码唯一作者边界沿主协调安排。A可复用当前原CSV这两文件has_body=1的原执行体记录及review_note，保留原70030300、b37338950add598839924576672b4f0c1a688370、20261125和70030300+fix3阅读标识，不抬成当前文件版。尤其`CaptureWorkflowRunner.public func imageCaptured(url: URL, data: Data)`、`private func run(_ workflow: CaptureWorkflow, url: URL, data: Data, from startIndex: Int = 0, context: Context? = nil) -> StepFailure?`、`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`均原REVIEWED_OK/70030300；`WorkflowSettingsContent.private func workflowBlock(index: Int) -> some View`保留FIXED/70030300+fix3。原MD6407还有OCRService.shared→CaptureWorkflow识别消费映射。此处只交原记录引用，不计A的28键或新执行体。
+
+当前原表排除已稳定66键、A28键与DECLARATION后，本代理实际76键/4文件；本节读其中12键。共同原字段`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`，原行NOT_REVIEWED、reviewed_revision空。已有ColorValueView.body/格式化/close及ElementSnap执行体证据直接沿原CSV，当前仅补声明、初始化和缺失持有边。
+
+
+### file=Features/Capture/Screenshot/ColorValuePanel.swift（8键）
+
+
+当前show缺边147–180/190–204与close212–221已补读，原240行文件其它body/格式化完整体沿原CSV：ColorValueView.body与canBecomeKey为b37338950add598839924576672b4f0c1a688370；show/close等为70030300，阅读标识分别保留。TransientWindowCenter注册200–203弱self/weak panel并校验self.panel===panel；失焦206–209经原requestDismiss，Esc/按钮/外点闭合到close。
+
+真实持有是controller→当前panel→NSHostingView→颜色/字符串/回调。关闭动画局部p暂时持旧视图，到完成块清注册后结束该局部持有；本节只判定源码强引用出口，AppKit最终析构/交互成本继续实机TODO。直接上游Eyedropper实际当前文件版`33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`；本次只补颜色交接353–354与历史372–377，旧finish/buildPickerWindow全文继续原MD968证据，不复审未变执行体。
+
+### file=Features/Capture/Screenshot/ElementSnap.swift（4键）
+
+
+当前声明16–35、四个构造/常量使用点和覆盖层缺边已读，snap/deepestElement完整体沿原表70030300阅读证据。原完整签名`static func snap(atCocoaGlobal point: NSPoint) -> ElementSnapHit?`、`private static func deepestElement(in element: AXUIElement, atAXPoint point: CGPoint, depth d: Int) -> AXUIElement?`均保持NEEDS_MEASUREMENT：主线程同步AX跨进程查询，调用方已有90ms节流，但单次多AX往返耗时未测。四个stored声明的初始化/消费者已闭合，不改变这两执行体状态、不新增缓存或重做采样。
+
+实际消费切片ScreenshotOverlay版`02befd7159075546e4021dd23d0228db3b8a436a`：mouseMoved493–497按0.09秒更新，elementHit615–620调用引擎后只返(rect,label)，原重置451清nil；直接消费者完整鼠标执行体沿旧证据复用。保留Cocoa点坐标、原坐标换算、Retina/手势工作流。
+
+12个原stored身份建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。原AX两个NEEDS_MEASUREMENT继续量测TODO；本节稳定回读后停写。累计本轮新增稳定78键；A28另计，本代理剩Eyedropper20与ScreenshotOverlay44，共64键/2文件。下一先补取色器的初始化/任务代次/快照与光标退出，再闭合覆盖层声明，继续沿原MD交付。"
