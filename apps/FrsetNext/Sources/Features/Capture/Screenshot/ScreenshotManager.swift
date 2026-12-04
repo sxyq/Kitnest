@@ -1111,9 +1111,9 @@ public final class ScreenshotManager: ObservableObject {
             statusMessage = "已复制到剪贴板"
         case .ocr:
             if let encodedPNG {
-                recognize(imageData: encodedPNG)
+                recognize(imageData: encodedPNG, historyPath: url.path)
             } else {
-                recognize(image)
+                recognize(image, historyPath: url.path)
             }
         case .pin:
             PinnedScreenshotManager.shared.show(image: image)
@@ -1383,9 +1383,9 @@ public final class ScreenshotManager: ObservableObject {
     // MARK: OCR
 
     /// 识别一张图（结果写入 ocrText，并广播给剪贴板等模块）
-    public func recognize(_ image: CGImage) {
+    public func recognize(_ image: CGImage, historyPath: String? = nil) {
         guard let data = ImageProcessor.pngData(image) else { HapticService.shared.perform(.operationFailed); return }
-        recognize(imageData: data)
+        recognize(imageData: data, historyPath: historyPath)
     }
 
     /// v139：动作条「翻译」——识字后直接打开结果窗的翻译页签（自动提取并翻译）
@@ -1406,10 +1406,11 @@ public final class ScreenshotManager: ObservableObject {
         recognize(imageData: data, forceWindow: true)
     }
 
-    public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false) {
+    public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false,
+                          historyPath: String? = nil) {
         recognitionTask?.cancel()
         let generation = captureGeneration
-        let historyPath = lastHistoryPath
+        let historyPath = historyPath ?? lastHistoryPath
         isRecognizing = true
         statusMessage = nil
         recognitionTask = Task { @MainActor in
@@ -1520,7 +1521,8 @@ public final class ScreenshotManager: ObservableObject {
             HapticService.shared.perform(.operationFailed)
             return nil
         }
-        guard let url = savePNG(data, pixelSize: CGSize(width: image.width, height: image.height)) else {
+        let fileName = CaptureFileName.make(pixelSize: CGSize(width: image.width, height: image.height), mode: "long")
+        guard let url = Self.writePNG(data, to: saveDirectory, fileName: fileName) else {
             statusMessage = CaptureError.saveFailed.errorDescription
             HapticService.shared.perform(.operationFailed)
             return nil

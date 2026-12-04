@@ -1017,3 +1017,494 @@ Box.image新身份由Plato在原生成器补出实际键后另交；本节不猜
 | CaptureSectionView.swift / RecentCaptureThumbnail | `var body: some View` | 262+15 | REVIEWED_OK / b37338950add598839924576672b4f0c1a688370 |
 
 本批15键已补声明初始化、完整必要消费者、持图与取消/退出边，建议REVIEWED_OK。实际源码diff=0；稳定后本批源码停写，Plato整合本节15键，与前批12键/31键分开。原落盘、性能与约2GB字段沿原TODO，Box.image等待生成器提供真实原键后另补，不猜新身份。主协调新授权的STITCH-FILENAME-MODE与HISTORY-OCR-TARGET下一包单独开发，既有历史证据与基点保持。
+
+## STITCH-FILENAME-MODE / HISTORY-OCR-TARGET源码修复（FIXED；独立稳定包）
+
+本节在15键只读小包稳定后开发，唯一源码文件为`apps/FrsetNext/Sources/Features/Capture/Screenshot/ScreenshotManager.swift`。实际修改前完整读取版为`d8f04049645649318b9118ba5bd5adbb956f6844`，修改前本文件工作区差异0；修改后阅读版标作`d8f04049645649318b9118ba5bd5adbb956f6844+WORKTREE:STITCH-OCR-CONTEXT`，不冒充新提交。实际源码差异仅本文件`+9/-7`，4个函数变化，两个原NEEDS_FIX声明的消费者问题同时解除。
+
+状态仅FIXED；saveStitchedResult原NEEDS_MEASUREMENT对应的主线程落盘耗时、长图实际保存/入口行为继续原量测TODO。编译由Plato统一串行处理，本包依据实际完整源码与差异。
+
+### 六个实际原键与修改后签名
+
+下列是本次从当前原CSV取出的实际身份、类别、行段、原状态及原阅读版；原字段保持原值，供Plato按完整键整合。本节不改CSV、模块文档、索引或Git。
+
+```json
+[
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+    "owner": "ScreenshotManager",
+    "kind": "var",
+    "name": "lastHistoryPath",
+    "signature": "private var lastHistoryPath: String?",
+    "has_body": "0",
+    "property_kind": "stored",
+    "accessors": "",
+    "line": "65",
+    "lines": "0",
+    "complexity": "1",
+    "feature_id": "CAPTURE",
+    "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+    "review_status": "NEEDS_FIX",
+    "reviewed_revision": "d8f04049645649318b9118ba5bd5adbb956f6844"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+    "owner": "ScreenshotManager",
+    "kind": "var",
+    "name": "currentModeTag",
+    "signature": "private var currentModeTag: String",
+    "has_body": "0",
+    "property_kind": "stored",
+    "accessors": "",
+    "line": "67",
+    "lines": "0",
+    "complexity": "1",
+    "feature_id": "CAPTURE",
+    "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+    "review_status": "NEEDS_FIX",
+    "reviewed_revision": "d8f04049645649318b9118ba5bd5adbb956f6844"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+    "owner": "ScreenshotManager",
+    "kind": "func",
+    "name": "apply",
+    "signature": "public func apply(_ action: CaptureDefaultAction, to image: CGImage, url: URL, encodedPNG: Data? = nil)",
+    "has_body": "1",
+    "property_kind": "",
+    "accessors": "",
+    "line": "1098",
+    "lines": "33",
+    "complexity": "11",
+    "feature_id": "CAPTURE",
+    "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "c8d1b6529defe59c62d69c120e724d2db84cb6c2"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+    "owner": "ScreenshotManager",
+    "kind": "func",
+    "name": "recognize",
+    "signature": "public func recognize(_ image: CGImage)",
+    "has_body": "1",
+    "property_kind": "",
+    "accessors": "",
+    "line": "1386",
+    "lines": "4",
+    "complexity": "2",
+    "feature_id": "CAPTURE",
+    "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+    "owner": "ScreenshotManager",
+    "kind": "func",
+    "name": "recognize",
+    "signature": "public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false)",
+    "has_body": "1",
+    "property_kind": "",
+    "accessors": "",
+    "line": "1409",
+    "lines": "61",
+    "complexity": "16",
+    "feature_id": "CAPTURE",
+    "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+    "review_status": "FIXED",
+    "reviewed_revision": "c8d1b6529defe59c62d69c120e724d2db84cb6c2+WORKTREE:CAPTURE-TUTORIAL"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+    "owner": "ScreenshotManager",
+    "kind": "func",
+    "name": "saveStitchedResult",
+    "signature": "public func saveStitchedResult(_ image: CGImage, pngData: Data?, overlaps: [Int]) -> URL?",
+    "has_body": "1",
+    "property_kind": "",
+    "accessors": "",
+    "line": "1517",
+    "lines": "21",
+    "complexity": "4",
+    "feature_id": "CAPTURE",
+    "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+    "review_status": "NEEDS_MEASUREMENT",
+    "reviewed_revision": "eac9a874+wt"
+  }
+]
+```
+
+| 原键 | 修改后完整signature | 完整修改后行段 | 本次源码结论 |
+| --- | --- | --- | --- |
+| ScreenshotManager.apply，原1098+33 | `public func apply(_ action: CaptureDefaultAction, to image: CGImage, url: URL, encodedPNG: Data? = nil)` | 1098–1130 | FIXED：仅OCR两分支把已收到的url.path传入识别上下文 |
+| ScreenshotManager.recognize，原1386+4 | `public func recognize(_ image: CGImage, historyPath: String? = nil)` | 1386–1389 | FIXED：既有PNG编码完成后透传显式路径；原无路径调用沿默认语义 |
+| ScreenshotManager.recognize，原1409+61 | `public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false, historyPath: String? = nil)` | 1409–1470 | FIXED：先把参数或原lastHistoryPath固定成局部historyPath，再创建MainActor任务与await |
+| ScreenshotManager.saveStitchedResult，原1517+21 | `public func saveStitchedResult(_ image: CGImage, pngData: Data?, overlaps: [Int]) -> URL?` | 1518–1539 | FIXED：CaptureFileName.make明确mode:long，复用原静态writePNG；落盘量测TODO保留 |
+| ScreenshotManager.lastHistoryPath，原65+0 | `private var lastHistoryPath: String?` | 65，stored声明 | FIXED：声明本身保留，已有文件OCR不再用它覆盖本次所选路径 |
+| ScreenshotManager.currentModeTag，原67+0 | `private var currentModeTag: String` | 67，stored声明 | FIXED：声明及赋值保留，手动拼接命名不再消费该共享模式 |
+
+### 两条实际因果与必要消费者
+
+STITCH-FILENAME-MODE：原`CaptureSectionView.private func pickAndStitch()`199–230，读取版`cb7c2c5b28b0aa78d80074301e6a3bcd8584254e`，218–220在既有后台队列拼接/PNG编码，221–224回主队列保存。原保存经savePNG→实例writePNG→newFileName，读取共享currentModeTag；手动拼接入口不写此字段，含{mode}模板因此可能产出area/full/window，而历史已经记long。现在保存体1524以实际像素尺寸调用现有CaptureFileName.make(mode:"long")，1525交原Self.writePNG。原静态writePNG1222–1241的目录、同名序号、withoutOverwriting与失败语义完整复用；没有新的写盘实现或共享模式赋值。
+
+命名消费者`CaptureFileName.public static func make(pixelSize: CGSize = .zero, mode: String = "area", date: Date = Date()) -> String`47–56，读取版`c1757a153f384699341cec2b3506016dfa2a8f36`；既有expand90/94–95将明确long替换{mode}，像素尺寸与模板语义保留。最近60条、long历史、onImageCaptured和触感按原顺序执行。
+
+HISTORY-OCR-TARGET：原`CaptureSectionView.private func thumbnailView(_ item: CapturedImage) -> some View`175–194的188行选择旧文件B；`ScreenshotManager.public func apply(_ action: CaptureDefaultAction, to url: URL)`1133–1140同步解码B，再把B的url交图像重载。修改后1114的复用PNG分支和1116的原编码分支都传B.path；图像包装1386–1389只增加同一参数透传，不新增编码或解码通道。1409–1416在任务建立前将所选路径固定为局部值；后续lastHistoryPath变化不再重定向本次结果。只有仍满足原取消/代次条件的结果才在1443–1444以B路径提交识别文字。
+
+最终消费者`CaptureHistoryStore.public func updateOCR(path: String, text: String)`151–160完整回读，实际读取版`7ae562053943a2744860aa7b343aaafd252da70a`：在原queue.async按传入path查最新id并UPDATE，再notifyChange；无需改此文件或数据库。用户选B的路径随本次任务保存，未通过写全局lastHistoryPath替换识别上下文。
+
+取消/发布沿原MainActor任务：1411先取消原recognitionTask；1423、1426和1462–1463仍核Task取消/captureGeneration/错误取消。defer1417–1422只处理当前有效任务。教程活动值1435仍在同步完成通知1437前保存，通知仍仅活动教程触发，结果窗1454–1458沿相同局部tutorialActive；本次只使通知路径与实际识别图片一致。
+
+必要未改消费者完整回读：URL动作重载1133–1140，recognizeAndTranslate1392–1395，recognizeShowing1404–1407，CaptureSectionView.thumbnailView175–194/pickAndStitch199–230，CaptureHistoryStore.updateOCR151–160。其它既有调用仅复核直接调用点：CaptureActionChain84/87/125/131、App/FrsetNextApp489/491、CaptureHistoryView475/477及IslandFeatureContent449，沿原普通OCR、翻译、forceWindow或inline参数调用；新增路径参数有默认值，不要求新增调用方文件。未指定路径的原入口仍在await前保存原lastHistoryPath，原行为保留。
+
+### 实际完整源码diff
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/Capture/Screenshot/ScreenshotManager.swift b/apps/FrsetNext/Sources/Features/Capture/Screenshot/ScreenshotManager.swift
+index 1fdac3a0..e337f943 100644
+--- a/apps/FrsetNext/Sources/Features/Capture/Screenshot/ScreenshotManager.swift
++++ b/apps/FrsetNext/Sources/Features/Capture/Screenshot/ScreenshotManager.swift
+@@ -1111,9 +1111,9 @@ public final class ScreenshotManager: ObservableObject {
+             statusMessage = "已复制到剪贴板"
+         case .ocr:
+             if let encodedPNG {
+-                recognize(imageData: encodedPNG)
++                recognize(imageData: encodedPNG, historyPath: url.path)
+             } else {
+-                recognize(image)
++                recognize(image, historyPath: url.path)
+             }
+         case .pin:
+             PinnedScreenshotManager.shared.show(image: image)
+@@ -1383,9 +1383,9 @@ public final class ScreenshotManager: ObservableObject {
+     // MARK: OCR
+ 
+     /// 识别一张图（结果写入 ocrText，并广播给剪贴板等模块）
+-    public func recognize(_ image: CGImage) {
++    public func recognize(_ image: CGImage, historyPath: String? = nil) {
+         guard let data = ImageProcessor.pngData(image) else { HapticService.shared.perform(.operationFailed); return }
+-        recognize(imageData: data)
++        recognize(imageData: data, historyPath: historyPath)
+     }
+ 
+     /// v139：动作条「翻译」——识字后直接打开结果窗的翻译页签（自动提取并翻译）
+@@ -1406,10 +1406,11 @@ public final class ScreenshotManager: ObservableObject {
+         recognize(imageData: data, forceWindow: true)
+     }
+ 
+-    public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false) {
++    public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false,
++                          historyPath: String? = nil) {
+         recognitionTask?.cancel()
+         let generation = captureGeneration
+-        let historyPath = lastHistoryPath
++        let historyPath = historyPath ?? lastHistoryPath
+         isRecognizing = true
+         statusMessage = nil
+         recognitionTask = Task { @MainActor in
+@@ -1520,7 +1521,8 @@ public final class ScreenshotManager: ObservableObject {
+             HapticService.shared.perform(.operationFailed)
+             return nil
+         }
+-        guard let url = savePNG(data, pixelSize: CGSize(width: image.width, height: image.height)) else {
++        let fileName = CaptureFileName.make(pixelSize: CGSize(width: image.width, height: image.height), mode: "long")
++        guard let url = Self.writePNG(data, to: saveDirectory, fileName: fileName) else {
+             statusMessage = CaptureError.saveFailed.errorDescription
+             HapticService.shared.perform(.operationFailed)
+             return nil
+```
+
+### 完整修改前后函数
+
+#### apply图像动作重载：修改前
+
+```swift
+    public func apply(_ action: CaptureDefaultAction, to image: CGImage, url: URL,
+                      encodedPNG: Data? = nil) {
+        switch action {
+        case .save:
+            // 屏幕级反馈（2026-10-18 用户实障「截图后没有提示」）：
+            // 此前保存分支只写 statusMessage，而该字段只在主面板的截图页里渲染，
+            // 用户按 ⌥S 截完图时面板是关着的 → 落盘成功却没有任何可见确认。
+            // 原版对应文案 Saved Successfully（zh-Hans「已保存」）。
+            Toast.show("已保存", icon: "checkmark.circle.fill")
+            statusMessage = "已保存到 \(url.lastPathComponent)"
+        case .clipboard:
+            guard copyToPasteboard(image, encodedPNG: encodedPNG ?? ImageProcessor.pngData(image)) else { return }
+            Toast.show("截图已复制", icon: "checkmark.circle.fill")   // spec 13 §4：截图复制场景
+            statusMessage = "已复制到剪贴板"
+        case .ocr:
+            if let encodedPNG {
+                recognize(imageData: encodedPNG)
+            } else {
+                recognize(image)
+            }
+        case .pin:
+            PinnedScreenshotManager.shared.show(image: image)
+            Toast.show("已钉在屏幕上", icon: "pin.fill")
+            statusMessage = "已钉在屏幕上"
+        case .screenTranslate:
+            // 钉回原选区位置（无选区上下文时 nil → 贴图默认错位平铺）
+            ScreenTranslator.run(image: image, pinOrigin: lastSelectionAppKit.isNull ? nil : lastSelectionAppKit.origin)
+        case .annotate:
+            AnnotationEditorController.shared.open(image: image)
+        case .beautify:
+            BeautifyController.shared.show(image: image)
+        }
+    }
+```
+
+#### apply图像动作重载：修改后
+
+```swift
+    public func apply(_ action: CaptureDefaultAction, to image: CGImage, url: URL,
+                      encodedPNG: Data? = nil) {
+        switch action {
+        case .save:
+            // 屏幕级反馈（2026-10-18 用户实障「截图后没有提示」）：
+            // 此前保存分支只写 statusMessage，而该字段只在主面板的截图页里渲染，
+            // 用户按 ⌥S 截完图时面板是关着的 → 落盘成功却没有任何可见确认。
+            // 原版对应文案 Saved Successfully（zh-Hans「已保存」）。
+            Toast.show("已保存", icon: "checkmark.circle.fill")
+            statusMessage = "已保存到 \(url.lastPathComponent)"
+        case .clipboard:
+            guard copyToPasteboard(image, encodedPNG: encodedPNG ?? ImageProcessor.pngData(image)) else { return }
+            Toast.show("截图已复制", icon: "checkmark.circle.fill")   // spec 13 §4：截图复制场景
+            statusMessage = "已复制到剪贴板"
+        case .ocr:
+            if let encodedPNG {
+                recognize(imageData: encodedPNG, historyPath: url.path)
+            } else {
+                recognize(image, historyPath: url.path)
+            }
+        case .pin:
+            PinnedScreenshotManager.shared.show(image: image)
+            Toast.show("已钉在屏幕上", icon: "pin.fill")
+            statusMessage = "已钉在屏幕上"
+        case .screenTranslate:
+            // 钉回原选区位置（无选区上下文时 nil → 贴图默认错位平铺）
+            ScreenTranslator.run(image: image, pinOrigin: lastSelectionAppKit.isNull ? nil : lastSelectionAppKit.origin)
+        case .annotate:
+            AnnotationEditorController.shared.open(image: image)
+        case .beautify:
+            BeautifyController.shared.show(image: image)
+        }
+    }
+```
+
+#### recognize图像包装：修改前
+
+```swift
+    public func recognize(_ image: CGImage) {
+        guard let data = ImageProcessor.pngData(image) else { HapticService.shared.perform(.operationFailed); return }
+        recognize(imageData: data)
+    }
+```
+
+#### recognize图像包装：修改后
+
+```swift
+    public func recognize(_ image: CGImage, historyPath: String? = nil) {
+        guard let data = ImageProcessor.pngData(image) else { HapticService.shared.perform(.operationFailed); return }
+        recognize(imageData: data, historyPath: historyPath)
+    }
+```
+
+#### recognize数据与发布：修改前
+
+```swift
+    public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false) {
+        recognitionTask?.cancel()
+        let generation = captureGeneration
+        let historyPath = lastHistoryPath
+        isRecognizing = true
+        statusMessage = nil
+        recognitionTask = Task { @MainActor in
+            defer {
+                if !Task.isCancelled, generation == self.captureGeneration {
+                    self.isRecognizing = false
+                    self.recognitionTask = nil
+                }
+            }
+            guard !Task.isCancelled, generation == self.captureGeneration else { return }
+            do {
+                let text = try await OCRService.shared.recognizeText(imageData: imageData, quality: .thorough)
+                guard !Task.isCancelled, generation == self.captureGeneration else { return }
+                self.ocrText = text
+                self.statusMessage = text.isEmpty ? CaptureError.noText.errorDescription : nil
+                // spec 13 §4：未读取到文字场景（0x10000d45c，空识别结果分支）
+                if text.isEmpty {
+                    Toast.show("未读取到文字", icon: "exclamationmark.circle.fill")
+                    HapticService.shared.perform(.operationFailed)
+                }
+                if !text.isEmpty {
+                    let tutorialActive = QuickTutorialController.shared.isScreenshotActive
+                    if tutorialActive {
+                        NotificationCenter.default.post(name: .tutorialScreenshotOCRCompleted, object: nil,
+                                                        userInfo: ["path": historyPath ?? ""])
+                    }
+                    HapticService.shared.perform(.ocr)
+                    CaptureEventBus.onTextRecognized?(text)
+                    // v130（SnowShot 对齐）②：OCR 文本回填截图历史（历史窗可按文本搜索）
+                    if let p = historyPath {
+                        CaptureHistoryStore.shared.updateOCR(path: p, text: text)
+                    }
+                    // 弹出「原文对照 + 识别文本」结果窗（B5）
+                    // v264：静默模式 —— 只弹一条 N 秒的提示，不打断连续识别；
+                    // 文本同时写进剪贴板，用户可以直接粘贴。
+                    if CaptureOCRNotify.isSilent, !forceWindow, !autoTranslate, !inline {
+                        self.copyOCRText()
+                        CaptureOCRNotify.show(text: text)
+                        return
+                    }
+                    if !inline, forceWindow || self.ocrShowResultWindow || autoTranslate
+                        || tutorialActive,
+                       let cg = ScreenshotOCRDirectImageStore.shared.image(for: imageData) {
+                        ScreenshotOCRWindowController.shared.show(sourceImage: cg, imageData: imageData,
+                                                                  text: text, autoTranslate: autoTranslate)
+                    }
+                }
+            } catch {
+                guard !Task.isCancelled, generation == self.captureGeneration,
+                      !error.isLLMCancellation else { return }
+                Toast.show("文字识别失败", icon: "exclamationmark.circle.fill")   // spec 13 §4：OCR 失败场景
+                HapticService.shared.perform(.operationFailed)
+                self.statusMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                Log.error("Capture", "OCR 失败: \(error.localizedDescription)")
+            }
+        }
+    }
+```
+
+#### recognize数据与发布：修改后
+
+```swift
+    public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false,
+                          historyPath: String? = nil) {
+        recognitionTask?.cancel()
+        let generation = captureGeneration
+        let historyPath = historyPath ?? lastHistoryPath
+        isRecognizing = true
+        statusMessage = nil
+        recognitionTask = Task { @MainActor in
+            defer {
+                if !Task.isCancelled, generation == self.captureGeneration {
+                    self.isRecognizing = false
+                    self.recognitionTask = nil
+                }
+            }
+            guard !Task.isCancelled, generation == self.captureGeneration else { return }
+            do {
+                let text = try await OCRService.shared.recognizeText(imageData: imageData, quality: .thorough)
+                guard !Task.isCancelled, generation == self.captureGeneration else { return }
+                self.ocrText = text
+                self.statusMessage = text.isEmpty ? CaptureError.noText.errorDescription : nil
+                // spec 13 §4：未读取到文字场景（0x10000d45c，空识别结果分支）
+                if text.isEmpty {
+                    Toast.show("未读取到文字", icon: "exclamationmark.circle.fill")
+                    HapticService.shared.perform(.operationFailed)
+                }
+                if !text.isEmpty {
+                    let tutorialActive = QuickTutorialController.shared.isScreenshotActive
+                    if tutorialActive {
+                        NotificationCenter.default.post(name: .tutorialScreenshotOCRCompleted, object: nil,
+                                                        userInfo: ["path": historyPath ?? ""])
+                    }
+                    HapticService.shared.perform(.ocr)
+                    CaptureEventBus.onTextRecognized?(text)
+                    // v130（SnowShot 对齐）②：OCR 文本回填截图历史（历史窗可按文本搜索）
+                    if let p = historyPath {
+                        CaptureHistoryStore.shared.updateOCR(path: p, text: text)
+                    }
+                    // 弹出「原文对照 + 识别文本」结果窗（B5）
+                    // v264：静默模式 —— 只弹一条 N 秒的提示，不打断连续识别；
+                    // 文本同时写进剪贴板，用户可以直接粘贴。
+                    if CaptureOCRNotify.isSilent, !forceWindow, !autoTranslate, !inline {
+                        self.copyOCRText()
+                        CaptureOCRNotify.show(text: text)
+                        return
+                    }
+                    if !inline, forceWindow || self.ocrShowResultWindow || autoTranslate
+                        || tutorialActive,
+                       let cg = ScreenshotOCRDirectImageStore.shared.image(for: imageData) {
+                        ScreenshotOCRWindowController.shared.show(sourceImage: cg, imageData: imageData,
+                                                                  text: text, autoTranslate: autoTranslate)
+                    }
+                }
+            } catch {
+                guard !Task.isCancelled, generation == self.captureGeneration,
+                      !error.isLLMCancellation else { return }
+                Toast.show("文字识别失败", icon: "exclamationmark.circle.fill")   // spec 13 §4：OCR 失败场景
+                HapticService.shared.perform(.operationFailed)
+                self.statusMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                Log.error("Capture", "OCR 失败: \(error.localizedDescription)")
+            }
+        }
+    }
+```
+
+#### saveStitchedResult：修改前
+
+```swift
+    public func saveStitchedResult(_ image: CGImage, pngData: Data?, overlaps: [Int]) -> URL? {
+        guard let data = pngData else {
+            statusMessage = CaptureError.saveFailed.errorDescription
+            HapticService.shared.perform(.operationFailed)
+            return nil
+        }
+        guard let url = savePNG(data, pixelSize: CGSize(width: image.width, height: image.height)) else {
+            statusMessage = CaptureError.saveFailed.errorDescription
+            HapticService.shared.perform(.operationFailed)
+            return nil
+        }
+        recent.insert(CapturedImage(url: url, createdAt: Date()), at: 0)
+        if recent.count > 60 { recent = Array(recent.prefix(60)) }
+        CaptureHistoryStore.shared.record(url: url, mode: "long")   // v130②：长截图入历史
+        lastHistoryPath = url.path
+        CaptureEventBus.onImageCaptured?(url, data)
+        let total = overlaps.reduce(0, +)
+        statusMessage = "长截图已保存（重叠 \(total) 像素）"
+        HapticService.shared.perform(.screenshot)
+        return url
+    }
+```
+
+#### saveStitchedResult：修改后
+
+```swift
+    public func saveStitchedResult(_ image: CGImage, pngData: Data?, overlaps: [Int]) -> URL? {
+        guard let data = pngData else {
+            statusMessage = CaptureError.saveFailed.errorDescription
+            HapticService.shared.perform(.operationFailed)
+            return nil
+        }
+        let fileName = CaptureFileName.make(pixelSize: CGSize(width: image.width, height: image.height), mode: "long")
+        guard let url = Self.writePNG(data, to: saveDirectory, fileName: fileName) else {
+            statusMessage = CaptureError.saveFailed.errorDescription
+            HapticService.shared.perform(.operationFailed)
+            return nil
+        }
+        recent.insert(CapturedImage(url: url, createdAt: Date()), at: 0)
+        if recent.count > 60 { recent = Array(recent.prefix(60)) }
+        CaptureHistoryStore.shared.record(url: url, mode: "long")   // v130②：长截图入历史
+        lastHistoryPath = url.path
+        CaptureEventBus.onImageCaptured?(url, data)
+        let total = overlaps.reduce(0, +)
+        statusMessage = "长截图已保存（重叠 \(total) 像素）"
+        HapticService.shared.perform(.screenshot)
+        return url
+    }
+```
+
+### 稳定交付边界
+
+完整四个修改后函数与必要消费者已一次回读；实际diff为ScreenshotManager.swift单文件+9/-7，源码状态FIXED并停写。源码编译及原落盘、性能、2GB字段沿原TODO；没有把源码改动写成实机已测。前节15键为独立只读增量，切勿把本包的两缺陷修复重复计成15键新增修复。
+
+当前资料/Git唯一整合者Plato的正式agent_id为`01a23eb2-02b4-7311-89c0-926cf108251c`。本运行时ALL_TOOLS未提供multi_agent/send_input，稳定路径、行范围与完整字段由主协调转交该入口；不投递已归档原27，不另找中转。
