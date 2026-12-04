@@ -7581,3 +7581,1533 @@ memmove未滑动入口`0x185555d60`在`.01`文件偏移`0x5155d60`；+208即`0x1
 A包`/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/A-source-review-handoff.json`的`capture_workflow_storage_twentyfour_increment`及`capture_workflow_settings_storage_four_increment`分别24/4键，evidence_complete_key_count也为24/4、external_consumer_pending_key_count均0、stop_writing均true；原实际阅读版分别`0f00f957bfc80946ee0516fb2d7412295f0f78fa`和`7ae562053943a2744860aa7b343aaafd252da70a`。原本代理Capture完整文件证据保留原MD各稳定节，不再次阅读或复制原执行体。
 
 本轮Capture真实未审stored队列为空，新增可导入源码证据0键；6声明仅复用原身份、版本及DECLARATION映射。仅此增量节停写，供唯一整合者复用定位。
+
+## LONGSHOT-LASTNOTE-SESSION：现有实例摘要修复稳定包
+
+状态FIXED，业务源码停写。本轮承接共享工作树已经存在的lastNote改动，补完整调用链及读回，没有再叠加源码修改。范围仅LongScreenshotStitcher.swift和不可分割的LongScreenshotSession.captureTick日志消费者。Monitor两文档不在本包范围。
+
+### 实际读取版与差异边界
+
+| 文件 | 本轮实际工作树快照 | 历史原文件阅读版 |
+| --- | --- | --- |
+| LongScreenshot/LongScreenshotStitcher.swift | 36463字节；mtime_ns=1796409244790000000；WORKTREE:lastNote-instance | 3387219dc3c05edddea1973ee42b8891d1b0c7cc |
+| LongScreenshot/LongScreenshotSession.swift | 26255字节；mtime_ns=1796409244790000000；WORKTREE:lastNote-consumer | c798d663b50ff996aada21777a98ecf902f5454f |
+| LongScreenshot/LongScreenshotCoordinator.swift | 23565字节；mtime_ns=1796317832370000000；本包只读消费者 | 346e5e32bd070953412a9b74b856f165917000c6 |
+
+本轮文件身份由当前原文件内容、长度和mtime界定，历史文件提交另列，未把历史版本当成当前工作树提交。初次工具已返回Stitcher实际差异，本节完整改前函数由该差异在内存反向还原；Session改前体只撤掉本包lastNote读取一行，其余内容沿当前实际源文件。以下+12/-12为lastNote单包差异；整合者沿自身现有结果维护完整工作树差异。没有重查旧安装或变更源码版字段。
+
+### 确定原因、完整读写及线程链
+
+1. 每次LongScreenshotCoordinator.startSession222–265创建新LongScreenshotSession；Session82在每个实例中创建自己的stitcher，58创建自己的串行队列。队列标签相同不构成同一DispatchQueue实例。
+2. Session.start179–214把首帧工作排到自身queue；startSampling217–233的DispatchSourceTimer也在该queue调用captureTick。finish261–290的补采沿同一queue，因此一个拼接器的搜索与该帧日志消费串行。
+3. cancel248–258只设置现有停止/取消标志、停timer/stream并投主线程onFinish；它不等待已经进入append/searchOffset的同步计算。Coordinator.handleSessionFinished282–320清session后可接受新会话，旧闭包guard let self仍可在收尾前持有旧Session。两个会话由此可在不同队列同时写旧static lastNote；旧代码没有对该字符串作同步，失败原因或成功日志也可能取到另一会话的摘要。
+4. 当前lastNote100为每个拼接器的var，初值“-”。searchOffset578在每次搜索入口复位，734/752/756/760覆盖本次候选摘要；append299/306两路对齐都调用当前实例searchOffset，357拼本实例失败原因。Session.captureTick424先在当前queue调用同一stitcher.append，432随后从stitcher.lastNote组成日志。搜索结束到日志读取之间没有另一个队列可以访问本会话的该字段。
+5. 本轮Capture/工具范围的定向符号查询显示生产searchOffset调用只有append两处；lastNote读取只有append和Session当前日志。LongScreenshotDiagnostics.runStitcherCheck17起使用自己局部stitcher并在一个global闭包顺序append，不直接读写lastNote；保留原existing_test属性，不执行。trace仍是原可选静态配置，实例方法以Self.trace读取，无新增trace写点。
+6. lastNote只保存String，不引入CGImage/画布/Session反向持有。它随本会话stitcher释放；取消后仅在途self及其同步计算按原生命周期结束。预览单槽/画布/失败收尾继续沿原已交包，本轮不改图片路径。
+
+### 对齐行为的逐段对应
+
+append236–399及searchOffset573–762已连续完整读回。改动只有实例归属和静态常量明确写Self；参数数组、hintDY/priorDY、refH/frameH、返回(dx,dy)和所有数值判断保持原代码：
+- 跳顶0.13、最小重叠0.18、NCC阈值0.90；usableRows/ncc1D/ncc2D逐句无差异。
+- 粗搜步长2、0.15入围、top5/间隔6、hint/prior两方向、精修±7/步长1和xStep5；横向±2、提升>0.02及xStep4保持。
+- hint歧义取舍±8/差0.01、贴边maxDy-2、原0.80/0.86峰值条件保持。
+- anchor回退、低纹理处理、2.5秒与六次失败、原resyncCount<2、20000高度、横移阈值1、minNewRows2，以及画布/签名/缓存更新顺序保持。该比较来自真实差异与完整函数阅读，没有运行对齐或合成输入。
+
+### 原完整键与迁移对应
+
+共同file前缀为apps/FrsetNext/Sources/。完整原身份取当前原CSV；原reviewed_revision保留，不用当前工作树替换。四个直接受影响原键建议FIXED；另外三个局部函数仅跟随外层static签名移除，保留既有REVIEWED_OK，不新增执行体阅读计数。
+
+```json
+[
+  {
+    "original": {
+      "module": "Capture",
+      "file": "Features/Capture/LongScreenshot/LongScreenshotStitcher.swift",
+      "owner": "LongScreenshotStitcher",
+      "feature_id": "CAPTURE",
+      "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+      "accessors": "",
+      "kind": "var",
+      "name": "lastNote",
+      "signature": "static var lastNote",
+      "has_body": 0,
+      "property_kind": "stored",
+      "line": 100,
+      "lines": 0,
+      "original_reviewed_revision": "3387219dc3c05edddea1973ee42b8891d1b0c7cc"
+    },
+    "new_signature": "var lastNote",
+    "suggested_status": "FIXED"
+  },
+  {
+    "original": {
+      "module": "Capture",
+      "file": "Features/Capture/LongScreenshot/LongScreenshotStitcher.swift",
+      "owner": "LongScreenshotStitcher",
+      "feature_id": "CAPTURE",
+      "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+      "accessors": "",
+      "kind": "func",
+      "name": "append",
+      "signature": "func append(frame: CGImage, hintDY: Double, scrollSinceAppend: Double = 0) -> Outcome",
+      "has_body": 1,
+      "property_kind": "",
+      "line": 236,
+      "lines": 164,
+      "original_reviewed_revision": "046e90f6+wt"
+    },
+    "new_signature": "func append(frame: CGImage, hintDY: Double, scrollSinceAppend: Double = 0) -> Outcome",
+    "suggested_status": "FIXED"
+  },
+  {
+    "original": {
+      "module": "Capture",
+      "file": "Features/Capture/LongScreenshot/LongScreenshotStitcher.swift",
+      "owner": "LongScreenshotStitcher",
+      "feature_id": "CAPTURE",
+      "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+      "accessors": "",
+      "kind": "func",
+      "name": "searchOffset",
+      "signature": "static func searchOffset(refGray: [UInt8], refW: Int, refH: Int, refRowMeans: [Double], frameGray: [UInt8], frameW: Int, frameH: Int, frameRowMeans: [Double], hintDY: Int, priorDY: Int) -> (dx: Int, dy: Int)?",
+      "has_body": 1,
+      "property_kind": "",
+      "line": 573,
+      "lines": 190,
+      "original_reviewed_revision": "70030300"
+    },
+    "new_signature": "func searchOffset(refGray: [UInt8], refW: Int, refH: Int, refRowMeans: [Double], frameGray: [UInt8], frameW: Int, frameH: Int, frameRowMeans: [Double], hintDY: Int, priorDY: Int) -> (dx: Int, dy: Int)?",
+    "suggested_status": "FIXED"
+  },
+  {
+    "original": {
+      "module": "Capture",
+      "file": "Features/Capture/LongScreenshot/LongScreenshotSession.swift",
+      "owner": "LongScreenshotSession",
+      "feature_id": "CAPTURE",
+      "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+      "accessors": "",
+      "kind": "func",
+      "name": "captureTick",
+      "signature": "private func captureTick(force: Bool)",
+      "has_body": 1,
+      "property_kind": "",
+      "line": 337,
+      "lines": 137,
+      "original_reviewed_revision": "81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be"
+    },
+    "new_signature": "private func captureTick(force: Bool)",
+    "suggested_status": "FIXED"
+  },
+  {
+    "original": {
+      "module": "Capture",
+      "file": "Features/Capture/LongScreenshot/LongScreenshotStitcher.swift",
+      "owner": "LongScreenshotStitcher::static func searchOffset(refGray: [UInt8], refW: Int, refH: Int, refRowMeans: [Double], frameGray: [UInt8], frameW: Int, frameH: Int, frameRowMeans: [Double], hintDY: Int, priorDY: Int) -> (dx: Int, dy: Int)?",
+      "feature_id": "CAPTURE",
+      "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+      "accessors": "",
+      "kind": "func",
+      "name": "usableRows",
+      "signature": "func usableRows(_ dy: Int) -> (top: Int, start: Int, end: Int)?",
+      "has_body": 1,
+      "property_kind": "",
+      "line": 592,
+      "lines": 8,
+      "original_reviewed_revision": "3387219d"
+    },
+    "new_owner": "LongScreenshotStitcher::func searchOffset(refGray: [UInt8], refW: Int, refH: Int, refRowMeans: [Double], frameGray: [UInt8], frameW: Int, frameH: Int, frameRowMeans: [Double], hintDY: Int, priorDY: Int) -> (dx: Int, dy: Int)?",
+    "new_signature": "func usableRows(_ dy: Int) -> (top: Int, start: Int, end: Int)?",
+    "suggested_status": "REVIEWED_OK",
+    "note": "仅外层签名映射，内部执行体无差异"
+  },
+  {
+    "original": {
+      "module": "Capture",
+      "file": "Features/Capture/LongScreenshot/LongScreenshotStitcher.swift",
+      "owner": "LongScreenshotStitcher::static func searchOffset(refGray: [UInt8], refW: Int, refH: Int, refRowMeans: [Double], frameGray: [UInt8], frameW: Int, frameH: Int, frameRowMeans: [Double], hintDY: Int, priorDY: Int) -> (dx: Int, dy: Int)?",
+      "feature_id": "CAPTURE",
+      "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+      "accessors": "",
+      "kind": "func",
+      "name": "ncc1D",
+      "signature": "func ncc1D(_ dy: Int) -> Double",
+      "has_body": 1,
+      "property_kind": "",
+      "line": 602,
+      "lines": 22,
+      "original_reviewed_revision": "3387219d"
+    },
+    "new_owner": "LongScreenshotStitcher::func searchOffset(refGray: [UInt8], refW: Int, refH: Int, refRowMeans: [Double], frameGray: [UInt8], frameW: Int, frameH: Int, frameRowMeans: [Double], hintDY: Int, priorDY: Int) -> (dx: Int, dy: Int)?",
+    "new_signature": "func ncc1D(_ dy: Int) -> Double",
+    "suggested_status": "REVIEWED_OK",
+    "note": "仅外层签名映射，内部执行体无差异"
+  },
+  {
+    "original": {
+      "module": "Capture",
+      "file": "Features/Capture/LongScreenshot/LongScreenshotStitcher.swift",
+      "owner": "LongScreenshotStitcher::static func searchOffset(refGray: [UInt8], refW: Int, refH: Int, refRowMeans: [Double], frameGray: [UInt8], frameW: Int, frameH: Int, frameRowMeans: [Double], hintDY: Int, priorDY: Int) -> (dx: Int, dy: Int)?",
+      "feature_id": "CAPTURE",
+      "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+      "accessors": "",
+      "kind": "func",
+      "name": "ncc2D",
+      "signature": "func ncc2D(_ dx: Int, _ dy: Int, xStep: Int) -> Double",
+      "has_body": 1,
+      "property_kind": "",
+      "line": 650,
+      "lines": 31,
+      "original_reviewed_revision": "3387219d"
+    },
+    "new_owner": "LongScreenshotStitcher::func searchOffset(refGray: [UInt8], refW: Int, refH: Int, refRowMeans: [Double], frameGray: [UInt8], frameW: Int, frameH: Int, frameRowMeans: [Double], hintDY: Int, priorDY: Int) -> (dx: Int, dy: Int)?",
+    "new_signature": "func ncc2D(_ dx: Int, _ dy: Int, xStep: Int) -> Double",
+    "suggested_status": "REVIEWED_OK",
+    "note": "仅外层签名映射，内部执行体无差异"
+  }
+]
+```
+
+### 单包实际差异
+
+LongScreenshotStitcher.swift +11/-11，LongScreenshotSession.swift +1/-1，总计+12/-12。Session单包只对应lastNote读取一行，交Plato按原归属整合。
+
+```diff
+--- a/apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotStitcher.swift
++++ b/apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotStitcher.swift
+@@ -96,8 +96,8 @@
+     static let maxCanvasSide = 20000
+     /// 对齐过程追踪（排障用；nil 时零开销）
+     static var trace: ((String) -> Void)?
+-    /// 最近一次搜索的候选摘要（排障用，失败日志会带上）
+-    static var lastNote = "-"
++    /// 搜索摘要随拼接器保存；取消后的在途旧会话仍可继续对齐。
++    var lastNote = "-"
+ 
+     // MARK: - 状态
+ 
+@@ -296,14 +296,14 @@
+         }
+ 
+         let hint = Int(hintDY.rounded())
+-        var off = Self.searchOffset(refGray: gray, refW: canvasWidth, refH: canvasHeight,
++        var off = searchOffset(refGray: gray, refW: canvasWidth, refH: canvasHeight,
+                                     refRowMeans: rowMeans,
+                                     frameGray: fg, frameW: fb.w, frameH: frameH,
+                                     frameRowMeans: fRowMeans,
+                                     hintDY: hint, priorDY: lastOffset.dy)
+         // ② 兜底：与上一帧成功追加的帧对齐（此时它就在画布底部，位移=要追加的行数）
+         if off == nil, let anchor = anchorFrame, anchor.w == fb.w {
+-            off = Self.searchOffset(refGray: anchor.gray, refW: anchor.w, refH: anchor.h,
++            off = searchOffset(refGray: anchor.gray, refW: anchor.w, refH: anchor.h,
+                                     refRowMeans: anchor.rowMeans,
+                                     frameGray: fg, frameW: fb.w, frameH: frameH,
+                                     frameRowMeans: fRowMeans,
+@@ -354,7 +354,7 @@
+                 return .appended(rows: rows)
+             }
+             if consecutiveFailures >= 3 { didDropContent = true }
+-            lastReason = "对齐失败（无候选）｜" + Self.lastNote
++            lastReason = "对齐失败（无候选）｜" + lastNote
+             return .failed(lastReason)
+         }
+         // ③ 横向漂移：长截图只允许竖向滚动，横向超过阈值说明误匹配
+@@ -570,7 +570,7 @@
+     ///
+     /// 约定：**帧第 0 行对应参照图第 (refH - frameH + dy) 行**。
+     /// `dy > 0` = 内容向下滚（底部露出新内容），要追加的正是帧的最后 dy 行。
+-    static func searchOffset(refGray: [UInt8], refW: Int, refH: Int,
++    func searchOffset(refGray: [UInt8], refW: Int, refH: Int,
+                              refRowMeans: [Double],
+                              frameGray: [UInt8], frameW: Int, frameH: Int,
+                              frameRowMeans: [Double],
+@@ -579,9 +579,9 @@
+         guard refW == frameW, refW > 16, refH > 32, frameH > 32 else { return nil }
+ 
+         // 顶部吸顶层不参与匹配；底部 2 行也不参与（个别 App 有明显描边抖动）
+-        let fSkip = min(frameH / 3, Int(Double(frameH) * topSkipFraction))
++        let fSkip = min(frameH / 3, Int(Double(frameH) * Self.topSkipFraction))
+         let fEnd = max(fSkip + 16, frameH - 2)
+-        let minOverlap = max(24, Int(Double(frameH) * minOverlapFraction))
++        let minOverlap = max(24, Int(Double(frameH) * Self.minOverlapFraction))
+         let maxDy = frameH - minOverlap
+         guard maxDy > 8, refH > minOverlap else { return nil }
+ 
+@@ -693,7 +693,7 @@
+         guard !refined.isEmpty else { return nil }
+         refined.sort { $0.ncc > $1.ncc }
+ 
+-        if let trace {
++        if let trace = Self.trace {
+             let seedsText = seeds.map(String.init).joined(separator: ",")
+             let topCoarse = coarse.prefix(5)
+                 .map { "\($0.dy):" + String(format: "%.3f", $0.score) }
+@@ -737,7 +737,7 @@
+         // 接受条件：① 分数够高；或 ② 分数中等但**峰值显著高于次峰**——真实网页顶部
+         // 常有 15-25% 高的吸顶栏/固定工具条，它们不参与位移，会把整体 NCC 拉低到
+         // 0.8x；这种情况下「位移唯一」比「分数绝对值」更能说明问题。
+-        if best.ncc < minNCC {
++        if best.ncc < Self.minNCC {
+             let distinct = refined.filter { abs($0.dy - best.dy) > 8 }
+             let runnerUp = distinct.map(\.ncc).max() ?? 0
+             // 两种可接受的「次优场景」：
+@@ -750,7 +750,7 @@
+             let uniqueStrong = distinct.isEmpty && best.ncc >= 0.86
+             guard clearWinner || uniqueStrong else {
+                 lastNote = String(format: "best %.3f @dy=%d 低于阈值%.2f（次峰%.3f）",
+-                                  best.ncc, best.dy, minNCC, runnerUp)
++                                  best.ncc, best.dy, Self.minNCC, runnerUp)
+                 return nil
+             }
+             lastNote = String(format: "ncc %.3f @dy=%d（次峰%.3f，峰值判定通过）",
+--- a/apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotSession.swift
++++ b/apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotSession.swift
+@@ -429,7 +429,7 @@
+             scrollSinceAppend = 0
+             Log.info("Capture", "长截图追加 \(rows) 行：画布 \(stitcher.canvasWidth)×\(stitcher.canvasHeight)"
+                      + "（本帧 \(target.width)×\(target.height)，位移 d(\(stitcher.lastOffset.dx),\(stitcher.lastOffset.dy))，"
+-                     + "滚动提示 δ=(\(Int(deltaX)),\(Int(delta)))，\(LongScreenshotStitcher.lastNote)）")
++                     + "滚动提示 δ=(\(Int(deltaX)),\(Int(delta)))，\(stitcher.lastNote)）")
+         case .unchanged(let reason):
+             Log.debug("Capture", "长截图本帧未追加：\(reason)（δ=(\(Int(deltaX)),\(Int(delta)))）")
+         case .failed(let reason):
+```
+
+### append完整前后函数
+
+改前（本包反向还原，236–399）：
+```swift
+    func append(frame: CGImage, hintDY: Double, scrollSinceAppend: Double = 0) -> Outcome {
+        guard frame.width > 0, frame.height > 0 else {
+            lastReason = "无法解码帧"
+            return .failed(lastReason)
+        }
+        var normalizedFrame = frame
+
+        // 帧宽必须与画布一致；±4px 以内（同步回退路径可能差 1-2px）重绘对齐，
+        // 超过就丢帧——宽度不一致继续拼会把整幅图拉宽。
+        if canvasWidth > 0, frame.width != canvasWidth {
+            guard abs(frame.width - canvasWidth) <= 4,
+                  let fixed = Self.redraw(image: frame, width: canvasWidth) else {
+                lastReason = "帧宽 \(frame.width) 与画布 \(canvasWidth) 不一致"
+                return .failed(lastReason)
+            }
+            normalizedFrame = fixed
+        }
+
+        let sig = Self.graySignature(frame, width: Self.identitySignatureWidth)
+        // 与上次**成功追加**的内容完全相同 → 跳过（静止画面不该每 100ms 跑一次搜索）。
+        // 注意：绝不能拿「上次采样帧」当基准——那会让失败帧之后的画面被误判为没变化，
+        // 整段内容再也进不了画布（v150 的致命 bug）。
+        if let last = lastAppendedSignature, let sig,
+           Self.meanAbsDiff(sig, last) < Self.identityThreshold {
+            lastReason = "与上次追加内容相同"
+            return .unchanged(lastReason)
+        }
+
+        // 静止帧无需整帧RGBA；只有内容变化才构造像素缓冲。
+        let fb = LongShotRGBA(image: normalizedFrame)
+        let fg = Self.grayBuffer(fb)
+        let fRowMeans = Self.rowMeans(fg, w: fb.w, h: fb.h)
+
+        // ① 首帧：直接作为画布
+        if bytes.isEmpty {
+            bytes = fb.bytes
+            canvasColorSpace = fb.colorSpace
+            gray = fg
+            rowMeans = fRowMeans
+            canvasWidth = fb.w
+            canvasHeight = fb.h
+            lastAppendedSignature = sig
+            anchorFrame = FrameRef(gray: fg, w: fb.w, h: fb.h, rowMeans: fRowMeans)
+            lastOffset = (0, 0)
+            appendedRows = 0
+            lastAppendAt = CFAbsoluteTimeGetCurrent()
+            cachedImage = nil
+            cachedHeight = -1
+            lastReason = ""
+            return .appended(rows: fb.h)
+        }
+
+        guard fb.w == canvasWidth else {
+            lastReason = "帧宽不一致"
+            return .failed(lastReason)
+        }
+        let frameH = fb.h
+        guard frameH > 32, canvasHeight > 32 else {
+            lastReason = "画布/帧过小"
+            return .failed(lastReason)
+        }
+
+        let hint = Int(hintDY.rounded())
+        var off = Self.searchOffset(refGray: gray, refW: canvasWidth, refH: canvasHeight,
+                                    refRowMeans: rowMeans,
+                                    frameGray: fg, frameW: fb.w, frameH: frameH,
+                                    frameRowMeans: fRowMeans,
+                                    hintDY: hint, priorDY: lastOffset.dy)
+        // ② 兜底：与上一帧成功追加的帧对齐（此时它就在画布底部，位移=要追加的行数）
+        if off == nil, let anchor = anchorFrame, anchor.w == fb.w {
+            off = Self.searchOffset(refGray: anchor.gray, refW: anchor.w, refH: anchor.h,
+                                    refRowMeans: anchor.rowMeans,
+                                    frameGray: fg, frameW: fb.w, frameH: frameH,
+                                    frameRowMeans: fRowMeans,
+                                    hintDY: hint, priorDY: lastOffset.dy)
+        }
+
+        guard let off else {
+            consecutiveFailures += 1
+            // v151：连续失败说明画面已经跳到搜索窗之外（滚动过快、目标 App 自己跳转）。
+            // 与其把后面所有内容一起丢掉（旧实现就是永久卡死），不如整帧追加并记下
+            // 「这段可能重复/缺行」，让用户至少拿到完整的后半段。
+            // 纯色/空白帧：没有任何可对齐的纹理，整帧追加只会把空白重复一段。
+            // 这种「失败」是正常的（用户已经滚到页面底部），不要重同步。
+            let skipTop = min(frameH / 3, Int(Double(frameH) * Self.topSkipFraction))
+            if Self.isLowTexture(Array(fRowMeans[skipTop...])) {
+                lastReason = "画面为空白，无可对齐内容"
+                return .unchanged(lastReason)
+            }
+            // 是否真的跳了一屏：优先用「上次成功追加以来的累计滚动量」，它比计时可靠——
+            // 目标窗口在后台重绘时可能连续几帧都是半成品（NCC 0.8 左右、无次峰），
+            // 那是渲染问题，不是跳跃，整帧重同步只会把画布搞乱。
+            let sinceLastAppend = CFAbsoluteTimeGetCurrent() - lastAppendAt
+            let jumpedFar = abs(scrollSinceAppend) > Double(frameH) * 0.7
+            let stalledTooLong = sinceLastAppend > 2.5 && consecutiveFailures >= 6
+            if (jumpedFar || stalledTooLong), resyncCount < 2, canvasHeight >= frameH {
+                let rows = frameH - skipTop
+                guard canvasHeight + rows <= Self.maxCanvasSide else {
+                    lastReason = "画布已达 \(Self.maxCanvasSide)px 上限"
+                    return .failed(lastReason)
+                }
+                resyncCount += 1
+                didDropContent = true
+                // 重同步也只追加「非吸顶层」：顶部 13% 可能是固定的导航栏，
+                // 整帧塞进画布会在图中间印出一条重复的导航。
+                let strip = Self.strip(fb, startRow: skipTop, rows: rows, dx: 0, width: canvasWidth)
+                Self.appendStrip(&bytes, &gray, &rowMeans,
+                                 strip: strip, rows: rows, width: canvasWidth)
+                canvasHeight += rows
+                appendedRows += rows
+                lastOffset = (0, rows)
+                lastAppendedSignature = sig
+                anchorFrame = FrameRef(gray: fg, w: fb.w, h: fb.h, rowMeans: fRowMeans)
+                lastAppendAt = CFAbsoluteTimeGetCurrent()
+                cachedImage = nil
+                cachedHeight = -1
+                lastReason = "重同步：整帧追加（第 \(resyncCount) 次）"
+                consecutiveFailures = 0
+                return .appended(rows: rows)
+            }
+            if consecutiveFailures >= 3 { didDropContent = true }
+            lastReason = "对齐失败（无候选）｜" + Self.lastNote
+            return .failed(lastReason)
+        }
+        // ③ 横向漂移：长截图只允许竖向滚动，横向超过阈值说明误匹配
+        guard abs(off.dx) <= Self.maxHorizontalDrift else {
+            consecutiveFailures += 1
+            lastReason = "横向漂移 \(off.dx)px"
+            return .failed(lastReason)
+        }
+        // ④ 向上滚动：不裁剪画布（回弹/回看不应删掉已采内容），等用户回滚
+        guard off.dy >= Self.minNewRows else {
+            if off.dy < -Self.minNewRows {
+                lastReason = "向上滚动（dy=\(off.dy)）"
+            } else {
+                lastReason = "没有新内容（dy=\(off.dy)）"
+            }
+            return .unchanged(lastReason)
+        }
+        // ⑤ 追加底部 dy 行
+        guard canvasHeight + off.dy <= Self.maxCanvasSide else {
+            lastReason = "画布已达 \(Self.maxCanvasSide)px 上限"
+            return .failed(lastReason)
+        }
+        let startRow = frameH - off.dy
+        guard startRow >= 0, off.dy < frameH else {
+            lastReason = "位移 \(off.dy) 超过帧高 \(frameH)"
+            return .failed(lastReason)
+        }
+        let strip = Self.strip(fb, startRow: startRow, rows: off.dy, dx: off.dx, width: canvasWidth)
+        Self.appendStrip(&bytes, &gray, &rowMeans,
+                         strip: strip, rows: off.dy, width: canvasWidth)
+        canvasHeight += off.dy
+        appendedRows += off.dy
+        lastOffset = (off.dx, off.dy)
+        lastAppendedSignature = sig
+        anchorFrame = FrameRef(gray: fg, w: fb.w, h: fb.h, rowMeans: fRowMeans)
+        lastAppendAt = CFAbsoluteTimeGetCurrent()
+        cachedImage = nil
+        cachedHeight = -1
+        lastReason = ""
+        consecutiveFailures = 0
+        return .appended(rows: off.dy)
+    }
+```
+
+改后（当前实际源文件236–399）：
+```swift
+    func append(frame: CGImage, hintDY: Double, scrollSinceAppend: Double = 0) -> Outcome {
+        guard frame.width > 0, frame.height > 0 else {
+            lastReason = "无法解码帧"
+            return .failed(lastReason)
+        }
+        var normalizedFrame = frame
+
+        // 帧宽必须与画布一致；±4px 以内（同步回退路径可能差 1-2px）重绘对齐，
+        // 超过就丢帧——宽度不一致继续拼会把整幅图拉宽。
+        if canvasWidth > 0, frame.width != canvasWidth {
+            guard abs(frame.width - canvasWidth) <= 4,
+                  let fixed = Self.redraw(image: frame, width: canvasWidth) else {
+                lastReason = "帧宽 \(frame.width) 与画布 \(canvasWidth) 不一致"
+                return .failed(lastReason)
+            }
+            normalizedFrame = fixed
+        }
+
+        let sig = Self.graySignature(frame, width: Self.identitySignatureWidth)
+        // 与上次**成功追加**的内容完全相同 → 跳过（静止画面不该每 100ms 跑一次搜索）。
+        // 注意：绝不能拿「上次采样帧」当基准——那会让失败帧之后的画面被误判为没变化，
+        // 整段内容再也进不了画布（v150 的致命 bug）。
+        if let last = lastAppendedSignature, let sig,
+           Self.meanAbsDiff(sig, last) < Self.identityThreshold {
+            lastReason = "与上次追加内容相同"
+            return .unchanged(lastReason)
+        }
+
+        // 静止帧无需整帧RGBA；只有内容变化才构造像素缓冲。
+        let fb = LongShotRGBA(image: normalizedFrame)
+        let fg = Self.grayBuffer(fb)
+        let fRowMeans = Self.rowMeans(fg, w: fb.w, h: fb.h)
+
+        // ① 首帧：直接作为画布
+        if bytes.isEmpty {
+            bytes = fb.bytes
+            canvasColorSpace = fb.colorSpace
+            gray = fg
+            rowMeans = fRowMeans
+            canvasWidth = fb.w
+            canvasHeight = fb.h
+            lastAppendedSignature = sig
+            anchorFrame = FrameRef(gray: fg, w: fb.w, h: fb.h, rowMeans: fRowMeans)
+            lastOffset = (0, 0)
+            appendedRows = 0
+            lastAppendAt = CFAbsoluteTimeGetCurrent()
+            cachedImage = nil
+            cachedHeight = -1
+            lastReason = ""
+            return .appended(rows: fb.h)
+        }
+
+        guard fb.w == canvasWidth else {
+            lastReason = "帧宽不一致"
+            return .failed(lastReason)
+        }
+        let frameH = fb.h
+        guard frameH > 32, canvasHeight > 32 else {
+            lastReason = "画布/帧过小"
+            return .failed(lastReason)
+        }
+
+        let hint = Int(hintDY.rounded())
+        var off = searchOffset(refGray: gray, refW: canvasWidth, refH: canvasHeight,
+                                    refRowMeans: rowMeans,
+                                    frameGray: fg, frameW: fb.w, frameH: frameH,
+                                    frameRowMeans: fRowMeans,
+                                    hintDY: hint, priorDY: lastOffset.dy)
+        // ② 兜底：与上一帧成功追加的帧对齐（此时它就在画布底部，位移=要追加的行数）
+        if off == nil, let anchor = anchorFrame, anchor.w == fb.w {
+            off = searchOffset(refGray: anchor.gray, refW: anchor.w, refH: anchor.h,
+                                    refRowMeans: anchor.rowMeans,
+                                    frameGray: fg, frameW: fb.w, frameH: frameH,
+                                    frameRowMeans: fRowMeans,
+                                    hintDY: hint, priorDY: lastOffset.dy)
+        }
+
+        guard let off else {
+            consecutiveFailures += 1
+            // v151：连续失败说明画面已经跳到搜索窗之外（滚动过快、目标 App 自己跳转）。
+            // 与其把后面所有内容一起丢掉（旧实现就是永久卡死），不如整帧追加并记下
+            // 「这段可能重复/缺行」，让用户至少拿到完整的后半段。
+            // 纯色/空白帧：没有任何可对齐的纹理，整帧追加只会把空白重复一段。
+            // 这种「失败」是正常的（用户已经滚到页面底部），不要重同步。
+            let skipTop = min(frameH / 3, Int(Double(frameH) * Self.topSkipFraction))
+            if Self.isLowTexture(Array(fRowMeans[skipTop...])) {
+                lastReason = "画面为空白，无可对齐内容"
+                return .unchanged(lastReason)
+            }
+            // 是否真的跳了一屏：优先用「上次成功追加以来的累计滚动量」，它比计时可靠——
+            // 目标窗口在后台重绘时可能连续几帧都是半成品（NCC 0.8 左右、无次峰），
+            // 那是渲染问题，不是跳跃，整帧重同步只会把画布搞乱。
+            let sinceLastAppend = CFAbsoluteTimeGetCurrent() - lastAppendAt
+            let jumpedFar = abs(scrollSinceAppend) > Double(frameH) * 0.7
+            let stalledTooLong = sinceLastAppend > 2.5 && consecutiveFailures >= 6
+            if (jumpedFar || stalledTooLong), resyncCount < 2, canvasHeight >= frameH {
+                let rows = frameH - skipTop
+                guard canvasHeight + rows <= Self.maxCanvasSide else {
+                    lastReason = "画布已达 \(Self.maxCanvasSide)px 上限"
+                    return .failed(lastReason)
+                }
+                resyncCount += 1
+                didDropContent = true
+                // 重同步也只追加「非吸顶层」：顶部 13% 可能是固定的导航栏，
+                // 整帧塞进画布会在图中间印出一条重复的导航。
+                let strip = Self.strip(fb, startRow: skipTop, rows: rows, dx: 0, width: canvasWidth)
+                Self.appendStrip(&bytes, &gray, &rowMeans,
+                                 strip: strip, rows: rows, width: canvasWidth)
+                canvasHeight += rows
+                appendedRows += rows
+                lastOffset = (0, rows)
+                lastAppendedSignature = sig
+                anchorFrame = FrameRef(gray: fg, w: fb.w, h: fb.h, rowMeans: fRowMeans)
+                lastAppendAt = CFAbsoluteTimeGetCurrent()
+                cachedImage = nil
+                cachedHeight = -1
+                lastReason = "重同步：整帧追加（第 \(resyncCount) 次）"
+                consecutiveFailures = 0
+                return .appended(rows: rows)
+            }
+            if consecutiveFailures >= 3 { didDropContent = true }
+            lastReason = "对齐失败（无候选）｜" + lastNote
+            return .failed(lastReason)
+        }
+        // ③ 横向漂移：长截图只允许竖向滚动，横向超过阈值说明误匹配
+        guard abs(off.dx) <= Self.maxHorizontalDrift else {
+            consecutiveFailures += 1
+            lastReason = "横向漂移 \(off.dx)px"
+            return .failed(lastReason)
+        }
+        // ④ 向上滚动：不裁剪画布（回弹/回看不应删掉已采内容），等用户回滚
+        guard off.dy >= Self.minNewRows else {
+            if off.dy < -Self.minNewRows {
+                lastReason = "向上滚动（dy=\(off.dy)）"
+            } else {
+                lastReason = "没有新内容（dy=\(off.dy)）"
+            }
+            return .unchanged(lastReason)
+        }
+        // ⑤ 追加底部 dy 行
+        guard canvasHeight + off.dy <= Self.maxCanvasSide else {
+            lastReason = "画布已达 \(Self.maxCanvasSide)px 上限"
+            return .failed(lastReason)
+        }
+        let startRow = frameH - off.dy
+        guard startRow >= 0, off.dy < frameH else {
+            lastReason = "位移 \(off.dy) 超过帧高 \(frameH)"
+            return .failed(lastReason)
+        }
+        let strip = Self.strip(fb, startRow: startRow, rows: off.dy, dx: off.dx, width: canvasWidth)
+        Self.appendStrip(&bytes, &gray, &rowMeans,
+                         strip: strip, rows: off.dy, width: canvasWidth)
+        canvasHeight += off.dy
+        appendedRows += off.dy
+        lastOffset = (off.dx, off.dy)
+        lastAppendedSignature = sig
+        anchorFrame = FrameRef(gray: fg, w: fb.w, h: fb.h, rowMeans: fRowMeans)
+        lastAppendAt = CFAbsoluteTimeGetCurrent()
+        cachedImage = nil
+        cachedHeight = -1
+        lastReason = ""
+        consecutiveFailures = 0
+        return .appended(rows: off.dy)
+    }
+```
+
+### searchOffset完整前后函数
+
+改前（573–762，含原三个局部函数）：
+```swift
+    static func searchOffset(refGray: [UInt8], refW: Int, refH: Int,
+                             refRowMeans: [Double],
+                             frameGray: [UInt8], frameW: Int, frameH: Int,
+                             frameRowMeans: [Double],
+                             hintDY: Int, priorDY: Int) -> (dx: Int, dy: Int)? {
+        lastNote = "-"
+        guard refW == frameW, refW > 16, refH > 32, frameH > 32 else { return nil }
+
+        // 顶部吸顶层不参与匹配；底部 2 行也不参与（个别 App 有明显描边抖动）
+        let fSkip = min(frameH / 3, Int(Double(frameH) * topSkipFraction))
+        let fEnd = max(fSkip + 16, frameH - 2)
+        let minOverlap = max(24, Int(Double(frameH) * minOverlapFraction))
+        let maxDy = frameH - minOverlap
+        guard maxDy > 8, refH > minOverlap else { return nil }
+
+        /// 某个 dy 下「实际可用于比对」的帧行区间。
+        /// 关键：位移接近帧高时重叠只剩一百多行，再扣掉吸顶栏就不足最小重叠，
+        /// 旧写法会直接判「无候选」——快速滚动时表现为整段丢失。
+        /// 这里把吸顶跳过量按剩余重叠自适应收缩，保证至少 minOverlap 行可比。
+        func usableRows(_ dy: Int) -> (top: Int, start: Int, end: Int)? {
+            let top = refH - frameH + dy
+            let end = min(frameH, refH - top)
+            guard end > 0 else { return nil }
+            let start = min(min(fSkip, fEnd), max(0, end - minOverlap))
+            guard end - start >= minOverlap else { return nil }
+            return (top, start, end)
+        }
+
+        // MARK: 一维 NCC（行均值）
+        func ncc1D(_ dy: Int) -> Double {
+            guard let u = usableRows(dy) else { return -1 }
+            let top = u.top
+            var sa = 0.0, sb = 0.0, saa = 0.0, sbb = 0.0, sab = 0.0, n = 0.0
+            var f = u.start
+            while f < u.end {
+                let r = top + f
+                if r >= 0, r < refH {
+                    let a = frameRowMeans[f], b = refRowMeans[r]
+                    sa += a; sb += b
+                    saa += a * a; sbb += b * b; sab += a * b
+                    n += 1
+                }
+                f += 1
+            }
+            guard n >= Double(minOverlap) else { return -1 }
+            let cov = n * sab - sa * sb
+            let va = n * saa - sa * sa
+            let vb = n * sbb - sb * sb
+            guard va > 1e-3, vb > 1e-3 else { return -1 }   // 一侧无纹理：不可信
+            return cov / (va * vb).squareRoot()
+        }
+
+        var coarse: [(dy: Int, score: Double)] = []
+        var dy = -maxDy
+        while dy <= maxDy {
+            let s = ncc1D(dy)
+            if s > 0.15 { coarse.append((dy, s)) }
+            dy += 2
+        }
+        guard !coarse.isEmpty else { return nil }
+        coarse.sort { $0.score > $1.score }
+
+        // 取 top-5（相互间隔 >6px，避免同一个峰的邻居占满配额）
+        var seeds: [Int] = []
+        for c in coarse where seeds.count < 5 {
+            if seeds.allSatisfy({ abs($0 - c.dy) > 6 }) { seeds.append(c.dy) }
+        }
+        // 关键：内容重复（列表/表格/等高段落）时，粗搜的第一名可能是「另一个长得一样的段」。
+        // 滚动量提示和上次位移必须无条件进入候选——它们才是真实位移的强先验。
+        // 符号存疑（滚轮方向可能被系统反转），两个方向都放进去，交给 NCC 裁决。
+        for extra in [hintDY, -hintDY, priorDY, -priorDY]
+        where abs(extra) >= 4 && abs(extra) <= maxDy {
+            if seeds.allSatisfy({ abs($0 - extra) > 6 }) { seeds.append(extra) }
+        }
+        guard !seeds.isEmpty else { return nil }
+
+        // MARK: 二维 NCC（逐像素，灰度）
+        func ncc2D(_ dx: Int, _ dy: Int, xStep: Int) -> Double {
+            guard let u = usableRows(dy) else { return -1 }
+            let top = u.top
+            var sa = 0.0, sb = 0.0, saa = 0.0, sbb = 0.0, sab = 0.0, n = 0.0
+            var f = u.start
+            while f < u.end {
+                let r = top + f
+                guard r >= 0, r < refH else { f += 1; continue }
+                let fRow = f * frameW
+                let rRow = r * refW
+                var x = 0
+                while x < frameW {
+                    let rx = x + dx
+                    if rx >= 0, rx < refW {
+                        let a = Double(frameGray[fRow + x])
+                        let b = Double(refGray[rRow + rx])
+                        sa += a; sb += b
+                        saa += a * a; sbb += b * b; sab += a * b
+                        n += 1
+                    }
+                    x += xStep
+                }
+                f += 1
+            }
+            guard n > 0 else { return -1 }
+            let cov = n * sab - sa * sb
+            let va = n * saa - sa * sa
+            let vb = n * sbb - sb * sb
+            guard va > 1e-3, vb > 1e-3 else { return -1 }
+            return cov / (va * vb).squareRoot()
+        }
+
+        // 精校：每个种子 dy ±7（1px 步进），先只校竖向
+        var refined: [Candidate] = []
+        for seed in seeds {
+            var y = max(-maxDy, seed - 7)
+            let yEnd = min(maxDy, seed + 7)
+            while y <= yEnd {
+                let s = ncc2D(0, y, xStep: 5)
+                if s > 0.5 { refined.append(Candidate(dx: 0, dy: y, ncc: s)) }
+                y += 1
+            }
+        }
+        guard !refined.isEmpty else { return nil }
+        refined.sort { $0.ncc > $1.ncc }
+
+        if let trace {
+            let seedsText = seeds.map(String.init).joined(separator: ",")
+            let topCoarse = coarse.prefix(5)
+                .map { "\($0.dy):" + String(format: "%.3f", $0.score) }
+                .joined(separator: " ")
+            let topRefined = refined.prefix(5)
+                .map { "\($0.dy):" + String(format: "%.3f", $0.ncc) }
+                .joined(separator: " ")
+            trace("refH=\(refH) frameH=\(frameH) skip=\(fSkip) maxDy=\(maxDy)｜粗搜 \(topCoarse)｜种子 \(seedsText)｜精修 \(topRefined)")
+        }
+
+        // 横向：长截图不该横移，dx=0 是默认答案。只有当某个横向偏移能把 NCC 明显拉高
+        // （>0.02）时才考虑——否则文字页面上 ±1px 的分数抖动会让它「漂」出 3px 再被丢弃，
+        // 一帧丢弃就可能让画布落后超过一屏，整场采集再也接不上。
+        var best = refined[0]
+        let nccAtZero = ncc2D(0, best.dy, xStep: 4)
+        if nccAtZero > best.ncc { best = Candidate(dx: 0, dy: best.dy, ncc: nccAtZero) }
+        var dxCand = -2
+        while dxCand <= 2 {
+            if dxCand != 0 {
+                let s = ncc2D(dxCand, best.dy, xStep: 4)
+                if s > best.ncc + 0.02 { best = Candidate(dx: dxCand, dy: best.dy, ncc: s) }
+            }
+            dxCand += 1
+        }
+
+        // 多候选歧义：内容高度重复（表格/列表）时会有多个高分峰。
+        // 用滚动量提示（取绝对值，避免滚轮符号因设备反转）在「相差 ≤0.01」的候选里挑最接近的。
+        if abs(hintDY) >= 4 {
+            let near = refined.filter { abs(abs($0.dy) - abs(hintDY)) <= 8 }
+                .max { $0.ncc < $1.ncc }
+            if let near, near.ncc >= best.ncc - 0.01, abs(near.dy) > 8 {
+                best = Candidate(dx: best.dx, dy: near.dy, ncc: near.ncc)
+            }
+        }
+
+        // 命中搜索窗边界 = 真实位移可能更大，本帧无法可信对齐
+        guard abs(best.dy) < maxDy - 2 else {
+            lastNote = String(format: "best %.3f @dy=%d 贴边(band=%d)", best.ncc, best.dy, maxDy)
+            return nil
+        }
+        // 接受条件：① 分数够高；或 ② 分数中等但**峰值显著高于次峰**——真实网页顶部
+        // 常有 15-25% 高的吸顶栏/固定工具条，它们不参与位移，会把整体 NCC 拉低到
+        // 0.8x；这种情况下「位移唯一」比「分数绝对值」更能说明问题。
+        if best.ncc < minNCC {
+            let distinct = refined.filter { abs($0.dy - best.dy) > 8 }
+            let runnerUp = distinct.map(\.ncc).max() ?? 0
+            // 两种可接受的「次优场景」：
+            // ① 有可比候选，且明显低于最优（差距 ≥0.06）
+            // ② 压根没有第二个候选（其余候选都没过 0.5 的入围线）——这本身就是
+            //    「位移唯一」的证据，只要分数不太低（≥0.86）就接受。
+            //    （纯色/半成品帧的孤峰通常在 0.6-0.8，仍会被挡掉。）
+            let clearWinner = !distinct.isEmpty && best.ncc >= 0.80
+                && runnerUp <= best.ncc - 0.06
+            let uniqueStrong = distinct.isEmpty && best.ncc >= 0.86
+            guard clearWinner || uniqueStrong else {
+                lastNote = String(format: "best %.3f @dy=%d 低于阈值%.2f（次峰%.3f）",
+                                  best.ncc, best.dy, minNCC, runnerUp)
+                return nil
+            }
+            lastNote = String(format: "ncc %.3f @dy=%d（次峰%.3f，峰值判定通过）",
+                              best.ncc, best.dy, runnerUp)
+            return (best.dx, best.dy)
+        }
+        lastNote = String(format: "ncc %.3f @dy=%d", best.ncc, best.dy)
+        return (best.dx, best.dy)
+    }
+```
+
+改后（当前实际源文件573–762，含原三个局部函数）：
+```swift
+    func searchOffset(refGray: [UInt8], refW: Int, refH: Int,
+                             refRowMeans: [Double],
+                             frameGray: [UInt8], frameW: Int, frameH: Int,
+                             frameRowMeans: [Double],
+                             hintDY: Int, priorDY: Int) -> (dx: Int, dy: Int)? {
+        lastNote = "-"
+        guard refW == frameW, refW > 16, refH > 32, frameH > 32 else { return nil }
+
+        // 顶部吸顶层不参与匹配；底部 2 行也不参与（个别 App 有明显描边抖动）
+        let fSkip = min(frameH / 3, Int(Double(frameH) * Self.topSkipFraction))
+        let fEnd = max(fSkip + 16, frameH - 2)
+        let minOverlap = max(24, Int(Double(frameH) * Self.minOverlapFraction))
+        let maxDy = frameH - minOverlap
+        guard maxDy > 8, refH > minOverlap else { return nil }
+
+        /// 某个 dy 下「实际可用于比对」的帧行区间。
+        /// 关键：位移接近帧高时重叠只剩一百多行，再扣掉吸顶栏就不足最小重叠，
+        /// 旧写法会直接判「无候选」——快速滚动时表现为整段丢失。
+        /// 这里把吸顶跳过量按剩余重叠自适应收缩，保证至少 minOverlap 行可比。
+        func usableRows(_ dy: Int) -> (top: Int, start: Int, end: Int)? {
+            let top = refH - frameH + dy
+            let end = min(frameH, refH - top)
+            guard end > 0 else { return nil }
+            let start = min(min(fSkip, fEnd), max(0, end - minOverlap))
+            guard end - start >= minOverlap else { return nil }
+            return (top, start, end)
+        }
+
+        // MARK: 一维 NCC（行均值）
+        func ncc1D(_ dy: Int) -> Double {
+            guard let u = usableRows(dy) else { return -1 }
+            let top = u.top
+            var sa = 0.0, sb = 0.0, saa = 0.0, sbb = 0.0, sab = 0.0, n = 0.0
+            var f = u.start
+            while f < u.end {
+                let r = top + f
+                if r >= 0, r < refH {
+                    let a = frameRowMeans[f], b = refRowMeans[r]
+                    sa += a; sb += b
+                    saa += a * a; sbb += b * b; sab += a * b
+                    n += 1
+                }
+                f += 1
+            }
+            guard n >= Double(minOverlap) else { return -1 }
+            let cov = n * sab - sa * sb
+            let va = n * saa - sa * sa
+            let vb = n * sbb - sb * sb
+            guard va > 1e-3, vb > 1e-3 else { return -1 }   // 一侧无纹理：不可信
+            return cov / (va * vb).squareRoot()
+        }
+
+        var coarse: [(dy: Int, score: Double)] = []
+        var dy = -maxDy
+        while dy <= maxDy {
+            let s = ncc1D(dy)
+            if s > 0.15 { coarse.append((dy, s)) }
+            dy += 2
+        }
+        guard !coarse.isEmpty else { return nil }
+        coarse.sort { $0.score > $1.score }
+
+        // 取 top-5（相互间隔 >6px，避免同一个峰的邻居占满配额）
+        var seeds: [Int] = []
+        for c in coarse where seeds.count < 5 {
+            if seeds.allSatisfy({ abs($0 - c.dy) > 6 }) { seeds.append(c.dy) }
+        }
+        // 关键：内容重复（列表/表格/等高段落）时，粗搜的第一名可能是「另一个长得一样的段」。
+        // 滚动量提示和上次位移必须无条件进入候选——它们才是真实位移的强先验。
+        // 符号存疑（滚轮方向可能被系统反转），两个方向都放进去，交给 NCC 裁决。
+        for extra in [hintDY, -hintDY, priorDY, -priorDY]
+        where abs(extra) >= 4 && abs(extra) <= maxDy {
+            if seeds.allSatisfy({ abs($0 - extra) > 6 }) { seeds.append(extra) }
+        }
+        guard !seeds.isEmpty else { return nil }
+
+        // MARK: 二维 NCC（逐像素，灰度）
+        func ncc2D(_ dx: Int, _ dy: Int, xStep: Int) -> Double {
+            guard let u = usableRows(dy) else { return -1 }
+            let top = u.top
+            var sa = 0.0, sb = 0.0, saa = 0.0, sbb = 0.0, sab = 0.0, n = 0.0
+            var f = u.start
+            while f < u.end {
+                let r = top + f
+                guard r >= 0, r < refH else { f += 1; continue }
+                let fRow = f * frameW
+                let rRow = r * refW
+                var x = 0
+                while x < frameW {
+                    let rx = x + dx
+                    if rx >= 0, rx < refW {
+                        let a = Double(frameGray[fRow + x])
+                        let b = Double(refGray[rRow + rx])
+                        sa += a; sb += b
+                        saa += a * a; sbb += b * b; sab += a * b
+                        n += 1
+                    }
+                    x += xStep
+                }
+                f += 1
+            }
+            guard n > 0 else { return -1 }
+            let cov = n * sab - sa * sb
+            let va = n * saa - sa * sa
+            let vb = n * sbb - sb * sb
+            guard va > 1e-3, vb > 1e-3 else { return -1 }
+            return cov / (va * vb).squareRoot()
+        }
+
+        // 精校：每个种子 dy ±7（1px 步进），先只校竖向
+        var refined: [Candidate] = []
+        for seed in seeds {
+            var y = max(-maxDy, seed - 7)
+            let yEnd = min(maxDy, seed + 7)
+            while y <= yEnd {
+                let s = ncc2D(0, y, xStep: 5)
+                if s > 0.5 { refined.append(Candidate(dx: 0, dy: y, ncc: s)) }
+                y += 1
+            }
+        }
+        guard !refined.isEmpty else { return nil }
+        refined.sort { $0.ncc > $1.ncc }
+
+        if let trace = Self.trace {
+            let seedsText = seeds.map(String.init).joined(separator: ",")
+            let topCoarse = coarse.prefix(5)
+                .map { "\($0.dy):" + String(format: "%.3f", $0.score) }
+                .joined(separator: " ")
+            let topRefined = refined.prefix(5)
+                .map { "\($0.dy):" + String(format: "%.3f", $0.ncc) }
+                .joined(separator: " ")
+            trace("refH=\(refH) frameH=\(frameH) skip=\(fSkip) maxDy=\(maxDy)｜粗搜 \(topCoarse)｜种子 \(seedsText)｜精修 \(topRefined)")
+        }
+
+        // 横向：长截图不该横移，dx=0 是默认答案。只有当某个横向偏移能把 NCC 明显拉高
+        // （>0.02）时才考虑——否则文字页面上 ±1px 的分数抖动会让它「漂」出 3px 再被丢弃，
+        // 一帧丢弃就可能让画布落后超过一屏，整场采集再也接不上。
+        var best = refined[0]
+        let nccAtZero = ncc2D(0, best.dy, xStep: 4)
+        if nccAtZero > best.ncc { best = Candidate(dx: 0, dy: best.dy, ncc: nccAtZero) }
+        var dxCand = -2
+        while dxCand <= 2 {
+            if dxCand != 0 {
+                let s = ncc2D(dxCand, best.dy, xStep: 4)
+                if s > best.ncc + 0.02 { best = Candidate(dx: dxCand, dy: best.dy, ncc: s) }
+            }
+            dxCand += 1
+        }
+
+        // 多候选歧义：内容高度重复（表格/列表）时会有多个高分峰。
+        // 用滚动量提示（取绝对值，避免滚轮符号因设备反转）在「相差 ≤0.01」的候选里挑最接近的。
+        if abs(hintDY) >= 4 {
+            let near = refined.filter { abs(abs($0.dy) - abs(hintDY)) <= 8 }
+                .max { $0.ncc < $1.ncc }
+            if let near, near.ncc >= best.ncc - 0.01, abs(near.dy) > 8 {
+                best = Candidate(dx: best.dx, dy: near.dy, ncc: near.ncc)
+            }
+        }
+
+        // 命中搜索窗边界 = 真实位移可能更大，本帧无法可信对齐
+        guard abs(best.dy) < maxDy - 2 else {
+            lastNote = String(format: "best %.3f @dy=%d 贴边(band=%d)", best.ncc, best.dy, maxDy)
+            return nil
+        }
+        // 接受条件：① 分数够高；或 ② 分数中等但**峰值显著高于次峰**——真实网页顶部
+        // 常有 15-25% 高的吸顶栏/固定工具条，它们不参与位移，会把整体 NCC 拉低到
+        // 0.8x；这种情况下「位移唯一」比「分数绝对值」更能说明问题。
+        if best.ncc < Self.minNCC {
+            let distinct = refined.filter { abs($0.dy - best.dy) > 8 }
+            let runnerUp = distinct.map(\.ncc).max() ?? 0
+            // 两种可接受的「次优场景」：
+            // ① 有可比候选，且明显低于最优（差距 ≥0.06）
+            // ② 压根没有第二个候选（其余候选都没过 0.5 的入围线）——这本身就是
+            //    「位移唯一」的证据，只要分数不太低（≥0.86）就接受。
+            //    （纯色/半成品帧的孤峰通常在 0.6-0.8，仍会被挡掉。）
+            let clearWinner = !distinct.isEmpty && best.ncc >= 0.80
+                && runnerUp <= best.ncc - 0.06
+            let uniqueStrong = distinct.isEmpty && best.ncc >= 0.86
+            guard clearWinner || uniqueStrong else {
+                lastNote = String(format: "best %.3f @dy=%d 低于阈值%.2f（次峰%.3f）",
+                                  best.ncc, best.dy, Self.minNCC, runnerUp)
+                return nil
+            }
+            lastNote = String(format: "ncc %.3f @dy=%d（次峰%.3f，峰值判定通过）",
+                              best.ncc, best.dy, runnerUp)
+            return (best.dx, best.dy)
+        }
+        lastNote = String(format: "ncc %.3f @dy=%d", best.ncc, best.dy)
+        return (best.dx, best.dy)
+    }
+```
+
+### captureTick必要消费者完整前后函数
+
+改前（当前共享工作树只撤本包日志读取一行，337–473）：
+```swift
+    private func captureTick(force: Bool) {
+        lock.lock()
+        let stopped = isStopped
+        let cancelled = isCancelled
+        lock.unlock()
+        if cancelled || !state.isActive { return }
+        if stopped && !force { return }
+
+        state = .capturing
+
+        // 先看看有没有**新鲜**的帧流画面。静止画面时 SCK 不出帧，帧会变旧；
+        // 此时用旧帧去对齐没有意义（位移必然算成 0），直接跳过本 tick 最省事。
+        var frame: CGImage?
+        var streamStale = false
+        if #available(macOS 14.0, *),
+           let fs = lock.withLock({ frameStream }) as? LongScreenshotFrameStream {
+            if let img = fs.latestFrame(maxAge: Self.maxFrameAge) {
+                frame = img
+            } else if fs.connected {
+                streamStale = true
+            }
+        }
+
+        // 帧流停摆但用户确实在滚（有事件提示）→ 用同步抓屏兜底，别让画面凭空丢失
+        if streamStale {
+            lock.lock()
+            let scrollHint = abs(pendingDelta) + abs(pendingDeltaX)
+            lock.unlock()
+            let now = CFAbsoluteTimeGetCurrent()
+            if force || (scrollHint > 8 && now - lastSyncFallbackAt > 0.3) {
+                frame = captureFrameSync()
+                if frame != nil { lastSyncFallbackAt = now }
+            }
+        } else if frame == nil {
+            frame = captureFrameSync()
+        }
+
+        guard !lock.withLock({ isCancelled }), state.isActive else { return }
+        guard let frame else {
+            if streamStale {
+                // 不是失败：只是这一 tick 没有新画面（画面静止）
+                Self.logOnce("staleFrame", "长截图：帧流暂无新帧（画面静止），本 tick 跳过")
+                if !lock.withLock({ isStopped }) { state = .running }
+                return
+            }
+            captureFailures += 1
+            Log.warn("Capture", "长截图采帧失败（第 \(captureFailures) 次）——若连续 3 次将终止")
+            if captureFailures >= 3 {
+                lock.withLock { isStopped = true }
+                stopSampling()
+                // 2026-11-26 修复（二轮 medium）：失败收尾原来只停采样，帧流还开着——
+                // SCStream 继续 30fps 采集、屏幕录制指示灯常亮直到进程退出。
+                // 与 cancel()/finish() 对齐，这里也停一次。
+                stopFrameStream()
+                guard !lock.withLock({ isCancelled }) else { return }
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, self.state.isActive else { return }
+                    self.state = .failed
+                    self.onFinish?(.failed, nil)
+                }
+            } else {
+                state = .running
+            }
+            return
+        }
+        captureFailures = 0
+
+        lock.lock()
+        let delta = pendingDelta
+        let deltaX = pendingDeltaX
+        pendingDelta = 0
+        pendingDeltaX = 0
+        lock.unlock()
+
+        state = .processing
+        scrollSinceAppend += delta
+
+        // 框选里混进静止后台时（后台窗口/侧边栏/桌面），整幅对齐会被静止部分带偏。
+        // 先找出「正在滚动」的列区间并锁定，之后所有帧只截这块。
+        updateMotionCrop(with: frame)
+        let target = cropRange.flatMap { r -> CGImage? in
+            // 同步兜底路径的画面宽度可能与帧流差 1-2px，越界就退回整幅（不裁）
+            let x0 = max(0, min(r.lowerBound, frame.width - 1))
+            let x1 = min(r.upperBound, frame.width)
+            guard x1 - x0 >= 32 else { return nil }
+            return frame.cropping(to: CGRect(x: x0, y: 0, width: x1 - x0, height: frame.height))
+        } ?? frame
+        let outcome = stitcher.append(frame: target, hintDY: delta, scrollSinceAppend: scrollSinceAppend)
+
+        switch outcome {
+        case .appended(let rows):
+            lastContentAt = CFAbsoluteTimeGetCurrent()
+            scrollSinceAppend = 0
+            Log.info("Capture", "长截图追加 \(rows) 行：画布 \(stitcher.canvasWidth)×\(stitcher.canvasHeight)"
+                     + "（本帧 \(target.width)×\(target.height)，位移 d(\(stitcher.lastOffset.dx),\(stitcher.lastOffset.dy))，"
+                     + "滚动提示 δ=(\(Int(deltaX)),\(Int(delta)))，\(LongScreenshotStitcher.lastNote)）")
+        case .unchanged(let reason):
+            Log.debug("Capture", "长截图本帧未追加：\(reason)（δ=(\(Int(deltaX)),\(Int(delta)))）")
+        case .failed(let reason):
+            // 静止/纯色区域会连续失败，用 debug + 节流，避免刷满日志
+            Self.logOnce("alignFail", "长截图本帧对齐失败：\(reason)")
+        }
+
+        // HUD 进度（主线程）
+        let height = stitcher.canvasHeight
+        let status: LongScreenshotCaptureStatus
+        switch outcome {
+        case .appended:
+            status = .collecting
+        case .unchanged:
+            status = (CFAbsoluteTimeGetCurrent() - lastContentAt > Self.idleThreshold) ? .idle : .collecting
+        case .failed(let why):
+            // 向上滚动时确实会「对齐失败」（真位移超出搜索窗），这不是错误：
+            // 用户回看内容很常见，不要弹「滚动过快」。其余失败才提示放慢。
+            if delta < -8 {
+                status = .collecting
+            } else if abs(delta) > 40,
+                      why.contains("对齐") || why.contains("横向") || why.contains("宽度") {
+                status = .unstable     // 确实在快速滚动却没对上，才提示放慢
+            } else {
+                status = .collecting
+            }
+        }
+        let finalStatus: LongScreenshotCaptureStatus = stitcher.didDropContent ? .lost : status
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.state.isActive else { return }
+            self.onProgress?(height, finalStatus)
+        }
+
+        // v176：只有真的追加了内容才更新预览卡（unchanged/failed 不必重画）
+        if case .appended = outcome, let preview = stitcher.preview {
+            let canvasSize = CGSize(width: stitcher.canvasWidth, height: stitcher.canvasHeight)
+            enqueuePreview(preview, canvasSize: canvasSize)
+        }
+
+        if !lock.withLock({ isStopped }) { state = .running }
+    }
+```
+
+改后（当前实际源文件337–473）：
+```swift
+    private func captureTick(force: Bool) {
+        lock.lock()
+        let stopped = isStopped
+        let cancelled = isCancelled
+        lock.unlock()
+        if cancelled || !state.isActive { return }
+        if stopped && !force { return }
+
+        state = .capturing
+
+        // 先看看有没有**新鲜**的帧流画面。静止画面时 SCK 不出帧，帧会变旧；
+        // 此时用旧帧去对齐没有意义（位移必然算成 0），直接跳过本 tick 最省事。
+        var frame: CGImage?
+        var streamStale = false
+        if #available(macOS 14.0, *),
+           let fs = lock.withLock({ frameStream }) as? LongScreenshotFrameStream {
+            if let img = fs.latestFrame(maxAge: Self.maxFrameAge) {
+                frame = img
+            } else if fs.connected {
+                streamStale = true
+            }
+        }
+
+        // 帧流停摆但用户确实在滚（有事件提示）→ 用同步抓屏兜底，别让画面凭空丢失
+        if streamStale {
+            lock.lock()
+            let scrollHint = abs(pendingDelta) + abs(pendingDeltaX)
+            lock.unlock()
+            let now = CFAbsoluteTimeGetCurrent()
+            if force || (scrollHint > 8 && now - lastSyncFallbackAt > 0.3) {
+                frame = captureFrameSync()
+                if frame != nil { lastSyncFallbackAt = now }
+            }
+        } else if frame == nil {
+            frame = captureFrameSync()
+        }
+
+        guard !lock.withLock({ isCancelled }), state.isActive else { return }
+        guard let frame else {
+            if streamStale {
+                // 不是失败：只是这一 tick 没有新画面（画面静止）
+                Self.logOnce("staleFrame", "长截图：帧流暂无新帧（画面静止），本 tick 跳过")
+                if !lock.withLock({ isStopped }) { state = .running }
+                return
+            }
+            captureFailures += 1
+            Log.warn("Capture", "长截图采帧失败（第 \(captureFailures) 次）——若连续 3 次将终止")
+            if captureFailures >= 3 {
+                lock.withLock { isStopped = true }
+                stopSampling()
+                // 2026-11-26 修复（二轮 medium）：失败收尾原来只停采样，帧流还开着——
+                // SCStream 继续 30fps 采集、屏幕录制指示灯常亮直到进程退出。
+                // 与 cancel()/finish() 对齐，这里也停一次。
+                stopFrameStream()
+                guard !lock.withLock({ isCancelled }) else { return }
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, self.state.isActive else { return }
+                    self.state = .failed
+                    self.onFinish?(.failed, nil)
+                }
+            } else {
+                state = .running
+            }
+            return
+        }
+        captureFailures = 0
+
+        lock.lock()
+        let delta = pendingDelta
+        let deltaX = pendingDeltaX
+        pendingDelta = 0
+        pendingDeltaX = 0
+        lock.unlock()
+
+        state = .processing
+        scrollSinceAppend += delta
+
+        // 框选里混进静止后台时（后台窗口/侧边栏/桌面），整幅对齐会被静止部分带偏。
+        // 先找出「正在滚动」的列区间并锁定，之后所有帧只截这块。
+        updateMotionCrop(with: frame)
+        let target = cropRange.flatMap { r -> CGImage? in
+            // 同步兜底路径的画面宽度可能与帧流差 1-2px，越界就退回整幅（不裁）
+            let x0 = max(0, min(r.lowerBound, frame.width - 1))
+            let x1 = min(r.upperBound, frame.width)
+            guard x1 - x0 >= 32 else { return nil }
+            return frame.cropping(to: CGRect(x: x0, y: 0, width: x1 - x0, height: frame.height))
+        } ?? frame
+        let outcome = stitcher.append(frame: target, hintDY: delta, scrollSinceAppend: scrollSinceAppend)
+
+        switch outcome {
+        case .appended(let rows):
+            lastContentAt = CFAbsoluteTimeGetCurrent()
+            scrollSinceAppend = 0
+            Log.info("Capture", "长截图追加 \(rows) 行：画布 \(stitcher.canvasWidth)×\(stitcher.canvasHeight)"
+                     + "（本帧 \(target.width)×\(target.height)，位移 d(\(stitcher.lastOffset.dx),\(stitcher.lastOffset.dy))，"
+                     + "滚动提示 δ=(\(Int(deltaX)),\(Int(delta)))，\(stitcher.lastNote)）")
+        case .unchanged(let reason):
+            Log.debug("Capture", "长截图本帧未追加：\(reason)（δ=(\(Int(deltaX)),\(Int(delta)))）")
+        case .failed(let reason):
+            // 静止/纯色区域会连续失败，用 debug + 节流，避免刷满日志
+            Self.logOnce("alignFail", "长截图本帧对齐失败：\(reason)")
+        }
+
+        // HUD 进度（主线程）
+        let height = stitcher.canvasHeight
+        let status: LongScreenshotCaptureStatus
+        switch outcome {
+        case .appended:
+            status = .collecting
+        case .unchanged:
+            status = (CFAbsoluteTimeGetCurrent() - lastContentAt > Self.idleThreshold) ? .idle : .collecting
+        case .failed(let why):
+            // 向上滚动时确实会「对齐失败」（真位移超出搜索窗），这不是错误：
+            // 用户回看内容很常见，不要弹「滚动过快」。其余失败才提示放慢。
+            if delta < -8 {
+                status = .collecting
+            } else if abs(delta) > 40,
+                      why.contains("对齐") || why.contains("横向") || why.contains("宽度") {
+                status = .unstable     // 确实在快速滚动却没对上，才提示放慢
+            } else {
+                status = .collecting
+            }
+        }
+        let finalStatus: LongScreenshotCaptureStatus = stitcher.didDropContent ? .lost : status
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.state.isActive else { return }
+            self.onProgress?(height, finalStatus)
+        }
+
+        // v176：只有真的追加了内容才更新预览卡（unchanged/failed 不必重画）
+        if case .appended = outcome, let preview = stitcher.preview {
+            let canvasSize = CGSize(width: stitcher.canvasWidth, height: stitcher.canvasHeight)
+            enqueuePreview(preview, canvasSize: canvasSize)
+        }
+
+        if !lock.withLock({ isStopped }) { state = .running }
+    }
+```
+
+### 生命周期必要完整消费者
+
+Session.start、startSampling、stopSampling、cancel、finish及stopFrameStream（179–301）：
+```swift
+    func start() {
+        guard state == .idle else { return }
+        state = .running
+        var streamStarted = false
+        if #available(macOS 14.0, *), !frameStreamStarted {
+            frameStreamStarted = true
+            let fs = LongScreenshotFrameStream()
+            let shouldStart = lock.withLock {
+                frameStream = fs
+                return !isStopped && !isCancelled
+            }
+            if shouldStart { fs.start(displayID: displayID, selectionRectCG: captureRectCG) }
+            streamStarted = true
+        }
+        // 首帧作为画布底图。等帧流连上再采（≤1200ms）——同步路径的首帧尺寸
+        // 可能与流不一致，混用会让后续对齐算出 dx=1，整幅图横向错 1px。
+        queue.async { [weak self] in
+            guard let self else { return }
+            if streamStarted, #available(macOS 14.0, *) {
+                // 等到第一张**帧流**画面再开始。不能拿同步抓屏当首帧：
+                // 两条管线的裁切取整差 1-2px，混用会让之后每一帧都差那 1-2px，
+                // 实测表现为「开头几帧永远对不上」。
+                var waited = 0
+                while waited < 1200 {
+                    let stream = self.lock.withLock { self.frameStream }
+                    if let fs = stream as? LongScreenshotFrameStream,
+                       fs.latestFrame(maxAge: 0.2) != nil { break }
+                    if stream == nil { break }        // 已收尾/取消
+                    usleep(50_000)
+                    waited += 50
+                }
+            }
+            self.captureTick(force: true)
+            self.startSampling(frameHeight: self.stitcher.canvasHeight)
+        }
+    }
+
+    /// 启动定时采样（在 session 串行队列上）
+    private func startSampling(frameHeight: Int) {
+        lock.lock()
+        guard sampleTimer == nil, !isStopped else { lock.unlock(); return }
+        let interval = Self.samplingInterval(frameHeight: frameHeight)
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now() + interval,
+                       repeating: interval,
+                       leeway: .milliseconds(15))
+        timer.setEventHandler { [weak self] in
+            self?.captureTick(force: false)
+        }
+        timer.resume()
+        sampleTimer = timer
+        lock.unlock()
+        Log.info("Capture", "长截图采样已启动：每 \(Int(interval * 1000))ms 取一帧"
+                 + "（帧高 \(frameHeight)px，自适应）")
+    }
+
+    private func stopSampling() {
+        let timer = lock.withLock {
+            let timer = sampleTimer
+            sampleTimer = nil
+            return timer
+        }
+        if let timer {
+            timer.setEventHandler {}
+            timer.cancel()
+        }
+    }
+
+    /// Esc 取消
+    func cancel() {
+        guard state.isActive else { return }
+        lock.withLock {
+            isStopped = true
+            isCancelled = true
+        }
+        stopSampling()
+        stopFrameStream()
+        state = .cancelled
+        DispatchQueue.main.async { [weak self] in self?.onFinish?(.cancelled, nil) }
+    }
+
+    /// 正常收尾：**先补采一帧**（用户可能刚滚完就点完成），再出图
+    func finish() {
+        guard state.isActive else { return }
+        let shouldFinish = lock.withLock {
+            guard !isStopped else { return false }
+            isStopped = true
+            return true
+        }
+        guard shouldFinish else { return }
+        stopSampling()
+        queue.async { [weak self] in
+            guard let self else { return }
+            if self.stitcher.canvasHeight > 0 {
+                self.captureTick(force: true)
+                guard self.captureFailures < 3 else { return }
+            }
+            self.stopFrameStream()
+            // 补采可能与 Esc 并行；取消后不再复制整张长图。
+            guard !self.lock.withLock({ self.isCancelled }) else { return }
+            let image = self.stitcher.canvas
+            let summary = "长截图收尾：画布 \(self.stitcher.canvasWidth)×\(self.stitcher.canvasHeight)，追加 \(self.stitcher.appendedRows) 行"
+                + (self.stitcher.didDropContent ? "，⚠️ 有一段因滚动过快未能对齐" : "")
+            DispatchQueue.main.async {
+                // 成图期间也可取消；终态和结果一并在主线程发布。
+                guard self.state.isActive else { return }
+                self.state = .finished
+                Log.info("Capture", summary)
+                self.onFinish?(.finished, image)
+            }
+        }
+    }
+
+    private func stopFrameStream() {
+        let stream = lock.withLock {
+            let stream = frameStream
+            frameStream = nil
+            return stream
+        }
+        if #available(macOS 14.0, *), let fs = stream as? LongScreenshotFrameStream {
+            fs.stop()
+        }
+    }
+```
+
+Coordinator.startSession222–265：
+```swift
+    private func startSession(appKit: CGRect, displayID: CGDirectDisplayID) {
+        guard session == nil else { return }
+        // AppKit 全局（左下原点）→ CG 全局（主屏左上原点）
+        let primaryHeight = NSScreen.screens.first?.frame.height ?? appKit.height
+        let cg = CGRect(x: appKit.minX, y: primaryHeight - appKit.maxY,
+                        width: appKit.width, height: appKit.height)
+
+        let session = LongScreenshotSession(selectionRectAppKit: appKit,
+                                            selectionRectCG: cg,
+                                            displayID: displayID,
+                                            windowID: 0)
+        session.onFinish = { [weak self, weak session] state, image in
+            self?.handleSessionFinished(state: state, image: image,
+                                        dropped: state == .finished && (session?.droppedContent ?? false))
+        }
+        // v150：进度 = 画布真实高度 + 是否「没有新内容」（HUD 据此换状态文案）
+        session.onProgress = { [weak self] height, status in
+            self?.hud?.update(height: height, status: status)
+        }
+        // v176（用户：「长截图需要预览，像原版一样」）：每追加一段就刷新预览卡
+        let preview = LongScreenshotLivePreviewPanel()
+        livePreview = preview
+        session.onPreview = { [weak preview] image, canvasSize in
+            preview?.update(image: image, canvasSize: canvasSize, near: appKit)
+        }
+        self.session = session
+        stream.start(session: session)
+        session.start()
+
+        let border = LongScreenshotSelectionBorderWindow(rect: appKit)
+        border.orderFrontRegardless()
+        borderWindow = border
+
+        let hud = LongScreenshotHUDController()
+        hud.onFinish = { [weak session] in session?.finish() }
+        hud.onCancel = { [weak session] in session?.cancel() }
+        // HUD 避开选区（滚轮向上框选时 HUD 会翻到鼠标上方 → 压进选区 → 每帧截入 HUD）
+        hud.show(near: NSEvent.mouseLocation, avoiding: appKit)
+        self.hud = hud
+
+        // 不再弹全屏 Toast：它就落在选区中央（用户实测被截进图里），而且 HUD 已经
+        // 写着「滚动目标窗口即可，结束后点完成」，同一条信息说两遍只会挡内容。
+        Log.info("Capture", "长截图会话已启动（选区 \(Int(appKit.width))×\(Int(appKit.height))）：自适应定时采样（约 \(Int(LongScreenshotSession.samplingInterval(frameHeight: Int(appKit.height)) * 1000))ms），无需光标留在框内；点 HUD「完成」或按 Esc")
+    }
+```
+
+Coordinator.handleSessionFinished282–320：
+```swift
+    private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false) {
+        stream.stop()
+        session = nil
+        // v74：收尾时关闭采集期 HUD 与选区边框
+        hud?.close()
+        hud = nil
+        livePreview?.orderOut(nil)
+        livePreview?.close()
+        livePreview = nil
+        borderWindow?.orderOut(nil)
+        borderWindow = nil
+        switch state {
+        case .finished:
+            guard let image = image else {
+                Log.warn("Capture", "长截图收尾：无有效画布")
+                Toast.show("长截图失败：没有采到画面（请确认已滚动目标窗口）", icon: "exclamationmark.triangle")
+                return
+            }
+            // v137（用户反馈「点击完成没有正确复制到剪贴板」）：收尾即复制——
+            // 与普通截图"完成即可粘贴"的心智一致；编辑器里仍可再复制/保存
+            let copied = ScreenshotManager.shared.copyToPasteboard(image)
+            LongScreenshotPreviewController.shared.show(image: image)
+            if copied {
+                if dropped {
+                    Toast.show("长截图完成（有一段因滚动过快跳过），已复制到剪贴板", icon: "checkmark.circle.fill")
+                } else {
+                    Toast.show("长截图完成，已复制到剪贴板", icon: "checkmark.circle.fill")
+                }
+            }
+            Log.info("Capture", "长截图完成：\(image.width)×\(image.height)，\(copied ? "已复制到剪贴板" : "复制失败")\(dropped ? "（有跳过段）" : "")")
+        case .cancelled:
+            Log.info("Capture", "长截图已取消")
+        case .failed:
+            Log.error("Capture", "长截图采捕连续失败，会话终止")
+            Toast.show("长截图失败：采帧连续失败（多为屏幕录制权限问题）", icon: "exclamationmark.triangle")
+        default:
+            break
+        }
+    }
+```
+
+### 实机TODO及稳定交付
+
+当前源码因果和单包差异闭合，建议FIXED。原授权实机事项保留：旧会话取消时对齐仍在途，立即开始下一会话，分别记录两会话对应摘要/日志与失败原因；核成功追加、anchor回退、快速滚动/低纹理、向上回看及最终长图内容仍遵循原行为。需要记录运行文件版、会话标识/发生时刻和各原队列完成次序；源码线程事实不写作实测值。
+
+本包不新增2GB事件归因。业务源码及本稳定节读回后停写，Plato统一资料、编译和Git。当前正式send_input未提供，由主协调转原路径给Plato（01a23eb2-02b4-7311-89c0-926cf108251c），投递/接收状态以其实际回执为准。
+

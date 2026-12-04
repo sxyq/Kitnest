@@ -429,7 +429,7 @@ final class LongScreenshotSession {
             scrollSinceAppend = 0
             Log.info("Capture", "长截图追加 \(rows) 行：画布 \(stitcher.canvasWidth)×\(stitcher.canvasHeight)"
                      + "（本帧 \(target.width)×\(target.height)，位移 d(\(stitcher.lastOffset.dx),\(stitcher.lastOffset.dy))，"
-                     + "滚动提示 δ=(\(Int(deltaX)),\(Int(delta)))，\(LongScreenshotStitcher.lastNote)）")
+                     + "滚动提示 δ=(\(Int(deltaX)),\(Int(delta)))，\(stitcher.lastNote)）")
         case .unchanged(let reason):
             Log.debug("Capture", "长截图本帧未追加：\(reason)（δ=(\(Int(deltaX)),\(Int(delta)))）")
         case .failed(let reason):

@@ -96,8 +96,8 @@ final class LongScreenshotStitcher {
     static let maxCanvasSide = 20000
     /// 对齐过程追踪（排障用；nil 时零开销）
     static var trace: ((String) -> Void)?
-    /// 最近一次搜索的候选摘要（排障用，失败日志会带上）
-    static var lastNote = "-"
+    /// 搜索摘要随拼接器保存；取消后的在途旧会话仍可继续对齐。
+    var lastNote = "-"
 
     // MARK: - 状态
 
@@ -296,14 +296,14 @@ final class LongScreenshotStitcher {
         }
 
         let hint = Int(hintDY.rounded())
-        var off = Self.searchOffset(refGray: gray, refW: canvasWidth, refH: canvasHeight,
+        var off = searchOffset(refGray: gray, refW: canvasWidth, refH: canvasHeight,
                                     refRowMeans: rowMeans,
                                     frameGray: fg, frameW: fb.w, frameH: frameH,
                                     frameRowMeans: fRowMeans,
                                     hintDY: hint, priorDY: lastOffset.dy)
         // ② 兜底：与上一帧成功追加的帧对齐（此时它就在画布底部，位移=要追加的行数）
         if off == nil, let anchor = anchorFrame, anchor.w == fb.w {
-            off = Self.searchOffset(refGray: anchor.gray, refW: anchor.w, refH: anchor.h,
+            off = searchOffset(refGray: anchor.gray, refW: anchor.w, refH: anchor.h,
                                     refRowMeans: anchor.rowMeans,
                                     frameGray: fg, frameW: fb.w, frameH: frameH,
                                     frameRowMeans: fRowMeans,
@@ -354,7 +354,7 @@ final class LongScreenshotStitcher {
                 return .appended(rows: rows)
             }
             if consecutiveFailures >= 3 { didDropContent = true }
-            lastReason = "对齐失败（无候选）｜" + Self.lastNote
+            lastReason = "对齐失败（无候选）｜" + lastNote
             return .failed(lastReason)
         }
         // ③ 横向漂移：长截图只允许竖向滚动，横向超过阈值说明误匹配
@@ -570,7 +570,7 @@ final class LongScreenshotStitcher {
     ///
     /// 约定：**帧第 0 行对应参照图第 (refH - frameH + dy) 行**。
     /// `dy > 0` = 内容向下滚（底部露出新内容），要追加的正是帧的最后 dy 行。
-    static func searchOffset(refGray: [UInt8], refW: Int, refH: Int,
+    func searchOffset(refGray: [UInt8], refW: Int, refH: Int,
                              refRowMeans: [Double],
                              frameGray: [UInt8], frameW: Int, frameH: Int,
                              frameRowMeans: [Double],
@@ -579,9 +579,9 @@ final class LongScreenshotStitcher {
         guard refW == frameW, refW > 16, refH > 32, frameH > 32 else { return nil }
 
         // 顶部吸顶层不参与匹配；底部 2 行也不参与（个别 App 有明显描边抖动）
-        let fSkip = min(frameH / 3, Int(Double(frameH) * topSkipFraction))
+        let fSkip = min(frameH / 3, Int(Double(frameH) * Self.topSkipFraction))
         let fEnd = max(fSkip + 16, frameH - 2)
-        let minOverlap = max(24, Int(Double(frameH) * minOverlapFraction))
+        let minOverlap = max(24, Int(Double(frameH) * Self.minOverlapFraction))
         let maxDy = frameH - minOverlap
         guard maxDy > 8, refH > minOverlap else { return nil }
 
@@ -693,7 +693,7 @@ final class LongScreenshotStitcher {
         guard !refined.isEmpty else { return nil }
         refined.sort { $0.ncc > $1.ncc }
 
-        if let trace {
+        if let trace = Self.trace {
             let seedsText = seeds.map(String.init).joined(separator: ",")
             let topCoarse = coarse.prefix(5)
                 .map { "\($0.dy):" + String(format: "%.3f", $0.score) }
@@ -737,7 +737,7 @@ final class LongScreenshotStitcher {
         // 接受条件：① 分数够高；或 ② 分数中等但**峰值显著高于次峰**——真实网页顶部
         // 常有 15-25% 高的吸顶栏/固定工具条，它们不参与位移，会把整体 NCC 拉低到
         // 0.8x；这种情况下「位移唯一」比「分数绝对值」更能说明问题。
-        if best.ncc < minNCC {
+        if best.ncc < Self.minNCC {
             let distinct = refined.filter { abs($0.dy - best.dy) > 8 }
             let runnerUp = distinct.map(\.ncc).max() ?? 0
             // 两种可接受的「次优场景」：
@@ -750,7 +750,7 @@ final class LongScreenshotStitcher {
             let uniqueStrong = distinct.isEmpty && best.ncc >= 0.86
             guard clearWinner || uniqueStrong else {
                 lastNote = String(format: "best %.3f @dy=%d 低于阈值%.2f（次峰%.3f）",
-                                  best.ncc, best.dy, minNCC, runnerUp)
+                                  best.ncc, best.dy, Self.minNCC, runnerUp)
                 return nil
             }
             lastNote = String(format: "ncc %.3f @dy=%d（次峰%.3f，峰值判定通过）",
