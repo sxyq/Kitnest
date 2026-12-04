@@ -7,6 +7,8 @@
 
 同日 `HapticConfiguration.swift` 九个原存储键沿原20字段 `haptics_configuration_stored_nine_increment` 补 `REVIEWED_OK/KEEP`；实际文件版 `4c62dd75`，保留 `has_body=0/lines=0`。声明清单仍12,878项，审查记录8,452行、审阅台账5,704行、属性与ObjC表7,924行；两包合计仅13个原未读存储声明补状态，执行体增量0。具体初始化与消费链见 Haptics 原模块说明。
 
+后续驱动八键沿原20最终字段 `haptics_driver_declarations_eight_increment` 合入：四个存储声明 `REVIEWED_OK/KEEP`，四个协议要求在 action/台账status记 `DECLARATION`，review_status沿原枚举保持 `NOT_REVIEWED`，八键has_body均0。当前审查记录8,460行、台账5,709行、属性表7,924行；声明总数仍12,878，Haptics待补证32键。
+
 | 文件 | 内容 | 生成方式 |
 |---|---|---|
 | `FrsetNext-函数清单.csv` | **Swift 声明清单**（属性 + 函数）。列：`module,file,owner,kind,name,signature,line,lines,complexity,feature_id,doc_path,perf_priority,review_status,reviewed_revision,review_note,action,measurement,perf_issue`；`signature` 为声明到 `{` 前的归一化文本，用于区分同名重载 | `python3 tools/func_table.py`（唯一解析器，勿手改） |
