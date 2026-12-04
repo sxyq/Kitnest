@@ -1,5 +1,11 @@
 # 20-源码实现
 
+## 2026-12-04 MemoryHelper与OCRHelper二十八个存储声明
+
+B稳定helpers_stored_complete_increment按完整原键进入原四表：MemoryHelper/main.swift十键实际版8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e，OCRHelper/main.swift十八键实际版e7facb517cd3fc10a446030a855c7101454bc111。均has_body0/stored/REVIEWED_OK，独立helper顶层值不计新执行体，旧入口完整证据和索引复用。
+
+MemoryHelper沿版本1、固定socket与授权UID接入，daemon串行accept→鉴权→处理→close；监听fd在serve退出defer关闭。optimize-memory原critical成功后保持3秒再恢复normal及purge，daemon生命周期归既有LaunchDaemon。OCRHelper接五条路径，先读FOCR1像素与boxes，空框输出空结果即退出、不加载模型；其余逐框串行识别并输出JSON后退出，raw/pixels/CGImage/模型/数组随该进程退场。主App原超时分支terminate并waitUntilExit，临时目录沿PPOCROCREmote.defer移除；此包只记录现入口与资源出口。
+
 ## 2026-12-04 Manual45个存储原键
 
 原20稳定JSON三段按完整身份导入原四表：ManualView16、ManualDocument17、ManualDemoView12，均`REVIEWED_OK/KEEP`、`has_body=0/lines=0`，新增执行体0。各键保留自己的`read_revision`、声明范围、真实初始化/赋值来源、直接消费者及共同执行上下文；通知声明仍沿原CSV owner=Notification，原实际extension Notification.Name身份另留证据。
