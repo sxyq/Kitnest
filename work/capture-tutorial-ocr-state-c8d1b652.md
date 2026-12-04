@@ -718,3 +718,234 @@ public func show(sourceImage: CGImage, imageData: Data, text: String,
 本增量结论：无新增确定源码缺陷；32个原声明可按本节补REVIEWED_OK。源码净差异0，本包停写；共享CSV/台账/模块文档/Git交Plato整合。实际驻留及任务/缓存退场时间仍沿原量测TODO。
 
 
+
+## ScreenshotManager上游stored声明（31原键；2026-12-04只读增量）
+
+本节接续原616–720行；原章节、原源码基点和已交32键不变。当前读取树`de7eb0538df81145594d4399dfad121333a393e3`；原CSV文件最后提交`3a7ddc103d8148296778f4188d9f77c6694ddf62`，读取时该表无工作区差异。原表31键均为NOT_REVIEWED；已有thumbCache闭包键不重复计数。
+
+### 实际源码读取版与范围
+
+| 实际项目相对文件 | 文件最后提交 | 本节用途 |
+| --- | --- | --- |
+| apps/FrsetNext/Sources/Features/Capture/Screenshot/ScreenshotManager.swift | d8f04049645649318b9118ba5bd5adbb956f6844 | 31个声明、初始化与字段读写/取消/交接边；工作区差异0 |
+| apps/FrsetNext/Sources/Features/Capture/Screenshot/CaptureSectionView.swift | cb7c2c5b28b0aa78d80074301e6a3bcd8584254e | 状态显示、OCR双向编辑、最近9项、缩略图.task、手动拼接完整入口 |
+| apps/FrsetNext/Sources/Features/Capture/Screenshot/CaptureEventBus.swift | de4c2fc6109e2745004f1a746bbebcc250434946 | CapturedImage92–102完整值类型：仅UUID/URL/Date |
+| apps/FrsetNext/Sources/Features/Capture/Screenshot/CaptureModule.swift | 261738798ec0e446cc3d20a8cab058cb05594903 | start15启动清理与233–241动作入口；原完整start体复用70030300，仅补字段调用边 |
+| apps/FrsetNext/Sources/Features/Capture/Screenshot/CaptureFileName.swift | c1757a153f384699341cec2b3506016dfa2a8f36 | make47–56、expand78–96中mode参数的展开边 |
+| apps/FrsetNext/Sources/Features/Capture/History/CaptureHistoryStore.swift | 7ae562053943a2744860aa7b343aaafd252da70a | updateOCR151–160完整path消费体 |
+
+本次没有新的目录AGENTS：沿路径只有项目根AGENTS.md；已读未变规则/三Skill复用。不执行权限探测、目录清理、抓图、UI、编译或量测。
+
+### 完整原键与逐槽生命周期
+
+共同字段：`module=Capture,file=Features/Capture/Screenshot/ScreenshotManager.swift,has_body=0,property_kind=stored,accessors=,lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md,review_status=NOT_REVIEWED,reviewed_revision=,review_note=`；其余perf_priority/action/measurement/perf_issue/review2/review3原字段均为空。逐行owner/kind/name/signature/line与共同字段构成实际完整原键。所有行执行体类别均为类型内stored声明/初始化；不当作独立函数。
+
+| owner | kind | name | 原signature | 原line | 初始化、消费、覆盖与出口 |
+| --- | --- | --- | --- | ---: | --- |
+| `ScreenshotManager` | let | `shared` | `public static let shared` | 13 | 初值ScreenshotManager()；类型静态根。init71–109启动目录扫描/后台权限查询/启动清理；不因截图页退场销毁。 |
+| `ScreenshotManager` | var | `recent` | `@Published public private(set) var recent: [CapturedImage]` | 17 | 初值[]；registerCaptured1085–1086、saveStitchedResult1528–1529插入并截60；reloadRecent1323–1326后台扫描回主队列覆盖；commitToSaveDirectory1259–1260替换路径。CapturedImage仅UUID/URL/Date；页面recentGrid166–172取前9项，像素在缩略图视图/缓存另存。 |
+| `ScreenshotManager` | var | `isCapturing` | `@Published public private(set) var isCapturing` | 18 | 初值false；beginCapture398置true；提交674/880/922/970、失败461、cancelCapture784复位；handleScreenshotShortcut326决定取消现有覆盖层。是交互状态，不是Task终止或像素释放标志。 |
+| `ScreenshotManager` | var | `ocrText` | `@Published public var ocrText: String` | 19 | 初值空串；recognize1426发布本轮文字；copyOCRText1473–1481消费；CaptureSectionView149清空、156双向编辑；关截图页不清单例文字，无CGImage槽。 |
+| `ScreenshotManager` | var | `isRecognizing` | `@Published public var isRecognizing` | 20 | 初值false；recognize1413置true，同代且未取消的defer1416–1420复位/清任务；cancelCapture781复位。页面24/140决定文字区与进度指示。 |
+| `ScreenshotManager` | var | `statusMessage` | `@Published public var statusMessage: String?` | 21 | 默认nil；recognize1414清空；权限/保存/复制/识别失败及完成覆盖；页面26–30显示，pickAndStitch216/226也在主队列写；保存的是String。 |
+| `ScreenshotManager` | var | `hasPermission` | `@Published public private(set) var hasPermission: Bool` | 29 | 初值false；init81–84/refreshPermission168–170后台preflight回主队列更新；probePermissionResult234–245主执行器发布；抓帧明确permissionDenied时置false；ensure262读取、页面20消费。构造没有同步preflight查询。 |
+| `ScreenshotManager` | var | `permissionProbed` | `private var permissionProbed` | 31 | 初值false；仅probePermissionResult239/244写true，当前完整文件无读取。权限短路读hasPermission，不读此位；只记录无消费者事实，本包不删状态。 |
+| `ScreenshotManager` | var | `permissionProbeTask` | `private var permissionProbeTask: Task<Result<Void, CaptureError>, Never>?` | 33 | 默认nil；probePermissionResult197–230在permissionProbeLock内复用或保存Task，任务defer203–205同锁清槽；等待方233/235/248筛自身取消。截图cancelCapture不取消这个共享探测；探测返回Result<Void,CaptureError>。 |
+| `ScreenshotManager` | let | `permissionProbeLock` | `private let permissionProbeLock` | 35 | 初值NSLock()；197/203加锁、205/230解锁，统一覆盖共享permissionProbeTask读/赋值/清槽。既有锁，不新增同步设施。 |
+| `ScreenshotManager` | var | `overlays` | `private var overlays: [ScreenshotOverlayWindow]` | 39 | 初值[]；makeOverlay539追加；onCommit/onWindowCommit/onWindowsCommit/onDesktopCommit弱持self/window，onCancel弱持self；closeOverlays798–806先每窗snapshot=nil再removeAll。in-flight prepared/局部snapshot另按所属Task退场，不能把数组清空当全部引用消失。 |
+| `ScreenshotManager` | var | `captureGeneration` | `private var captureGeneration` | 40 | 初值0；cancelCapture772递增，新入口prepareCaptureSession759复用取消；snapshotTask与识别/QR发布前比较捕获代次，epoch另由ScreenSnapshot维护。不是图像容器。 |
+| `ScreenshotManager` | var | `snapshotTask` | `private var snapshotTask: Task<Void, Never>?` | 42 | 默认nil；startCapture369、beginCapture418、finishRegion705、captureFullScreen818、commitWindow935、commitWindows980替换；cancelCapture775–776 cancel后nil。类型Task<Void,Never>，正常完成并非所有分支都显式nil；不从保留Void任务句柄推断输入图仍驻留。图/PNG/数组在所属闭包及await局部值内的持有，沿原完整体与取消包装记录。 |
+| `ScreenshotManager` | var | `recognitionTask` | `private var recognitionTask: Task<Void, Never>?` | 43 | 默认nil；recognize1410取消前任务、1415保存MainActor任务；defer1416–1420只清当前未取消同代任务；cancelCapture777–778取消并nil。本轮imageData/文字/本地historyPath跨await，完成发布条件在1422/1425/1461。另见本节OCR目标path缺陷。 |
+| `ScreenshotManager` | var | `qrRecognitionTask` | `private var qrRecognitionTask: Task<Void, Never>?` | 44 | 默认nil；recognizeQR1491–1492与autoDetectQR1499–1500先cancel后替换；自动回调1501核代次后1502清槽，cancelCapture779–780取消并nil；手动run返回Void任务，正常完成不在本类另设清槽。原手动识码取消完整包复用。 |
+| `ScreenshotManager` | var | `captureSessionCompletion` | `private var captureSessionCompletion: (() -> Void)?` | 45 | 默认nil；prepareCaptureSession757–760取走旧会话/动作条/新回调，再合并保存；takeCaptureSessionCompletion788–792取走并nil；finishCaptureSession794–796执行；finishRegion748可转交动作条单次完成槽。外部闭包的持有与图槽分别记录。 |
+| `ScreenshotManager` | var | `returnApplication` | `private var returnApplication: NSRunningApplication?` | 46 | 默认nil；startCapture368覆盖为当时frontmostApplication；openRecentClipboard336传returnTo。当前文件没有关窗/取消置nil路径，按返回原App用途保留最近NSRunningApplication；不按此对象推断截图像素。 |
+| `ScreenshotManager` | let | `pinImageDecodeQueue` | `private let pinImageDecodeQueue` | 55 | 初始化现有串行DispatchQueue(userInitiated)；pin1540–1546只捕获URL后台解码，DispatchQueue.main.async交PinnedScreenshotManager.show；本队列没有截图会话cancel接口，不把独立钉图请求当snapshotTask子任务。 |
+| `ScreenshotManager` | var | `pendingFlow` | `private var pendingFlow: PendingFlow` | 61 | 初值.direct(.save)；beginCapture394覆盖；commitRegion681、commitFullScreen877、commitWindow927、commitWindows975先保存本轮值再异步，后续finishRegion用捕获flow，不读新会话覆盖值。 |
+| `ScreenshotManager` | var | `lastSelectionAppKit` | `private(set) var lastSelectionAppKit: CGRect` | 63 | 初值.zero；选区680/全屏883/单窗932赋本轮矩形，多窗1023置zero；apply1124及LongScreenshotCoordinator208、动作条134消费坐标。CGRect不持像素；不改Retina/贴图定位。 |
+| `ScreenshotManager` | var | `lastHistoryPath` | `private var lastHistoryPath: String?` | 65 | 默认nil；registerCaptured1090、commitToSaveDirectory1261、saveStitchedResult1531更新；copyToPasteboard1303及recognize1412消费。旧文件URL OCR入口没有绑定所选url，见下方确定缺陷HISTORY-OCR-TARGET。 |
+| `ScreenshotManager` | var | `currentModeTag` | `private var currentModeTag: String` | 67 | 初值area；beginCapture397/commitRegion675设area，captureFullScreen831/commitFullScreen881设full，单/多窗923/971设window；finishRegion700先保存modeTag。newFileName1276仍读全局值；手动拼接保存未显式long，见下方STITCH-FILENAME-MODE。 |
+| `ScreenshotManager` | var | `qrPayloads` | `@Published public private(set) var qrPayloads: [String]` | 69 | 初值[]；autoDetectQR1504覆盖非空结果，1508交识码窗口；未命中提前返回，取消不清该数组；当前文件没有本字段其他读取。原窗口内容/增量合并/关窗生命周期沿616–720节。 |
+| `ScreenshotManager` | let | `keyDefaultAction` | `private static let keyDefaultAction` | 114 | 初值capture.defaultAction；defaultAction126–132 getter/setter共用，保存枚举rawValue；静态String无图片。 |
+| `ScreenshotManager` | let | `keyOCRResultWindow` | `private static let keyOCRResultWindow` | 116 | 初值capture.ocrShowResultWindow；ocrShowResultWindow135–138 getter/setter共用，默认true；recognize1453参与窗口分流。 |
+| `ScreenshotManager` | let | `keyDelaySeconds` | `private static let keyDelaySeconds` | 118 | 初值capture.delaySeconds；delaySeconds121–124 getter/setter共用，默认Int 5；只记录既有延时配置。 |
+| `ScreenshotManager` | var | `didRequestScreenRecordingThisLaunch` | `private var didRequestScreenRecordingThisLaunch` | 252 | 初值false；ensure275–277在MainActor段检查并先置true后发系统请求；进程期不复位，与截图会话取消无关。 |
+| `ScreenshotManager` | var | `didShowPermissionAlertThisLaunch` | `private var didShowPermissionAlertThisLaunch` | 253 | 初值false；ensure279–284同一MainActor段先置true后调用showPermissionAlert；后续明确拒绝走已有Toast。未在本次分析执行UI。 |
+| `ScreenListBox` | let | `screens` | `let screens: [NSScreen]` | 550 | ScreenListBox.init551保存orderedScreens结果；streamScreenSnapshots568创建局部box，590/593/610/623/626取NSScreen；结构化group638–640退场后不存入单例。该数组元素是NSScreen，不是CGImage结果数组。 |
+| `ScreenshotManager` | var | `stagingCleanupScheduled` | `private var stagingCleanupScheduled` | 1162 | 初值false；scheduleStagingCleanup1166–1167主线程合并投递；utility闭包仅捕获目录/weak self，1174回主队列复位；窗口关闭不取消既有目录维护。 |
+| `ScreenshotManager` | var | `stagingLaunchCleanupDone` | `private static var stagingLaunchCleanupDone` | 1180 | 初值false；cleanupStagingAtLaunch1182–1183只置true一次，1184–1190异步目录清理；CaptureModule.start15与init90消费，不构造像素图。 |
+
+thumbCache原键不新增：`private let thumbCache: NSCache<NSURL, NSImage>`，49+6，stored_closure/init；原REVIEWED_OK与阅读版`eee3a91d125d7ecda415a754ddce778ff9f97b37`保留。原成本/个数限额是驱逐策略，非实际驻留量。
+
+### 调用/取消/像素持有的边界
+
+类本身没有@MainActor注解；源码11约定公开UI方法从主线程调用。state初始化在单例构造发生，init的目录扫描和preflight转后台再回主队列；识别/冻结/成图发布各沿现有MainActor Task及generation条件，权限共享句柄另由原NSLock覆盖。不能把注释约定扩大成整个类型的编译期Actor隔离。
+
+上游整屏图的明确根为`overlays → window.overlayView.snapshot`；makeOverlay519–538的提交回调弱持manager/window，取消转cancelCapture。closeOverlays804先置snapshot=nil再806清数组。streamScreenSnapshots中的collected/prepared及提交前保存的局部snapshot另有本轮Task作用域；结构化子任务/原后台工作结束后才沿各自出口退场。cancel请求、代次失效、清句柄和底层工作结束分别记录。
+
+finishRegion697–751沿原已交独立成图实现，编码/解码/写盘在detached，MainActor的snapshotTask等待并核取消/代次；迟到文件按原路径删除，失败执行原finishCaptureSession。只把独立图交下游；动作条/钉图/结果窗的长期根沿原616–720节，不重开持图修复。
+
+recent的元素仅元数据，不存CGImage/NSImage/Data。CaptureSectionView257–277的RecentCaptureThumbnail另存@Stored NSImage，读取同一thumbCache或await loadThumbnail；loadThumbnail的1371–1376取消包装拒绝取消后的入缓存。视图@Stored槽与缓存是另外的所有者；本节不把它们新增为已闭合键，也不据引用数或句柄数推导像素副本/约2GB。
+
+returnApplication当前没有关窗清槽，保留最近来源App对象供openRecentClipboard；lastSelectionAppKit仅CGRect。permissionProbed为仅赋值的布尔状态，当前无读者；本节不把它当权限判定的一部分，也不扩展为额外清理改动。
+
+以下是复用的原完整执行体/访问器版本，非把当前树替换成原阅读版：
+
+| owner | 完整原signature | 原line+lines | 原状态/阅读版 |
+| --- | --- | --- | --- |
+| ScreenshotManager | `init()` | 71+39 | REVIEWED_OK / `49cd59ed` |
+| ScreenshotManager | `public var delaySeconds: Int` | 121+4 | REVIEWED_OK / `b37338950add598839924576672b4f0c1a688370` |
+| ScreenshotManager | `public var defaultAction: CaptureDefaultAction` | 126+7 | REVIEWED_OK / `b37338950add598839924576672b4f0c1a688370` |
+| ScreenshotManager | `public var ocrShowResultWindow: Bool` | 135+4 | REVIEWED_OK / `b37338950add598839924576672b4f0c1a688370` |
+| ScreenshotManager | `private func probePermissionResult() async -> Result<Void, CaptureError>?` | 194+56 | REVIEWED_OK / `3c4585bd542ccf9a37a0b97ff9b69385c0def999` |
+| ScreenshotManager | `private func prepareCaptureSession(completion: (() -> Void)? = nil)` | 753+10 | REVIEWED_OK / `656f1143beea1aa66c3379b06d12673643b30c26+WORKTREE` |
+| ScreenshotManager | `private func cancelCapture(reason: String)` | 770+17 | REVIEWED_OK / `c8d1b6529defe59c62d69c120e724d2db84cb6c2` |
+| ScreenshotManager | `private func takeCaptureSessionCompletion() -> (() -> Void)?` | 788+5 | REVIEWED_OK / `49cd59ed` |
+| ScreenshotManager | `private func finishCaptureSession()` | 794+3 | REVIEWED_OK / `49cd59ed` |
+| ScreenshotManager | `private func closeOverlays()` | 798+10 | FIXED / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| ScreenshotManager | `public func reloadRecent()` | 1318+11 | REVIEWED_OK / `fc97675a+wt` |
+| ScreenshotManager | `public func loadThumbnail(for url: URL, maxSide: CGFloat = 240) async -> NSImage?` | 1358+24 | REVIEWED_OK / `70030300` |
+| ScreenshotManager | `public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false)` | 1409+61 | FIXED / `c8d1b6529defe59c62d69c120e724d2db84cb6c2+WORKTREE:CAPTURE-TUTORIAL` |
+| ScreenshotManager | `public func saveStitchedResult(_ image: CGImage, pngData: Data?, overlaps: [Int]) -> URL?` | 1517+21 | NEEDS_MEASUREMENT / `eac9a874+wt` |
+
+### 确定消费者缺陷一：STITCH-FILENAME-MODE（待分配源码作者）
+
+完整原函数键：`module=Capture,file=Features/Capture/Screenshot/ScreenshotManager.swift,owner=ScreenshotManager,kind=func,name=saveStitchedResult,signature=public func saveStitchedResult(_ image: CGImage, pngData: Data?, overlaps: [Int]) -> URL?,has_body=1,property_kind=,accessors=,line=1517,lines=21,complexity=4,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。原表状态NEEDS_MEASUREMENT、原阅读版`eac9a874+wt`及落盘量测TODO保留；本次实际源码文件版为上表d8f04049。
+
+唯一直接调用：`CaptureSectionView.private func pickAndStitch()`，原199+32、原FIXED/`eac9a874+wt`。199–230完整体确认：用户选多张已有图片，218–220在后台拼接/PNG编码，221–224回主队列调用saveStitchedResult；入口没有创建截图会话或设置currentModeTag。
+
+当前完整保存体：
+```swift
+    public func saveStitchedResult(_ image: CGImage, pngData: Data?, overlaps: [Int]) -> URL? {
+        guard let data = pngData else {
+            statusMessage = CaptureError.saveFailed.errorDescription
+            HapticService.shared.perform(.operationFailed)
+            return nil
+        }
+        guard let url = savePNG(data, pixelSize: CGSize(width: image.width, height: image.height)) else {
+            statusMessage = CaptureError.saveFailed.errorDescription
+            HapticService.shared.perform(.operationFailed)
+            return nil
+        }
+        recent.insert(CapturedImage(url: url, createdAt: Date()), at: 0)
+        if recent.count > 60 { recent = Array(recent.prefix(60)) }
+        CaptureHistoryStore.shared.record(url: url, mode: "long")   // v130②：长截图入历史
+        lastHistoryPath = url.path
+        CaptureEventBus.onImageCaptured?(url, data)
+        let total = overlaps.reduce(0, +)
+        statusMessage = "长截图已保存（重叠 \(total) 像素）"
+        HapticService.shared.perform(.screenshot)
+        return url
+    }
+```
+
+真实链：`pickAndStitch224 → saveStitchedResult1523 → savePNG1146–1148 → writePNG1218–1220 → newFileName1275–1277 → CaptureFileName.make47–56 → expand90/94–95`。make参数文档45明确允许long；expand把mode原样替换{mode}。全文件currentModeTag只有area/full/window写入，没有long；保存后1530历史却明确mode="long"。
+
+可直接定论的条件：模板含{mode}，使用手动拼接入口；新实例以area或上次截图的window/full命名，历史记录为long。无需性能数据。此问题只涉及文件名标签，与像素持有和现场内存量分开。
+
+最小处理点：只在既有saveStitchedResult的1523行改用项目已有静态writePNG，文件名由现有CaptureFileName.make显式mode="long"生成；不改共享currentModeTag、PNG编码、保留数量、历史、事件或触感。下列仅为建议差异，尚未应用：
+```diff
+-        guard let url = savePNG(data, pixelSize: CGSize(width: image.width, height: image.height)) else {
++        guard let url = Self.writePNG(data, to: saveDirectory,
++                                     fileName: CaptureFileName.make(
++                                        pixelSize: CGSize(width: image.width, height: image.height), mode: "long")) else {
+```
+
+### 确定消费者缺陷二：HISTORY-OCR-TARGET（待分配源码作者）
+
+完整原入口键：`module=Capture,file=Features/Capture/Screenshot/ScreenshotManager.swift,owner=ScreenshotManager,kind=func,name=apply,signature=public func apply(_ action: CaptureDefaultAction, to url: URL),has_body=1,property_kind=,accessors=,line=1133,lines=8,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；原FIXED/`20261128`仅记录钉图后台解码改动。本次实际文件版d8f04049，未把旧FIXED当新消费者证据。
+
+图像重载完整原键同module/file/owner/kind/name，`signature=public func apply(_ action: CaptureDefaultAction, to image: CGImage, url: URL, encodedPNG: Data? = nil),has_body=1,property_kind=,accessors=,line=1098,lines=33`；原REVIEWED_OK/`c8d1b6529defe59c62d69c120e724d2db84cb6c2`。识别体键`public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false)`，原1409+61、原FIXED/`c8d1b6529defe59c62d69c120e724d2db84cb6c2+WORKTREE:CAPTURE-TUTORIAL`；完整前后体沿本包63–193，只补本次缺少的URL→historyPath边。
+
+直接入口`CaptureSectionView.private func thumbnailView(_ item: CapturedImage) -> some View`原175+20；188行最近截图菜单把所选item.url交`manager.apply(.ocr,to:item.url)`。完整URL重载与图像重载的OCR分支已读：1138解码该URL，1139继续传URL；1112–1117分支没有把url交识别上下文，只交PNG或CGImage。
+
+确定条件：最后登记A后，对最近网格中的旧文件B执行识字。lastHistoryPath仍为A；recognize1412在await前保存A；识别成功后1442–1443把B文字交`CaptureHistoryStore.updateOCR(path:A,text:B文字)`。取消/代次只能限制旧任务发布，不能把A变成B。lastHistoryPath只在1090/1261/1531写入，旧文件OCR路径没有写入。
+
+最终消费者完整原键：`module=Capture,file=Features/Capture/History/CaptureHistoryStore.swift,owner=CaptureHistoryStore,kind=func,name=updateOCR,signature=public func updateOCR(path: String, text: String),has_body=1,property_kind=,accessors=,line=151,lines=10,complexity=2,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；原REVIEWED_OK/`70030300`，实际文件版`7ae562053943a2744860aa7b343aaafd252da70a`。完整体151–160在既有queue.async按传入path查询最近id并UPDATE，不会重新核对识别源图URL。
+
+最小处理点：让已有URL动作入口把所选文件path交给本次识别上下文，使识别开始保存的局部historyPath与实际输入一致；保留已有取消/代次检查、教程活动状态保存及其他入口流程。不在只读阶段增改参数或把全局lastHistoryPath随意覆盖，不改历史数据库消费者。
+
+### 本小包交付边界
+
+31键全部完成声明/初始化与必要消费者补读。建议29键REVIEWED_OK；`currentModeTag`和`lastHistoryPath`两键关联上述确定消费者缺陷，可先NEEDS_FIX等待主协调分配唯一源码作者；实际改动点分别是saveStitchedResult和URL OCR上下文。原表当前31个NOT_REVIEWED未由本代理改写，旧落盘量测项继续保留。
+
+实际源码diff=0。仅追加本节，源码保持只读；表/模块文档/索引/生成器/Git由Plato整合。未修改原教程、选区独立成图、手动QR取消、长图单槽/画布/失败收尾及原616–720节。下一小包从同目录ScreenSnapshot.swift的12个未读stored原键接续，先取原键与现行字段段，不重读已闭合事故链。
+
+## ScreenSnapshot上游stored声明（12原键；独立只读增量）
+
+本节接续722–872行，不改前节或已完成事故/持图/教程包。实际读取文件`apps/FrsetNext/Sources/Features/Capture/Screenshot/ScreenSnapshot.swift`最后提交为`46b1d793dd7a4ab80bbf054ca689f777803425d1`，读取时源码工作区差异0；不以并行整合移动的HEAD替代该文件版。原CSV12键均为NOT_REVIEWED/空reviewed_revision，原函数阅读版本见后表。
+
+共同原字段：`module=Capture,file=Features/Capture/Screenshot/ScreenSnapshot.swift,has_body=0,property_kind=stored,accessors=,lines=0,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md,review_status=NOT_REVIEWED,reviewed_revision=`。下表owner/kind/name/signature/line与共同字段构成实际完整原键。执行体类别均为类型内stored声明/初始化；不当作函数。
+
+| owner | kind | name | 原signature | 原line | 初始化、直接消费者与退出 |
+| --- | --- | --- | --- | ---: | --- |
+| CaptureBudget | let | `deadline` | `let deadline: UInt64` | 17 | 由seconds21–24使用单调时钟建立；expired26、sckCaptureSync605/630–635、sckCaptureWindowSync660–670读同一deadline。NativeRegionCapture42将它透传BMP及PNG；仅UInt64，无图像所有权。 |
+| CaptureBudget | let | `channelSeconds` | `static let channelSeconds: Double` | 19 | 初值Double 4.0；353、525、601、643、685及ScreenshotManager983/LongScreenshotSession530作为既有执行预算默认值。默认预算在后台实际开工或同步抓帧开始时建立，已有budget传递时不重新计时；不据此更改原事故的预算解释。 |
+| SynchronousCaptureResult | let | `lock` | `private let lock` | 36 | 每次局部结果槽构造NSLock；store39–43与load45–49同锁覆盖唯一result读写。读取返回Value引用/值，不发生像素重绘。 |
+| SynchronousCaptureResult | var | `result` | `private var result: Value?` | 37 | 初值nil；Toast排除信息245–259、SCK整屏599–638、SCK单窗641–673各创建独立局部槽。后台store，等待方load；成功值为CGImage时槽保留同一图对象。槽无静态根，不进入缓存；超时/取消后后台任务或已排队主线程闭包仍可保留槽，具体退场在该闭包结束。 |
+| ImageProbe | let | `usable` | `let usable: Bool` | 112 | probe116–151返回Bool；尺寸失配false、32×32上下文创建失败true、正常按opaqueCount/anyAlpha计算；isUsableImage155与截图367/395读取。值类型结果不持有CGImage或CGContext。 |
+| ImageProbe | let | `monochrome` | `let monochrome: SIMD3<Int>?` | 113 | probe145–150计算可选SIMD3<Int>；整屏368/406读取并在407同色比较。返回仅三个整数/可选值，不保留原图和32×32采样缓冲。 |
+| CaptureEpochCounter | let | `lock` | `private let lock` | 200 | 静态epochCounter所含NSLock；next203–207和isCurrent209–212均在同锁内读写value；后台比较和入口推进使用同一对象。 |
+| CaptureEpochCounter | var | `value` | `private var value` | 201 | 初值0；仅next205递增、isCurrent211比较。beginEpoch217–221生成新代次；取消条件327–334、stream与覆盖层发布沿上节读取；代次值无图片。 |
+| ScreenSnapshot | let | `epochCounter` | `private static let epochCounter` | 215 | 初值CaptureEpochCounter()，静态强持进程期计数器；beginEpoch218及isCurrentEpoch222是唯一直接槽访问。ScreenshotManager新入口/取消、LongScreenshotCoordinator选区入口使用该已有API；不存会话CGImage。 |
+| LegacyProbeState | let | `lock` | `private let lock` | 563 | 初值NSLock()；value.get565–566、set567各在本锁内读/写alive；本包不新增锁或并行访问假设。 |
+| LegacyProbeState | var | `alive` | `private var alive: Bool?` | 564 | 初值nil＝未探测；legacyCaptureProbed578–584依legacy返回图记录true，首次nil记录false。isLegacyKnownDead588读取false，唯一业务调用LongScreenshotSession.captureFrameSync532–541据此省略legacy并改走既有SCK；只保存Bool?。 |
+| ScreenSnapshot | let | `legacyProbe` | `private static let legacyProbe` | 571 | 初值LegacyProbeState()，静态保留进程期存活提示；580–582写经value访问器，588读。legacy返回的CGImage通过函数返回局部img而非此槽；关闭窗口不会清此布尔提示，也不因此持图。 |
+
+### 结果槽与像素释放边
+
+`prepareToastExclusion(isCancelled:)`245–259完整包装：后台局部构造槽，main.async249–254写frame/windowID并signal；等待每0.05秒核调用方取消。取消返回后已排队main闭包仍会完成，但保存的是CGRect?/CGWindowID?，没有截图像素。槽由该闭包及尚未退出调用持有，结束即失去这些根。
+
+`sckCaptureSync(displayID:toast:budget:isCancelled:)`599–638完整包装：result/sem为本次局部值，detached任务608–623捕获槽，正常完成signal；615得到CGImage且任务未取消才store，catch也筛取消。同步等待在625–628响应调用方任务取消或外部代次/会话取消，在632–635响应deadline，均取消已存在detached任务再返回；成功631返回load结果。
+
+`sckCaptureWindowSync(windowID:pixelScale:budget:)`641–673完整包装：结构相同，652/654筛detached取消，662–664取消，667–670超时取消。load与下游返回值可同时引用同一CGImage；既有store/load没有重绘、编码、复制像素操作。
+
+调用方返回不使仍在await系统抓图的detached任务立即结束。该任务结束前持有result槽；若取消前已写入success，则槽和返回方可同时引用那一幅图。源码能确定这些持有根和退出条件，系统抓图实际结束时间/驻留字节仍沿原量测TODO；本节不把task.cancel或清句柄写成系统像素立即释放。
+
+`captureInBackground<Value: Sendable>(_ operation:)`225–236沿原取消包装：等待方的取消处理调用内部detached.cancel，await后再次筛自身取消。新默认CaptureBudget在353、525、685进入实际后台操作后建立；后续同屏通道复用已有budget。NativeRegionCapture.captureScreenOnDisplay39–62直接读取deadline并透传原BMP/PNG方法，不新增一段预算。
+
+`probe(_:size:opaque:)`116–151完整体：CGImage只作为参数，CGContext仅为局部32×32采样，返回ImageProbe只含Bool/SIMD3<Int>?。captureScreenForScreenshot367–368及395–407分别读这两个字段，原图由该函数局部native/sck另持；不能把ImageProbe值算作整屏像素副本。
+
+### 必要外部消费者与实际读取版
+
+| 实际项目相对文件 | 文件最后提交 | 完整签名与必要消费边 |
+| --- | --- | --- |
+| apps/FrsetNext/Sources/Features/Capture/Screenshot/NativeRegionCapture.swift | 46b1d793dd7a4ab80bbf054ca689f777803425d1 | `static func captureScreenOnDisplay(index: Int, isCancelled: () -> Bool = { false }, budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds), trace: String = "") -> Result<CGImage, CaptureError>?`；39–62原包装消费deadline；原进程/事故完整体复用，不重审run。 |
+| apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotSession.swift | c798d663b50ff996aada21777a98ecf902f5454f | `private func captureTick(force: Bool)`337起在既有串行采样队列，367/371调用`private func captureFrameSync() -> CGImage?`520–561；532读legacy提示，533–537记录首次legacy结果，540–541复用同budget和取消闭包进SCK，captureFrameSync543及captureTick374沿原会话出口筛取消。 |
+| apps/FrsetNext/Sources/Features/Capture/Screenshot/ScreenshotManager.swift | d8f04049645649318b9118ba5bd5adbb956f6844 | 完整入口/取消体沿722–872节；365/817推进epoch，cancelCapture782推进失效代次，983多窗串行抓取建同一budget。 |
+| apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotCoordinator.swift | 346e5e32bd070953412a9b74b856f165917000c6 | 原选区体复用；129建立epoch，137/149/159及166提交前比较当前epoch，沿既有cancelSelection出口。 |
+
+外部调用只补本节字段边。LongScreenshotSession.captureFrameSync的裁剪返回与后续画布/独立成图沿原长图包；不把它重列为新缺陷。现有采样/槽位退场的实机量测沿TODO，未按静态引用数外推约2GB。
+
+### 复用的完整执行体/访问器原记录
+
+| owner | 原完整signature | 原line+lines | 原状态 / 原阅读版 |
+| --- | --- | --- | --- |
+| CaptureBudget | `static func seconds(_ seconds: Double) -> CaptureBudget` | 21+4 | REVIEWED_OK / `70030300` |
+| CaptureBudget | `var expired: Bool` | 26+1 | REVIEWED_OK / `b37338950add598839924576672b4f0c1a688370` |
+| SynchronousCaptureResult | `func store(_ result: Value)` | 39+5 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| SynchronousCaptureResult | `func load() -> Value?` | 45+5 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| ScreenSnapshot | `static func probe(_ image: CGImage, size: CGSize, opaque: Bool = true) -> ImageProbe` | 116+37 | REVIEWED_OK / `49cd59ed` |
+| CaptureEpochCounter | `func next() -> Int` | 203+5 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| CaptureEpochCounter | `func isCurrent(_ candidate: Int) -> Bool` | 209+4 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| ScreenSnapshot | `static func beginEpoch(reason: String) -> Int` | 217+5 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| ScreenSnapshot | `static func isCurrentEpoch(_ epoch: Int) -> Bool` | 222+1 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| ScreenSnapshot | `private static func captureInBackground<Value: Sendable>(_ operation: @escaping () -> Value?) async -> Value?` | 225+12 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| ScreenSnapshot | `static func prepareToastExclusion(isCancelled: () -> Bool) -> ToastExclusion?` | 245+15 | REVIEWED_OK / `3c4585bd542ccf9a37a0b97ff9b69385c0def999` |
+| ScreenSnapshot | `static func captureScreenForScreenshot(_ screen: NSScreen, epoch: Int? = nil, generation: Int? = nil, toast: ToastExclusion = .unknown) async -> Result<CGImage, CaptureError>?` | 307+142 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| ScreenSnapshot | `static func captureScreenAdaptive(screen: NSScreen, toast: ToastExclusion = .unknown, budget: CaptureBudget? = nil, isCancelled: (() -> Bool)? = nil) async -> Result<CGImage, CaptureError>?` | 504+52 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| LegacyProbeState | `var value: Bool?` | 565+4 | REVIEWED_OK / `b37338950add598839924576672b4f0c1a688370` |
+| ScreenSnapshot | `static func legacyCaptureProbed(rect: CGRect, option: CGWindowListOption, windowID: CGWindowID = 0, imageOption: CGWindowImageOption = [.bestResolution]) -> CGImage?` | 574+12 | FIXED / `待修：加锁或改为原子` |
+| ScreenSnapshot | `static var isLegacyKnownDead: Bool` | 588+1 | REVIEWED_OK / `b37338950add598839924576672b4f0c1a688370` |
+| ScreenSnapshot | `static func sckCaptureSync(displayID: CGDirectDisplayID, toast: ToastExclusion, budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds), isCancelled: (() -> Bool)? = nil) -> Result<CGImage, CaptureError>?` | 599+40 | REVIEWED_OK / `81e1ec9314d6bb51768562cf2b3bf8fcf52ba7be` |
+| ScreenSnapshot | `static func sckCaptureWindowSync(windowID: CGWindowID, pixelScale: CGSize?, budget: CaptureBudget = .seconds(CaptureBudget.channelSeconds)) -> CGImage?` | 641+33 | REVIEWED_OK / `3387219d` |
+| ScreenSnapshot | `static func captureWindowForScreenshot(windowID: CGWindowID, frozen: CGImage?, windowRect: CGRect, clickPoint: CGPoint, screenFrame: CGRect, budget: CaptureBudget? = nil) async -> CGImage?` | 676+12 | REVIEWED_OK / `3c4585bd542ccf9a37a0b97ff9b69385c0def999` |
+| ScreenSnapshot | `static func captureWindowForScreenshotSync(windowID: CGWindowID, frozen: CGImage?, windowRect: CGRect, clickPoint: CGPoint, screenFrame: CGRect, budget: CaptureBudget) -> CGImage?` | 691+19 | REVIEWED_OK / `3c4585bd542ccf9a37a0b97ff9b69385c0def999` |
+
+上表legacyCaptureProbed原reviewed_revision字段实际为`待修：加锁或改为原子`，不是Git版本；本次实际读取版46b1d793另列于节首，当前565–568已采用原锁访问器。本节如实保留旧字段来源，不以该占位文字充作已读源码版。
+
+### 稳定结论与后续依赖
+
+12个原stored键的初始化、字段访问及必要生产/取消/退出消费者已补齐，建议全部REVIEWED_OK，无新增确定源码缺陷。源码实际diff=0；仅本交付包追加证据，停写本节业务源码范围。前节31键与两个确定消费者缺陷维持原结论，等待主协调分配唯一源码作者。
+
+Box.image新身份由Plato在原生成器补出实际键后另交；本节不猜owner/signature/line，不重复读取未变ImageMemoryStore完整文件。收到真实键后复用已读全文与缓存持图证据，只补新键身份、原阅读版及消费者对应。共享CSV/模块文档/索引/生成器/Git仍交Plato。
+
