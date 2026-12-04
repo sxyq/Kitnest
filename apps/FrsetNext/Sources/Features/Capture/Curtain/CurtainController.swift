@@ -63,6 +63,7 @@ public final class ImageCurtainController: NSObject {
         // 缩略图按当前卡片宽度解码：420pt 宽的卡片配 640px 缩略图会糊，
         // 这里让解码尺寸跟着走；正常宽度仍是 320（×2 = 640px），不多占内存。
         let maxPixel = max(320, CurtainPref.cardWidth)
+        let createdAt = Date()
         let generation = lifecycleGeneration
         Task { [weak self] in
             let prepared = await Task.detached(priority: .utility) { () -> Prepared in
@@ -71,7 +72,7 @@ public final class ImageCurtainController: NSObject {
                 return Prepared(size: size, image: image)
             }.value
             guard let self else { return }
-            self.insert(url: url, size: prepared.size, image: prepared.image,
+            self.insert(url: url, createdAt: createdAt, size: prepared.size, image: prepared.image,
                         generation: generation)
         }
         return true
@@ -82,9 +83,9 @@ public final class ImageCurtainController: NSObject {
         let image: CGImage?
     }
 
-    private func insert(url: URL, size: CGSize, image: CGImage?, generation: Int) {
+    private func insert(url: URL, createdAt: Date, size: CGSize, image: CGImage?, generation: Int) {
         guard generation == lifecycleGeneration, forceEnabled || CurtainPref.enabled else { return }
-        let item = CurtainItem(fileURL: url, pixelSize: size)
+        let item = CurtainItem(fileURL: url, createdAt: createdAt, pixelSize: size)
         // 2026-11-26 修复（二轮 low）：原来一律 insert(at: 0)。attach 的解码是各自独立的
         // Task，连拍时大图解码更慢、反而后插入，最左就不再是「最新」。
         // 这里按 createdAt 降序插入（等时间戳时仍排在最前，保持「刚挂的在左」）。

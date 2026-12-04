@@ -5545,3 +5545,382 @@ index c6913eb8..a540f861 100644
 
 实际变更1个函数、+2/-0，改后完整体/调用方/发布及三动作已回读。该Swift与前包AnnotationEditorWindow.swift现同时停写；两独立源码包仅标FIXED，窗口换图/失败/交互与资源量测沿原TODO。Plato唯一资料与Git作者并统一编译；当前运行时无send_input接口，主协调转原MD本两节准确行段，不再尝试App跨线程投递。下一原stored入口CurtainController.swift13键，先扣已交证据再连续阅读。
 
+## CurtainController：13个原stored声明（挂入/代次/持图与清架稳定包）
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/Curtain/CurtainController.swift`读取版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，本文件工作区diff=0。原MD此前只有下一入口定位，没有本文件stored完整证据，故本13键未重复前包。当前CodeGraph定向查询命中文件，Curtain目录无另附AGENTS.md；既有上级规则和三Skill复用。完整文件1–520已连续读到，中部输出截断仅209–292补读；原自检分支400–519保持existing_test类别，仅追forceEnabled/liveCardWidth实际读写而不运行。
+
+共同原字段：module=Capture、file=Features/Capture/Curtain/CurtainController.swift、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md；原CSV实际读取版`247e26c5cbb367f8b1f2a1b499433de524010751`，本13键均原NOT_REVIEWED/reviewed_revision空、has_body=0/property_kind=stored/accessors空/lines=0。
+
+| owner | kind | name | 原完整signature | 原line | 初值、消费者与覆盖/退出 |
+| --- | --- | --- | --- | ---: | --- |
+| `ImageCurtainController` | let | `shared` | `public static let shared` | 20 | 初值ImageCurtainController()，private init40–48装两个既有通知观察；类型@MainActor。App事件接线、动作条、快捷键及Reveal消费同一单例。 |
+| `ImageCurtainController` | var | `items` | `public private(set) var items: [CurtainItem]` | 23 | 初值[]；insert92按createdAt插入，trimToMaxCards107保留前缀，remove139按id移除，dismissAll133清。只存CurtainItem值/文件URL与几何，无原始CGImage；排序消费者另见CURTAIN-ATTACH-ORDER。 |
+| `ImageCurtainController` | var | `panel` | `private var panel: CurtainPanel?` | 30 | 初值nil；ensurePanel169–181首次创建nonactivating CurtainPanel并保存，showPanel163显示；hide122仅orderOut，dismissAll131/移最后卡143归nil。hide按现有工作流保留内容。 |
+| `ImageCurtainController` | var | `canvas` | `private var canvas: CurtainCanvasView?` | 31 | 初值nil；ensurePanel172创建画布、178入host树、181保存；rebuild225–239把items与同一thumbnails对象交给canvas.reload/updateLayout。dismissAll132及空架remove144解除此槽，窗口树仍按实际引用退出。 |
+| `ImageCurtainController` | var | `thumbnails` | `private var thumbnails: [UUID: CGImage]` | 32 | 初值[:]；insert93按新item.id保存Prepared.image，upgrade288替换已有id缩略图；trim106/remove140/dismissAll134清对应槽。卡片thumbnail184同时引用同一对象，reload995–996移旧卡解除旧槽，不记为重复像素副本。 |
+| `ImageCurtainController` | var | `hideTask` | `private var hideTask: Task<Void, Never>?` | 33 | 初值nil；scheduleAutoHide317先cancel旧Task，时长<=0时归nil，否则320–324创建弱self Task；睡眠后比Task.isCancelled，hide/关闭功能120–121、128–129取消并归nil，保留原秒数。 |
+| `ImageCurtainController` | var | `wasEnabled` | `private var wasEnabled` | 34 | 初值CurtainPref.enabled；preferencesChanged342读取当前值，343 defer覆盖历史值；345–350控制关闭清架/刚打开不建空窗。 |
+| `ImageCurtainController` | var | `thumbsLoading` | `private var thumbsLoading: Set<UUID>` | 35 | 初值Set<UUID>()；本文件唯一命中为35声明，目录定向搜索未见读写消费者。按实际无消费声明交付，不为其建立缓存/调度实现。 |
+| `ImageCurtainController` | var | `lifecycleGeneration` | `private var lifecycleGeneration` | 36 | 初值0；attach66与upgrade275在MainActor发起时捕获，dismissAll127增代；insert86及升级完成286对比后才发布，关闭功能前结果不得重建架。 |
+| `ImageCurtainController` | var | `forceEnabled` | `private var forceEnabled` | 38 | 初值false；只在原runProbe402设true绕过用户总开关，7秒清理段439–441 dismissAll后归false；生产attach/show/showPanel也读取，现有probe类别保留。 |
+| `Prepared` | let | `size` | `let size: CGSize` | 81 | 无默认；detached68–72由CurtainThumbnail.pixelSize读取文件头，Prepared(size:image:)合成值；main insert74–75传给CurtainItem.pixelSize，不含图像内存。 |
+| `Prepared` | let | `image` | `let image: CGImage?` | 82 | 无默认；detached70由CurtainThumbnail.make生成可选缩略CGImage，main insert93存字典；若代次失效86返回，局部prepared随外Task结束解除其引用；后台同步解码本身未新增取消句柄。 |
+| `ImageCurtainController` | var | `liveCardWidth` | `private var liveCardWidth: CGFloat?` | 188 | 初值nil；resizeStep249保存命令拖动临时宽度，layoutMetrics191优先用它；resizeEnd256先归nil再写原偏好，dismissAll135/删最后项147清。probe405/457临时覆盖并470/440清，保留原触控板/拖动入口。 |
+
+### 完整调用/取消与持图出口
+
+- 接口完整体：`public func attach(url: URL, manual: Bool = false) -> Bool`58–78、`private func insert(url: URL, size: CGSize, image: CGImage?, generation: Int)`85–99、`private func trimToMaxCards()`103–108、show112–116/hide119–123/dismissAll126–136/remove138–151、ensurePanel167–183、rebuild212–241、resizeStep244–252/resizeEnd254–265、upgradeThumbnailsIfNeeded268–292、scheduleAutoHide316–325、preferencesChanged341–363均读到。@MainActor持状态，detached只读URL并构造Prepared/decoded，发布回main沿生命周期generation；hide只收起，dismissAll才增代清根。
+- 必要生产边：App/AppBootstrap.swift版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，仅补`private static func wireEventBuses()`228的onImageCaptured闭包230–240：Task@MainActor调用attach；同文件热键421–430先判items非空再toggle。CaptureActionChain原完整执行体复用`c8d1b6529defe59c62d69c120e724d2db84cb6c2`，只补curtain工具闭包113–123 Task@MainActor的manual:true入口。已存原图路径，不把闭包收到的PNG Data另算图帘像素副本。
+- 直接图像消费者：CurtainModel.swift版`a60aaf29fa776246c1dbe3032bb48d545bdd669b`已完整读1–247；make225–234用ImageIO thumbnail配置maxPixel*2、带transform、ShouldCacheImmediately=false，pixelSize237–246只取元数据或原默认尺寸。Prepared.image/控制器字典/卡片thumbnail可以共享同一CGImage对象；实际解码驻留维持原量测TODO。
+- CurtainWindow.swift实际读取定位版`aa718350640a2baf4c2605874e8263f10639e3c2`、当前diff=0；本包只补必要完整Card.init180–199、Canvas.init967–971/reload988–1000/updateLayout1007–1020/layoutCards1022–1090及Panel.init1223–1243，不声称已审其余stored。reload先移除旧cards并清数组，构造新卡时保存同一thumbnail并弱转发remove/resize；live更新保留卡片，保留原连续缩放。控制器删最后卡/关闭功能清panel和canvas，卡片/缩略图的额外引用随原视图树/在途任务结束退出；自动隐藏按产品语义保留这些内容。
+- thumbsLoading当前没有实际消费者，此事实只标真实声明用途，不在只读包内删字段或新建状态。升级解码Task不由hideTask取消；dismissAll增代后升级286退出，已移除id在287过滤。原探针forceEnabled行为独立，不纳入普通截图/2GB原因。
+
+### 新确定问题：CURTAIN-ATTACH-ORDER（原排序修复仍漏生产时刻，待授权）
+
+原完整键1：module=Capture；file=Features/Capture/Curtain/CurtainController.swift；owner=ImageCurtainController；kind=func；name=attach；signature=`public func attach(url: URL, manual: Bool = false) -> Bool`；line58/lines21、has_body1、property_kind/accessors空、feature_id=CAPTURE、doc_path同上；原REVIEWED_OK/70030300。原完整键2：同module/file/owner、kind=func/name=insert/signature=`private func insert(url: URL, size: CGSize, image: CGImage?, generation: Int)`、line85/lines15、has_body1；原FIXED/20261126。实际阅读版均本节0f00f957…、源码diff=0；建议函数状态NEEDS_FIX，stored键仅补真实消费者。
+
+实际因果：attach58–78在await前只捕获代次/目标尺寸，两个attach各自的utility detached独立解码；回main74–75才调用insert。insert87使用`CurtainItem(fileURL: url, pixelSize: size)`，其init31的createdAt默认`Date()`在此刻生成，故91按createdAt排序实际上按解码完成时刻排序。先挂A后挂B，若B先完成而A后完成，A获得较晚时间而被放在B前；超过maxCards时107的前缀保留也沿此错序。原11/26按createdAt比较已生效，但创建时间仍过晚。此路径不依赖新测试/量测；现有重复rebuild旧注记与当前insert体无对应调用，未重报该旧注记。
+
+仅需分配CurtainController.swift：在attach已接受且await前保存本次`Date()`，作为参数随原主任务传到同文件唯一insert调用；insert构造CurtainItem时显式传入这个createdAt。保留原generation、开关/auto/manual规则、缩略图解码、排序比较、maxCards及窗口/手势语义；不需要新增队列、任务、缓存、锁或全局序号。建议局部差异（尚未写源码）：
+
+```diff
+         let maxPixel = max(320, CurtainPref.cardWidth)
++        let createdAt = Date()
+         let generation = lifecycleGeneration
+@@
+-            self.insert(url: url, size: prepared.size, image: prepared.image,
++            self.insert(url: url, createdAt: createdAt, size: prepared.size, image: prepared.image,
+                         generation: generation)
+@@
+-    private func insert(url: URL, size: CGSize, image: CGImage?, generation: Int) {
++    private func insert(url: URL, createdAt: Date, size: CGSize, image: CGImage?, generation: Int) {
+         guard generation == lifecycleGeneration, forceEnabled || CurtainPref.enabled else { return }
+-        let item = CurtainItem(fileURL: url, pixelSize: size)
++        let item = CurtainItem(fileURL: url, createdAt: createdAt, pixelSize: size)
+```
+
+13个原stored证据完整，新确定源码问题1项，只读业务源码diff=0。本节及该Swift停写；原13键与新函数原因交Plato，开发待主协调明确唯一文件。真实连拍排序/关闭后解码释放和缩放交互沿原实机TODO。
+
+
+## CurtainModel：9个原stored声明（值模型/几何常量/通知稳定包）
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/Curtain/CurtainModel.swift`读取版`a60aaf29fa776246c1dbe3032bb48d545bdd669b`，工作区diff=0；上一13键必要消费者已完整读1–247，本节复用该全文，不再读源码。原CSV版`247e26c5cbb367f8b1f2a1b499433de524010751`；共同module=Capture、file=Features/Capture/Curtain/CurtainModel.swift、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md。以下原has_body=0/property_kind=stored/accessors空/lines=0、NOT_REVIEWED/reviewed_revision空；原表owner=Notification按原身份保留，源码实际为Notification.Name扩展。
+
+| owner | kind | name | 原完整signature | 原line | 初值、消费者与覆盖/退出 |
+| --- | --- | --- | --- | ---: | --- |
+| `CurtainItem` | let | `id` | `public let id: UUID` | 24 | init31默认UUID()或显式注入，32保存；控制器thumbnails字典、remove及卡片布局按id对应，值退出时解除URL等字段引用。 |
+| `CurtainItem` | let | `fileURL` | `public let fileURL: URL` | 26 | init31必传/33保存；缩略图升级、卡片保存/钉图、拖放/文件动作消费该URL；URL不等同已解码像素。 |
+| `CurtainItem` | let | `createdAt` | `public let createdAt: Date` | 27 | init31默认Date()、34保存；控制器insert91比较。当前唯一生产调用在后台解码完成后的insert87才用默认，见CURTAIN-ATTACH-ORDER，字段自身为Date值。 |
+| `CurtainItem` | let | `pixelSize` | `public let pixelSize: CGSize` | 29 | init31必传/35保存；cardSize43–49按宽高比和上下限算几何，控制器contentSize和Canvas.layoutCards1033读取；无CGImage。 |
+| `CurtainPref` | let | `baseCardWidth` | `public static let baseCardWidth: CGFloat` | 106 | 初值CGFloat140；cardWidth170默认Double(baseCardWidth)，CurtainLayout.metrics以设计基准换算railScale；现有常量语义保留。 |
+| `CurtainPref` | let | `minCardWidth` | `public static let minCardWidth: CGFloat` | 109 | 初值CGFloat72；偏好cardWidth171/174、控制器resizeStep247/原probe405夹持，现有允许范围保留。 |
+| `CurtainPref` | let | `maxCardWidth` | `public static let maxCardWidth: CGFloat` | 110 | 初值CGFloat420；同一偏好/拖动范围上沿，不改画布/绳线缩放规则。 |
+| `Notification` | let | `curtainPreferencesChanged` | `static let curtainPreferencesChanged` | 211 | 初值Notification.Name(frset.shelf.preferencesChanged)；8个CurtainPref setter117/130/139/151/160/176/189/203同步post，控制器init44及Reveal.init39装selector观察。沿调用线程发布，已读原UI偏好/resizeEnd路径在main。 |
+| `Notification` | let | `curtainToggleRequested` | `static let curtainToggleRequested` | 213 | 初值Notification.Name(frset.shelf.toggle)；控制器init47观察→toggleRequested339→toggle153–155。Capture/Curtain和AppBootstrap定向范围未见post生产者；原热键直接Task@MainActor调toggle，字段身份保留。 |
+
+完整init31–36只保存id/URL/Date/CGSize，cardSize43–49纯几何；CurtainPref的所有get/set113–205与notification定义209–214已完整读；偏好写完沿原post，ImageCurtainController.preferencesChanged及Reveal.preferencesChanged同步消费，新增stored不存在Task/图片槽。旧日期生产问题只归上一节attach/insert，不另改模型初始化默认值或声明。通知toggle在本次定向范围无post不推断全库无生产者，现有直接热键toggle保留。
+
+9个原stored建议REVIEWED_OK，createdAt备注关联CURTAIN-ATTACH-ORDER函数问题。实际像素持有归缩略图与画布消费者，值模型不是原始截图副本；本节及该Swift停写，源码diff=0。
+
+
+## CurtainRevealController：11个原stored声明（热区/轮询取消/隐藏稳定包）
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/Curtain/CurtainRevealController.swift`读取版`8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`，工作区diff=0；本轮完整读取1–205。原MD此前无这11键稳定证据，未重复前包；原CSV版`247e26c5cbb367f8b1f2a1b499433de524010751`。共同module=Capture、file=Features/Capture/Curtain/CurtainRevealController.swift、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md；原has_body=0/property_kind=stored/accessors空/lines=0、NOT_REVIEWED/reviewed_revision空。
+
+| owner | kind | name | 原完整signature | 原line | 初值、消费者与覆盖/退出 |
+| --- | --- | --- | --- | ---: | --- |
+| `CurtainRevealController` | let | `shared` | `public static let shared` | 20 | 初值CurtainRevealController()；private init36–45观察偏好/屏幕变化并sync，CaptureModule145的Task@MainActor也调用sync，保持同一单例。 |
+| `CurtainRevealController` | let | `stripHeight` | `static let stripHeight: CGFloat` | 23 | 初值CGFloat5；install65–67用visibleFrame.maxY以下5点生成热区，不创建图像。 |
+| `CurtainRevealController` | let | `hideDelay` | `static let hideDelay: Double` | 25 | 初值Double0.8秒；tick148给hideDeadline加原延迟，146到点hide；不改轮询与退出语义。 |
+| `CurtainRevealController` | var | `strips` | `private var strips: [NSWindow]` | 27 | 初值[]；install74追加每屏透明nonactivating面板，teardownWindows91–92 orderOut后removeAll；tick130读取frame判断热区。窗口只有透明view与tracking，不持截图。 |
+| `CurtainRevealController` | var | `pollTask` | `private var pollTask: Task<Void, Never>?` | 28 | 初值nil；startPolling105只建一次，Task106弱self，每200ms睡后判断取消109再tick；stopPolling117–118 cancel/归nil，卸载84或架隐藏126调用。 |
+| `CurtainRevealController` | var | `hideDeadline` | `private var hideDeadline: Date?` | 29 | 初值nil；pointerEntered99/在热区tick133清；离开tick148设Date，146到期清并hide；stopPolling119也清。 |
+| `CurtainRevealController` | var | `lastKeepAliveAt` | `private var lastKeepAliveAt` | 31 | 初值Date.distantPast；tick139–141达到1秒才覆盖并顺延ImageCurtainController自动收起，stopPolling120复位；仅Date。 |
+| `CurtainRevealController` | var | `installed` | `private var installed` | 32 | 初值false；install76置true，uninstall85归false；install59与几何签名/strips共同防重复安装。 |
+| `CurtainRevealController` | var | `installedSignature` | `private var installedSignature` | 34 | 初值空字符串；install56–58按各屏frame整数组串生成，77保存，uninstall86清；只存屏幕几何字符串，不是源码标识。 |
+| `RevealStripView` | var | `onEnter` | `var onEnter: (() -> Void)?` | 184 | 初值nil；install70注入弱Reveal控制器回调，mouseEntered198消费→pointerEntered；无反向强持单例/截图。 |
+| `RevealStripView` | var | `tracking` | `private var tracking: NSTrackingArea?` | 185 | 初值nil；updateTrackingAreas187–195先remove旧area，再创建activeAlways/inVisibleRect跟踪并保存，由view树持有；卸载热区解除窗口/视图根。 |
+
+### 完整执行与取消链
+
+- @MainActor类init36–45订阅偏好/屏幕通知→sync50–53按enabled&&revealOnHover决定install55–79或uninstall81–88；install先teardown90–93再建每屏透明5点条，未改变canBecomeKey/Main=false。必要初始化消费者CaptureModule.swift实际定位版`261738798ec0e446cc3d20a8cab058cb05594903`，144–146 Task@MainActor调shared.sync；不重读模块已交执行体。
+- `private func pointerEntered()`97–102调用ImageCurtainController.show并startPolling104–114；while任务每轮sleep200ms后再判取消/weak self。`private func stopPolling()`116–121取消任务、清任务槽/期限/keepAlive时间；`private func tick()`124–150架已隐藏则stop，鼠标在热区/帘内则清期限并最多每秒extendAutoHide，离开0.8秒才hide，保持内容按上一Controller契约继续持有。
+- RevealStripPanel.init162–177与canBecomeKey/Main179–180不激活；RevealStripView.updateTrackingAreas187–195替换旧tracking、mouseEntered197–199转发弱控制器回调、hitTest202–204按bounds返回。卸载清strips窗口根并stopPolling，没有CGImage/NSImage或截图数据字段；不将这些窗口数量当图像副本。
+
+11个原stored建议REVIEWED_OK，新确定源码缺陷0，源码diff=0。热区命中/多屏/通知执行及触控板/自动收起真实行为沿原实机TODO。此节及Swift停写，下一相邻完整文件为CurtainSettingsPreview.swift原14 stored，然后CurtainWindow.swift原61 stored先扣本轮必要消费者已读部分再补字段边；后续Capture→Recording→仅Monitor/Storage。当前无正式send_input，主协调转本原MD稳定节给Plato。
+
+## CURTAIN-ATTACH-ORDER：await前固定挂入时间（FIXED；独立源码稳定包）
+
+唯一修改业务文件`apps/FrsetNext/Sources/Features/Capture/Curtain/CurtainController.swift`；实际读取版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，改前文件工作区diff=0，2026-12-04主协调授权后实际改+4/-3。状态FIXED；历史insert的FIXED/20261126与本节新问题修复分别保留，不覆盖旧证据。两Annotation源码已停写并由主协调转Plato，本包独立交付。
+
+### 完整原键与新签名映射
+
+共同字段module=Capture、file=Features/Capture/Curtain/CurtainController.swift、owner=ImageCurtainController、kind=func、has_body=1、property_kind/accessors为空、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md。原CSV身份沿5578节实际读取版`247e26c5cbb367f8b1f2a1b499433de524010751`，不以当前HEAD替换原阅读记录。
+
+| name | 原完整signature/原位置 | 新完整signature/当前位置 | 原状态/阅读字段 | 本次 |
+| --- | --- | --- | --- | --- |
+| attach | `public func attach(url: URL, manual: Bool = false) -> Bool`，58+21 | 签名相同，58–79共22行 | REVIEWED_OK/70030300 | FIXED |
+| insert | `private func insert(url: URL, size: CGSize, image: CGImage?, generation: Int)`，85+15 | `private func insert(url: URL, createdAt: Date, size: CGSize, image: CGImage?, generation: Int)`，86–100共15行 | FIXED/20261126 | FIXED，本次补时间生产点 |
+
+### 改前完整函数
+
+```swift
+    public func attach(url: URL, manual: Bool = false) -> Bool {
+        guard forceEnabled || CurtainPref.enabled else { return false }
+        guard manual || CurtainPref.attachOnCapture else { return false }
+        guard FileManager.default.fileExists(atPath: url.path) else { return false }
+
+        // 缩略图按当前卡片宽度解码：420pt 宽的卡片配 640px 缩略图会糊，
+        // 这里让解码尺寸跟着走；正常宽度仍是 320（×2 = 640px），不多占内存。
+        let maxPixel = max(320, CurtainPref.cardWidth)
+        let generation = lifecycleGeneration
+        Task { [weak self] in
+            let prepared = await Task.detached(priority: .utility) { () -> Prepared in
+                let size = CurtainThumbnail.pixelSize(of: url)
+                let image = CurtainThumbnail.make(for: url, maxPixel: maxPixel)
+                return Prepared(size: size, image: image)
+            }.value
+            guard let self else { return }
+            self.insert(url: url, size: prepared.size, image: prepared.image,
+                        generation: generation)
+        }
+        return true
+    }
+
+    private func insert(url: URL, size: CGSize, image: CGImage?, generation: Int) {
+        guard generation == lifecycleGeneration, forceEnabled || CurtainPref.enabled else { return }
+        let item = CurtainItem(fileURL: url, pixelSize: size)
+        // 2026-11-26 修复（二轮 low）：原来一律 insert(at: 0)。attach 的解码是各自独立的
+        // Task，连拍时大图解码更慢、反而后插入，最左就不再是「最新」。
+        // 这里按 createdAt 降序插入（等时间戳时仍排在最前，保持「刚挂的在左」）。
+        let index = items.firstIndex { $0.createdAt < item.createdAt } ?? items.count
+        items.insert(item, at: index)
+        if let image { thumbnails[item.id] = image }
+
+        // 超上限：从最旧的开始挤掉（只从帘上移除，不删文件）
+        trimToMaxCards()
+
+        showPanel(animate: true)
+    }
+```
+
+### 改后完整函数（一次回读后停写）
+
+```swift
+    public func attach(url: URL, manual: Bool = false) -> Bool {
+        guard forceEnabled || CurtainPref.enabled else { return false }
+        guard manual || CurtainPref.attachOnCapture else { return false }
+        guard FileManager.default.fileExists(atPath: url.path) else { return false }
+
+        // 缩略图按当前卡片宽度解码：420pt 宽的卡片配 640px 缩略图会糊，
+        // 这里让解码尺寸跟着走；正常宽度仍是 320（×2 = 640px），不多占内存。
+        let maxPixel = max(320, CurtainPref.cardWidth)
+        let createdAt = Date()
+        let generation = lifecycleGeneration
+        Task { [weak self] in
+            let prepared = await Task.detached(priority: .utility) { () -> Prepared in
+                let size = CurtainThumbnail.pixelSize(of: url)
+                let image = CurtainThumbnail.make(for: url, maxPixel: maxPixel)
+                return Prepared(size: size, image: image)
+            }.value
+            guard let self else { return }
+            self.insert(url: url, createdAt: createdAt, size: prepared.size, image: prepared.image,
+                        generation: generation)
+        }
+        return true
+    }
+
+    private func insert(url: URL, createdAt: Date, size: CGSize, image: CGImage?, generation: Int) {
+        guard generation == lifecycleGeneration, forceEnabled || CurtainPref.enabled else { return }
+        let item = CurtainItem(fileURL: url, createdAt: createdAt, pixelSize: size)
+        // 2026-11-26 修复（二轮 low）：原来一律 insert(at: 0)。attach 的解码是各自独立的
+        // Task，连拍时大图解码更慢、反而后插入，最左就不再是「最新」。
+        // 这里按 createdAt 降序插入（等时间戳时仍排在最前，保持「刚挂的在左」）。
+        let index = items.firstIndex { $0.createdAt < item.createdAt } ?? items.count
+        items.insert(item, at: index)
+        if let image { thumbnails[item.id] = image }
+
+        // 超上限：从最旧的开始挤掉（只从帘上移除，不删文件）
+        trimToMaxCards()
+
+        showPanel(animate: true)
+    }
+```
+
+### 必要消费者完整回读
+
+```swift
+    public init(id: UUID = UUID(), fileURL: URL, createdAt: Date = Date(), pixelSize: CGSize) {
+        self.id = id
+        self.fileURL = fileURL
+        self.createdAt = createdAt
+        self.pixelSize = pixelSize
+    }
+
+    private func trimToMaxCards() {
+        let limit = CurtainPref.maxCards
+        guard items.count > limit else { return }
+        for stale in items[limit...] { thumbnails.removeValue(forKey: stale.id) }
+        items = Array(items.prefix(limit))
+    }
+```
+
+CurtainItem.init所在文件CurtainModel.swift实际阅读版`a60aaf29fa776246c1dbe3032bb48d545bdd669b`沿5605节；本轮仅回读构造消费者，不修改该文件。新的createdAt在@MainActor attach通过原三项接受条件后、进入Task及detached await前取Date，按值随该次调用传给同文件唯一insert（实际75行调用，86行定义）。后台仍只做原size/thumbnail解码，回main后先沿原generation/enable判断，再显式构造本次时间的CurtainItem；原比较`$0.createdAt < item.createdAt`/maxCards前缀及缩略图清理沿既有实现。先挂入的慢解码图不再因完成较晚获得更晚createdAt。
+
+现有调用链与取消：AppBootstrap.onImageCaptured→Task@MainActor attach；CaptureActionChain.curtain工具→Task@MainActor manual attach；它们调用签名保持。dismissAll仍增lifecycleGeneration，过时代次insert返回；auto/manual及总开关、原弱self、detached优先级、showPanel、resizeStep/resizeEnd、thumbsLoading声明均沿前包完整体。三方窗口和原手势无新消费边，必要完整消费者复用5548–5650证据。未引入新任务/标志/排序策略。
+
+### 实际完整差异
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/Capture/Curtain/CurtainController.swift b/apps/FrsetNext/Sources/Features/Capture/Curtain/CurtainController.swift
+index faebca6f..f327456e 100644
+--- a/apps/FrsetNext/Sources/Features/Capture/Curtain/CurtainController.swift
++++ b/apps/FrsetNext/Sources/Features/Capture/Curtain/CurtainController.swift
+@@ -63,6 +63,7 @@ public final class ImageCurtainController: NSObject {
+         // 缩略图按当前卡片宽度解码：420pt 宽的卡片配 640px 缩略图会糊，
+         // 这里让解码尺寸跟着走；正常宽度仍是 320（×2 = 640px），不多占内存。
+         let maxPixel = max(320, CurtainPref.cardWidth)
++        let createdAt = Date()
+         let generation = lifecycleGeneration
+         Task { [weak self] in
+             let prepared = await Task.detached(priority: .utility) { () -> Prepared in
+@@ -71,7 +72,7 @@ public final class ImageCurtainController: NSObject {
+                 return Prepared(size: size, image: image)
+             }.value
+             guard let self else { return }
+-            self.insert(url: url, size: prepared.size, image: prepared.image,
++            self.insert(url: url, createdAt: createdAt, size: prepared.size, image: prepared.image,
+                         generation: generation)
+         }
+         return true
+@@ -82,9 +83,9 @@ public final class ImageCurtainController: NSObject {
+         let image: CGImage?
+     }
+ 
+-    private func insert(url: URL, size: CGSize, image: CGImage?, generation: Int) {
++    private func insert(url: URL, createdAt: Date, size: CGSize, image: CGImage?, generation: Int) {
+         guard generation == lifecycleGeneration, forceEnabled || CurtainPref.enabled else { return }
+-        let item = CurtainItem(fileURL: url, pixelSize: size)
++        let item = CurtainItem(fileURL: url, createdAt: createdAt, pixelSize: size)
+         // 2026-11-26 修复（二轮 low）：原来一律 insert(at: 0)。attach 的解码是各自独立的
+         // Task，连拍时大图解码更慢、反而后插入，最左就不再是「最新」。
+         // 这里按 createdAt 降序插入（等时间戳时仍排在最前，保持「刚挂的在左」）。
+```
+
+实际源码范围1文件/2函数、+4/-3；完整attach/insert、唯一调用及构造/排序/上限消费者一次回读完成，CurtainController.swift从本节起停写。源码仅标FIXED，真实连拍、清架/隐藏、关闭解码与交互资源字段仍原TODO。原MD仅追加本独立节；Plato唯一共享表/docs/Git与编译作者。当前无send_input接口，主协调转本稳定路径/行段。接续已读SettingsPreview14，完成其直接宿主出口后落稳定节，再补Window61未读字段。
+
+## CurtainSettingsPreview：14个原stored声明（内嵌预览/任务取消/持图稳定包）
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/Curtain/CurtainSettingsPreview.swift`读取版`43c907216dc2223ea7a5081d1c70c79bf3a98e32`，工作区diff=0；本轮已连续完整读取1–283，在Curtain源码修复交付后仅补直接NSViewRepresentable宿主/静态图片消费者，未重读场景全文。此前原MD无本14键稳定证据。共同原字段module=Capture、file=Features/Capture/Curtain/CurtainSettingsPreview.swift、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md；原CSV阅读版`247e26c5cbb367f8b1f2a1b499433de524010751`，下列has_body0/property_kind=stored/accessors空/lines0、NOT_REVIEWED/reviewed_revision空。
+
+| owner | kind | name | 原完整signature | 原line | 初值、消费者与退出 |
+| --- | --- | --- | --- | ---: | --- |
+| `CurtainPreviewScene` | let | `canvas` | `private let canvas` | 5 | 初值CurtainCanvasView()，init27–28隐藏并关闭常驻摆动、32置为viewport.documentView；原控件/动作回调46–64弱持场景。render192–198走既有reload/updateLayout，stop277及隐藏/关闭止动画。 |
+| `CurtainPreviewScene` | let | `viewport` | `private let viewport` | 6 | 初值NSScrollView()；init29–33配置透明横向滚动并入树，layout154赋frame；render166取contentSize，184/199–201保留并约束滚动位置。 |
+| `CurtainPreviewScene` | let | `status` | `private let status` | 7 | 初值NSTextField(labelWithString:空串)；init34–37设字体颜色对齐并入树，layout153置frame，feedback245替换stringValue；仅文本。 |
+| `CurtainPreviewScene` | let | `captureButton` | `private let captureButton` | 8 | 初值标题模拟截图、target/action=nil的NSButton；init38–45设target=self/action=simulateCapture并入树；update100按enabled可用，layout151定位。 |
+| `CurtainPreviewScene` | let | `toggleButton` | `private let toggleButton` | 9 | 初值展开NSButton；init45 action=toggle，update101可用/107归展开，render164和hide242同步标题；无图像字段。 |
+| `CurtainPreviewScene` | var | `values` | `private var values: CurtainSettingsDraft.Values?` | 10 | 初值nil；NSViewRepresentable.updateNSView308–309注入CurtainSettingsDraft.Values和辅助功能布尔，scene.update95覆盖；render/capture/toggle/hover/timer按本轮值执行。 |
+| `CurtainPreviewScene` | var | `entries` | `private var entries: [(CurtainItem, CGImage?)]` | 11 | 初值[]；update113首次enabled按maxCards生成固定条目，maxCards变化122–123裁/补，capture210追加/213删最旧、移除53/键盘85/禁用104清。每个sample142–147共享同一CapturePreviewImage.image，静态源不按条目数复制。 |
+| `CurtainPreviewScene` | var | `shown` | `private var shown` | 12 | 初值false；启用115/捕获214/悬停260设true，手动toggle224翻转，禁用105/hide239设false；render163控制canvas.isHidden，隐藏保留entries。 |
+| `CurtainPreviewScene` | var | `localWidth` | `private var localWidth: CGFloat?` | 13 | 初值nil；预览onResizeStep59–60夹72...420保存本地值；render167优先读取；重新enabled110/草稿cardWidth变化119归nil，不写CurtainPref或草稿。 |
+| `CurtainPreviewScene` | var | `reduceMotion` | `private var reduceMotion` | 14 | 初值false；update96取宿主辅助功能值，canvas97同时同步；render191只有animate且未降动态才reload带动效，保留原辅助功能语义。 |
+| `CurtainPreviewScene` | var | `hideTask` | `private var hideTask: Task<Void, Never>?` | 15 | 初值nil；scheduleHide230先cancel旧任务，values.duration>0才建Task@MainActor；sleep234 do/catch遇取消退出，成功hide235。toggle225/stop275取消；不新增任务状态。 |
+| `CurtainPreviewScene` | var | `leaveTask` | `private var leaveTask: Task<Void, Never>?` | 16 | 初值nil；mouseExited268先cancel、269–272建800ms弱self Task@MainActor；mouseEntered257/stop276取消，sleep取消catch退出，完成hide只收起内容。 |
+| `CurtainPreviewScene` | var | `sequence` | `private var sequence` | 17 | 初值0；首次enabled111复位、114从entries数量续；capture211和补卡123递增，sample143生成固定UUID/预览URL；整数不用来估算像素或内存。 |
+| `CurtainPreviewScene` | var | `previousSize` | `private var previousSize` | 18 | 初值CGSize.zero；layout155比bounds.size，仅真实尺寸变化156覆盖后render157，避免每次needsLayout都重跑画布布局。无GeometryReader反馈写业务状态。 |
+
+### 完整入口/取消/图像出口
+
+- 实际直接宿主`Features/Settings/Panes/CurtainSettingsPane.swift`文件读取版`384a0351c3cf96cb96d49022031a38208cbf2b35`，只读完整CurtainPreview结构302–312（含3个桥接方法），该目录无另附AGENTS.md。makeNSView创建Scene，updateNSView传values/reduceMotion/reduceTransparency，dismantleNSView311调用scene.stop；场景viewDidMoveToWindow279–282在window=nil时同样stop。宿主业务/偏好提交仍归其他作者，本包不扩读其余执行体。
+- 场景完整update91–140、layout149–159、render161–202、capture207–221、toggle222–228、scheduleHide229–237、hide238–244、tracking247–255/entered256–264/exited265–273、stop274–278已读。UI主线程更新/AppKit事件驱动，两个Task显式@MainActor并弱self，睡眠取消catch后返回；stop取消二者及动画。原Bool/Date/几何值没有detached发布；草稿关闭清entries并隐藏画布，正常收起保留预览条目。
+- sample142–147只建值模型/固定预览URL，显式createdAt=1970-01-01，引用`Features/Capture/Pin/PinSettingsPreview.swift`版`43c907216dc2223ea7a5081d1c70c79bf3a98e32`的CapturePreviewImage.image6–27完整静态初始化体。该静态图由640×384 NSImage绘制后转CGImage，所有条目共享这一对象；本节仅补消费边，不在Pin队列提前重复计其stored键，也不执行生成。视图退出解除本地entries/cardViews引用，静态图沿原静态所有权保留。
+- render沿CurtainLayout.metrics原完整919–943和Canvas.reload/updateLayout/layoutCards既有全文。viewport.contentSize变化后才按previousSize重排，滚动位置199–201恢复到constrainBoundsRect允许范围；本节不调整画布缩放、连续曲线、卡片/绳线几何或触控板。Canvas.cardViews持同一thumbnail，隐藏/stop只停动画而不是重建图像。
+
+14个原stored证据完整，建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0。真实预览缩放/键盘/hover/辅助功能与关闭交互沿原实机TODO；此节和该Swift停写。两Annotation修复包5237–5546及Curtain排序FIXED包5652–5810继续保持稳定，Plato唯一资料/Git/编译。下一相邻文件CurtainWindow原61 stored：前面只读过metrics/卡片初始化/Canvas布局/Panel及deinit必要边，后续只补未闭合字段和执行体。
+
+## CurtainWindow：61个原stored声明（几何/卡片/画布/持图与滚轮收尾稳定包）
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/Curtain/CurtainWindow.swift`读取版`aa718350640a2baf4c2605874e8263f10639e3c2`，本文件工作区diff=0。前13/14键包已读1–85、120–207、466–480、909–1090、1221–1247作为必要消费者；本节只补85–119、208–465、480–908、1091–1220未闭合字段/执行体，完整文件所有区段现均有实际读取。ropeTilt/style/loadPoints/geometry等有观察体字段不混入本61个原stored键。
+
+共同原字段module=Capture、file=Features/Capture/Curtain/CurtainWindow.swift、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md；原CSV实际阅读版`247e26c5cbb367f8b1f2a1b499433de524010751`。以下原has_body0/property_kind=stored/accessors空/lines0、NOT_REVIEWED/reviewed_revision空。
+
+| owner | kind | name | 原完整signature | 原line | 初值、消费者与覆盖/退出 |
+| --- | --- | --- | --- | ---: | --- |
+| `CurtainMetrics` | let | `ropeHeightBase` | `static let ropeHeightBase: CGFloat` | 24 | 初值CGFloat28；ropeHeight45按scale输出，控制器/预览总高、Canvas绳区frame1044–1045消费。 |
+| `CurtainMetrics` | let | `ropeInsetBase` | `static let ropeInsetBase: CGFloat` | 26 | 初值CGFloat12；ropeInset46按scale输出，Canvas.geometry1042与Rope.currentGeometry743定绳线顶点。 |
+| `CurtainMetrics` | let | `sagRatio` | `static let sagRatio: CGFloat` | 28 | 初值CGFloat0.018；Geometry.init89乘有效width，sagMax钳上限，y/slope与绘制共用。 |
+| `CurtainMetrics` | let | `sagMaxBase` | `static let sagMaxBase: CGFloat` | 30 | 初值CGFloat28；sagMax47按scale放大，Geometry.init89–90消费。 |
+| `CurtainMetrics` | let | `ropeEndInsetBase` | `static let ropeEndInsetBase: CGFloat` | 32 | 初值CGFloat5；ropeEndInset48最少3点，Rope.ropePath803和drawKnots817共用端点留白。 |
+| `CurtainMetrics` | let | `gapBase` | `static let gapBase: CGFloat` | 34 | 初值CGFloat16；gap49按scale，Controller.contentSize、Scene.render、Canvas.layoutCards1029、Layout.metrics929消费。 |
+| `CurtainMetrics` | let | `paddingBase` | `static let paddingBase: CGFloat` | 36 | 初值CGFloat22；padding50按scale，共同总宽/居中排布和Layout.metrics使用。 |
+| `CurtainMetrics` | let | `clipHeightBase` | `static let clipHeightBase: CGFloat` | 38 | 初值CGFloat20；clipHeight51按scale，Card.init187/update212/clipHeight178及Canvas尺寸1031消费。 |
+| `CurtainMetrics` | let | `cardRadiusMin` | `static let cardRadiusMin: CGFloat` | 40 | 初值CGFloat8；cornerRadius61作为缩放后的下限，Card.draw235消费。 |
+| `CurtainMetrics` | let | `cardRadiusMax` | `static let cardRadiusMax: CGFloat` | 41 | 初值CGFloat25；cornerRadius61缩放上限，与min共同夹cardWidth*0.16；无图片缓存。 |
+| `CurtainMetrics` | let | `bottomInsetBase` | `static let bottomInsetBase: CGFloat` | 43 | 初值CGFloat12；bottomInset52按scale，正式/预览总高与Layout.metrics942消费。 |
+| `CurtainRopeGeometry` | let | `width` | `let width: CGFloat` | 78 | init86保存max(width,1)；t94归一化x，slope106分母，Rope.path804和取样895消费。 |
+| `CurtainRopeGeometry` | let | `y` | `let y: CGFloat` | 80 | init87保存ropeTop；y(atX:)100和Rope.path806–809/knots819取基线。 |
+| `CurtainRopeGeometry` | let | `sag` | `let sag: CGFloat` | 81 | init89–90=min有效width*0.018与sagMax(scale)；y100/slope106/path808–809共用。 |
+| `CurtainRopeGeometry` | let | `scale` | `let scale: CGFloat` | 83 | init88保存max(scale,0.5)；sag上限、Rope.draw751/路径/装饰及Card布局用同一几何值。 |
+| `CurtainCardView` | let | `pasteboardQueue` | `private static let pasteboardQueue` | 131 | 初值既有串行userInitiated队列com.sxyq.frsetnext.curtain-pasteboard；copyToPasteboard626–647后台读取原文件Data后main发布，只捕获fileURL/结果，不强持card或thumbnail。 |
+| `CurtainCardView` | let | `item` | `let item: CurtainItem` | 134 | init181保存传入CurtainItem；copy/save/pin/remove/menu/拖拽均用该固定值，文件URL供实际动作，不保存原图对象。 |
+| `CurtainCardView` | var | `cardSize` | `private(set) var cardSize: CGSize` | 136 | init182保存，update209原地覆盖；draw236–239/按钮布局489–507/拖拽653/snapshot663消费，保持Live路径不重建card。 |
+| `CurtainCardView` | var | `railScale` | `private(set) var railScale: CGFloat` | 137 | init183保存，update210覆盖；clipHeight178、drawClip333与layoutButtons490按比例使用。 |
+| `CurtainCardView` | let | `thumbnail` | `private let thumbnail: CGImage?` | 138 | init184保存构造传入可选CGImage，无额外解码；draw255–273直接绘制，snapshot659–661用同对象构造NSImage；reload移旧card解除其引用。 |
+| `CurtainCardView` | var | `tracking` | `private var tracking: NSTrackingArea?` | 139 | 初值nil；updateTrackingAreas370先移旧area，371–375新建并保存，随view树退出；不持像素。 |
+| `CurtainCardView` | var | `hovered` | `private var hovered` | 140 | 初值false；mouseEntered380置true/Exited391置false；draw296–314、startSway409及按钮显示消费。 |
+| `CurtainCardView` | var | `mouseDownPoint` | `private var mouseDownPoint: NSPoint?` | 141 | 初值nil；mouseDown548保存视图点，Dragged569–570算4点拖动阈值，mouseUp577 defer归nil。 |
+| `CurtainCardView` | var | `didStartDrag` | `private var didStartDrag` | 142 | 初值false；mouseDown549重置，Dragged571置true仅起拖一次，mouseUp585阻止拖后再复制。 |
+| `CurtainCardView` | var | `resizeMode` | `private var resizeMode` | 144 | 初值false；mouseDown552取command状态，Dragged562走缩放，mouseUp578 defer弹cursor并复false，580–583触发原resizeEnd。 |
+| `CurtainCardView` | var | `lastResizeScreenX` | `private var lastResizeScreenX: CGFloat` | 148 | 初值CGFloat0；mouseDown553取屏幕x，Dragged563–565差分/覆盖；沿屏幕坐标避免窗口变宽反馈。 |
+| `CurtainCardView` | var | `isLiveResizing` | `private(set) var isLiveResizing` | 150 | 初值false；update211同步live参数，draw269决定low/high插值；结束由非live reload新card或update恢复原显示。 |
+| `CurtainCardView` | var | `swayPhase` | `var swayPhase: Double` | 157 | 初值Double0；Canvas.layoutCards1063按index*0.618赋值；startSway418/422调整原动画相位/周期。 |
+| `CurtainCardView` | var | `animatesIdleSway` | `var animatesIdleSway` | 158 | 初值true；Canvas1064从宿主同步，Scene初始化把Canvas设false；startSway409决定是否建原微摆动画。 |
+| `CurtainCardView` | let | `closeButton` | `private let closeButton` | 160 | 初值NSButton(.zero)；setupButtons481配置removeTapped，layoutButtons494–496按cardSize放，setButtonsHidden/refreshAccessibility统一更新。 |
+| `CurtainCardView` | let | `saveButton` | `private let saveButton` | 161 | 初值NSButton(.zero)；setupButtons482配置saveTapped，layoutButtons497–499定位，回调消费固定item。 |
+| `CurtainCardView` | let | `pinButton` | `private let pinButton` | 162 | 初值NSButton(.zero)；setupButtons483配置pinTapped，layoutButtons500–502定位，回调消费固定item。 |
+| `CurtainCardView` | var | `onRemove` | `var onRemove: ((CurtainItem) -> Void)?` | 164 | 初值nil；Canvas1055弱转到Canvas.onRemove，527调用；正式Controller弱remove，Scene弱删本地entries。 |
+| `CurtainCardView` | var | `onSave` | `var onSave: ((CurtainItem) -> Void)?` | 165 | 初值nil；Canvas1056弱转发，528调用；正式Controller.saveAs文件路径，Scene反馈演示不落盘。 |
+| `CurtainCardView` | var | `onPin` | `var onPin: ((CurtainItem) -> Void)?` | 166 | 初值nil；Canvas1057弱转发，529调用；正式ScreenshotManager.pin(url:)链复用，Scene反馈演示。 |
+| `CurtainCardView` | var | `onCopy` | `var onCopy: ((CurtainItem) -> Void)?` | 168 | 初值nil；Canvas1060按宿主注入；copyToPasteboard624存在则转发并return，正式默认走后台文件Data复制，Scene弱反馈。 |
+| `CurtainCardView` | var | `onDrag` | `var onDrag: ((CurtainItem) -> Void)?` | 169 | 初值nil；Canvas1061注入，beginDrag651存在则转发并return；默认NSURL拖拽配snapshot，无原图文件解码。 |
+| `CurtainCardView` | var | `onReveal` | `var onReveal: ((CurtainItem) -> Void)?` | 170 | 初值nil；Canvas1062注入，revealInFinder698优先回调；正式默认按item.fileURL显示，Scene弱反馈。 |
+| `CurtainCardView` | var | `reduceMotion` | `var reduceMotion` | 171 | 初值NSWorkspace当前降低动态设置；Canvas1071同步，mouseEntered386/startSway409/refreshAccessibility535抑制原动态并清动画。 |
+| `CurtainCardView` | var | `reduceTransparency` | `var reduceTransparency` | 172 | 初值NSWorkspace降低透明度；Canvas1072同步，configure516与refreshAccessibility533把按钮底alpha选1或0.55。 |
+| `CurtainCardView` | var | `onResizeStep` | `var onResizeStep: ((CGFloat) -> Void)?` | 174 | 初值nil；Canvas1058弱转发，command drag566、scroll597、菜单zoom686/691触发既有宿主resizeStep。 |
+| `CurtainCardView` | var | `onResizeEnd` | `var onResizeEnd: (() -> Void)?` | 176 | 初值nil；Canvas1059弱转发，mouseUp581/菜单zoom687/692直接调用，scroll608弱work防抖后触发。 |
+| `CurtainCardView` | var | `orderObservers` | `private var orderObservers: [NSObjectProtocol]` | 436 | 初值[]；viewDidMoveToWindow440–441先remove旧token；456–458按当前window添4个main队列弱self观察。deinit473逐个移除，syncSwayVisibility463–470按可见性停/启动画。 |
+| `CurtainCardView` | let | `swayKey` | `private static let swayKey` | 476 | 初值字符串curtain.sway；startSway411/424查/加、stopSway428移除同一个动画key，无新增图像。 |
+| `CurtainCardView` | var | `scrollResizeEndWork` | `private var scrollResizeEndWork: DispatchWorkItem?` | 604 | 初值nil；scheduleScrollResizeEnd607取消旧work，608–610弱self排main350ms；cancel618–619 cancel/归nil，新mouseDown547及view移出444调用。 |
+| `CurtainLayout` | let | `absMinCardWidth` | `static let absMinCardWidth: CGFloat` | 917 | 初值CGFloat36；metrics935–938在fit不足72时用原绝对下限，保留原两轮几何计算，不改连续挤压。 |
+| `CurtainCanvasView` | let | `rope` | `private let rope` | 948 | 初值CurtainRopeView()；init970入树，reload997换style，layoutCards1044–1046/1089赋frame/geometry/loadPoints；只有几何/颜色绘制。 |
+| `CurtainCanvasView` | var | `cardViews` | `private var cardViews: [CurtainCardView]` | 949 | 初值[]；reload995逐个移旧view/996清；layoutCards1053–1066只在需新卡时构造并append，updateLayout1012–1019比数量/UUID后复用；关闭视图树或重载解除旧引用。 |
+| `CurtainCanvasView` | var | `animatesIdleSway` | `var animatesIdleSway` | 950 | 初值true；Scene.init28设false，layoutCards1064拷给card；stopAnimations976–981把现卡降动态并移所有动画。 |
+| `CurtainCanvasView` | var | `onRemove` | `var onRemove: ((CurtainItem) -> Void)?` | 952 | 初值nil；Controller.ensurePanel173/Scene.init51弱注入，Canvas1055再弱转到card.removeTapped；无循环强持截图。 |
+| `CurtainCanvasView` | var | `onSave` | `var onSave: ((CurtainItem) -> Void)?` | 953 | 初值nil；Controller.ensurePanel174静态saveAs/Scene.init49弱反馈，Canvas1056分发。 |
+| `CurtainCanvasView` | var | `onPin` | `var onPin: ((CurtainItem) -> Void)?` | 954 | 初值nil；Controller.ensurePanel175静态pin/Scene.init50弱反馈，Canvas1057分发。 |
+| `CurtainCanvasView` | var | `onCopy` | `var onCopy: ((CurtainItem) -> Void)?` | 956 | 初值nil；Scene.init46弱反馈；Canvas1060注入每个新card，正式保持nil走原文件复制。 |
+| `CurtainCanvasView` | var | `onDrag` | `var onDrag: ((CurtainItem) -> Void)?` | 957 | 初值nil；Scene.init47弱反馈；Canvas1061注入新card，正式nil走NSURL拖拽。 |
+| `CurtainCanvasView` | var | `onReveal` | `var onReveal: ((CurtainItem) -> Void)?` | 958 | 初值nil；Scene.init48弱反馈；Canvas1062注入新card，正式nil走已有Finder路径。 |
+| `CurtainCanvasView` | var | `reduceMotion` | `var reduceMotion` | 959 | 初值NSWorkspace当前设置；Scene.update97写，layoutCards1071/1081用于card和落入动画；Canvas.stopAnimations清原动画。 |
+| `CurtainCanvasView` | var | `reduceTransparency` | `var reduceTransparency` | 960 | 初值NSWorkspace当前设置；Scene.update98写，layoutCards1072/1073同步card并refreshAccessibility。 |
+| `CurtainCanvasView` | var | `onResizeStep` | `var onResizeStep: ((CGFloat) -> Void)?` | 962 | 初值nil；Controller.ensurePanel176或Scene.init57弱注入，空白command drag1115/scroll1135直接触发，card经1058弱转发。 |
+| `CurtainCanvasView` | var | `onResizeEnd` | `var onResizeEnd: (() -> Void)?` | 963 | 初值nil；Controller.ensurePanel177或Scene.init64弱注入，mouseUp1125/scroll1144触发，card经1059转发。 |
+| `CurtainCanvasView` | var | `canvasResizeLastScreenX` | `private var canvasResizeLastScreenX: CGFloat?` | 1094 | 初值nil；command mouseDown1103置屏幕x，Dragged1113–1114差分/覆盖，mouseUp1123归nil并pop原cursor，再resizeEnd1125。 |
+| `CurtainCanvasView` | var | `scrollResizeEndWork` | `private var scrollResizeEndWork: DispatchWorkItem?` | 1140 | 初值nil；scheduleScrollResizeEnd1143取消旧项后1144–1146弱self排main350ms；cancel1151–1152 cancel/归nil，mouseDown1098和window=nil1158调用。 |
+
+### 完整直接链与释放边
+
+- Controller.ensurePanel→CurtainCanvasView→Card.init，Controller.rebuild→Canvas.reload/updateLayout/layoutCards。原Controller实际读版0f00f957加本次5652–5810包+4/-3，除此仅复用5548–5650已读体；Scene预览实际版43c90721及桥接卸载见5812节。card.item只有文件URL/Date/CGSize/UUID，真正持图是controller.thumbnails和card.thumbnail；多个引用不计多个像素副本。
+- `CurtainCardView.func update(cardSize: CGSize, railScale: CGFloat, live: Bool)`208–215只改几何，`override func draw(_ dirtyRect: NSRect)`219–318用现有thumbnail绘制到当前NSGraphicsContext，不创建整屏CGImage/重解原文件；`private func snapshot() -> NSImage`658–664包同一缩略图供原拖拽。原aspectFill、翻转补偿、插值与clip保持；真实绘制驻留和render server开销沿原量测TODO，不把源注释的性能句当本轮量测结果。
+- `private func copyToPasteboard()`623–648捕获fileURL，在原串行pasteboardQueue读Data，main仅按该次Result成功或错误发布；无card/self/thumbnail强捕获，操作在用户已发起后按原流程完成，不加离窗取消。剪贴板内容在系统pasteboard生命周期存在；这些文件PNG字节不能按card引用数估算为多张解码整屏图。保存/钉图/定位/拖拽所需旧完整链复用原包。
+- `override func viewDidMoveToWindow()`438–460与syncSwayVisibility463–470、deinit472–474已读；4类窗口通知回调均weak self/main，换窗口和析构移token，脱离窗口停摆并cancel滚轮350ms收尾。Canvas.viewDidMoveToWindow1155–1159也取消其独立work，两个work都弱self。mouseDown取消旧滚轮尾→屏幕x差分拖动→mouseUp提交原resizeEnd；scroll按precise标识选择0.6/2.0系数，保留原触控板行为。
+- Canvas.reload先移除旧card并清数组；同数量/id的updateLayout仅复用几何，缩略图替换经Controller非live rebuild创建新card。Controller隐藏保留卡片/缩略图，dismissAll/删最后项清控制器窗口/画布根，reload和原视图退出解除card.thumbnail根；在途拖拽/剪贴板动作沿各自消费者生命周期，不另造资源清理通道。
+- 原Geometry.init85–91/t93–95/y98–101/slope104–107/tilt112–116与Rope绘制747–902完整读到；帘线Geometry、Card倾角、绘制路径、装饰点均沿当前几何实现。本包只补字段真实消费，连续曲面/挤压/回弹/微摆与上下限保持。Layout.metrics919–943的两轮计算是有界几何，不含SwiftUI GeometryReader状态反馈或后台Task。
+
+### 稳定交付
+
+61个原stored声明建议REVIEWED_OK，新增确定源码问题0，业务源码diff=0；该Swift与本节停写。本目录本轮完成Controller13+Model9+Reveal11+SettingsPreview14+Window61=108个原stored证据；CURTAIN-ATTACH-ORDER已由独立5652节修复为FIXED（+4/-3），不重复生成旧包。两Annotation独立FIXED节保留，Plato统一共享资料/Git/编译。实际UI、性能与2GB原TODO/读取截止不变。
+
+下一相邻Capture入口为History/CaptureHistoryStore.swift与CaptureHistoryView.swift：旧updateOCR/识码路径消费者已在原MD735/863/1161等节读齐，只补当前原表stored中真实未交字段；随后Capture余项→Recording，Monitor/Storage新归属已由主协调改给B，本代理按最新分工不再接Storage声明。当前无send_input接口，准确稳定节路径留本线程供主协调转Plato。
+
