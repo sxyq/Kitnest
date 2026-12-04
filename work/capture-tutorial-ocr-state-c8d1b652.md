@@ -6603,3 +6603,74 @@ PinChrome28 + PinSettingsPreview13 + PinWindow83，共124个当前NOT_REVIEWED�
 本批46个stored键完成，新增确定源码问题1项已最小处理，源码状态FIXED；其余声明建议REVIEWED_OK。源码`ScreenshotOCRWindow.swift`从本节起停写，供Plato统一无UI编译、原表/模块文档/Git整合。字符流显示、复制/翻译与窗口退出的真实行为留原实机TODO；未执行UI、编译、测试或量测。约2GB现场窄读按主协调最新分工由B承接，本批不新增现场归因。
 
 正式send_input不在当前运行工具中，稳定路径由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。本批原表与声明身份已于同一次串行读取取得；源码之外只追加本原MD，旧稳定节不迁移。后续Capture入口为原表尚缺的Screenshot/CaptureActionChain连续声明，Recording/Monitor/Storage不再读取。
+
+## Screenshot动作注册/工具条状态：31个原stored声明稳定增量
+
+### 原表身份与实际文件阅读版
+
+本节仅新增CaptureActionChain21键、CaptureActionToolbarView10键，不重复616–720节已闭合的动作面板持图10键，也不重新计入上节OCR46。原CSV为`docs/00-总览/数据表/FrsetNext-函数清单.csv`；31行读取时均NOT_REVIEWED，reviewed_revision为空。共同字段实际为`module=Capture,has_body=0,property_kind=stored,accessors="",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下两表分别给实际file、owner、kind、name、完整signature和原CSV line，未把静态注册闭包或属性初始化误计成新函数。
+
+| 实际file（源码根apps/FrsetNext/Sources/） | 文件实际阅读版 | 该文件工作区源码diff |
+|---|---|---|
+| Features/Capture/Screenshot/CaptureActionChain.swift | c8d1b6529defe59c62d69c120e724d2db84cb6c2 | 0 |
+| Features/Capture/Screenshot/CaptureActionToolbarView.swift | 85571a9b6c7a52d7cd4bc7034c762d6234596bc3 | 0 |
+| Features/Settings/Panes/PersonalizationPreview.swift，仅直接消费者 | f2e56d4dccd9fd79c3f6053a0b8163328da4ad1e | 0 |
+| App/FrsetNextApp.swift，仅capturebar直接入口 | 0f00f957bfc80946ee0516fb2d7412295f0f78fa | 0 |
+
+注册表、分组、模型和工具条511行全文的新增缺边已连续读完；原present/dismiss/finishDismissal/execute持图退出执行体沿616–720节复用，仅补本节新声明的赋值与消费。设置/App文件只读明确消费者，不扩大为其模块审阅或源码归属。
+
+### CaptureActionChain.swift：21个原完整stored键
+
+| owner | kind | name | 完整signature | line | 真实初值、入口与消费者 |
+|---|---|---|---|---|---|
+| CaptureActionTool | let | id | `public let id: String` | 23 | public init30–34按参数赋值；tools70–156提供固定动作ID；tool(id:)190–192、perform208–211、按钮ForEach/键盘动作查找消费。 |
+| CaptureActionTool | let | title | `public let title: String` | 24 | init接收动作中文标题；工具条主/子按钮、helpText与模型预览反馈使用；无图片引用。 |
+| CaptureActionTool | let | systemImage | `public let systemImage: String` | 25 | init接收SF Symbol名；primarySplitBar/iconCell/pillCell/submenu的Image(systemName:)消费。 |
+| CaptureActionTool | let | key | `public let key: Character?` | 27 | init默认nil，少数注册项显式c/s/p/g/o/r/f/t/e/b/d/h/l；installKeyMonitors416–422只在Command修饰时按该字段查对应动作。 |
+| CaptureActionTool | let | handler | `public let handler: (CGImage, URL) -> Void` | 28 | init保存escaping同步闭包；静态tools初始化时只注册闭包，不捕获某次截图；perform210在执行时传入本次image/url。图帘/近期复制分支显式Task@MainActor，其余沿现有动作入口。 |
+| CaptureActionGroup | let | id | `public let id: String` | 39 | init47–51赋参数；groups161–180的7个固定组ID；SwiftUI ForEach、anchor字典、hovered/expanded与expandedGroup匹配使用。 |
+| CaptureActionGroup | let | title | `public let title: String` | 40 | init接收“复制/近期复制/识别/钉住/长截图/编辑/更多”；主按钮fallback、子菜单标题/helpText消费。 |
+| CaptureActionGroup | let | systemImage | `public let systemImage: String` | 41 | init赋组图标名；iconCell260在没有primaryTool图标时消费。 |
+| CaptureActionGroup | let | primary | `public let primary: String?` | 43 | init赋主动作，更多组为nil；primaryID474–476直接返回，activate402–408仅nil时展开组，其他组执行自己的固定primary。 |
+| CaptureActionGroup | let | items | `public let items: [String]` | 45 | init保存有序动作ID；menuItems483–485原样返回；ForEach347及isDefault498–503消费，不把当前截图或执行结果放入分组。 |
+| CaptureActionChain | let | keyShowToolbar | `static let keyShowToolbar` | 59 | "capture.afterSelect.showToolbar"；showToolbarAfterSelection60–63按Bool默认true读写同一Preferences键；present219仅按偏好选工具条或直接默认动作。 |
+| CaptureActionChain | let | groups | `public static let groups: [CaptureActionGroup]` | 161 | 7组静态有序数组，成员完整读取161–180；三种工具条布局与派生查询共同复用；只存字符串/组值，没有每帧重建。 |
+| CaptureActionChain | var | debugExpandGroup | `public static var debugExpandGroup: String?` | 239 | 默认nil；FrsetNextApp.application(_:open:)的capturebar分支298–299写expand查询值；panel.present325取到model.debugExpand后326清nil，仅供下一次呈现消费。 |
+| CaptureToolbarModel | var | defaultToolID | `@Published var defaultToolID: String?` | 441 | 默认nil；panel.present321由ScreenshotManager.defaultAction经toolID映射写入；工具条isDefault498–503用于高亮。Return实际执行在installKeyMonitors411–414重新读取默认偏好，主按钮仍按组primary。 |
+| CaptureToolbarModel | var | style | `@Published var style: CaptureToolbarStyle` | 443 | 初值.pillBar；正式present323每次读取CaptureToolbarStyle.current；设置预览283/299从draft.toolbarStyle赋有效枚举。工具条bar167–172切三种布局，onChange115取消悬停任务并清hovered/hoveredItem。 |
+| CaptureToolbarModel | var | isSettingsPreview | `@Published var isSettingsPreview` | 446 | 初值false；设置预览onAppear285置true，模型与正式panel模型分离。pick454–462为true时只写预览文字/回调；previewSection禁拖拽，Button.focusable只在预览允许焦点。 |
+| CaptureToolbarModel | var | previewFeedback | `@Published var previewFeedback` | 447 | 初值""；预览pick457生成“预览 · 工具名”；previewSection143–150仅在预览且非空时显示，正式执行不写本字段。 |
+| CaptureToolbarModel | var | onPreviewFeedback | `var onPreviewFeedback: ((String) -> Void)?` | 448 | 默认nil；AppearancePreviewBlock.onAppear286赋更新toolbarFeedback闭包，pick458消费；该预览onDisappear355清nil，解除这一回调对预览状态的持有。 |
+| CaptureToolbarModel | var | debugExpand | `var debugExpand: String?` | 450 | 默认nil；present325保存一次性debugExpandGroup；工具条onChange(presentToken)113用它设置expanded，下一次正式present会由nil覆盖。 |
+| CaptureToolbarModel | var | onPick | `var onPick: ((String) -> Void)?` | 451 | 默认nil；panel.init273赋weak-panel闭包→execute(toolID:)；模型pick460只在非设置预览分支调用。回调不直接闭包捕获某次image。 |
+| CaptureToolbarModel | var | onDismiss | `var onDismiss: (() -> Void)?` | 452 | 默认nil；panel.init274赋weak-panel的dismiss闭包。当前CaptureActionToolbarView511行没有读取此字段；真正Esc/外部点击退场仍是原面板/TransientWindowCenter入口，本次不虚构额外调用。 |
+
+上述tools初始化闭包完整读取了复制、OCR/翻译/识码、钉图形态、保存、图帘、美化/标注、AirDrop、历史和长图注册。它们的具体执行体沿既有稳定包复用；本节只把handler的图像/URL输入边连到原入口，不重新制造持图、二维码或长图修复。
+
+### CaptureActionToolbarView.swift：10个原完整stored键
+
+| owner | kind | name | 完整signature | line | 真实初值/注入、消费与退出 |
+|---|---|---|---|---|---|
+| CaptureToolbarButtonStyle | var | reduceMotion | `@Environment(\.accessibilityReduceMotion) private var reduceMotion` | 13 | 由SwiftUI环境提供；makeBody15–20在减少动态效果时禁按压缩放与动画，不在本文件硬编码系统偏好初值。 |
+| CaptureActionToolbarView | var | model | `@ObservedObject var model: CaptureToolbarModel` | 41 | 正式panel.init276传入同一持久模型，设置预览432传入独立@StateObject模型；body/previewSection/bar/派生与pick读取；图片仍只经原model.preview槽交接。 |
+| CaptureActionToolbarView | var | previewPersonalization | `@Environment(\.settingsPreviewPersonalization) private var previewPersonalization` | 42 | SwiftUI环境注入；设置预览PersonalizationPreview235传p；windowRadius43读预览值或.shared.cornerRadius，body圆角/GlassSurface复用。 |
+| CaptureActionToolbarView | var | hovered | `@Stored private var hovered: String?` | 46 | 显式nil；handleHover441写组ID、离开432清nil；任务448核同组后才展开；换轮、换样式、消失及collapse清nil。 |
+| CaptureActionToolbarView | var | expanded | `@Stored private var expanded: String?` | 48 | 显式nil；toggle425切组，hover任务450写组；expandedGroup457–460派生子菜单；collapse419/离开延迟437/消失124清nil，presentToken113按本轮debug值重置。 |
+| CaptureActionToolbarView | var | hoveredItem | `@Stored private var hoveredItem: String?` | 50 | 显式nil；submenu379–380写当前子项ID，372消费悬停背景；换轮/样式/消失/collapse清nil。 |
+| CaptureActionToolbarView | var | hoverTask | `@Stored private var hoverTask: Task<Void, Never>?` | 51 | 默认nil；handleHover429–453先cancel旧槽，再存@MainActor延迟220ms关闭或300ms展开任务；sleep异常直接return，并核hovered状态。onChange(presentToken/style)、onDisappear、collapse和toggle都有cancel；槽在这些出口不额外nil，下一handleHover覆盖。 |
+| CaptureActionToolbarView | var | reduceMotion | `@Environment(\.accessibilityReduceMotion) private var reduceMotion` | 52 | 环境值；iconCell273、collapse419、toggle424、handleHover437/449据此去缩放/动画。未改变连续曲面或窗口动画参数。 |
+| CaptureActionToolbarView | var | reduceTransparency | `@Environment(\.accessibilityReduceTransparency) private var reduceTransparency` | 53 | 环境值；body87–98在减少透明度时只用windowBackgroundColor圆角底，否则只放一个GlassSurface，保留原分支。 |
+| CaptureActionToolbarView | let | barHeight | `private let barHeight: CGFloat` | 55 | 固定56点；body67只约束底部bar高度，预览区取剩余高度；子菜单通过按钮anchor/GeometryReader定位，没有把布局结果写回此常量。 |
+
+### 实际调用链、线程与取消/持图边界
+
+- 正式链：选区生产→`@MainActor CaptureActionChain.present(image:url:selectionAppKit:completion:)`217–227→单例panel.present311–348→model发布preview/defaultToolID/style/debugExpand/presentToken。工具条按钮activate→pick410–413→model.pick454–462→weak-panel onPick→execute429–434。execute在退场前取image/url，由原dismiss完成闭包交`public static func perform(id: String, image: CGImage, url: URL)`208–211，再进入注册handler。键盘Cmd+单字符、Return及Esc在原local monitor404–427按当前事件窗口路由。
+- 面板原持图槽/退出完整证据仍是616–720节：finishDismissal先增presentToken，清currentImage/currentURL/model.preview，onCaptureFinished单次取走；旧动画按原token不清新轮。这里的31键不新增CGImage、CGContext、PNG Data或图像缓存。model与hosting树为复用保持，不把orderOut写成视图或窗口已析构。SwiftUI.onChange/onDisappear是声明的状态取消入口，其真实隐藏/重现执行时点仍属原实机TODO。
+- 悬停链：SwiftUI主线程hover/click→handleHover先cancel；220/300ms等待位于@MainActor任务，取消通过Task.sleep抛错退出；成功路径以当前hovered/expanded再次判定。换轮token、改样式、子项选择和退场各沿上述原取消/状态清理出口。任务可能在等待期间持有视图状态/模型引用，不按Task槽个数推算图像副本或约2GB驻留。
+- 设置预览链：AppearancePreviewBlock的独立toolbarModel199→onAppear277–292设置style/sample image/isSettingsPreview/反馈闭包→432同一工具条视图。model.pick只反馈标题，既不走onPick也不调用任何截图动作；onDisappear351–357清反馈闭包与页面反馈。AppearancePreviewBlock仅作为这8个模型字段的必要消费者，不新增其原表键。
+- 深链必要入口：FrsetNextApp.swift `func application(_ application: NSApplication, open urls: [URL])`220中的capturebar290–311，先写展开组，现有detached仅抓图，随后MainActor.run302–310才调用present。本轮只读既有分支，未运行任何深链或抓图。debugExpandGroup本身不保存图片，也没有被当作每个抓图任务独立的上下文。
+- 辅助功能/焦点：减透明度走单一不透明底，普通路径单一GlassSurface；减动态效果控制按钮/悬停动画。正式panel非激活样式、canBecomeKey与原local monitor保持；设置预览的.focusable(model.isSettingsPreview)不冒充正式窗口键盘实现。
+
+本节31个新原stored键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写本节。只追加原MD，Plato负责原CSV/模块文档/Git。原OCR流式+3/-2包6503–6605已由主协调接收并转Plato，本轮未改该Swift。未运行UI、编译、测试、性能量测；31键的源码结论与实机TODO分开。
+
+当前运行工具没有正式send_input，稳定路径/范围留本线程供主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。下一Capture相邻原文件为CaptureAppearanceDraft/CaptureAppearanceSample；先扣待导入的本节，不重复读取Recording、Monitor/Storage或B现场。
