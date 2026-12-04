@@ -6222,3 +6222,202 @@ index 891b63d8..7829fe46 100644
 - 复制使用ImageProcessor按当前item.url取原图→ScreenshotManager.copyToPasteboard旧完整链；继续标注传该条目annotationState/URL进入既有编辑器图像所有者，生命周期沿4938及后续Annotation包。历史窗自身存缩略图/路径，未把历史数组持有说成整屏图像重复拷贝。
 
 17个原stored建议REVIEWED_OK，新增确定源码问题0，业务源码diff=0；本文件与本节停写。两History文件合计43键为新增原声明证据，旧执行体/教程/持图/二维码/长图包复用。真实取消时解码驻留、窗口关闭后的最终引用释放及滚动行为沿原实机TODO。AI_CHAT_MODEL_REFRESH_OVERLAP的5927–6146源码FIXED节/实际+8/-1与Curtain5652–5810实际+4/-3继续稳定，Plato唯一CSV/docs/Git/统一编译作者；当前无send_input，主协调转本节准确路径给Plato，后续回Capture其他真实未交stored→Recording。
+
+## Pin：钉图菜单/预览/正式窗口持有链（124个原stored声明增量）
+
+Capture/Pin目录无另附AGENTS.md；完整原表键限定Capture/Pin三个文件，原CSV定向读取版`2aef67fb0c1fe6a11e920e99f7579f541107dfef`。共同身份module=Capture、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md。代码阅读基点按文件分别列；各文件读取时工作树diff=0。既有PinWindow内REVIEWED_OK的PinImageView.image、PinnedScreenshotManager.shared/windows/monitor/activeWindow/hasHidden/lastImage沿原Pin7完整包复用，不重计本次83键。
+
+### PinChrome：28个原stored声明
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/Pin/PinChrome.swift`读取版`9d3562c2a9bd0c3171ce0263146e1b70ca59ad72`，阅读时工作区相对HEAD差异0；实际连续读段1–516。
+
+- `PinBubbleModel` / let / `title` / `let title: String` / 原行21：init(model:)40–43接收标题；PinToolbarView悬停/PinCloseButton/排障probe构造短文案后传入；退出随panel内容视图换替。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinBubbleModel` / let / `shortcut` / `let shortcut: String` / 原行22：init40–43随模型保存；A/C/M/0/Esc提示由按钮及probe生产，不持有截图。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinBubbleModel` / let / `usage` / `let usage: String` / 原行23：init40–43保存辅助说明；draw79–103绘文字，仅字符串值。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinBubbleView` / let / `model` / `private let model: PinBubbleModel` / 原行28：let在init40保存单一模型；draw读取；PinBubblePanel.show每次新建view并替换contentView130，关闭hide只orderOut，下一次show替换旧View。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinBubbleView` / let / `titleFont` / `static let titleFont` / 原行30：静态NSFont11.5 medium，measure/draw复用，无逐窗图片存储。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinBubbleView` / let / `badgeFont` / `static let badgeFont` / 原行31：静态等宽9.5 semibold，badgeWidth/measure/draw复用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinBubbleView` / let / `usageFont` / `static let usageFont` / 原行32：静态10号字体，measure/draw复用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinBubbleView` / let / `hPad` / `private static let hPad: CGFloat` / 原行34：静态9pt，measure64、draw80/87、badge布局使用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinBubbleView` / let / `vPad` / `private static let vPad: CGFloat` / 原行35：静态6pt，measure65、draw80/85使用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinBubbleView` / let / `badgeH` / `private static let badgeH: CGFloat` / 原行36：静态14pt，draw95按钮徽标使用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinBubbleView` / let / `gap` / `private static let gap: CGFloat` / 原行37：静态6pt，measure64及title徽标横间距使用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinBubblePanel` / var / `isShowing` / `private var isShowing` / 原行123：初值false；show145/149设true，hide168–177动画完成orderOut后仍false；重复show刷新contentView/位置但复用面板。面板内容仅短文案，无截图。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuView` / let / `width` / `static let width: CGFloat` / 原行197：静态236pt；PinMenuPanel.init407/layoutPanel505及reload489保持统一宽。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuView` / let / `rowHeight` / `static let rowHeight: CGFloat` / 原行198：静态30pt；height258与reload/rowIndex277、draw311逐行共用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuView` / let / `pad` / `static let pad: CGFloat` / 原行199：静态6pt；height258、hit测试275与draw边界311共用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuView` / var / `rows` / `private var rows: [(entry: PinMenuEntry?, title: String, image: NSImage?, detail: String?, isBack: Bool)]` / 原行201：初值[]；setEntries228–255按当前stack entries重建条目与系统符号着色NSImage；鼠标draw复用。panel是宿主每图长期子对象，hide仅orderOut保留列表图标/条目直到重载或宿主退出；内容不含截图。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuView` / var / `hovered` / `private var hovered` / 原行202：初值-1；mouseMoved281–284 / mouseExited286–288更新，draw310–316只绘当前悬停底色。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuView` / var / `tracking` / `private var tracking: NSTrackingArea?` / 原行203：初值nil；updateTrackingAreas264–272移旧区并设新区，视图树退场随view结束。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuView` / var / `onPick` / `var onPick: ((String) -> Void)?` / 原行205：初值nil；PinMenuPanel.init417–420装弱self闭包，再转发面板onPick并dismiss；仅菜单动作id。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuView` / var / `onPush` / `var onPush: ((String, String, [PinMenuEntry]) -> Void)?` / 原行206：初值nil；init421–425弱self追加子菜单stack并reload(push:true)。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuView` / var / `onBack` / `var onBack: (() -> Void)?` / 原行207：初值nil；init426–430弱self回退stack并reload(push:false)。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuView` / let / `titleFont` / `static let titleFont` / 原行209：静态系统12号，用draw标题属性。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuView` / let / `detailFont` / `static let detailFont` / 原行210：静态系统11号，用draw细节文案。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuPanel` / let / `listView` / `private let listView` / 原行397：init397创建唯一PinMenuView，431设contentView；reload更新entries/frame；面板随所属PinnedScreenshotContentView/窗口退出。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuPanel` / var / `stack` / `private var stack: [(title: String, entries: [PinMenuEntry])]` / 原行398：初值[]；present449替换成根菜单，push423 append，back428 removeLast；reload取last渲染。仅有限菜单枚举和值，无图像/网络任务。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuPanel` / var / `onPick` / `var onPick: ((String) -> Void)?` / 原行400：初值nil；PinnedScreenshotContentView.init794接弱self handleMenuPick；点击由listView回调。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuPanel` / var / `ownerWindow` / `weak var ownerWindow: NSWindow?` / 原行402：weak NSWindow；showMore/rightClick设置；dismiss480仅重获焦点，不延长钉图窗寿命。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinMenuPanel` / var / `shownGeneration` / `private var shownGeneration` / 原行404：初值0；present448递增，dismiss473捕获，动画回调478只对当前呈现orderOut；不承载图像。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+
+### PinSettingsPreview：13个原stored声明
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/Pin/PinSettingsPreview.swift`读取版`43c907216dc2223ea7a5081d1c70c79bf3a98e32`，阅读时工作区相对HEAD差异0；实际连续读段1–245。
+
+- `PinPreviewScene` / let / `imageView` / `private let imageView: PinImageView` / 原行32：init48用CapturePreviewImage.image（单一静态640×384示意CGImage）创建PinImageView；preview场景引用同对象，不复制桌面图。场景存活时展示，dismantle313调用stop；场景释放才解除视图引用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinPreviewScene` / let / `toolbar` / `private let toolbar` / 原行33：init33一次构造并按interactive加树；布局152–154；NSView树随场景销毁。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinPreviewScene` / let / `closeButton` / `private let closeButton` / 原行34：init34；interactive时按布局放置，关闭回调只隐藏演示控件、并不清共享示意图；场景退出释放。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinPreviewScene` / let / `status` / `private let status` / 原行35：init35建空label，214反馈文字；仅文字，跟随Scene视图生命周期。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinPreviewScene` / var / `bubble` / `private var bubble: PinBubbleView?` / 原行36：init nil；showBubble215–220先移旧再建当前短文案气泡；stop239清除，场景退树释放。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinPreviewScene` / let / `interactive` / `private let interactive: Bool` / 原行37：init必传保存；限制first responder、键鼠与演示控件创建；无图像所有权影响。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinPreviewScene` / var / `pinAppearance` / `private var pinAppearance` / 原行38：初值defaults；update117–133覆盖，绘制/磁吸/缩放动作读；独立值快照而非图像。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinPreviewScene` / var / `offset` / `private var offset` / 原行39：初值zero；方向键/拖动更新，layout140–144读取；纯NSPoint值。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinPreviewScene` / var / `scale` / `private var scale: CGFloat` / 原行40：初值1；快捷键/setScale208/layout138与滚轮/pinch203–206修改，保持现有0.55–1.15交互。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinPreviewScene` / var / `dragOrigin` / `private var dragOrigin: NSPoint?` / 原行41：初值nil；mouseDown191赋坐标，mouseDragged196读取；新拖动替换，不保留截图数据。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinPreviewScene` / var / `dragOffset` / `private var dragOffset` / 原行42：初值zero；mouseDown192捕获偏移，dragged198消费。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinPreviewScene` / var / `hideTask` / `private var hideTask: Task<Void, Never>?` / 原行43：初值nil；showChrome224–234取消旧后建weak-self MainActor延时任务；mouseExited183及stop237取消；无图像捕获，preview固定图依scene。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinPreviewScene` / var / `toolbarHovered` / `private var toolbarHovered` / 原行44：初值false；toolbar闭包75–78更新，hideTask229读取是否隐藏。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+
+### PinWindow：83个原stored声明
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/Pin/PinWindow.swift`读取版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，阅读时工作区相对HEAD差异0；实际连续读段1–1680。已审的PinImageView.image和PinnedScreenshotManager六字段复用原Pin7包，不计本节；本节只纳入原CSV仍NOT_REVIEWED的83项。
+
+- `PinStyle` / let / `keyBorderWidth` / `public static let keyBorderWidth` / 原行16：静态偏好键pin.window.border.width；getter默认1.5/setter夹0…6（24–28），PinAppearance.current读取；无图片。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinStyle` / let / `keyBorderColor` / `public static let keyBorderColor` / 原行17：静态键pin.window.border.color；getter默认auto/setter原值保存；PinAppearance.current和边框着色消费。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinStyle` / let / `keyCorner` / `public static let keyCorner` / 原行18：静态键pin.window.corner.radius；默认10/setter夹0…24；现有每窗appearance与圆角路径使用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinStyle` / let / `keyShadow` / `public static let keyShadow` / 原行19：静态键pin.window.shadow；默认true，setter写Bool；窗口/预览投影消费。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinStyle` / let / `keyMagnet` / `public static let keyMagnet` / 原行20：静态键pin.window.auto.magnet；默认true；拖移/边缘吸附消费。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinStyle` / let / `keyOpacity` / `public static let keyOpacity` / 原行21：静态键pin.window.opacity；默认1.0/setter夹0.15…1；PinImageView绘制alpha使用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinStyle` / let / `keyAutoHide` / `public static let keyAutoHide` / 原行22：静态键pin.window.chrome.autohide；默认2.5秒/setter夹0…10；钉图控制条Timer读取。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinAppearance` / var / `borderWidth` / `public var borderWidth: Double` / 原行110：无默认；init118–127保存Double，current135–141源自PinStyle，menu选择写当前快照和全局setter；draw701–713描边。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinAppearance` / var / `borderColorToken` / `public var borderColorToken: String` / 原行111：无默认；构造器保存auto/white/black/accent，current从偏好读取；边框私有computed转NSColor，preset及菜单修改。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinAppearance` / var / `cornerRadius` / `public var cornerRadius: Double` / 原行112：无默认；构造器保存值，defaults129–132为10；PinImageView.draw681/683/705与窗口预览使用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinAppearance` / var / `shadow` / `public var shadow: Bool` / 原行113：无默认；defaults=true/current偏好；PinnedWindow.init1503与菜单改动1350–1352同步NSWindow.hasShadow。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinAppearance` / var / `magnet` / `public var magnet: Bool` / 原行114：无默认；defaults/current偏好；PinMagnet在拖移路径消费并可在菜单切换。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinAppearance` / var / `opacity` / `public var opacity: Double` / 原行115：无默认；defaults1/current偏好；菜单写本图及全局，PinImageView.draw696作为绘制透明度。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinAppearance` / var / `chromeAutoHide` / `public var chromeAutoHide: Double` / 原行116：无默认；defaults2.5/current偏好；PinnedScreenshotContentView.scheduleChromeHide889设Timer间隔。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinAppearance` / let / `defaults` / `public static let defaults` / 原行129：单一声明默认7项appearance数值；PinPreviewScene init及PinThumb预设读取，不包含图像像素。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinDragGripView` / var / `onDown` / `var onDown: ((NSEvent) -> Void)?` / 原行190：初值nil；PinToolbarView.init325弱self转发NSEvent，PinnedContent init770弱转beginWindowDrag。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinDragGripView` / var / `onDrag` / `var onDrag: ((NSEvent) -> Void)?` / 原行191：初值nil；PinToolbarView.init326转发，PinnedContent init771转continueWindowDrag。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinDragGripView` / var / `onHoverChange` / `var onHoverChange: ((Bool) -> Void)?` / 原行192：初值nil；toolbar init327–332构建短提示PinBubbleModel与grip.frame，内容视图仅接坐标/文案。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinDragGripView` / var / `hoverTracking` / `private var hoverTracking: NSTrackingArea?` / 原行193：初值nil；updateTrackingAreas199–207移旧/建新；view离树释放。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinIconButton` / var / `hovering` / `private var hovering` / 原行237：初值false；mouseEntered252–256/Exited258–262切换，draw264–270消费底色。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinIconButton` / var / `hoverTracking` / `private var hoverTracking: NSTrackingArea?` / 原行238：初值nil；updateTrackingAreas242–250先移旧再注册新，随按钮树退场。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinIconButton` / var / `onHoverChange` / `var onHoverChange: ((Bool) -> Void)?` / 原行240：初值nil；PinToolbarView.init357–367弱self/weak button回调，发短提示及按钮frame；不捕获view或截图。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / var / `reduceTransparency` / `var reduceTransparency` / 原行276：初值取NSWorkspace accessibilityDisplayShouldReduceTransparency；draw436据值选alpha1或0.92，预览update120同步。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `Metrics` / let / `height` / `static let height: CGFloat` / 原行279：静态38pt；PinToolbarView.intrinsicContentSize/fittingSize397–398及窗口布局使用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `Metrics` / let / `hPad` / `static let hPad: CGFloat` / 原行280：静态9pt；barWidth290–291和layout403控制胶囊留白。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `Metrics` / let / `gripWidth` / `static let gripWidth: CGFloat` / 原行281：静态18pt；总宽和layout404确定拖柄占位。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `Metrics` / let / `gapAfterGrip` / `static let gapAfterGrip: CGFloat` / 原行282：静态4pt；总宽291及layout405。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `Metrics` / let / `button` / `static let button: CGFloat` / 原行283：静态32pt；总宽291及layout407–409每个动作键。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `Metrics` / let / `gapBeforeZoom` / `static let gapBeforeZoom: CGFloat` / 原行284：静态4pt；总宽291及layout411。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `Metrics` / let / `zoomWidth` / `static let zoomWidth: CGFloat` / 原行285：静态44pt；总宽291及layout413缩放按钮。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / var / `onAnnotate` / `var onAnnotate: (() -> Void)?` / 原行294：初值nil；按钮selector472转发，PinnedContent.init766弱self接annotateClicked。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / var / `onCopy` / `var onCopy: (() -> Void)?` / 原行295：初值nil；selector473转发，PinnedContent.init767弱self接copyClicked。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / var / `onMore` / `var onMore: (() -> Void)?` / 原行296：初值nil；selector474转发，PinnedContent.init768接showMoreMenuFromToolbar。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / var / `onResetZoom` / `var onResetZoom: (() -> Void)?` / 原行297：初值nil；selector475转发，PinnedContent.init769 setScale(1)。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / var / `onGripDown` / `var onGripDown: ((NSEvent) -> Void)?` / 原行298：初值nil；grip.init325弱self转发，PinnedContent init770接拖动起点。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / var / `onGripDrag` / `var onGripDrag: ((NSEvent) -> Void)?` / 原行299：初值nil；grip.init326转发，PinnedContent init771接拖动增量。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / var / `onHoverChange` / `var onHoverChange: ((Bool) -> Void)?` / 原行301：初值nil；control条tracking428–429提供inside/outside，PinnedContent init772更新toolbarHovered以延后收起。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / var / `onBubble` / `var onBubble: ((PinBubbleModel?, NSRect) -> Void)?` / 原行303：初值nil；grip/三个IconButton/zoom控件闭包转短模型和坐标；PinnedContent init774–777换算到view/屏幕后显示。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / let / `grip` / `private let grip` / 原行305：init305单对象；init325–332装拖动和悬停闭包，layout404赋框；图像动作不读该控件图像。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / var / `iconButtons` / `private var iconButtons: [PinIconButton]` / 原行306：初值[]；init342–369创建三按钮并append，layout406–410按序摆放；panel/宿主视图销毁释放。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / let / `zoomButton` / `private let zoomButton` / 原行307：init307单对象，init372–386配置动作与回调；layout412–413定位，updateZoom443–447变文字。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / var / `hoverTracking` / `private var hoverTracking: NSTrackingArea?` / 原行308：初值nil；updateTrackingAreas418–426替换NSTrackingArea，随toolbar退树。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinToolbarView` / var / `currentPercent` / `private var currentPercent` / 原行310：初值100；updateZoom443–446修改，缩放气泡/标题读取；整数不承载截图。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinTextButton` / var / `onHoverChange` / `var onHoverChange: ((Bool) -> Void)?` / 原行480：初值nil；mouseEntered494–498/Exited500–504反馈悬停；toolbar闭包生成说明文案。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinTextButton` / var / `hoverTracking` / `private var hoverTracking: NSTrackingArea?` / 原行481：初值nil；updateTrackingAreas484–492移旧后重建，按钮退树释放。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinTextButton` / var / `hovering` / `private var hovering` / 原行482：初值false；鼠标进出更新，draw506–513绘底色。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinCloseButton` / var / `onClick` / `var onClick: (() -> Void)?` / 原行518：初值nil；mouseUp553命中后触发；PinnedContent init782弱self接closeClicked，关闭菜单/panel并close window。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinCloseButton` / var / `onHoverChange` / `var onHoverChange: ((Bool) -> Void)?` / 原行519：初值nil；mouseEntered/Exited回调，PinnedContent init783–788生成关闭提示短文案。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinCloseButton` / var / `hovering` / `private var hovering` / 原行520：初值false；鼠标进出切换，draw555–578绘按钮状态。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinCloseButton` / var / `hoverTracking` / `private var hoverTracking: NSTrackingArea?` / 原行521：初值nil；updateTrackingAreas531–539先移旧后重建，关闭视图退树释放。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotScaleHUD` / let / `hudFont` / `private static let hudFont` / 原行586：静态等宽数字12 semibold；hudAttrs613和draw614–617显示缩放值。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotScaleHUD` / let / `hudAttrs` / `private static let hudAttrs: [NSAttributedString.Key: Any]` / 原行587：静态只含font/white foreground color；HUD draw613消费。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotScaleHUD` / var / `percentText` / `private var percentText: String` / 原行592：初值100%；update600–603写，draw614–617绘；不是图像像素数据。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinImageView` / var / `pinAppearance` / `var pinAppearance: PinAppearance` / 原行654：init662保存每窗外观，内容菜单变更后needsDisplay；color/radius/alpha/rotation绘图读取。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinImageView` / var / `rotationQuarter` / `var rotationQuarter` / 原行655：初值0；rotate/resetOrientation改变；draw691/693/695决定变换和宽高互换。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinImageView` / var / `flipH` / `var flipH` / 原行656：初值false；菜单toggle及reset写；draw692做水平变换，flattened在复制/标注导出时消费。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinImageView` / var / `flipV` / `var flipV` / 原行657：初值false；菜单toggle及reset写；draw692和flattened导出消费。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinImageView` / var / `autoBorderColor` / `private lazy var autoBorderColor` / 原行658：lazy；sampledBorderColor对原图一次绘32×32RGBA数组(71–78)，仅局部缓冲，缓存着色NSColor；不另留整屏像素副本。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `resizeBand` / `static let resizeBand: CGFloat` / 原行723：静态10pt；hitZone967–981八向边缘命中使用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `minWindowWidth` / `static let minWindowWidth: CGFloat` / 原行724：静态50pt；resize框架约束1112–1120、applyZoom/ratio约束使用。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `smallModeWidthThreshold` / `static let smallModeWidthThreshold: CGFloat` / 原行725：静态200pt；isSmallMode802–804切隐藏控制条与简化拖动。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `smallModeHeightThreshold` / `static let smallModeHeightThreshold: CGFloat` / 原行726：静态60pt；同isSmallMode逻辑。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `scalePresets` / `static let scalePresets: [Int]` / 原行727：静态[200,150,100,50]；menuEntries1267–1270生成缩放子项。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `opacityPresets` / `static let opacityPresets: [Int]` / 原行728：静态[100,90,80,70,50,30]；menuEntries1276–1279生成透明度子项。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `preciseScrollDivisor` / `static let preciseScrollDivisor: CGFloat` / 原行729：静态3.5；zoomCore1155–1157把精确触控板delta转缩放百分比。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `regularScrollStep` / `static let regularScrollStep: CGFloat` / 原行730：静态12；zoomCore1157–1159鼠标滚轮步长。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `baseSize` / `private let baseSize: NSSize` / 原行733：init755从window初始frame尺寸保存，displayedBaseSize807旋转时换宽高；缩放比例基准。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / var / `currentScale` / `private var currentScale: CGFloat` / 原行734：初值1；resize/zoom/rotate更新，toolbar percent/HUD/菜单读取；纯数值状态。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / var / `onClose` / `var onClose: (() -> Void)?` / 原行736：初值nil；window.init1511装weak window闭包，close button调用；无强持有循环。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / var / `dragStartWindowFrame` / `private var dragStartWindowFrame: NSRect?` / 原行738：初值nil；beginWindowDrag1068捕获，continueWindowDrag1079读并setFrame，mouseUp1129置nil。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / var / `dragStartMouse` / `private var dragStartMouse: NSPoint?` / 原行739：初值nil；beginWindowDrag1070写屏幕点，drag消费，mouseUp归nil。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / var / `activeZone` / `private var activeZone: HitZone?` / 原行740：初值nil；mouseDown1050–1065设body或hitZone，drag调整相应窗口边，mouseUp1132归nil。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `toolbar` / `private let toolbar` / 原行744：init744及755后addSubview778；show/hide和layoutChrome更新，窗口内容树拥有。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `closeButton` / `private let closeButton` / 原行745：init745/addSubview789；close动作/悬停说明/小尺寸始终可触达，树退场释放。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `scaleHUD` / `private let scaleHUD` / 原行746：init746/addSubview792；scale显示/计时隐藏，随内容树退场。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `bubblePanel` / `private let bubblePanel` / 原行748：init748；tooltip显示/隐藏，showBubble1232转换锚点；panel内容只有小文案，无截图。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `menuPanel` / `private let menuPanel` / 原行749：init749；右键/更多显示，ownerWindow弱；stack条目非图像，PinnedContent释放则面板拥有链随之结束。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / var / `hudHideTimer` / `private var hudHideTimer: Timer?` / 原行750：初值nil；showHUD933–936先invalidate旧再排1.6秒弱self，回调隐藏HUD；与窗口关闭无强self捕获。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / var / `chromeHideTimer` / `private var chromeHideTimer: Timer?` / 原行751：初值nil；scheduleChromeHide888–918复用fireDate且weak self；mouseDown/关闭/窗口释放由宿主生命周期，不持续任务。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / var / `chromeVisible` / `private var chromeVisible` / 原行752：初值false；showChrome851写true/hideChrome873写false；动画completion weak self只隐藏当仍闭合的控件。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / var / `toolbarHovered` / `private var toolbarHovered` / 原行753：初值false；toolbar回调更新，Timer903用其决定续延。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `diagonalDownCursor` / `private static let diagonalDownCursor: NSCursor` / 原行941：静态NSCursor由glyph/小NSImage创建，resize游标962调用；20×20图标不是截屏。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+- `PinnedScreenshotContentView` / let / `diagonalUpCursor` / `private static let diagonalUpCursor: NSCursor` / 原行942：静态NSCursor另一对角符号，resize游标963消费。 原属性身份：has_body=0、property_kind=stored、accessors=空、lines=0、status=NOT_REVIEWED、reviewed_revision=空。
+
+### 源码调用与图像生命周期
+
+- PinSettingsPreview.PinLivePreview.makeNSView创建scene，updateNSView将appearance/tint输入既有view.update，dismantleNSView调用stop。scene共享`CapturePreviewImage.image`静态640×384示意CGImage；每个预览PinImageView持同一对象，未新增截图获取或复制。hideTask仅弱捕获scene，stop取消延时项及动画/气泡。场景view树销毁时释放预览引用。
+- 正式入口PinnedScreenshotManager.show(image:at:appearance:)建PinnedScreenshotWindow，contentView持PinnedScreenshotContentView.image；manager.windows数组持窗口直至windowDidClose移除；hideAll只隐藏，closeAll关闭并清窗口数组。lastImage有意保留最近一次图供repinLast，关闭所有窗口不清这单一最近图根；后续show替换。manager记录、window view及lastImage是同一CGImage的多引用，不按引用数乘算像素。
+- 标注/复制分别在annotateClicked1443–1455、copyClicked1458–1473快照本次image和方向值后异步flatten。无旋转翻转则flatten直接返回原CGImage；有变换才以新CGContext绘出方向转换图。标注打开后由既有AnnotationEditorController持有该次输入；复制结果与PNG Data保留至既有pasteboard调用完成，任务结束后局部释放。此处短暂真实新像素缓冲不同于view/manager别名。
+- PinStyle.sampledBorderColor仅在PinImageView.autoBorderColor首次使用时将输入图绘入32×32RGBA局部数组并缓存NSColor；局部data退出函数，未形成整屏副本槽。PinChrome NSImage只为菜单符号生成/着色并由rows持有到setEntries覆盖或宿主view释放，均非截图。
+- PinBubblePanel.hide和PinMenuPanel.dismiss采用既有动画/代次；ownerWindow及回调为weak，不形成内容视图回环。面板隐藏期间菜单仍保留当前rows/stack，条目是固定菜单文案、少量SF符号及值；随所属PinnedScreenshotContentView/窗口最终退出释放。没有后台图像任务；Pinned截图HUD和chrome timer闭包weak self，1.6秒HUD / 外观设定的chrome时段触发，不强留窗口。
+- PinImageView圆角裁绘、alpha、旋转/翻转仅在既有NSGraphicsContext上消费图像；resize命中区/窗口约束、触控板滚轮倍率与磁吸仍沿原逻辑。此包只补声明持有链，不改变连续曲面、缩放、挤压/回弹等已有交互。
+
+### 结果
+
+PinChrome28 + PinSettingsPreview13 + PinWindow83，共124个当前NOT_REVIEWED原stored键有完整初值、直接消费及关闭/覆盖出口；唯一已读REVIEWED_OK的7个PinWindow键排除并复用旧包。新增确定源码问题0，业务源码diff=0，三Swift和本节停写，建议124键REVIEWED_OK。窗口驻留、静态lastImage的有意一图保留和旋转复制瞬时开销分别记录，未据此归因现场2GB。原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`本节后续行段待Plato读取；无send_input接口，交主协调转Plato。接Capture原表下一真实未交完整文件；Recording归B、Monitor/Storage依最新归属不在本队列。
+
+## OCR诊断入口与Refiner注册（8个原stored键）
+
+当前原CSV实际身份：module=Capture、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md；读取版`2aef67fb0c1fe6a11e920e99f7579f541107dfef`。源码`OCRDiagnostics.swift`及`OCRRefiner.swift`均读取版`bf9483dedb6eb09fbf618b91b53ef75bd4e1e75f`、对应工作区差异0。两文件完整执行体已读；OCR目录无单独AGENTS.md。
+
+| 完整键身份 | 初值/使用与退出 |
+|---|---|
+| `OCRDiagnostics#let#sampleLines#static let sampleLines`（has_body=0/property_kind=stored/accessors空/line19/lines0/NOT_REVIEWED） | 三条固定中文诊断样本文字；`makeSample()`113–127排版到临时位图，runPipelineCheck25–60记录真值与两次识别结果。 |
+| `OCRDiagnostics#let#urlTruth#private static let urlTruth`（has_body=0/property_kind=stored/accessors空/line65/lines0/NOT_REVIEWED） | 固定URL真值；`runSmallURLCheck()`91–101对合成图结果做规范化命中比较。 |
+| `SystemOCRRefiner#let#id#public let id`（has_body=0/property_kind=stored/accessors空/line23/lines0/NOT_REVIEWED） | 实例固定字符串system；注册表按id匹配，UI设置沿OCR preference选取。 |
+| `SystemOCRRefiner#let#displayName#public let displayName`（has_body=0/property_kind=stored/accessors空/line24/lines0/NOT_REVIEWED） | 固定“系统识别”显示名称；设置项展示，无图像/任务引用。 |
+| `SystemOCRRefiner#let#summary#public let summary`（has_body=0/property_kind=stored/accessors空/line25/lines0/NOT_REVIEWED） | 固定策略说明；设置项展示，无图像/任务引用。 |
+| `LocalOCRRefiner#let#id#public let id`（has_body=0/property_kind=stored/accessors空/line37/lines0/NOT_REVIEWED） | 实例固定local；注册表查找、偏好选择使用。 |
+| `OCRRefinerRegistry#let#shared#public static let shared`（has_body=0/property_kind=stored/accessors空/line52/lines0/NOT_REVIEWED） | lazy单一注册表；OCRService.recognizeObservations在thorough分支于识别完成后读active，settings的refiner selector写AISettings偏好。 |
+| `OCRRefinerRegistry#let#refiners#private let refiners: [OCRRefiner]`（has_body=0/property_kind=stored/accessors空/line54/lines0/NOT_REVIEWED） | init默认持有System/Local两个小对象，可由init参数替换；all/resolve/active读取。实例随shared存活，不捕获图像；Local执行转OCRService.refineWithPPOCR，子进程生命周期见已读OCR链。 |
+
+诊断真实入口为`FrsetNextApp.handleOpenURL(_:) -> Void`的`ocr`路由，主线程分支调用`OCRDiagnostics.runPipelineCheck()`；该显式排障入口创建合成图并启动一次Task，先Vision fast、再thorough Refiner、延时1.5秒记录常驻内存，继而制作1600×900合成小字URL图并跑fast/thorough。静态样本/真值不持图；图片只由本次Task局部引用至异步流程结束。该诊断从未在本任务运行；未将它与用户现有2GB事件关联。
+
+`OCRRefiner.swift`完整调用：System refine原样返回observations；Local refine同步转`OCRService.refineWithPPOCR(_:image:)`；注册表auto偏好按本地可用优先、否则System；显式id按注册对象选择，active每次读取当前AISettings偏好。两个对象及其元数据由静态注册表根持有，不附着CGImage。8键均有完整初始化和读取消费，新增确定源码缺陷0、业务源码差异0，建议状态REVIEWED_OK；此节与两Swift停写，Plato负责CSV/模块文档/Git与统一编译。当前运行工具无send_input，路径由主协调转Plato。后续继续OCR其余真实NOT_REVIEWED键，不运行诊断。
+
+## OCRService算法配置/中间值/清洗正则（12个原stored键）
+
+身份来自原CSV：module=Capture、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md，读取版`2aef67fb0c1fe6a11e920e99f7579f541107dfef`。完整文件`Features/Capture/OCR/OCRService.swift`实际阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，工作区差异0；此前完整执行体已读，本次窄回查49–65、153–172、581–640和直接读取消费者。原Pin/Refiner章节停写。
+
+| 完整键（owner#kind#name#signature）与原行 | 初值、消费与生命周期 |
+|---|---|
+| `OCRService#let#shared#public static let shared`，53；has_body=0/stored/accessors空/lines0/NOT_REVIEWED | 单例构造；CaptureModule.service locator及CaptureWorkflow、ScreenshotManager、ScreenshotOCRWindow、ScreenTranslator异步识别调用。实例随服务根存活；图片输入是每次调用参数/缓存解码结果，不由shared字段捕获。 |
+| `OCRService#let#autoDetectKey#private static let autoDetectKey`，60；has_body=0/stored/accessors空/lines0/NOT_REVIEWED | Preferences键`ocr.autoDetectLanguages`；autoDetectLanguages get/set与passVariants读取，影响每次recognize配置，不储存任务或图像。 |
+| `OCRLine#let#text#let text: String`，157；has_body=0/stored/accessors空/lines0/NOT_REVIEWED | runPass把Vision top candidate组装为局部OCRLine；多遍merge/cleanLine读取；识别数组回传后局部释放。 |
+| `OCRLine#let#confidence#let confidence: Float`，158；has_body=0/stored/accessors空/lines0/NOT_REVIEWED | 同一候选置信分；anchor可信度、自适应增强与投票逻辑读取；仅本请求的临时值。 |
+| `OCRLine#let#box#let box: CGRect`，159；has_body=0/stored/accessors空/lines0/NOT_REVIEWED | Vision归一化框；排序、行合并及输出OCRTextObservation读取；纯几何值。 |
+| `OCRVariant#let#autoDetect#let autoDetect: Bool`，165；has_body=0/stored/accessors空/lines0/NOT_REVIEWED | passVariants按偏好创建值；runPass配置VNRecognizeTextRequest。 |
+| `OCRVariant#let#languages#let languages: [String]?`，166；has_body=0/stored/accessors空/lines0/NOT_REVIEWED | 各遍语种顺序快照；runPass配置Vision；不捕获图像。 |
+| `OCRVariant#let#correction#let correction: Bool`，167；has_body=0/stored/accessors空/lines0/NOT_REVIEWED | 每遍纠错选项；runPass设request设置。 |
+| `OCRVariant#let#scale#let scale: Double`，170；has_body=0/stored/accessors空/lines0/NOT_REVIEWED | 相对源图的绝对倍率；runPass绘制临时放大图并立即执行Vision；临时Context/图像在本遍结束后释放。 |
+| `OCRService#let#cleanSpaceRegex#private static let cleanSpaceRegex: NSRegularExpression?`，582；has_body=0/stored/accessors空/lines0/NOT_REVIEWED | 单次初始化CJK间空白正则，cleanLine589–595复用；仅静态模式对象。 |
+| `OCRService#let#urlLeadJunkRegex#private static let urlLeadJunkRegex`，606；has_body=0/stored/accessors空/lines0/NOT_REVIEWED | 单次初始化行首杂符正则，sanitizeURL615–624匹配潜在图标前缀；字符串局部。 |
+| `OCRService#let#urlLineRegex#private static let urlLineRegex`，607；has_body=0/stored/accessors空/lines0/NOT_REVIEWED | 单次初始化URL形状正则，isURLShaped636–640供sanitizeURL及首符号剥离判定复用。 |
+
+调用顺序沿完整既有服务体：imageData入口经ScreenshotOCRDirectImageStore解码/复用CGImage，recognizeObservations(image:quality:)跑单遍或thorough多遍；OCRLine/OCRVariant只在该请求内承接候选与配置，完成后转OCRTextObservation/String；thorough可把同一CGImage同步交当前Refiner，Local转远端一次性helper，取消与图像出口沿OCR前序完整证据。cleanLine及sanitizeURL仅处理输出文本。静态共享实例、正则及算法结构体没有把调用图像存成额外根；该13键没有新发现的额外像素副本或确定缺陷。
+
+
+本节12键完整执行体及直接消费者已复用既有OCRService全文证据并窄回行；代码建议REVIEWED_OK，业务源差异0，本节停写。当前稳定新增Pin124+OCRRefiner8+OCRService12=144键；等Plato导入原MD前不改原MD其他已关闭区段。此运行工具未暴露send_input；原MD路径由主协调转Plato。后续从原CSV继续OCR完整文件，不运行诊断入口。
