@@ -187,6 +187,8 @@ final class BeautifyWindow: NSWindow, NSWindowDelegate {
 
     func update(image newImage: CGImage) {
         image = newImage
+        rendered = nil
+        imageView.image = nil
         rerender()
     }
 

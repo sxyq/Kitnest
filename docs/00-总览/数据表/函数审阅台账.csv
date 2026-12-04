@@ -1654,7 +1654,7 @@ Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyController,show,
 Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyController,showOnMain,func,private func showOnMain(image: CGImage),118,KEEP,本文件 :111/:114 主线程跳转
 Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyController,windowWillClose,func,public func windowWillClose(_ notification: Notification),150,KEEP,NSWindowDelegate 回调，:128 delegate=self
 Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,init,init,init(image: CGImage),175,KEEP,本文件 :127 首次打开
-Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,update,func,func update(image newImage: CGImage),188,NEEDS_FIX,"本文件 :122 复用窗口刷新
+Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,update,func,func update(image newImage: CGImage),188,FIXED,"本文件 :122 复用窗口刷新
 2026-12-04 BEAUTIFY-STALE-OUTPUT确定消费者缺陷；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:5175；完整原键={""file"": ""Features/Capture/Annotation/BeautifyPanel.swift"", ""owner"": ""BeautifyWindow"", ""kind"": ""func"", ""name"": ""update"", ""signature"": ""func update(image newImage: CGImage)""}；原状态/旧阅读版/原证据={""module"": ""Capture"", ""file"": ""Features/Capture/Annotation/BeautifyPanel.swift"", ""owner"": ""BeautifyWindow"", ""kind"": ""func"", ""name"": ""update"", ""signature"": ""func update(image newImage: CGImage)"", ""has_body"": ""1"", ""property_kind"": """", ""accessors"": """", ""line"": ""188"", ""lines"": ""4"", ""complexity"": ""1"", ""feature_id"": ""CAPTURE"", ""doc_path"": ""docs/20-源码实现/Features/Capture/模块说明.md"", ""perf_priority"": """", ""review_status"": ""REVIEWED_OK"", ""reviewed_revision"": ""70030300"", ""review_note"": ""换底图并重渲染（经防抖），一行转发。保留。"", ""action"": ""保留"", ""measurement"": ""—"", ""perf_issue"": ""—"", ""review2"": ""capture-b:CONFIRM"", ""review3"": """"}；实际补读版=a1efd49e3ed2489c7d5df2ab28c88bff424887d5；确定原因/实际消费者/最小处理点=（只读定位，待唯一作者指派）
 
 主原键：`module=Capture`、`file=Features/Capture/Annotation/BeautifyPanel.swift`、`owner=BeautifyWindow`、`kind=func`、`name=update`、`signature=func update(image newImage: CGImage)`、`line=188`、`lines=4`、`has_body=1`、property_kind/accessors空、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md；原状态REVIEWED_OK/原阅读字段70030300，当前实际读取版为本节a1efd49e…，建议NEEDS_FIX。相关原stored为image161/rendered170/imageView160/renderGeneration173；既有完整动作键如下：
@@ -1681,13 +1681,14 @@ Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,update,fu
 ```
 
 这样仅更换输入图时三动作沿现有if let等待当前成图，旧预览同时退场；同源滑杆防抖仍保留原显示流程。此为待授权建议，真实源码diff=0。输入换图后快速动作、B渲染失败及关闭在途渲染的实机行为/footprint仍沿原TODO，本轮不量测。
-；主协调已指定唯一源码作者24，仅本问题文件。声明及清槽实现保留；当前NEEDS_FIX，修复停写包后再独立编译与同步；实机行为沿原TODO。"
-Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,buildUI,func,private func buildUI(),193,KEEP,本文件 :180 init 内装配
-Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,rerender,func,private func rerender(),231,KEEP,本文件 :160 didSet/:181/:186
-Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,copyTapped,func,@objc private func copyTapped(),251,KEEP,@objc target/action，:212 #selector
-Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,saveTapped,func,@objc private func saveTapped(),252,KEEP,@objc target/action，:213 #selector
-Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,pinTapped,func,@objc private func pinTapped(),253,KEEP,2026-11-19：底部按钮selector调用；仅渲染结果存在时调用对应外部动作
-Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyControlsView,sliderRow,func,"private func sliderRow(_ title: String, value: Binding<CGFloat>, range: ClosedRange<CGFloat>) -> some View",303,KEEP,本文件 :276/:278/:280 三个滑杆
+；主协调已指定唯一源码作者24，仅本问题文件。声明及清槽实现保留；当前NEEDS_FIX，修复停写包后再独立编译与同步；实机行为沿原TODO。
+2026-12-04 BEAUTIFY-STALE-OUTPUT源码FIXED；来源=work/capture-tutorial-ocr-state-c8d1b652.md#BEAUTIFY-STALE-OUTPUT；原发现/阅读版=NEEDS_FIX/a1efd49e3ed2489c7d5df2ab28c88bff424887d5；实际改前完整体版=a1efd49e3ed2489c7d5df2ab28c88bff424887d5；改前改后完整函数及必要消费者/退出沿作者稳定节；换源后先清rendered/imageView.image再rerender，三动作不再输出上次图；原generation/20ms/滑杆/串行渲染保持；+2/-0；无UI单primary/344上下文编译exit0/0.300003791秒/0条既有警告/0错误；固定普通磁盘/单前端单线程/nice10/no-WMO/原SDK桥接与模块缓存；两个primary串行任务耗时2.780922917秒，OS子进程最大RSS253591552字节，任务树峰值未知。；状态仅FIXED，原窗口交互与性能TODO保留。"
+Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,buildUI,func,private func buildUI(),195,KEEP,本文件 :180 init 内装配
+Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,rerender,func,private func rerender(),233,KEEP,本文件 :160 didSet/:181/:186
+Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,copyTapped,func,@objc private func copyTapped(),253,KEEP,@objc target/action，:212 #selector
+Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,saveTapped,func,@objc private func saveTapped(),254,KEEP,@objc target/action，:213 #selector
+Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyWindow,pinTapped,func,@objc private func pinTapped(),255,KEEP,2026-11-19：底部按钮selector调用；仅渲染结果存在时调用对应外部动作
+Capture,Features/Capture/Annotation/BeautifyPanel.swift,BeautifyControlsView,sliderRow,func,"private func sliderRow(_ title: String, value: Binding<CGFloat>, range: ClosedRange<CGFloat>) -> some View",305,KEEP,本文件 :276/:278/:280 三个滑杆
 Capture,Features/Capture/Annotation/ImageProcessor.swift,ImageProcessor,pngData,func,public static func pngData(_ image: CGImage) -> Data?,12,KEEP,2026-11-19：截图保存/分享、长图和标注导出调用；ImageIO建立单帧PNG目的地并检查Finalize结果
 Capture,Features/Capture/Annotation/ImageProcessor.swift,ImageProcessor,scaled,func,"public static func scaled(_ image: CGImage, maxSide: CGFloat) -> CGImage",24,KEEP,2026-11-19：截图历史缩略图及面板预览调用；仅最长边超maxSide且参数正时等比缩，否则复用原CGImage
 Capture,Features/Capture/Annotation/ImageProcessor.swift,ImageProcessor,resized,func,"public static func resized(_ image: CGImage, to size: CGSize) -> CGImage",33,KEEP,2026-11-19：Stitcher宽度统一和其他图像服务调用；目标尺寸四舍五入至少1px，绘图失败或makeImage失败回原图

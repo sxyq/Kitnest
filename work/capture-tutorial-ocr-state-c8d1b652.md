@@ -5431,3 +5431,117 @@ index 24cbae35..0caadf72 100644
 实际变更1个函数、+1/-1，改后完整体及必要消费者已回读；该Swift自本次回读后停写。像素与点换算的源码因果闭合，实机交互仍沿原TODO，供Plato定向资料/Git及统一串行编译。本包追加原MD，不改变4938–5235既有稳定节。
 
 
+## BEAUTIFY-STALE-OUTPUT：BeautifyWindow.update源码修复（FIXED；独立稳定包）
+
+唯一业务文件`apps/FrsetNext/Sources/Features/Capture/Annotation/BeautifyPanel.swift`；实际读取版`a1efd49e3ed2489c7d5df2ab28c88bff424887d5`，改前该文件工作区diff=0，改后相对此版+2/-0。2026-12-04主协调明确作者范围后实施，只在update换源时清既有rendered和imageView.image，随后调用原rerender。状态FIXED。
+
+完整原键：module=Capture；file=Features/Capture/Annotation/BeautifyPanel.swift；owner=BeautifyWindow；kind=func；name=update；signature=`func update(image newImage: CGImage)`；原line=188/lines=4，改后188–193共6行；has_body=1，property_kind/accessors为空；feature_id=CAPTURE；doc_path=docs/20-源码实现/Features/Capture/模块说明.md。原REVIEWED_OK/reviewed_revision=70030300，前节5175–5204已交NEEDS_FIX；本节为实际FIXED。相关rendered/imageView/image/renderWork/renderGeneration及三动作完整原键见5142–5204。
+
+### 实际改前/改后完整函数
+
+改前188–191：
+
+```swift
+    func update(image newImage: CGImage) {
+        image = newImage
+        rerender()
+    }
+```
+
+改后188–193，一次完整回读：
+
+```swift
+    func update(image newImage: CGImage) {
+        image = newImage
+        rendered = nil
+        imageView.image = nil
+        rerender()
+    }
+```
+
+### 必要直接消费者完整回读
+
+```swift
+    private func showOnMain(image: CGImage) {
+        if let window {
+            window.update(image: image)
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        let win = BeautifyWindow(image: image)
+        win.delegate = self
+        win.onCopy = { rendered in
+            guard ScreenshotManager.shared.copyToPasteboard(rendered) else { return }
+            Toast.show("美化图已复制", icon: "checkmark.circle.fill")
+        }
+        win.onSave = { rendered in
+            guard let data = ImageProcessor.pngData(rendered),
+                  let url = ScreenshotManager.shared.savePNG(data, pixelSize: CGSize(width: rendered.width, height: rendered.height)) else {
+                Toast.show("美化图保存失败", icon: "exclamationmark.triangle", isWarning: true)
+                return
+            }
+            ScreenshotManager.shared.registerCaptured(url: url, data: data)
+            Toast.show("美化图已保存", icon: "checkmark.circle.fill")
+        }
+        win.onPin = { rendered in
+            PinnedScreenshotManager.shared.show(image: rendered)
+            Toast.show("美化图已钉在屏幕上", icon: "pin.fill")
+        }
+        window = win
+        win.center()
+        win.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    public func windowWillClose(_ notification: Notification) {
+        if (notification.object as? BeautifyWindow) === window { window = nil }
+    }
+
+    private func rerender() {
+        renderGeneration += 1
+        let generation = renderGeneration
+        let image = self.image
+        let options = self.options
+        renderWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self,
+                  DispatchQueue.main.sync(execute: { self.renderGeneration == generation }),
+                  let out = BeautifyRenderer.render(image: image, options: options) else { return }
+            DispatchQueue.main.async {
+                guard self.renderGeneration == generation else { return }
+                self.rendered = out
+                self.imageView.image = ImageProcessor.nsImage(out)
+            }
+        }
+        renderWork = work
+        Self.renderQueue.asyncAfter(deadline: .now() + 0.02, execute: work)
+    }
+
+    @objc private func copyTapped() { if let r = rendered { onCopy?(r) } }
+    @objc private func saveTapped() { if let r = rendered { onSave?(r) } }
+    @objc private func pinTapped() { if let r = rendered { onPin?(r) } }
+```
+
+线程与取消沿原show主线程入口：showOnMain119复用窗口→update换图→先覆盖image并清两个上一图输出槽→原rerender增代、取消旧work、原串行renderQueue延迟20ms→后台与main发布前都比原generation。原已发布A不再给三动作；新B失败时rendered保持nil，原if let动作自然无旧图输出。滑杆仍经options.didSet直接走原rerender，未改变同源参数编辑时的防抖/显示流程。关闭仍按原窗口通知归nil；在途计算/CGImage最后引用证据复用5142–5204。原Retina scale、成图尺寸、颜色/透明、保存/剪贴板/钉图消费保留。
+
+### 实际差异与停写
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/Capture/Annotation/BeautifyPanel.swift b/apps/FrsetNext/Sources/Features/Capture/Annotation/BeautifyPanel.swift
+index c6913eb8..a540f861 100644
+--- a/apps/FrsetNext/Sources/Features/Capture/Annotation/BeautifyPanel.swift
++++ b/apps/FrsetNext/Sources/Features/Capture/Annotation/BeautifyPanel.swift
+@@ -187,6 +187,8 @@ final class BeautifyWindow: NSWindow, NSWindowDelegate {
+ 
+     func update(image newImage: CGImage) {
+         image = newImage
++        rendered = nil
++        imageView.image = nil
+         rerender()
+     }
+ 
+```
+
+实际变更1个函数、+2/-0，改后完整体/调用方/发布及三动作已回读。该Swift与前包AnnotationEditorWindow.swift现同时停写；两独立源码包仅标FIXED，窗口换图/失败/交互与资源量测沿原TODO。Plato唯一资料与Git作者并统一编译；当前运行时无send_input接口，主协调转原MD本两节准确行段，不再尝试App跨线程投递。下一原stored入口CurtainController.swift13键，先扣已交证据再连续阅读。
+
