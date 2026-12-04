@@ -2410,3 +2410,69 @@ index b49d9069..b46519d1 100644
 
 
 
+## 现行待修复排除与长图帧流stored十键（独立只读增量）
+
+### 原表与已交成果排除
+
+本轮串行读取原函数表及函数审阅台账；两者实际文件提交均为`c862ec5bffb1ef18cdbab92996d7a814bb6f101c`，读取时均无工作区diff。函数表与台账各只有1个NEEDS_FIX：`Features/Clipboard/UI/ClipboardSectionView.swift#ClipboardItem#var#airDropFileURLCandidate#public var airDropFileURLCandidate: URL?`。该键已由本文件1853–2409的FIXED稳定包处理并由主协调转Plato，属于待导入成果；排除后其它模块现存NEEDS_FIX为0。函数表63个NEEDS_MEASUREMENT保持原量测TODO，不转为源码缺陷。Clipboard两文件继续停写。
+
+本节选取原表真正未读的LongScreenshotFrameStream十个stored声明，排除前批32/31/12/15键及Box补证，不重复计数。现有CodeGraph只读query已定位FrameStream.start/stop/stream及字段；声明初始化和必要完整消费者以实际源文件为准。沿路径无新增目录AGENTS，项目根和三份已读未变技能继续适用。
+
+### 实际读取版与原键
+
+| 实际项目相对文件 | 文件最后提交 | 工作区diff |
+| --- | --- | --- |
+| apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotFrameStream.swift | `d2730596f4c9461feef9365a3cd029534c0d16e8` | 0 |
+| apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotSession.swift | `c798d663b50ff996aada21777a98ecf902f5454f` | 0；复用原会话执行体，只补持有/退场边 |
+
+下列10键共同原字段：`module=Capture,file=Features/Capture/LongScreenshot/LongScreenshotFrameStream.swift,owner=LongScreenshotFrameStream,has_body=0,property_kind=stored,accessors=,lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md,perf_priority=,review_status=NOT_REVIEWED,reviewed_revision=,review_note=,action=,measurement=,perf_issue=,review2=,review3=`。逐行kind/name/signature/line与共同字段组成实际完整原键。执行体类别为类型内存储声明/初始化，无独立函数体；建议状态REVIEWED_OK，阅读版为FrameStream实际文件版，不将旧执行体审阅版或当前仓库HEAD套到本批声明。
+
+| kind | 原name | 原完整signature | 原line | 初始化、消费者与释放出口 |
+| --- | --- | --- | ---: | --- |
+| let | `lock` | `private let lock` | 24 | 初值NSLock()；start43–47/51/55/100–105、stop120–127、latestFrame133–136、latestFrameAge143–145及帧回调168–173共享此锁。锁不跨SCK await；随帧流对象退场。 |
+| var | `latest` | `private var latest: CGImage?` | 25 | 可选槽初值nil；帧回调171以本轮cg覆盖，latestFrame134读取局部并返回；stop126置nil，回调170在同锁内先判stopped，停流后在途转换不再写回。调用方取得的局部图仍有自己的持有期。 |
+| var | `latestAt` | `private var latestAt: CFAbsoluteTime` | 26 | 初值0；帧回调172与latest同锁更新时间，latestFrame135按maxAge筛选，latestFrameAge144读取。stop不归零该数值，但同时清latest；过期时间标量不持图。当前长图目录没有latestFrameAge外部调用。 |
+| var | `stream` | `private var stream: SCStream?` | 27 | 可选SCStream槽初值nil；start102只在generation仍匹配的同一锁段发布。stop123–128取走、置nil并在锁外以原Task await stopCapture；启动中被停则106–109直接停本地s，不再赋回槽。 |
+| let | `queue` | `private let queue` | 28 | 初值DispatchQueue(label:"com.frset.long-screenshot.frames",qos:.userInitiated)，原串行帧回调队列；start96作为sampleHandlerQueue传入，stream(_:didOutputSampleBuffer:of:)在该队列转换/交接帧。每个实例初始化一次，不创建新队列。 |
+| var | `isConnected` | `private var isConnected` | 29 | 初值false；start103在同锁发布stream时设true，stop125设false；connected30同锁读取，Session.captureTick355在无新鲜帧时据此选择原stale分支。该布尔值不持图。 |
+| var | `loggedFrameSize` | `private var loggedFrameSize` | 31 | 初值false；仅原串行帧回调163–166在第一次成功转换后设true并记尺寸，之后不重复日志。它不保存CGImage或CMSampleBuffer，也未跨队列新增读写。 |
+| var | `startRequested` | `private var startRequested` | 32 | 初值false；start44–46在创建Task前同锁防重复并设true，单实例不重开；启动失败/找不到显示器后沿原Session同步抓帧路径，不补自动重试。标志与stopped共同拒绝迟到start。 |
+| var | `stopped` | `private var stopped` | 33 | 初值false；stop122在原锁内永久设true，start44拒绝已停实例，帧回调170拒绝停流后的cg。Session每次start185创建新FrameStream对象，不复用已停实例。 |
+| var | `startGeneration` | `private var startGeneration` | 37 | 初值0；start43–47在Task入队前保存本代，51/55分别筛执行和共享内容await返回，100–105把最后判断与stream/isConnected发布合在一个锁段。stop121递增，迟到startCapture结果走106–109停本地流。 |
+
+### 完整执行体与必要Session交接
+
+FrameStream下列完整执行体及访问器已对应当前读取版补足10声明所需的写入/读取/退出边；原表状态与历史审阅版保留，不把它们重复计入本节10键。
+
+| 完整原signature | 原line+lines | 原状态/原reviewed_revision |
+| --- | --- | --- |
+| `var connected: Bool` | 30+1 | REVIEWED_OK / `cfa1de4b` |
+| `func start(displayID: CGDirectDisplayID, selectionRectCG: CGRect)` | 41+77 | FIXED / `47e72939+wt` |
+| `func stop()` | 119+11 | REVIEWED_OK / `bca8ea49+wt` |
+| `func latestFrame(maxAge: CFAbsoluteTime = 0.5) -> CGImage?` | 132+8 | REVIEWED_OK / `70030300` |
+| `var latestFrameAge: CFAbsoluteTime` | 142+7 | REVIEWED_OK / `a76e963b08839572257b18dd63c77883c147d999` |
+| `func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType)` | 152+22 | REVIEWED_OK / `70030300` |
+
+原FrameStream.start创建的Task先weak捕获self，取得self后跨SCK await持有该对象；源码没有该Task句柄或Task.cancel调用，停止依靠原generation/stopped协议。停止发生在Task首次执行前、共享内容await中、startCapture await中时均有对应比较；最后判断与发布同锁。停止请求不等同SCK异步操作已经完成；待await返回后原局部self/s退场，迟到成功分支实际调用stopCapture。
+
+Session所有权：`LongScreenshotSession.frameStream`116承接实例；`func start()`179–214在185创建、186–190先锁内登记所有权，再根据isStopped/isCancelled调用fs.start，避免先启动后失去取消入口。等待首帧的原queue闭包195–213每轮203读取同一槽，nil即退出等待；205只读取latestFrame结果。
+
+`private func captureTick(force: Bool)`原完整337+137及实际文件版c798d663沿原完整链复用，本节只补337–398的必要边：352同Session锁取frameStream，353–355消费新鲜帧/connected，374筛取消，三次采帧失败384–396依次停采样、stopFrameStream、主线程发布failed。接收的frame是getter返回的CGImage引用，后续拼接/画布已有原证据，不重开画布包。
+
+Session原完整退出体：`deinit`166–174、`func cancel()`248–258、`func finish()`261–290和`private func stopFrameStream()`292–301。deinit先停采样再停流；cancel先置isStopped/isCancelled、停采样、停流，再发cancelled；finish在原会话队列补采后276停流，278筛取消，282–288在main且state仍active时发布完成。stopFrameStream293–297在Session锁内取走并清frameStream，锁外298–299调用fs.stop。其内部119–129再以FrameStream自己的锁清stream/isConnected/latest；两个锁不在这条交接中嵌套持有。
+
+### 帧持有、线程与实机待办
+
+原sampleHandlerQueue为FrameStream.queue；回调152–173筛完整屏幕帧，以VTCreateCGImageFromCVPixelBuffer取得局部cg，锁内171覆盖latest。stop清latest后，尚在转换的回调由170拒绝重新发布；其局部cg随回调结束退场。latestFrame只读出并返回既有CGImage，消费者局部frame可继续持有该对象，不能把清一个槽写成所有根同步释放。
+
+原cfg.queueDepth=5、当前转换局部cg、latest、Session局部frame及系统stopCapture任务分别有自己的持有期；源码没有仅因latestFrame读取而重绘/复制像素的调用。本节不按槽数、引用数或帧宽高估算底层驻留，不将本链补证归因到约2GB事件；该现场继续由B负责。
+
+原实机TODO保留：SCK停止完成延迟、在途转换实际退场、框架像素缓冲数/提供者共享及驻留、快速取消时录制指示灯回落。无UI或性能量测；不添加缓存策略、状态槽、锁、重试或代码路径。
+
+本节新增10个原stored键的初始化/取消/持图/释放与消费者证据，无新增确定源码缺陷，实际业务源码diff=0。仅本交付MD追加，读取完成后本小包停写；共享表/模块文档/索引/Git由Plato整合。稳定路径与行范围留本线程，当前运行时没有正式send_input可用，由主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。
+
+
+
+
+
+
