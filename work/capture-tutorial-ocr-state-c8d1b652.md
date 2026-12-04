@@ -7441,3 +7441,91 @@ diff --git a/apps/FrsetNext/Sources/FrsetStatsBar/frset_barwidgets.m b/apps/Frse
 MONITOR-PORTS两份Monitor模块/变更记录顺序移动：归属未知。
 
 本稳定增量仅追加原交付MD，完整回读后停写；由主协调转唯一整合者Plato（01a23eb2-02b4-7311-89c0-926cf108251c）维护共享模块资料与Git。
+
+## 2026-12-05 SIGBUS定点增量：条码入口与末行12字节越界
+
+### 来源、镜像身份与读取边界
+
+续本MD7337–7443，不改此前现场截止和历史未知项。本节补齐匿名应用调用的业务对应、源/目标行跨度和故障指令；业务源码沿原FIXED成果停写。
+
+- 原报告仍为`/Users/sunyiyang/Library/Logs/DiagnosticReports/Kitnest-2026-12-04-213632.ips`；captureTime=`2026-12-04 21:36:29.1012 +0800`，PID4116，启动时间`2026-12-01 16:39:17.3732 +0800`，应用UUID=`6348E03C-994F-39A9-BA6A-9896FF39E8B4`，加载地址`0x104440000`，异常`EXC_BAD_ACCESS/SIGBUS/KERN_PROTECTION_FAILURE at 0x701fb4c000`。本次只取故障线程寄存器、相关镜像身份和原vm字段。
+- 同UUID旧暂存App为`/Users/sunyiyang/Desktop/Project/frset-rebuild/apps/FrsetNext/build.noindex/.staging/kitnest.86q1yI/Kitnest.app/Contents/MacOS/Kitnest`。其父目录`Sources/`、`objc/`和`build.log`均实际可读；build.log含该暂存Sources的编译诊断，未给精确源码提交。此前无匹配dSYM的边界继续有效。
+- 仅定向读两个应用函数和唯一登记调用者。LC_FUNCTION_STARTS限定`0x2c2ad8`所在函数为`[0x2c2a3c,0x2c2be8)`，428字节；`0x5cdc`所在函数为`[0x5cc0,0x5cec)`，44字节。为找前者的地址引用，串行读取一次`__TEXT,__text`的11712996字节，块不超过1MiB、读取不超过16MiB/s；唯一ADRP/ADD引用在`0x1002c2838/0x1002c283c`，所属函数`[0x1002c2520,0x1002c29a4)`。此后不再遍历其它二进制。
+- 系统CoreImage独立路径实际ENOENT；父级共享缓存目录可读。读缓存头/映射表后只取`.05`的CoreImage头及256/456字节代码、`.01`的320字节memmove代码，没有提取整套缓存。缓存根为`/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/`。
+- 主缓存UUID=`c208f2eb-29b0-3d9e-ba56-45fd90e37b16`，与IPS.sharedCache.uuid相同；未滑动基址`0x180000000`，本次现场slide=`0x1292c000`。`.05`文件偏移`0x7286000`的CoreImage Mach-O头（6656字节）给出UUID=`f87ba1ec-adf3-31c4-b443-b67a9ba9d2f8`，与IPS.usedImages[26].uuid相同，版本27.0.0/build1667.40.6。
+
+### 匿名应用地址的实际调用归属
+
+地址保留匿名标签；以下是反汇编、导入类、选择子和已留源码的对应，未恢复Swift符号名或安装提交。
+
+1. `0x1002c2624`访问类槽`0x100f20798`，原值`0x8010000000000ce7`，导入序号3303对应`_OBJC_CLASS_$_VNDetectBarcodesRequest`；`0x1002c2694`调用的选择子是`initWithCompletionHandler:`。
+2. 其后依次引用`_VNBarcodeSymbologyQR/Aztec/EAN13/EAN8/Code128/Code39/PDF417/DataMatrix`，八个导入槽分别为`0x100efbd68/d30/d50/d58/d38/d40/d60/d48`，在`0x1002c27b4`调用`setSymbologies:`。顺序与旧`QRCodeRecognizer.swift:22`完全对应。
+3. `0x1002c2834`把输入图像和request写入闭包上下文`+0x10/+0x18`；`0x1002c2838/283c`登记`0x1002c2a3c`。`0x1002c2878/2880`分别retain图像和request，再由`0x1002c2934`提交原global队列的async闭包；没有在排队前释放图像所有者。
+4. `0x1002c2a54`取回这两个捕获对象。`0x1002c2a68`访问类槽`0x100f20720`，原值`0x8010000000000cd8`、导入序号3288为`_OBJC_CLASS_$_VNImageRequestHandler`；`0x1002c2ad4`调用`0x100b379a0`，该桩的选择子槽`0x100f1da88`指向`initWithCGImage:options:`。IPS应用帧`0x2c2ad8`就是这次调用的返回地址，发生异常时初始化尚在CoreImage内。
+5. 同一闭包随后`0x1002c2b64`调用`0x100b395a0`，选择子槽`0x100f1e188`为`performRequests:error:`。request数组类型槽`0x100f20728`的原值`0x8010000000000cd9`、导入序号3289为`_OBJC_CLASS_$_VNRequest`。
+6. `0x100005cc0`函数从上下文取函数地址/捕获对象，retain后在`0x100005cd8`执行`blr x19`，返回地址`0x100005cdc`；它是通用闭包调用跳板。
+
+上述入口对应旧暂存`Sources/Features/Capture/OCR/QRCodeRecognizer.swift`中`QRCodeRecognizer / func / recognize / static func recognize(_ image: CGImage, completion: @escaping ([String]) -> Void)`14–26的global(userInitiated)闭包。故障属于条码请求初始化；OCRService的文字识别不是本次这两个匿名帧对应的入口。
+
+### CoreImage实际寄存器语义与12字节越界
+
+`__35-[CIImage initWithCGImage:options:]_block_invoke`未滑动入口`0x19768cc80`、现场入口`0x1a9fb8c80`，位于`.05`文件偏移`0x728cc80`。以下是实际指令，非根据数字猜测参数：
+
+```asm
+0x19768cc9c: mov  x19, x5          // 目标每行跨度，随后用于目标行地址
+0x19768cca0: mov  x20, x4          // 总行数
+0x19768cca4: mov  x21, x1          // 目标基址
+0x19768cca8: mov  x22, x0          // 捕获上下文
+0x19768ccac: mov  x23, #0          // 当前行
+0x19768ccb0: ldp  x8, x9, [x22, #0x20] // 源基址、源每行跨度
+0x19768ccb4: mul  x10, x9, x23
+0x19768ccb8: add  x1, x8, x10      // 本行源地址
+0x19768ccbc: mul  x8, x23, x19
+0x19768ccc0: add  x0, x21, x8      // 本行目标地址
+0x19768ccc4: cmp  x19, x9
+0x19768ccc8: csel x2, x19, x9, lo // 复制min(目标跨度,源跨度)
+0x19768cccc: bl   0x198104610
+0x19768ccd0: add  x23, x23, #1
+0x19768ccd4: cmp  x20, x23
+0x19768ccd8: b.ne 0x19768ccb0
+```
+
+IPS保存`x19=7488,x20=1277,x23=1276,x9=10240,x8=9554688,x10=13066240,x25=0x701eed42cc`。x8与x10分别等于`1276*7488`和`1276*10240`；此轮确为最后一行，实际复制长度`min(7488,10240)=7488`。
+
+```text
+源Image IO范围：[0x701ed3c000,0x701fb4c000)
+范围长度：1440*10240=2560*1440*4=14745600字节
+裁剪源起点：0x701eed42cc
+  =0x701ed3c000+163*10240+691*4
+日志选区尺寸：1869*1277像素；691+1869=2560，163+1277=1440
+最后一行源起点：0x701eed42cc+1276*10240=0x701fb4a2cc
+最后一行有效像素终点：0x701fb4a2cc+1869*4=0x701fb4c000
+实际复制终点：0x701fb4a2cc+7488=0x701fb4c00c
+越过源范围：7488-1869*4=12字节
+```
+
+memmove未滑动入口`0x185555d60`在`.01`文件偏移`0x5155d60`；+208即`0x185555e30`，加slide后为IPS.pc=`0x197e81e30`，实际指令`ldnp q2,q3,[x1]`。当时`x1=0x701fb4bfec`，读取32字节至`0x701fb4c00c`，其中最后12字节落入IPS记录的16KiB无权限Image IO页；FAR=`0x701fb4c000`。memmove已改写x2至0，复制长度取上层已确认的csel指令和保留的x19/x9，未把故障时x2=0当成原始长度。按末尾32字节地址反算的本行源起点及裁剪基址也分别等于上面两个值，和x25相同。
+
+由此本次退出的直接机制为：CoreImage复制这张右下边界裁剪子图时按两端行跨度的较小值搬运，末行把有效像素之后12字节也读入，触及原整屏像素范围之后的保护页。该结论来自同UUID代码与现场寄存器；14.1M名称、相邻清理日志仅作原始来源定位。
+
+### 旧图像所有权、暂存清理与当前已修出口
+
+旧暂存源码的必要完整链已定向读取：
+
+- `NativeRegionCapture.private static func captureOnce(index: Int, format: String, isCancelled: () -> Bool, deadline: UInt64) -> CGImage?`72–80以UUID生成系统tmp文件名，defer仅removeItem；`private static func run(arguments: [String], tmp: URL, isCancelled: () -> Bool, deadline: UInt64) -> CGImage?`92–150在子进程退出后用`CGImageSourceCreateWithURL`和`kCGImageSourceShouldCacheImmediately:true`成图并返回，没有借出withUnsafeBytes指针或就地截断文件。
+- `ImageProcessor.public static func crop(_ image: CGImage, rectInPoints rect: CGRect, screenFrame: CGRect) -> CGImage?`53–67在转换、integral和相交后直接`image.cropping(to:r)`。SDK`/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreGraphics.framework/Headers/CGImage.h:165–166`原文：“The resulting image retains a reference to the original image, so you may release the original image after calling this function.”
+- `ScreenshotManager.private func commitRegion(rect: CGRect, window: ScreenshotOverlayWindow)`605–629保留本次snapshot后关闭覆盖层、裁剪并传给`private func finishRegion(_ cropped: CGImage, flow: PendingFlow, global: CGRect)`632–654。旧toolbar分支即使639编码PNG，648仍调用`autoDetectQR(in:cropped)`，651动作条也承接原cropped；编码Data没有替换传入Vision的对象。
+- `private func autoDetectQR(in image: CGImage)`1379–1389将该图交上述QRCodeRecognizer；源码闭包捕获图像和request，实际二进制也在派发前retain两者。裁剪图按SDK持原图，图像所有者在这条异步读取链中持续存在。
+- 旧`stagePNG`1062–1068只向`AppDirectories.sub("screenshots")`写PNG后安排清理；`scheduleStagingCleanup`1075–1086与`pruneStagingDirectory`1105–1125只枚举该目录旧PNG，保留最新200项，再按3天/400项规则删除，原`writePNG`1128–1147沿`.withoutOverwriting`。日志2111的清理与Native的UUID tmp BMP是两条路径；这些函数没有覆盖/截断正在使用的BMP。
+
+当前正式树实际读取版按文件保留：ScreenshotManager=`000125b99d3809435d674e6d74e0c6b7831d0d34`，QRCodeRecognizer=`c8d1b6529defe59c62d69c120e724d2db84cb6c2`，NativeRegionCapture=`46b1d793dd7a4ab80bbf054ca689f777803425d1`，ImageProcessor=`cc463efb53513bd522486d161a2791285464855d`。读取时这三个当前截图入口文件的工作区diff为空；这些是当前文件最后修改版，不用于代替旧安装源码提交。
+
+已有修复提交`74cfaeb46642793f2a952bc3b36bba3f45b38fca`，2026-12-03“选区PNG独立成图后交动作条钉图识码”，实际+8/-6；本MD339、530、612及616–720、785原包已记录。此次git show与当前完整`ScreenshotManager.private func finishRegion(_ cropped: CGImage, flow: PendingFlow, global: CGRect, mode: String? = nil, detectQR: Bool = true)`697–751对应：detached中709编码cropped，710调用`ImageProcessor.cgImage(from:data)`生成PNG源图，713返回(data,url,image)；720核取消/代次，729解包独立图，739交`autoDetectQR(in:image,encodedPNG:data)`，744/747交动作或动作条。当前ImageProcessor77–80从CFData建立ImageIO source再取CGImage，Vision承接该PNG源图，已脱离旧BMP裁剪子图及其691像素起始偏移。
+
+当前`private func autoDetectQR(in image: CGImage, encodedPNG: Data)`1497–1511先取消旧task、捕获generation、在完成时核代次；`QRCodeRecognizer.static func recognize(_ image: CGImage, completion: @escaping ([String]) -> Void) -> Task<Void,Never>`15–35以detached任务强持本次image/request并将取消传request.cancel。以上仅复用原独立成图和取消修复，状态维持FIXED；当前源码没有新增复制层、padding或其它改动，实机状态沿原TODO。
+
+### 本节结论、仍缺字段与停写范围
+
+本次已补齐条码请求类型、应用匿名调用目标、源/目标步幅、末行索引、12字节保护页读取和现有修复对应。当前仍缺旧安装的精确源码提交/可用Swift符号、故障时CGImage/provider对象ID及Native临时文件UUID的直接关联，以及修复后相同右下选区的授权行为记录。约2GB仍缺原始指标名、观察时间、对应PID和原始记录；本IPS没有总phys_footprint或约2GB字段，沿原7337–7443及更早341–409的指标范围保留。
+
+业务源码继续停写。本节为原MD尾部唯一稳定增量，前7337–7443保持原文；共享CSV/模块文档/索引/Git由Plato统一。当前ALL_TOOLS实际查询send_input/multi_agent为空，交主协调转`01a23eb2-02b4-7311-89c0-926cf108251c`，不记录为已投递或已接收。Recording本轮139个完整身份已与原表全部REVIEWED_OK及B十字段匹配，不生成重复声明证据。
