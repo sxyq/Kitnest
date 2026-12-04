@@ -6145,3 +6145,80 @@ index 891b63d8..7829fe46 100644
 
 实际+8/-1、1个函数/1个私有代次声明；完整改后函数、onAppear/stop、View.body/header消费一次回读完成，该Swift现停写，状态FIXED。连续刷新先后完成/失败、loading展示及真实UI行为沿原实机TODO，编译由Plato统一串行。原MD仅追加此独立节，B JSON/共享CSV/docs/Git仍归各原作者；当前无send_input，主协调转本路径/行段给Plato。Curtain108声明与三个已交修复节继续保持稳定，接回Capture/History真实stored缺口；Recording归本代理，Monitor/Storage已转B。
 
+## CaptureHistoryStore：26个原stored声明（历史值/标注快照/串行落盘稳定包）
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/History/CaptureHistoryStore.swift`读取版`7ae562053943a2744860aa7b343aaafd252da70a`，工作区diff=0；目录无另附AGENTS.md。原updateOCR151–160已在735/863/1161节完整读，AnnotationStateSnapshot.encode52–64/decode66–84已在4938节读；复用它们的版本/行为，新增本26个stored初始化及直接消费者边。file=Features/Capture/History/CaptureHistoryStore.swift；共同原字段module=Capture、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md；实际原表43行输出为本轮2577da工具结果，公共身份字段补读时CSV提交定位`2aef67fb0c1fe6a11e920e99f7579f541107dfef`，保持各次真实读取范围。下列均has_body0/property_kind=stored/accessors空/lines0、原NOT_REVIEWED/reviewed_revision空。原表没有本包已交稳定stored节，既有updateOCR/AnnotationSnapshot完整执行体证据不另计新函数数。
+
+| owner | kind | name | 原完整signature | 原line | 初值、消费者与退出 |
+| --- | --- | --- | --- | ---: | --- |
+| `CaptureHistoryItem` | let | `id` | `public let id: String` | 19 | 无字段默认值；item(from:)272取SQLite id，record133先造UUID字符串；ForEach/删除/cache key消费此身份。仅String，不含图像。 |
+| `CaptureHistoryItem` | let | `path` | `public let path: String` | 20 | 无默认；item273取path，record134由输入url.path保存；url计算属性30、识码/复制/继续标注/定位及搜索SQL消费。 |
+| `CaptureHistoryItem` | let | `thumbPath` | `public let thumbPath: String` | 21 | 无默认；item274取thumb_path；makeThumbnail成功返回独立缩略PNG路径，thumbnailURL31供列表优先加载，空路径由cell205选择原文件生成240px缩略图。 |
+| `CaptureHistoryItem` | let | `createdAt` | `public let createdAt: Date` | 22 | 无默认；item275以数据库created_at转Date，record143在原串行入库段保存时间；SQL210倒序/旧项裁剪与cell230.relativeText消费。 |
+| `CaptureHistoryItem` | let | `mode` | `public let mode: String` | 24 | 无默认；item276取mode；record132必传原CaptureMode/long标签，itemsLocked199–202筛选及cell220.modeTitle消费。 |
+| `CaptureHistoryItem` | let | `width` | `public let width: Int` | 25 | 无默认；item277从row.int转换Int；record137读文件头w并143保存，cell226只作像素尺寸展示，不是解码对象。 |
+| `CaptureHistoryItem` | let | `height` | `public let height: Int` | 26 | 无默认；item278取h；record137读文件头且143保存，cell226与width同用。 |
+| `CaptureHistoryItem` | let | `ocrText` | `public let ocrText: String` | 27 | 无默认；item279取ocr_text，record初值SQL空串，旧已审updateOCR151–160按本次path更新；查询OCR LIKE与cell236–240摘录消费。 |
+| `CaptureHistoryItem` | let | `annotationState` | `public let annotationState: String` | 28 | 无默认；item280取annotation_state，recordSQL空串，updateAnnotationState163–171按path保存JSON；VM.continueAnnotate把固定条目值交编辑器恢复。 |
+| `Item` | var | `tool` | `var tool: String` | 39 | 无默认；encode55由Annotation.tool.rawValue保存，decode70按AnnotationTool(rawValue:)还原；无可识别tool时原compactMap丢该条。 |
+| `Item` | var | `points` | `var points: [Double]` | 40 | 无默认；encode56把原像素CGPoint扁平为[Double]，decode71–76成对重建CGPoint；数组不持图。 |
+| `Item` | var | `text` | `var text: String?` | 41 | 无默认；encode57取可选Annotation.text，decode77转回原Annotation；JSON值无异步持图。 |
+| `Item` | var | `colorHex` | `var colorHex: String` | 42 | 无默认；encode57取Annotation.colorHex，decode78传回构造；保留原颜色字符串语义。 |
+| `Item` | var | `lineWidth` | `var lineWidth: Double` | 43 | 无默认；encode58转Double，decode79转CGFloat，既有绘制与命中消费者见Annotation11键原包。 |
+| `Item` | var | `blockSize` | `var blockSize: Double` | 44 | 无默认；encode58转Double，decode80转CGFloat，复用原马赛克/模糊参数消费。 |
+| `Item` | var | `weight` | `var weight: Int` | 45 | 无默认；encode59保存Int，decode81传回Annotation，原0/1/2字重映射见4938节。 |
+| `Item` | var | `wrapWidth` | `var wrapWidth: Double` | 46 | 无默认；encode59转Double，decode82转CGFloat；软换行/文字命中已读体复用，不改变Retina单位。 |
+| `Item` | var | `shapeStyle` | `var shapeStyle: AnnotationShapeStyle?` | 47 | 无默认/可选；encode59保存当前样式，decode82为空时沿原.stroke恢复；历史兼容行为保持。 |
+| `AnnotationStateSnapshot` | var | `items` | `var items: [Item]` | 49 | 无默认；encode53–60以annotations.map构造，JSONEncoder62编码；decode69遍历值数组恢复标注，原调用结束后局部快照退出。 |
+| `AnnotationStateSnapshot` | var | `updatedAt` | `var updatedAt: Double` | 50 | 无默认；encode61保存Date.timeIntervalSince1970；Codable读写JSON，其值不参与decode重建Annotation、当前直接路径无另消费者。 |
+| `CaptureHistoryStore` | let | `shared` | `public static let shared` | 90 | 初值CaptureHistoryStore()，private init102–126打开原独立库并建表/索引；单例供Capture落盘、VM与编辑器关闭写快照，沿应用生命周期保留。 |
+| `CaptureHistoryStore` | let | `maxEntries` | `public static let maxEntries` | 93 | 初值500；pruneLocked237–251按overflow删最旧记录/对应缩略文件，items默认limit500和View.emptyState194展示原上限。 |
+| `CaptureHistoryStore` | let | `db` | `private let db: SQLiteDatabase` | 95 | init105打开AppDirectories.base/capture-history.sqlite，打开失败走已有fallback110；后续record/updateOCR/updateAnnotationState/items/delete/prune均沿原queue串行入口。 |
+| `CaptureHistoryStore` | let | `dir` | `private let dir` | 96 | 初值AppDirectories.sub(capture-history)；makeThumbnail297构造thumb-id.png，cleanOrphanThumbnails257–264读同目录只删thumb-前缀且无数据库引用项；没有原图像内存槽。 |
+| `CaptureHistoryStore` | let | `queue` | `private let queue` | 97 | 初值DispatchQueue(label:com.frset.capture-history)；所有后续DB读写/生成缩略图与淘汰在此串行化，itemsAsync191回main发布，items182 sync保留非UI原入口。 |
+| `CaptureHistoryStore` | let | `didChangeNotification` | `public static let didChangeNotification` | 100 | 初值Notification.Name(frset.captureHistory.changed)；record145/delete228/updateOCR旧完整体触发notifyChange306–310，main post；VM.init32–34的main观察弱self.reload消费。 |
+
+### 完整调用/线程与像素范围
+
+- `private init()`102–126、`public func record(url: URL, mode: String) -> String`132–148、`public func updateAnnotationState(path: String, json: String)`163–171、items181–183/itemsAsync186–193/itemsLocked196–214、delete216–230/pruneLocked235–252/cleanOrphanThumbnails255–266、item270–281/pixelSize284–290/makeThumbnail293–304/notifyChange306–310新增相邻体已读。共享DB对象初始化后沿原串行queue使用，异步结果仅itemsAsync的main completion191发布；本stored范围无长期CGImage/NSImage/Session字段。
+- record接收URL/mode后立即返回id，queue内读头/生成thumb/INSERT/裁到500/发通知。makeThumbnail的原图cg、scaled、PNG Data只在该单次函数/queue闭包持有；最终持久的是thumb路径/PNG文件，不能把文件字节、同图引用和解码副本合并为内存值。ImageProcessor.cgImage/scaled/pngData旧完整执行体复用4152及原Capture包，不在本轮重复审读或改图像框架。
+- 直接生产点只核对精确入口：ScreenshotManager.recordSavedCapture1089和saveStitchedResult1532调用record，模式/路径修复沿5652之前原包；AnnotationEditorController.windowWillClose2185–2196按sourcePath及非空annotations编码写入updateAnnotationState后清sourcePath/window，open(url:annotationState:)2019–2032 decode恢复。当前编辑器文件提交定位`5b4ec5823c209339b07464da318b498018c6d850`，上述两边本轮窄读、正文1行单位修复既有已交包保留；历史Store版未变。snapshot数组只保存工具/坐标/文字/几何/样式值，没有base图或画布对象。
+- query结果经item(from:)构造新的CaptureHistoryItem值交HistoryVM；OCR目标路径旧修复及取消发布边复用原1161等稳定节。本次未重读ScreenshotManager完整体。notifyChange在main发通知；Annotation快照写入路径当前不post，此处记录真实生产边，不增加通知或另建同步通道。
+
+26个原stored证据完整，建议REVIEWED_OK，新确定源码问题0，业务源码diff=0；此文件及本节停写。临时解码峰值、DB/文件耗时与真实窗口行为继续原NEEDS_MEASUREMENT，不并入2GB事故已确认范围。必要Query/缩略图/关窗消费者在下一17键节闭合。
+
+
+## CaptureHistoryView：17个原stored声明（查询代次/缩略图任务/关窗持图稳定包）
+
+实际文件`apps/FrsetNext/Sources/Features/Capture/History/CaptureHistoryView.swift`读取版`4764a1ec66dba63f5022966616dfed93debbcc8b`，工作区diff=0；完整相邻文件1–487实际读到。旧深链ocr475/477调用点与截图获取探针已有证据复用，未执行其existing_test/probe入口。file=Features/Capture/History/CaptureHistoryView.swift；共同原字段module=Capture、feature_id=CAPTURE、doc_path=docs/20-源码实现/Features/Capture/模块说明.md；实际原表43行输出为本轮2577da工具结果，公共身份字段补读时CSV提交定位`2aef67fb0c1fe6a11e920e99f7579f541107dfef`，保持各次真实读取范围。下列均has_body0/property_kind=stored/accessors空/lines0、原NOT_REVIEWED/reviewed_revision空。原表没有本包已交稳定stored节，既有updateOCR/AnnotationSnapshot完整执行体证据不另计新函数数。
+
+| owner | kind | name | 原完整signature | 原line | 初值、消费者与退出 |
+| --- | --- | --- | --- | ---: | --- |
+| `CaptureHistoryVM` | var | `items` | `@Published var items: [CaptureHistoryItem]` | 14 | 初值[]；reload49仅匹配reloadGeneration才替换，delete64按id删，clearOnDismiss59清；值项存路径/文本/几何，不含CGImage。View列表/缓存live set消费。 |
+| `CaptureHistoryVM` | var | `query` | `@Published var query: String` | 15 | 初值空串；filterBar154 Binding写，submit156/清空159–160调用reload，clearOnDismiss57恢复空；itemsLocked203沿原trim构查询。 |
+| `CaptureHistoryVM` | var | `modeFilter` | `@Published var modeFilter: String` | 16 | 初值all；Picker167 Binding写，onChange173 reload；clearOnDismiss58恢复all，itemsLocked199排除all条件。 |
+| `CaptureHistoryVM` | let | `modeOptions` | `static let modeOptions: [(value: String, title: String)]` | 19 | 初值8项all/area/full/window/ocr/pin/long/delayed及原标题；Picker168–170只作选择/标签，不创建截图或持图任务。 |
+| `CaptureHistoryVM` | var | `reloadGeneration` | `private var reloadGeneration` | 40 | 初值0；reload45自增/46捕获，itemsAsync completion48比后发布；clearOnDismiss56自增使先前在途查询无效。DB查询本身仍在原串行队列完成。 |
+| `CaptureHistoryView` | var | `vm` | `@ObservedObject private var vm: CaptureHistoryVM` | 93 | 无字段默认；init100默认CaptureHistoryVM()或Controller传固定vm317，101设ObservedObject；body/操作读取。实际窗口show342传同一控制器vm，不重复构模型。 |
+| `CaptureHistoryView` | var | `thumbCache` | `@Stored private var thumbCache: [String: NSImage]` | 94 | 初值[:]；cacheThumbnail131按id保存NSImage，超120先trim再按字典key裁；items id变化126/删256清相应项，状态根随实际宿主退出解除，见下方@Stored边。 |
+| `CaptureHistoryView` | let | `thumbCacheLimit` | `private static let thumbCacheLimit` | 98 | 初值120；cacheThumbnail132/134沿原上限裁缓存引用；并非全部LazyVGrid/系统渲染像素副本总上限，不据此估2GB。 |
+| `CaptureHistoryView` | let | `columns` | `private let columns` | 104 | 初值单GridItem adaptive(minimum:132)/spacing10；LazyVGrid114消费，几何无异步任务。 |
+| `CaptureHistoryThumbnail` | let | `url` | `let url: URL?` | 267 | 无默认/可选；cell205传thumbnailURL或原图url，body288.task(id:url)以URL控制重新加载；nil时loadThumbnail294直接返回。 |
+| `CaptureHistoryThumbnail` | let | `cachedImage` | `let cachedImage: NSImage?` | 268 | 无默认/可选；cell206从父缓存取同一NSImage，body274–277显示；loadThumbnail293已有图则不解码，持有引用不记为第二张像素副本。 |
+| `CaptureHistoryThumbnail` | let | `onLoaded` | `let onLoaded: (NSImage) -> Void` | 269 | 无默认；cell205–208闭包绑定item.id到父cacheThumbnail，loadThumbnail306先比Task.isCancelled、成功307–308把NSImage包装同CGImage后回调；取消旧URL任务不再写缓存。 |
+| `CaptureHistoryWindowController` | let | `shared` | `public static let shared` | 315 | 初值CaptureHistoryWindowController()，private init323；动作条/Section/深链调用同一show；控制器单例沿应用生命保留。 |
+| `CaptureHistoryWindowController` | var | `window` | `private var window: NSWindow?` | 316 | 初值nil；show348保存新窗口，已有327–332前置显示并reload。dismiss385–386 orderOut后归nil，windowWillClose391–394按身份移monitors/归nil；真实AppKit剩余引用退出时解除宿主树。 |
+| `CaptureHistoryWindowController` | let | `vm` | `private let vm` | 317 | 初值CaptureHistoryVM()；控制器跨窗口复用，show330/rebuilt body.onAppear124刷新，dismiss387调用clearOnDismiss；红色关闭路径390–395不调用clearOnDismiss，模型值保持至后续reload/显式dismiss。 |
+| `CaptureHistoryWindowController` | var | `outsideGlobal` | `private var outsideGlobal: Any?` | 320 | 初值nil；installOutsideMonitors354先移旧，再356注册鼠标global弱self.dismiss；remove376移句柄并378归nil，dismiss/真实关窗均调用。 |
+| `CaptureHistoryWindowController` | var | `outsideLocal` | `private var outsideLocal: Any?` | 321 | 初值nil；install360注册local弱self，Esc363消费并dismiss，鼠标365–368只在frame外dismiss且返回原ev；remove377/379移并归nil。 |
+
+### 完整入口/取消/缓存与关闭消费者
+
+- 完整`CaptureHistoryVM.init()`30–35、reload42–51/clearOnDismiss54–60/delete62–65/continueAnnotate68–70/copy72–79/reveal81–87已读。初始化及通知发起异步Store.itemsAsync，main completion只认generation；清理使原在途completion失效，不取消DB队列本身。通知注册闭包weak self，固定controller.vm本身沿singleton保留；后续新通知仍可发新查询，这些items只有值字段，不持原图。
+- `CaptureHistoryView.body`106–127/filterBar150–184/cell203–259/cacheThumbnail130–137/trimThumbCache140–146完整：列表ID变化裁掉不在live set的缓存，用户删除先删模型条目再清该id；最多120是此字典保留引用规则。LazyVGrid当前单元、NSImage/Image/SwiftUI任务可能持同一缩略对象，不能按槽数当实际像素副本数。GeometryReader272–287仅读宽度并固定高度88，不写业务布局状态。
+- `CaptureHistoryThumbnail.private func loadThumbnail() async`292–309完整@MainActor；既有.task(id:url)开始后台utility detached，ImageIO从传入URL以maxPixel240/带transform/立即缓存选项造缩略图，await后306判断父Task取消，再包装NSImage调用onLoaded。URL变化或视图取消会阻止旧结果发布；独立detached同步解码本身仍完成，其CGImage由本次局部和成功消费者持有，不新建取消层。原图可能作为URL输入，交给缓存的是解码出的240px缩略图。
+- `CaptureHistoryWindowController.public func show()`326–350、installOutsideMonitors353–373/remove375–380/dismiss383–388/`public func windowWillClose(_ notification: Notification)`390–395完整；show新宿主传相同vm，dismiss移两个monitor、orderOut/清window并clearOnDismiss；红色关窗清window/monitor而保持vm原字段值，下一show与body.onAppear再reload。窗外/ESC与标题栏原差异如表，未将其重新定义为业务缺陷。
+- @Stored缓存实际支撑窄读`Core/Runtime/StateCompat.swift`15–36，文件实际阅读版`bf9483dedb6eb09fbf618b91b53ef75bd4e1e75f`：StoredBox.@Published value，Stored使用@StateObject保存box，wrappedValue覆盖同一box.value。该依赖目录无另附AGENTS.md；本包只补实际所有权边，不计入其他作者stored队列。父缓存清对应key后解除该槽，整个view宿主实际结束时解除状态根；不把window=nil写成即时回收全部AppKit/SwiftUI像素。
+- 复制使用ImageProcessor按当前item.url取原图→ScreenshotManager.copyToPasteboard旧完整链；继续标注传该条目annotationState/URL进入既有编辑器图像所有者，生命周期沿4938及后续Annotation包。历史窗自身存缩略图/路径，未把历史数组持有说成整屏图像重复拷贝。
+
+17个原stored建议REVIEWED_OK，新增确定源码问题0，业务源码diff=0；本文件与本节停写。两History文件合计43键为新增原声明证据，旧执行体/教程/持图/二维码/长图包复用。真实取消时解码驻留、窗口关闭后的最终引用释放及滚动行为沿原实机TODO。AI_CHAT_MODEL_REFRESH_OVERLAP的5927–6146源码FIXED节/实际+8/-1与Curtain5652–5810实际+4/-3继续稳定，Plato唯一CSV/docs/Git/统一编译作者；当前无send_input，主协调转本节准确路径给Plato，后续回Capture其他真实未交stored→Recording。
