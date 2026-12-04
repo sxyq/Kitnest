@@ -1,5 +1,11 @@
 # 20-源码实现
 
+## 2026-12-04 工具Swift二十七个存储原键
+
+B稳定tools_swift_stored_complete_increment进入原非Swift清单及原审查记录/台账/属性表：tools/pasteboard_backup.swift十二键实际版3de45398b5a3ec57b8694174bbb141437b7676c6，tools/shotkit.swift十五键实际版9716aac9cf0aa329f48f354190f813451d22ebc8，均REVIEWED_OK/has_body0。source_scope=tool，顶层及while/do局部值沿原stored身份，单列为现有第一方工具，不计普通生产入口或新增执行体。
+
+pasteboard_backup由capture_latest_shots.py调用，save逐item/type保存Data与meta，restore重建items后写回剪贴板，临时值随脚本结束退场。shotkit原入口可打开Kitnest深链，15秒内找窗、80ms间隔，settle后按同windowID再取窗并captureImage→NSBitmapImageRep→PNG写出；没有持续SCStream。包中bundleID仅供失败文案，实际窗口按安装路径筛选。上述为原调用和持有证据，现有脚本完整体及索引复用。
+
 ## 2026-12-04 MemoryHelper与OCRHelper二十八个存储声明
 
 B稳定helpers_stored_complete_increment按完整原键进入原四表：MemoryHelper/main.swift十键实际版8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e，OCRHelper/main.swift十八键实际版e7facb517cd3fc10a446030a855c7101454bc111。均has_body0/stored/REVIEWED_OK，独立helper顶层值不计新执行体，旧入口完整证据和索引复用。
