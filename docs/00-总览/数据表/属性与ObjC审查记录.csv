@@ -7068,39 +7068,619 @@ Features/Capture/Screenshot/CaptureActionToolbarView.swift,CaptureActionToolbarV
 Features/Capture/Screenshot/CaptureActionToolbarView.swift,CaptureActionToolbarView,expandedGroup,var,CONFIRM,REVIEWED_OK,,派生线性查找 7 项分组,Features/Capture/Screenshot/CaptureActionToolbarView.swift:457,Capture-b
 Features/Capture/Screenshot/CaptureActionToolbarView.swift,CaptureActionToolbarView,secondaryGroups,var,CONFIRM,REVIEWED_OK,,派生过滤，7 项,Features/Capture/Screenshot/CaptureActionToolbarView.swift:488,Capture-b
 Features/Capture/Screenshot/CaptureActionToolbarView.swift,CaptureActionToolbarView,primaryGroup,var,CONFIRM,REVIEWED_OK,,派生取首组，O(1),Features/Capture/Screenshot/CaptureActionToolbarView.swift:494,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,soundEnabled,var,CONFIRM,REVIEWED_OK,,struct 值字段默认 true,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:5,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,languages,var,CONFIRM,REVIEWED_OK,,struct 值字段默认中英两组,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:6,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,action,var,CONFIRM,REVIEWED_OK,,struct 值字段默认 .save,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:7,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,showOCRWindow,var,CONFIRM,REVIEWED_OK,,struct 值字段默认 true,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:8,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,autoDetect,var,CONFIRM,REVIEWED_OK,,struct 值字段默认 true,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:9,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,delaySeconds,var,CONFIRM,REVIEWED_OK,,struct 值字段默认 5,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:10,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,selectedRatio,var,CONFIRM,REVIEWED_OK,,struct 值字段默认空=自由框选,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:11,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,customRatios,var,CONFIRM,REVIEWED_OK,,struct 值字段默认空数组,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:12,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,fileNameTemplate,var,CONFIRM,REVIEWED_OK,,struct 值字段默认模板,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:13,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,silent,var,CONFIRM,REVIEWED_OK,,struct 值字段默认 false,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:14,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,notifySeconds,var,CONFIRM,REVIEWED_OK,,struct 值字段默认 4,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:15,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,textOnlyMosaic,var,CONFIRM,REVIEWED_OK,,struct 值字段默认 false,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:16,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,watermark,var,CONFIRM,REVIEWED_OK,,struct 值字段默认 Watermark.Configuration(),Features/Capture/Screenshot/CaptureAppearanceDraft.swift:17,Capture-b
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,soundEnabled,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认 true
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""soundEnabled"", ""signature"": ""var soundEnabled""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认true；Values.current21读取captureSound；behaviorSection217绑定；正式分区save70仅变化时写偏好。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:5,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,languages,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认中英两组
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""languages"", ""signature"": ""var languages""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认[""zh-Hans"",""en-US""]；current22读ocrLanguages；languageIndex131–134从languageOptions建立Binding，OCR分区save83调OCRService.setLanguages。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:6,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,action,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认 .save
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""action"", ""signature"": ""var action: CaptureDefaultAction""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认.save；current23读manager.defaultAction；behaviorSection227绑定枚举，save75写同一管理器入口。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:7,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,showOCRWindow,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认 true
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""showOCRWindow"", ""signature"": ""var showOCRWindow""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认true；current23读ocrShowResultWindow，OCR设置355绑定；save85按变化写回。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:8,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,autoDetect,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认 true
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""autoDetect"", ""signature"": ""var autoDetect""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认true；current24读OCRService.autoDetectLanguages，347切自动检测并disable语言Picker；save84提交。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:9,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,delaySeconds,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认 5
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""delaySeconds"", ""signature"": ""var delaySeconds""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认5；current24读manager.delaySeconds，239–246只选3/5/10并显示当前值；save76提交。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:10,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,selectedRatio,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认空=自由框选
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""selectedRatio"", ""signature"": ""var selectedRatio""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认""""；current25读CaptureRatioStore.selectedID；比例Picker/删除/添加修改，save78提交；addRatio选已有或新项ID。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:11,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,customRatios,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认空数组
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""customRatios"", ""signature"": ""var customRatios: [CaptureAspectRatio]""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认[]；current25读customItems；比例列表增删/去重使用；save66–77仅变化时先JSON编码、成功后写原keyItems。没有图片对象。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:12,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,fileNameTemplate,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认模板
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""fileNameTemplate"", ""signature"": ""var fileNameTemplate""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认CaptureFileName.defaultTemplate；current26读template，命名TextField/FlowTokens/恢复默认与preview消费；save79提交。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:13,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,silent,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认 false
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""silent"", ""signature"": ""var silent""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认false；current26读CaptureOCRNotify.isSilent；OCR设置364/旧Extra设置169绑定，save86提交。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:14,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,notifySeconds,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认 4
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""notifySeconds"", ""signature"": ""var notifySeconds""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认4；current27读CaptureOCRNotify.seconds；OCR设置366与旧Extra171用2...12 Stepper；save87提交。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:15,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,textOnlyMosaic,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认 false
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""textOnlyMosaic"", ""signature"": ""var textOnlyMosaic""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认false；current27读MosaicTextOnly.isEnabled；行为252/旧Extra184绑定，capture分区save80提交。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:16,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,watermark,var,CONFIRM,REVIEWED_OK,,"struct 值字段默认 Watermark.Configuration()
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""Values"", ""kind"": ""var"", ""name"": ""watermark"", ""signature"": ""var watermark""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=默认Watermark.Configuration()；current28读.current；水印六类控件与CaptureWatermarkPreview319传值使用；watermark分区save88–96只提交有变化的六字段。配置中没有CGImage，复制配置不作像素副本。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:17,Capture
 Features/Capture/Screenshot/CaptureAppearanceDraft.swift,Values,current,var,CONFIRM,REVIEWED_OK,,计算属性聚合 Preferences 与 manager 状态；仅草稿初始化时调用，一次性,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:19,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearanceDraft,values,var,CONFIRM,REVIEWED_OK,,@Published 草稿值,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:32,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearanceDraft,newRatioName,var,CONFIRM,REVIEWED_OK,,@Published 新比例名,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:33,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearanceDraft,newRatioText,var,CONFIRM,REVIEWED_OK,,@Published 新比例文本,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:34,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearanceDraft,saved,var,CONFIRM,REVIEWED_OK,,@Published private 基线快照供 isDirty,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:35,Capture-b
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearanceDraft,values,var,CONFIRM,REVIEWED_OK,,"@Published 草稿值
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""CaptureAppearanceDraft"", ""kind"": ""var"", ""name"": ""values"", ""signature"": ""@Published var values: Values""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=init38–42一次取Values.current赋values/saved；UI只改草稿，restoreDefaults77赋Values()；正式外层CaptureSettingsDraft.save按section提交，外层discard105重新读取.current。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:32,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearanceDraft,newRatioName,var,CONFIRM,REVIEWED_OK,,"@Published 新比例名
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""CaptureAppearanceDraft"", ""kind"": ""var"", ""name"": ""newRatioName"", ""signature"": ""@Published var newRatioName""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=初值""""；比例名称TextField60写；addRatio88用于自定义名，成功/丢弃/恢复默认清""""；两层isDirty均计未提交的输入。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:33,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearanceDraft,newRatioText,var,CONFIRM,REVIEWED_OK,,"@Published 新比例文本
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""CaptureAppearanceDraft"", ""kind"": ""var"", ""name"": ""newRatioText"", ""signature"": ""@Published var newRatioText""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=初值""""；比例输入63写；addRatio84 parse验证，save61先尝试加入再持久化；失败保留输入及原提示，成功/丢弃/恢复默认清""""。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:34,Capture
+Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearanceDraft,saved,var,CONFIRM,REVIEWED_OK,,"@Published private 基线快照供 isDirty
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceDraft.swift"", ""owner"": ""CaptureAppearanceDraft"", ""kind"": ""var"", ""name"": ""saved"", ""signature"": ""@Published private var saved: Values""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=init41取同一current值快照；本类isDirty36比较，独立save66更新，独立discard71恢复。当前设置页的保存/取消实际交外层CaptureSettingsDraft，外层有自己的saved；不把两层快照混作同一槽。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceDraft.swift:35,Capture
 Features/Capture/Screenshot/CaptureAppearanceDraft.swift,CaptureAppearanceDraft,isDirty,var,CONFIRM,REVIEWED_OK,,计算 Equatable 比较，比例数组小，开销可忽略,Features/Capture/Screenshot/CaptureAppearanceDraft.swift:36,Capture-b
 Features/Capture/Screenshot/CaptureAppearanceSample.swift,CaptureAppearanceSample,image,let,CONFIRM,REVIEWED_OK,,static let 懒绘 960×540 样例图，一次性,Features/Capture/Screenshot/CaptureAppearanceSample.swift:6,Capture-b
 Features/Capture/Screenshot/CaptureAppearanceSample.swift,CaptureAppearanceSample,camera,let,CONFIRM,REVIEWED_OK,,static let 相机示意小图，一次性,Features/Capture/Screenshot/CaptureAppearanceSample.swift:32,Capture-b
-Features/Capture/Screenshot/CaptureAppearanceSample.swift,CaptureWatermarkPreview,configuration,let,CONFIRM,REVIEWED_OK,,let 水印配置注入,Features/Capture/Screenshot/CaptureAppearanceSample.swift:44,Capture-b
+Features/Capture/Screenshot/CaptureAppearanceSample.swift,CaptureWatermarkPreview,configuration,let,CONFIRM,REVIEWED_OK,,"let 水印配置注入
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceSample.swift"", ""owner"": ""CaptureWatermarkPreview"", ""kind"": ""let"", ""name"": ""configuration"", ""signature"": ""let configuration: Watermark.Configuration""}；实际声明阅读版=4764a1ec66dba63f5022966616dfed93debbcc8b；初值/直接消费/退出=成员构造由CaptureSettingsContent.watermarkSection319传draft.values.watermark；task(id:configuration)67以值身份更新/取消。这里只保存配置，静态示例image/camera的原stored_closure阅读版与结论沿既有记录。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceSample.swift:44,Capture
 Features/Capture/Screenshot/CaptureAppearanceSample.swift,CaptureWatermarkPreview,body,var,NEW_ISSUE,FIXED,low,每次 body 求值都对 960×540 样例执行 Watermark.applied 全图合成；水印设置页拖动不透明度/角度/字号滑杆时逐帧主线程重绘，无节流或防抖；【2026-11-26 已修】`CaptureWatermarkPreview.body`：`@Stored` 缓存渲染结果 + `.task(id: configuration)` 100ms 防抖只渲染最后一帧，底图先降到 640px 宽再合成（L43-95），消除拖动滑杆时逐帧主线程整幅合成。,CaptureAppearanceSample.swift:50-52,Capture-b
-Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,id,var,CONFIRM,REVIEWED_OK,,存储字段，默认 UUID,Features/Capture/Screenshot/CaptureAspectRatio.swift:17,Capture-b
-Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,name,var,CONFIRM,REVIEWED_OK,,存储字段,Features/Capture/Screenshot/CaptureAspectRatio.swift:18,Capture-b
-Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,width,var,CONFIRM,REVIEWED_OK,,存储字段，init 钳 ≥1,Features/Capture/Screenshot/CaptureAspectRatio.swift:19,Capture-b
-Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,height,var,CONFIRM,REVIEWED_OK,,存储字段，init 钳 ≥1,Features/Capture/Screenshot/CaptureAspectRatio.swift:20,Capture-b
-Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,builtin,var,CONFIRM,REVIEWED_OK,,存储字段预置标记,Features/Capture/Screenshot/CaptureAspectRatio.swift:21,Capture-b
+Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,id,var,CONFIRM,REVIEWED_OK,,"存储字段，默认 UUID
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAspectRatio.swift"", ""owner"": ""CaptureAspectRatio"", ""kind"": ""var"", ""name"": ""id"", ""signature"": ""public var id: String""}；实际声明阅读版=a60aaf29fa776246c1dbe3032bb48d545bdd669b；初值/直接消费/退出=public init23–30默认UUID().uuidString或按传入ID；内置6个固定builtin.*字符串；Picker.tag/ForEach/selectedID/删除匹配消费，Codable持久化。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureAspectRatio.swift:17,Capture
+Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,name,var,CONFIRM,REVIEWED_OK,,"存储字段
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAspectRatio.swift"", ""owner"": ""CaptureAspectRatio"", ""kind"": ""var"", ""name"": ""name"", ""signature"": ""public var name: String""}；实际声明阅读版=a60aaf29fa776246c1dbe3032bb48d545bdd669b；初值/直接消费/退出=init参数赋值；CaptureAppearanceDraft.addRatio88按用户名称或约分后w:h生成；比例菜单Text(item.name)展示，Codable保留。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureAspectRatio.swift:18,Capture
+Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,width,var,CONFIRM,REVIEWED_OK,,"存储字段，init 钳 ≥1
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAspectRatio.swift"", ""owner"": ""CaptureAspectRatio"", ""kind"": ""var"", ""name"": ""width"", ""signature"": ""public var width: Int""}；实际声明阅读版=a60aaf29fa776246c1dbe3032bb48d545bdd669b；初值/直接消费/退出=init27取max(1,width)；parse49–61先正整数验证再约分；ratio33、label36、增添去重与ScreenshotManager515–517锁定CGSize消费。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureAspectRatio.swift:19,Capture
+Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,height,var,CONFIRM,REVIEWED_OK,,"存储字段，init 钳 ≥1
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAspectRatio.swift"", ""owner"": ""CaptureAspectRatio"", ""kind"": ""var"", ""name"": ""height"", ""signature"": ""public var height: Int""}；实际声明阅读版=a60aaf29fa776246c1dbe3032bb48d545bdd669b；初值/直接消费/退出=init28取max(1,height)；与width同源的正整数/约分；ratio、label、去重与锁定尺寸消费。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureAspectRatio.swift:20,Capture
+Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,builtin,var,CONFIRM,REVIEWED_OK,,"存储字段预置标记
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAspectRatio.swift"", ""owner"": ""CaptureAspectRatio"", ""kind"": ""var"", ""name"": ""builtin"", ""signature"": ""public var builtin: Bool""}；实际声明阅读版=a60aaf29fa776246c1dbe3032bb48d545bdd669b；初值/直接消费/退出=init默认false，六个预置构造显式true；自身Codable/Equatable/Hashable值成员，当前Capture直接符号消费没有额外业务读取；设置删除仅遍历customRatios，不依赖此字段临时筛图。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureAspectRatio.swift:21,Capture
 Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,ratio,var,CONFIRM,REVIEWED_OK,,计算 CGFloat 除法，分母 ≥1 安全,Features/Capture/Screenshot/CaptureAspectRatio.swift:33,Capture-b
 Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,label,var,CONFIRM,REVIEWED_OK,,计算插值显示串,Features/Capture/Screenshot/CaptureAspectRatio.swift:36,Capture-b
-Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,builtins,let,CONFIRM,REVIEWED_OK,,static let 6 组预置,Features/Capture/Screenshot/CaptureAspectRatio.swift:39,Capture-b
-Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureRatioStore,keyItems,let,CONFIRM,REVIEWED_OK,,偏好键常量,Features/Capture/Screenshot/CaptureAspectRatio.swift:75,Capture-b
-Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureRatioStore,keySelected,let,CONFIRM,REVIEWED_OK,,偏好键常量,Features/Capture/Screenshot/CaptureAspectRatio.swift:76,Capture-b
+Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureAspectRatio,builtins,let,CONFIRM,REVIEWED_OK,,"static let 6 组预置
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAspectRatio.swift"", ""owner"": ""CaptureAspectRatio"", ""kind"": ""let"", ""name"": ""builtins"", ""signature"": ""public static let builtins: [CaptureAspectRatio]""}；实际声明阅读版=a60aaf29fa776246c1dbe3032bb48d545bdd669b；初值/直接消费/退出=6个静态值：1:1、4:3、3:2、16:9、3:4、9:16；CaptureRatioStore.all81前置拼接、add110及草稿addRatio85去重、设置20显示。无图像对象。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureAspectRatio.swift:39,Capture
+Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureRatioStore,keyItems,let,CONFIRM,REVIEWED_OK,,"偏好键常量
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAspectRatio.swift"", ""owner"": ""CaptureRatioStore"", ""kind"": ""let"", ""name"": ""keyItems"", ""signature"": ""static let keyItems""}；实际声明阅读版=a60aaf29fa776246c1dbe3032bb48d545bdd669b；初值/直接消费/退出=""capture.aspectRatios""；customItems84–90从UserDefaults Data解码；save126–129编码写同一键，CaptureSettingsDraft77/嵌套旧save59也写此键。是偏好名，不持解码列表。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureAspectRatio.swift:75,Capture
+Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureRatioStore,keySelected,let,CONFIRM,REVIEWED_OK,,"偏好键常量
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAspectRatio.swift"", ""owner"": ""CaptureRatioStore"", ""kind"": ""let"", ""name"": ""keySelected"", ""signature"": ""static let keySelected""}；实际声明阅读版=a60aaf29fa776246c1dbe3032bb48d545bdd669b；初值/直接消费/退出=""capture.aspectRatio.selected""；selectedID93–96读写，selected99–103用当前ID查all；remove120–124删除已选项时清""""。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureAspectRatio.swift:76,Capture
 Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureRatioStore,all,var,CONFIRM,REVIEWED_OK,,计算 builtins+customItems；每次访问解码一次 UserDefaults JSON，调用点为每截图一次，可接受,Features/Capture/Screenshot/CaptureAspectRatio.swift:79,Capture-b
 Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureRatioStore,customItems,var,CONFIRM,REVIEWED_OK,,计算 UserDefaults+JSONDecoder；用户自定比例量小，频率低,Features/Capture/Screenshot/CaptureAspectRatio.swift:84,Capture-b
 Features/Capture/Screenshot/CaptureAspectRatio.swift,CaptureRatioStore,selectedID,var,CONFIRM,REVIEWED_OK,,计算 Preferences 读写,Features/Capture/Screenshot/CaptureAspectRatio.swift:93,Capture-b
@@ -7127,23 +7707,267 @@ Features/Capture/Screenshot/CaptureEventBus.swift,CapturedImage,url,let,CONFIRM,
 Features/Capture/Screenshot/CaptureEventBus.swift,CapturedImage,createdAt,let,CONFIRM,REVIEWED_OK,,"let 时间
 2026-12-04 Capture事件/区段/缩略图存储声明；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:952–1020；完整键={""file"": ""Features/Capture/Screenshot/CaptureEventBus.swift"", ""owner"": ""CapturedImage"", ""kind"": ""let"", ""name"": ""createdAt"", ""signature"": ""public let createdAt: Date""}；实际文件阅读版=de4c2fc6109e2745004f1a746bbebcc250434946；has_body=0/stored/lines=0；初始化/消费者/退出=init100保存默认Date或扫描文件日期；扫描结果1349排序，thumbnailView193作为relativeText提示。覆盖/移除记录解除该值的容器持有，无图像根。；事件槽保存处理闭包而非每次参数；StoredBox与thumbCache可持同一NSImage，取消请求及页面退出不写成像素即时释放。",Features/Capture/Screenshot/CaptureEventBus.swift:95,Capture
 Features/Capture/Screenshot/CaptureEventBus.swift,CaptureError,errorDescription,var,CONFIRM,REVIEWED_OK,,计算 switch 中文错误文案,Features/Capture/Screenshot/CaptureEventBus.swift:112,Capture-b
-Features/Capture/Screenshot/CaptureExtraSettings.swift,CaptureRatioSettingsView,draft,var,CONFIRM,REVIEWED_OK,,@ObservedObject 草稿,Features/Capture/Screenshot/CaptureExtraSettings.swift:12,Capture-b
+Features/Capture/Screenshot/CaptureExtraSettings.swift,CaptureRatioSettingsView,draft,var,CONFIRM,REVIEWED_OK,,"@ObservedObject 草稿
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureExtraSettings.swift"", ""owner"": ""CaptureRatioSettingsView"", ""kind"": ""var"", ""name"": ""draft"", ""signature"": ""@ObservedObject var draft: CaptureAppearanceDraft""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=CaptureSettingsContent142传同一appearance；body18/23/36绑定当前ID和数组，删除44–45同时处理已选ID，输入60/63与添加66调用原addRatio。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureExtraSettings.swift:12,Capture
 Features/Capture/Screenshot/CaptureExtraSettings.swift,CaptureRatioSettingsView,body,var,CONFIRM,REVIEWED_OK,,计算 body：固定比例设置区，标准表单,Features/Capture/Screenshot/CaptureExtraSettings.swift:14,Capture-b
-Features/Capture/Screenshot/CaptureExtraSettings.swift,CaptureNamingSettingsView,draft,var,CONFIRM,REVIEWED_OK,,@ObservedObject,Features/Capture/Screenshot/CaptureExtraSettings.swift:83,Capture-b
-Features/Capture/Screenshot/CaptureExtraSettings.swift,CaptureNamingSettingsView,tokens,let,CONFIRM,REVIEWED_OK,,let 13 个占位符数组,Features/Capture/Screenshot/CaptureExtraSettings.swift:85,Capture-b
+Features/Capture/Screenshot/CaptureExtraSettings.swift,CaptureNamingSettingsView,draft,var,CONFIRM,REVIEWED_OK,,"@ObservedObject
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureExtraSettings.swift"", ""owner"": ""CaptureNamingSettingsView"", ""kind"": ""var"", ""name"": ""draft"", ""signature"": ""@ObservedObject var draft: CaptureAppearanceDraft""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=CaptureSettingsContent143传同一appearance；TextField95/恢复默认100/追加token126写fileNameTemplate，113走正式preview，不保存偏好。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureExtraSettings.swift:83,Capture
+Features/Capture/Screenshot/CaptureExtraSettings.swift,CaptureNamingSettingsView,tokens,let,CONFIRM,REVIEWED_OK,,"let 13 个占位符数组
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureExtraSettings.swift"", ""owner"": ""CaptureNamingSettingsView"", ""kind"": ""let"", ""name"": ""tokens"", ""signature"": ""private let tokens""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=固定13个占位符字符串，85–86完整读取；125传FlowTokens，点选仅追加到同一草稿模板。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureExtraSettings.swift:85,Capture
 Features/Capture/Screenshot/CaptureExtraSettings.swift,CaptureNamingSettingsView,body,var,CONFIRM,REVIEWED_OK,,计算 body：命名设置区，preview 实时展开,Features/Capture/Screenshot/CaptureExtraSettings.swift:88,Capture-b
-Features/Capture/Screenshot/CaptureExtraSettings.swift,FlowTokens,tokens,let,CONFIRM,REVIEWED_OK,,let 占位符数组注入,Features/Capture/Screenshot/CaptureExtraSettings.swift:136,Capture-b
-Features/Capture/Screenshot/CaptureExtraSettings.swift,FlowTokens,onTap,let,CONFIRM,REVIEWED_OK,,let 点击回调注入,Features/Capture/Screenshot/CaptureExtraSettings.swift:137,Capture-b
+Features/Capture/Screenshot/CaptureExtraSettings.swift,FlowTokens,tokens,let,CONFIRM,REVIEWED_OK,,"let 占位符数组注入
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureExtraSettings.swift"", ""owner"": ""FlowTokens"", ""kind"": ""let"", ""name"": ""tokens"", ""signature"": ""let tokens: [String]""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=由父视图成员构造接收；LazyVGrid/ForEach146渲染字符串chip，无图片或任务。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureExtraSettings.swift:136,Capture
+Features/Capture/Screenshot/CaptureExtraSettings.swift,FlowTokens,onTap,let,CONFIRM,REVIEWED_OK,,"let 点击回调注入
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureExtraSettings.swift"", ""owner"": ""FlowTokens"", ""kind"": ""let"", ""name"": ""onTap"", ""signature"": ""let onTap: (String) -> Void""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=父视图125–127传修改模板闭包；Button147执行一次；随对应视图身份解除持有，不保存在单例。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureExtraSettings.swift:137,Capture
 Features/Capture/Screenshot/CaptureExtraSettings.swift,FlowTokens,body,var,CONFIRM,REVIEWED_OK,,计算 body：LazyVGrid chip 流式布局,Features/Capture/Screenshot/CaptureExtraSettings.swift:139,Capture-b
-Features/Capture/Screenshot/CaptureExtraSettings.swift,CaptureExtraSettingsView,draft,var,CONFIRM,REVIEWED_OK,,@ObservedObject,Features/Capture/Screenshot/CaptureExtraSettings.swift:163,Capture-b
+Features/Capture/Screenshot/CaptureExtraSettings.swift,CaptureExtraSettingsView,draft,var,CONFIRM,REVIEWED_OK,,"@ObservedObject
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureExtraSettings.swift"", ""owner"": ""CaptureExtraSettingsView"", ""kind"": ""var"", ""name"": ""draft"", ""signature"": ""@ObservedObject var draft: CaptureAppearanceDraft""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=成员构造接收；旧body165–192绑定silent/notifySeconds/textOnlyMosaic；当前精确类型符号检索只有定义，无实例化调用。实际OCR页已在CaptureSettingsContent提供同类控件，不把旧视图假写成活动入口。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureExtraSettings.swift:163,Capture
 Features/Capture/Screenshot/CaptureExtraSettings.swift,CaptureExtraSettingsView,body,var,CONFIRM,REVIEWED_OK,,计算 body：静默识别/仅文本马赛克,Features/Capture/Screenshot/CaptureExtraSettings.swift:165,Capture-b
-Features/Capture/Screenshot/CaptureExtraSettings.swift,ExtraSettingRow,title,let,CONFIRM,REVIEWED_OK,,let 行标题注入,Features/Capture/Screenshot/CaptureExtraSettings.swift:199,Capture-b
-Features/Capture/Screenshot/CaptureExtraSettings.swift,ExtraSettingRow,content,let,CONFIRM,REVIEWED_OK,,let @ViewBuilder 内容注入,Features/Capture/Screenshot/CaptureExtraSettings.swift:200,Capture-b
+Features/Capture/Screenshot/CaptureExtraSettings.swift,ExtraSettingRow,title,let,CONFIRM,REVIEWED_OK,,"let 行标题注入
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureExtraSettings.swift"", ""owner"": ""ExtraSettingRow"", ""kind"": ""let"", ""name"": ""title"", ""signature"": ""let title: String""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=init202–205保存参数，body209展示；仅旧Extra两个行实例168/183提供“静默识别”“仅文本马赛克”。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureExtraSettings.swift:199,Capture
+Features/Capture/Screenshot/CaptureExtraSettings.swift,ExtraSettingRow,content,let,CONFIRM,REVIEWED_OK,,"let @ViewBuilder 内容注入
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureExtraSettings.swift"", ""owner"": ""ExtraSettingRow"", ""kind"": ""let"", ""name"": ""content"", ""signature"": ""let content: () -> Content""}；实际声明阅读版=85571a9b6c7a52d7cd4bc7034c762d6234596bc3；初值/直接消费/退出=原escaping @ViewBuilder闭包由init保存；body213同步求值，不创建后台任务；随所在视图身份退出。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureExtraSettings.swift:200,Capture
 Features/Capture/Screenshot/CaptureExtraSettings.swift,ExtraSettingRow,body,var,CONFIRM,REVIEWED_OK,,计算 body：统一 92pt 标题行,Features/Capture/Screenshot/CaptureExtraSettings.swift:207,Capture-b
-Features/Capture/Screenshot/CaptureFileName.swift,CaptureFileName,keyTemplate,let,CONFIRM,REVIEWED_OK,,偏好键常量,Features/Capture/Screenshot/CaptureFileName.swift:23,Capture-b
-Features/Capture/Screenshot/CaptureFileName.swift,CaptureFileName,keyCounterDay,let,CONFIRM,REVIEWED_OK,,偏好键常量（当日序号）,Features/Capture/Screenshot/CaptureFileName.swift:24,Capture-b
-Features/Capture/Screenshot/CaptureFileName.swift,CaptureFileName,keyCounterValue,let,CONFIRM,REVIEWED_OK,,偏好键常量（序号值）,Features/Capture/Screenshot/CaptureFileName.swift:25,Capture-b
-Features/Capture/Screenshot/CaptureFileName.swift,CaptureFileName,defaultTemplate,let,CONFIRM,REVIEWED_OK,,static let 默认模板（与 v263 输出一致）,Features/Capture/Screenshot/CaptureFileName.swift:28,Capture-b
+Features/Capture/Screenshot/CaptureFileName.swift,CaptureFileName,keyTemplate,let,CONFIRM,REVIEWED_OK,,"偏好键常量
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureFileName.swift"", ""owner"": ""CaptureFileName"", ""kind"": ""let"", ""name"": ""keyTemplate"", ""signature"": ""static let keyTemplate""}；实际声明阅读版=c1757a153f384699341cec2b3506016dfa2a8f36；初值/直接消费/退出=""capture.fileName.template""；template30–36用同键读取/设置；空白模板在getter返回defaultTemplate；草稿分区save79写template。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureFileName.swift:23,Capture
+Features/Capture/Screenshot/CaptureFileName.swift,CaptureFileName,keyCounterDay,let,CONFIRM,REVIEWED_OK,,"偏好键常量（当日序号）
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureFileName.swift"", ""owner"": ""CaptureFileName"", ""kind"": ""let"", ""name"": ""keyCounterDay"", ""signature"": ""static let keyCounterDay""}；实际声明阅读版=c1757a153f384699341cec2b3506016dfa2a8f36；初值/直接消费/退出=""capture.fileName.counter.day""；nextSequence(date:)153–164按POSIX yyyyMMdd读旧日、决定是否从0开始，然后写当前日。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureFileName.swift:24,Capture
+Features/Capture/Screenshot/CaptureFileName.swift,CaptureFileName,keyCounterValue,let,CONFIRM,REVIEWED_OK,,"偏好键常量（序号值）
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureFileName.swift"", ""owner"": ""CaptureFileName"", ""kind"": ""let"", ""name"": ""keyCounterValue"", ""signature"": ""static let keyCounterValue""}；实际声明阅读版=c1757a153f384699341cec2b3506016dfa2a8f36；初值/直接消费/退出=""capture.fileName.counter.value""；同一nextSequence159读取当前日整数、160递增、162写回，返回展开用序号。常量自身无跨任务上下文或缓存。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureFileName.swift:25,Capture
+Features/Capture/Screenshot/CaptureFileName.swift,CaptureFileName,defaultTemplate,let,CONFIRM,REVIEWED_OK,,"static let 默认模板（与 v263 输出一致）
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureFileName.swift"", ""owner"": ""CaptureFileName"", ""kind"": ""let"", ""name"": ""defaultTemplate"", ""signature"": ""public static let defaultTemplate""}；实际声明阅读版=c1757a153f384699341cec2b3506016dfa2a8f36；初值/直接消费/退出=""Screenshot-{yyyy}-{MM}-{dd}-{HH}{mm}{ss}-{random:3}""；template空白/未设默认、isDefault、草稿Values默认、命名TextField placeholder及恢复默认消费。固定字符串没有图片引用。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureFileName.swift:28,Capture
 Features/Capture/Screenshot/CaptureFileName.swift,CaptureFileName,template,var,CONFIRM,REVIEWED_OK,,计算 Preferences 读 + 空白回退默认模板,Features/Capture/Screenshot/CaptureFileName.swift:30,Capture-b
 Features/Capture/Screenshot/CaptureFileName.swift,CaptureFileName,isDefault,var,CONFIRM,REVIEWED_OK,,计算与默认模板比较,Features/Capture/Screenshot/CaptureFileName.swift:38,Capture-b
 Features/Capture/Screenshot/CaptureFileName.swift,NSWorkspaceFrontmost,name,var,CONFIRM,REVIEWED_OK,,计算 NSWorkspace.frontmostApplication?.localizedName；{app} 展开时调用一次，轻,Features/Capture/Screenshot/CaptureFileName.swift:189,Capture-b
@@ -7182,21 +8006,268 @@ Features/Capture/Screenshot/CaptureSectionView.swift,RecentCaptureThumbnail,imag
 Features/Capture/Screenshot/CaptureSectionView.swift:260",Capture
 Features/Capture/Screenshot/CaptureSectionView.swift,RecentCaptureThumbnail,body,var,CONFIRM,REVIEWED_OK,,计算 body：缓存命中同步展示，未命中占位符,Features/Capture/Screenshot/CaptureSectionView.swift:261,Capture-b
 Features/Capture/Screenshot/CaptureSettingsPane.swift,Section,draftID,var,CONFIRM,REVIEWED_OK,,计算 draftID 插值,Features/Capture/Screenshot/CaptureSettingsPane.swift:17,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsPane,section,let,CONFIRM,REVIEWED_OK,,let 页签,Features/Capture/Screenshot/CaptureSettingsPane.swift:19,Capture-b
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsPane,section,let,CONFIRM,REVIEWED_OK,,"let 页签
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsPane"", ""kind"": ""let"", ""name"": ""section"", ""signature"": ""private let section: Section""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=public init20默认.capture或按传入值；body23用section.draftID创建/取独立草稿，24传给内容视图；Section只有capture/ocr/watermark。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:19,Capture
 Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsPane,body,var,CONFIRM,REVIEWED_OK,,计算 body：SettingsDraftEditor 懒建草稿,Features/Capture/Screenshot/CaptureSettingsPane.swift:22,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,section,let,CONFIRM,REVIEWED_OK,,let 页签,Features/Capture/Screenshot/CaptureSettingsPane.swift:31,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,appearance,let,CONFIRM,REVIEWED_OK,,let 复用 CaptureAppearanceDraft,Features/Capture/Screenshot/CaptureSettingsPane.swift:32,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,savePath,var,CONFIRM,REVIEWED_OK,,@Published 保存路径,Features/Capture/Screenshot/CaptureSettingsPane.swift:33,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,saved,var,CONFIRM,REVIEWED_OK,,私有基线快照,Features/Capture/Screenshot/CaptureSettingsPane.swift:34,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,savedPath,var,CONFIRM,REVIEWED_OK,,私有路径基线,Features/Capture/Screenshot/CaptureSettingsPane.swift:35,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,observation,var,CONFIRM,REVIEWED_OK,,AnyCancellable sink [weak self] 转发 objectWillChange，无环,Features/Capture/Screenshot/CaptureSettingsPane.swift:36,Capture-b
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,section,let,CONFIRM,REVIEWED_OK,,"let 页签
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsDraft"", ""kind"": ""let"", ""name"": ""section"", ""signature"": ""let section: CaptureSettingsPane.Section""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=init38–41赋参数；isDirty44、save59和内容分支按同一分区选择字段，避免当前页写其它分区。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:31,Capture
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,appearance,let,CONFIRM,REVIEWED_OK,,"let 复用 CaptureAppearanceDraft
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsDraft"", ""kind"": ""let"", ""name"": ""appearance"", ""signature"": ""let appearance""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=直接CaptureAppearanceDraft()；内容视图/比例/命名共用；本类观察/保存/丢弃使用；由SettingsEditingSession.entries持外层并在end清，内层随外层退出。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:32,Capture
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,savePath,var,CONFIRM,REVIEWED_OK,,"@Published 保存路径
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsDraft"", ""kind"": ""var"", ""name"": ""savePath"", ""signature"": ""@Published var savePath""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=captureSavePath偏好默认""""；TextField162/恢复默认169/chooseDirectory430/restoreDefaults114修改；save71–74按变化写偏好并reloadRecent；discard108重读偏好。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:33,Capture
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,saved,var,CONFIRM,REVIEWED_OK,,"私有基线快照
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsDraft"", ""kind"": ""var"", ""name"": ""saved"", ""signature"": ""private var saved""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=初值CaptureAppearanceDraft.Values.current；isDirty分区比较，save100成功后更新，discard109重置。这里只持值快照，无图像槽。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:34,Capture
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,savedPath,var,CONFIRM,REVIEWED_OK,,"私有路径基线
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsDraft"", ""kind"": ""var"", ""name"": ""savedPath"", ""signature"": ""private var savedPath""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=初值captureSavePath默认""""；isDirty49/保存路径变化71比较；save101及discard110更新。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:35,Capture
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,observation,var,CONFIRM,REVIEWED_OK,,"AnyCancellable sink [weak self] 转发 objectWillChange，无环
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsDraft"", ""kind"": ""var"", ""name"": ""observation"", ""signature"": ""private var observation: AnyCancellable?""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=默认nil；init40保存appearance.objectWillChange.sink，weak self转发外层objectWillChange；外层草稿释放时token取消订阅，不建立回外层强环。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:36,Capture
 Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsDraft,isDirty,var,CONFIRM,REVIEWED_OK,,计算按页签字段比较，开销小,Features/Capture/Screenshot/CaptureSettingsPane.swift:42,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,targetField,var,CONFIRM,REVIEWED_OK,,@Environment 目标字段,Features/Capture/Screenshot/CaptureSettingsPane.swift:119,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,settings,var,CONFIRM,REVIEWED_OK,,@ObservedObject,Features/Capture/Screenshot/CaptureSettingsPane.swift:120,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,draft,var,CONFIRM,REVIEWED_OK,,@ObservedObject,Features/Capture/Screenshot/CaptureSettingsPane.swift:121,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,section,let,CONFIRM,REVIEWED_OK,,let 页签,Features/Capture/Screenshot/CaptureSettingsPane.swift:122,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,manager,var,CONFIRM,REVIEWED_OK,,@ObservedObject 持 shared,Features/Capture/Screenshot/CaptureSettingsPane.swift:123,Capture-b
-Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,languageOptions,let,CONFIRM,REVIEWED_OK,,static let 3 组语言选项,Features/Capture/Screenshot/CaptureSettingsPane.swift:125,Capture-b
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,targetField,var,CONFIRM,REVIEWED_OK,,"@Environment 目标字段
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsContent"", ""kind"": ""var"", ""name"": ""targetField"", ""signature"": ""@Environment(\\.settingsTargetField) private var targetField""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=从SwiftUI设置定位环境读取；saveSection175及row419只决定高亮/id，对数据与图片不作写入。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:119,Capture
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,settings,var,CONFIRM,REVIEWED_OK,,"@ObservedObject
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsContent"", ""kind"": ""var"", ""name"": ""settings"", ""signature"": ""@ObservedObject var settings: CaptureSettingsDraft""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=Pane24传外层draft；路径Binding/chooseDirectory及恢复默认消费，观察保存路径变化。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:120,Capture
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,draft,var,CONFIRM,REVIEWED_OK,,"@ObservedObject
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsContent"", ""kind"": ""var"", ""name"": ""draft"", ""signature"": ""@ObservedObject var draft: CaptureAppearanceDraft""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=Pane24传同一draft.appearance；语言Binding、行为/OCR/水印/比例/命名编辑，不新建另一份草稿。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:121,Capture
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,section,let,CONFIRM,REVIEWED_OK,,"let 页签
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsContent"", ""kind"": ""let"", ""name"": ""section"", ""signature"": ""let section: CaptureSettingsPane.Section""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=Pane24传入；body138–147选择capture/ocr/watermark界面；生命周期随对应内容身份。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:122,Capture
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,manager,var,CONFIRM,REVIEWED_OK,,"@ObservedObject 持 shared
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsContent"", ""kind"": ""var"", ""name"": ""manager"", ""signature"": ""@ObservedObject private var manager""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=初值ScreenshotManager.shared；permissionSection388–391读hasPermission；按钮395创建原Task调用ensureScreenRecordingPermission。观察单例不复制其截图/历史数据。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:123,Capture
+Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,languageOptions,let,CONFIRM,REVIEWED_OK,,"static let 3 组语言选项
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureSettingsPane.swift"", ""owner"": ""CaptureSettingsContent"", ""kind"": ""let"", ""name"": ""languageOptions"", ""signature"": ""private static let languageOptions: [(title: String, codes: [String])]""}；实际声明阅读版=2291e6e7563eea7e4067940d818506907fe90db2；初值/直接消费/退出=3项固定标题/语言码数组；languageIndex132匹配，set133按Picker索引赋languages；ForEach340–341展示同一数组。；共同消费与生命周期=## Capture设置直接消费者：CaptureSettingsPane13／CaptureExtraSettings8（21个原stored声明稳定增量）
+
+两文件作为前节19键必要消费者连续读完，本节把其尚未交付的21个原stored身份独立补齐，不重复记已有执行体。原CSV共同字段同上19键，读取时均NOT_REVIEWED、reviewed_revision空。`Features/Capture/Screenshot/CaptureSettingsPane.swift`实际阅读版`2291e6e7563eea7e4067940d818506907fe90db2`，`CaptureExtraSettings.swift`实际阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`；两文件实际工作区diff均0。
+
+### file=Features/Capture/Screenshot/CaptureSettingsPane.swift（13键）
+
+
+current、init、isDirty、save58–103、discard104–111与restoreDefaults112–115完整体已读，UI内容1–432连续读完。同步保存先处理比例/编码，再按section差量写；UserDefaults.synchronize失败返回原错误并保留草稿，成功后更新saved/savedPath。取消重读当前正式偏好而非替全局manager制造回滚。用户权限按钮Task是明确请求入口，未为本批运行它，也不因其没有保存句柄虚构取消缺陷。
+
+必要入口定位仅作消费映射：SettingsRootView208/210分别构造ocr/watermark Pane；CaptureHubPane.CaptureBlockPage.content36构造.capture；SettingsBlockProbeWindow38为原探查调用。前节已闭合SettingsDraftEditor/entries/end与窗口隐藏出口，21键不重复计入Settings执行体审阅。
+
+### file=Features/Capture/Screenshot/CaptureExtraSettings.swift（8键）
+
+
+完整体1–218与前节17字段的addRatio/保存消费闭合；不把未实例化旧类型扩展为删除任务。分区草稿、用户输入、文件夹选择、固定比例、原保存提示与水印预览语义保持。
+
+21键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0；本节稳定停写。连同前节本次完成40个原stored键/4文件，已有image/camera stored_closure、前31键以及其它原稳定包不重复计。当前CSV另外6项为action=DECLARATION（RemovalEngine2、OCRRefiner4），按声明分类排除，不能把NOT_REVIEWED标签直接当未读执行体。
+
+当前无正式send_input，以上两稳定节由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`；共享CSV/模块文档/索引/Git仍由Plato写。下一步按当前CSV再次扣已交与DECLARATION，给出实际剩余按文件计数并接续CaptureAspectRatio/命名等相邻源码。",Features/Capture/Screenshot/CaptureSettingsPane.swift:125,Capture
 Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,languageIndex,var,CONFIRM,REVIEWED_OK,,计算 Binding：get firstIndex 小数组，set 回写 codes,Features/Capture/Screenshot/CaptureSettingsPane.swift:131,Capture-b
 Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,body,var,CONFIRM,REVIEWED_OK,,计算 body：按页签分发,Features/Capture/Screenshot/CaptureSettingsPane.swift:136,Capture-b
 Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,saveSection,var,CONFIRM,REVIEWED_OK,,派生视图：保存目录区,Features/Capture/Screenshot/CaptureSettingsPane.swift:155,Capture-b
@@ -7207,7 +8278,30 @@ Features/Capture/Screenshot/CaptureSettingsPane.swift,CaptureSettingsContent,per
 Features/Capture/Screenshot/CaptureToolbarStyle.swift,CaptureToolbarStyle,id,var,CONFIRM,REVIEWED_OK,,计算 rawValue,Features/Capture/Screenshot/CaptureToolbarStyle.swift:19,Capture-b
 Features/Capture/Screenshot/CaptureToolbarStyle.swift,CaptureToolbarStyle,title,var,CONFIRM,REVIEWED_OK,,计算 switch 中文标题,Features/Capture/Screenshot/CaptureToolbarStyle.swift:21,Capture-b
 Features/Capture/Screenshot/CaptureToolbarStyle.swift,CaptureToolbarStyle,caption,var,CONFIRM,REVIEWED_OK,,计算 switch 说明,Features/Capture/Screenshot/CaptureToolbarStyle.swift:29,Capture-b
-Features/Capture/Screenshot/CaptureToolbarStyle.swift,CaptureToolbarStyle,preferenceKey,let,CONFIRM,REVIEWED_OK,,static let 偏好键,Features/Capture/Screenshot/CaptureToolbarStyle.swift:37,Capture-b
+Features/Capture/Screenshot/CaptureToolbarStyle.swift,CaptureToolbarStyle,preferenceKey,let,CONFIRM,REVIEWED_OK,,"static let 偏好键
+2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureToolbarStyle.swift"", ""owner"": ""CaptureToolbarStyle"", ""kind"": ""let"", ""name"": ""preferenceKey"", ""signature"": ""public static let preferenceKey""}；实际声明阅读版=6e60081ba1aa2da9ca97d2d67a41578230b21e5e；初值/直接消费/退出=""capture.toolbar.style""；current40–47读字符串、默认/未知值回.pillBar，setter存rawValue；正式动作panel.present323读.current→model.style→工具条bar三布局。；共同消费与生命周期=## Capture固定比例8／文件命名4／工具条偏好1：13个原stored声明稳定增量
+
+从当前原CSV扣除已稳定的40键、前31键和action=DECLARATION后，实际剩余130键/11文件；本节接其中三个完整文件的13键。共同身份`module=Capture,has_body=0,property_kind=stored,accessors="""",feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；13行实际读取时NOT_REVIEWED、reviewed_revision空。
+
+
+### file=Features/Capture/Screenshot/CaptureAspectRatio.swift（8键）
+
+
+176行完整文件已读，原parse/gcd/add/remove/save/constrain/square完整体和前节草稿/比例设置消费者对应。真实生产链是Settings绑定/分区save→selectedID/customItems→ScreenshotManager原选区宿主创建处515–517把选定宽高/label复制进overlay→`private func constrained(_ point: NSPoint, from start: NSPoint, event: NSEvent) -> NSPoint`474–484按lockedRatio约束，未锁比例时才按Shift取正方形。覆盖/关窗仅涉及原overlay已有生命周期；这里的字符串/整数比值不会持截图背板或额外像素。
+
+本节必要消费切片实际版：`ScreenshotOverlay.swift=02befd7159075546e4021dd23d0228db3b8a436a`（constrained474–484）、`ScreenshotManager.swift=000125b99d3809435d674e0c6b7831d0d34`（515–522，完整创建/退出执行体复用原包）、`CaptureModule.swift=261738798ec0e446cc3d20a8cab058cb05594903`（18–30的原FRSET_CAPTURE_NAMEPROBE分支）。三文件实际定向源码diff均0；探针只作原有消费者对应，不运行、不计新增业务执行体。实际UI字段仍按原主线程事件读取/提交，比例数据类型没有新队列/任务。
+
+### file=Features/Capture/Screenshot/CaptureFileName.swift（4键）
+
+
+当前template30–40、make47–56、preview59–65和nextSequence153–164完整读取，原expand/sanitize执行体与STITCH-FILENAME-MODE包734及后续FIXED的mode入参链复用。设置预览明确传consumeSequence:false，正式命名按原参数传入mode/date/pixelSize；本节只补四个静态声明身份，不重做已交手动长图“long”模式或全局currentModeTag改动。名称处理是调用方同步函数，无新取消句柄/CGImage所有者。
+
+### file=Features/Capture/Screenshot/CaptureToolbarStyle.swift（1键）
+
+
+48行完整文件已读；正式动作模型/设置预览的style消费、悬停取消、焦点与透明度证据沿6607–6676节，不重复计31键。这里只补偏好键；静态类型与三个枚举值没有图像/Task状态。
+
+13键建议REVIEWED_OK，新增确定源码缺陷0，业务源码diff=0；稳定后停写。本轮累计53个原stored新键/7文件。本节后剩余117键/8文件（OCRNotify7、ColorValuePanel8、DelayedCaptureHUD6、ElementSnap4、Eyedropper20、ScreenshotOverlay44、CaptureWorkflow24、WorkflowSettingsPane4）；均是当前原表扣已交后的实际stored队列，不把6项DECLARATION或原实机TODO加进来。继续相邻提示窗/延时HUD，不等待新授权。",Features/Capture/Screenshot/CaptureToolbarStyle.swift:37,Capture
 Features/Capture/Screenshot/CaptureToolbarStyle.swift,CaptureToolbarStyle,current,var,CONFIRM,REVIEWED_OK,,计算 Preferences 读 + rawValue 回退 pillBar,Features/Capture/Screenshot/CaptureToolbarStyle.swift:40,Capture-b
 Features/Capture/Screenshot/ColorValuePanel.swift,ColorValueView,color,let,CONFIRM,REVIEWED_OK,,let 色值注入,Features/Capture/Screenshot/ColorValuePanel.swift:32,Capture-b
 Features/Capture/Screenshot/ColorValuePanel.swift,ColorValueView,recentColors,let,CONFIRM,REVIEWED_OK,,let 取色历史注入（≤10）,Features/Capture/Screenshot/ColorValuePanel.swift:33,Capture-b
@@ -24769,3 +25863,25 @@ Core/UI/LiquidGlassMaterial.swift,Style,blending,var,CONFIRM,REVIEWED_OK,,"2026-
 Core/UI/LiquidGlassMaterial.swift,GlassHost,style,var,CONFIRM,REVIEWED_OK,,"2026-12-04 存储声明补证；来源=/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/A-source-review-handoff.json#/core_ui_liquid_glass_material_storage_twentythree_increment；完整键={""file"": ""Core/UI/LiquidGlassMaterial.swift"", ""owner"": ""GlassHost"", ""kind"": ""var"", ""name"": ""style"", ""signature"": ""private(set) var style: LiquidGlass.Style""}；逐键依据={""read_revision"": ""bcb23f46bda788f24333f9e4723badae5afe660a"", ""actual_declaration_range"": [286, 286], ""declaration_source"": ""    private(set) var style: LiquidGlass.Style"", ""execution_body_category"": ""required_initializer_injected_style_state"", ""initialization_and_producer"": ""无声明初值；init294保存参数style。"", ""direct_consumers"": ""apply365/369换newStyle；KVO333/辅助功能310取当前style重套；setCornerRadius450同步半径。"", ""thread_state_io_cancellation_and_lifetime"": ""原makeView/SwiftUI make-update/窗口创建在AppKit主UI链调用。Style/Resolved为值，未声明Task/Timer或文件句柄；resolve会读取既有辅助功能与UserDefaults偏好。辅助功能通知queue:.main；KVO写线程不预设，observeValue331–334显式main.async弱持self后apply当前style，deinit配对撤出单键KVO与Workspace token。后台监听不保活宿主；单次派发无取消句柄。backendView/tintView由宿主与子视图树强持有，只有backend变化移除旧后端；宿主释放清理监听和视图，普通隐藏仍保留宿主。颜色仅NSColor/CGColor，无图片编码或像素副本。"", ""conclusion"": ""同签名仍保存新style；主队列事件用执行时当前style，保留原状态链。"", ""body_count"": 0}；共同执行上下文={""execution_thread_state_io_cancellation_and_lifetime"": ""原makeView/SwiftUI make-update/窗口创建在AppKit主UI链调用。Style/Resolved为值，未声明Task/Timer或文件句柄；resolve会读取既有辅助功能与UserDefaults偏好。辅助功能通知queue:.main；KVO写线程不预设，observeValue331–334显式main.async弱持self后apply当前style，deinit配对撤出单键KVO与Workspace token。后台监听不保活宿主；单次派发无取消句柄。backendView/tintView由宿主与子视图树强持有，只有backend变化移除旧后端；宿主释放清理监听和视图，普通隐藏仍保留宿主。颜色仅NSColor/CGColor，无图片编码或像素副本。""}",Core/UI/LiquidGlassMaterial.swift:286,Core
 Core/UI/LiquidGlassMaterial.swift,GlassHost,resolved,var,CONFIRM,REVIEWED_OK,,"2026-12-04 存储声明补证；来源=/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/A-source-review-handoff.json#/core_ui_liquid_glass_material_storage_twentythree_increment；完整键={""file"": ""Core/UI/LiquidGlassMaterial.swift"", ""owner"": ""GlassHost"", ""kind"": ""var"", ""name"": ""resolved"", ""signature"": ""private(set) var resolved: LiquidGlass.Resolved""}；逐键依据={""read_revision"": ""bcb23f46bda788f24333f9e4723badae5afe660a"", ""actual_declaration_range"": [287, 287], ""declaration_source"": ""    private(set) var resolved: LiquidGlass.Resolved"", ""execution_body_category"": ""required_initializer_computed_state_injection"", ""initialization_and_producer"": ""无声明初值；init295调用LiquidGlass.resolve(style)并赋值。"", ""direct_consumers"": ""apply368比较旧backend、370保存新r；applyTint413读后端；setCornerRadius451同步并453更新签名。"", ""thread_state_io_cancellation_and_lifetime"": ""原makeView/SwiftUI make-update/窗口创建在AppKit主UI链调用。Style/Resolved为值，未声明Task/Timer或文件句柄；resolve会读取既有辅助功能与UserDefaults偏好。辅助功能通知queue:.main；KVO写线程不预设，observeValue331–334显式main.async弱持self后apply当前style，deinit配对撤出单键KVO与Workspace token。后台监听不保活宿主；单次派发无取消句柄。backendView/tintView由宿主与子视图树强持有，只有backend变化移除旧后端；宿主释放清理监听和视图，普通隐藏仍保留宿主。颜色仅NSColor/CGColor，无图片编码或像素副本。"", ""conclusion"": ""解析快照是值状态，不新持大图或多份后端。"", ""body_count"": 0}；共同执行上下文={""execution_thread_state_io_cancellation_and_lifetime"": ""原makeView/SwiftUI make-update/窗口创建在AppKit主UI链调用。Style/Resolved为值，未声明Task/Timer或文件句柄；resolve会读取既有辅助功能与UserDefaults偏好。辅助功能通知queue:.main；KVO写线程不预设，observeValue331–334显式main.async弱持self后apply当前style，deinit配对撤出单键KVO与Workspace token。后台监听不保活宿主；单次派发无取消句柄。backendView/tintView由宿主与子视图树强持有，只有backend变化移除旧后端；宿主释放清理监听和视图，普通隐藏仍保留宿主。颜色仅NSColor/CGColor，无图片编码或像素副本。""}",Core/UI/LiquidGlassMaterial.swift:287,Core
 Core/UI/LiquidGlassMaterial.swift,GlassHost,accessibilityObserver,var,CONFIRM,REVIEWED_OK,,"2026-12-04 存储声明补证；来源=/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/A-source-review-handoff.json#/core_ui_liquid_glass_material_storage_twentythree_increment；完整键={""file"": ""Core/UI/LiquidGlassMaterial.swift"", ""owner"": ""GlassHost"", ""kind"": ""var"", ""name"": ""accessibilityObserver"", ""signature"": ""private var accessibilityObserver: NSObjectProtocol?""}；逐键依据={""read_revision"": ""bcb23f46bda788f24333f9e4723badae5afe660a"", ""actual_declaration_range"": [291, 291], ""declaration_source"": ""    private var accessibilityObserver: NSObjectProtocol?"", ""execution_body_category"": ""implicit_optional_notification_token"", ""initialization_and_producer"": ""NSObjectProtocol?初始nil；init305–310由NSWorkspace.shared.notificationCenter注册辅助显示变更，queue:.main/weak self。"", ""direct_consumers"": ""回调apply(self.style)；deinit320–322从同一Workspace通知中心撤销；另有uiUseSystemGlass KVO在313/319配对注册撤销。"", ""thread_state_io_cancellation_and_lifetime"": ""原makeView/SwiftUI make-update/窗口创建在AppKit主UI链调用。Style/Resolved为值，未声明Task/Timer或文件句柄；resolve会读取既有辅助功能与UserDefaults偏好。辅助功能通知queue:.main；KVO写线程不预设，observeValue331–334显式main.async弱持self后apply当前style，deinit配对撤出单键KVO与Workspace token。后台监听不保活宿主；单次派发无取消句柄。backendView/tintView由宿主与子视图树强持有，只有backend变化移除旧后端；宿主释放清理监听和视图，普通隐藏仍保留宿主。颜色仅NSColor/CGColor，无图片编码或像素副本。"", ""conclusion"": ""通知token与KVO分开收尾；弱回调不延长宿主生命周期。"", ""body_count"": 0}；共同执行上下文={""execution_thread_state_io_cancellation_and_lifetime"": ""原makeView/SwiftUI make-update/窗口创建在AppKit主UI链调用。Style/Resolved为值，未声明Task/Timer或文件句柄；resolve会读取既有辅助功能与UserDefaults偏好。辅助功能通知queue:.main；KVO写线程不预设，observeValue331–334显式main.async弱持self后apply当前style，deinit配对撤出单键KVO与Workspace token。后台监听不保活宿主；单次派发无取消句柄。backendView/tintView由宿主与子视图树强持有，只有backend变化移除旧后端；宿主释放清理监听和视图，普通隐藏仍保留宿主。颜色仅NSColor/CGColor，无图片编码或像素副本。""}",Core/UI/LiquidGlassMaterial.swift:291,Core
+Features/Capture/Screenshot/CaptureAppearanceSample.swift,CaptureWatermarkPreview,rendered,var,CONFIRM,REVIEWED_OK,,"2026-12-04 Capture设置/比例/命名53稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:6678–6815；完整键={""file"": ""Features/Capture/Screenshot/CaptureAppearanceSample.swift"", ""owner"": ""CaptureWatermarkPreview"", ""kind"": ""var"", ""name"": ""rendered"", ""signature"": ""@Stored private var rendered: NSImage?""}；实际声明阅读版=4764a1ec66dba63f5022966616dfed93debbcc8b；初值/直接消费/退出=默认nil；body55–63显示当前单槽或空占位；task先100ms等待、70判取消后71同步Self.render并覆盖槽。render76–82从固定示例CGImage降到640宽再复用正式Watermark.applied，旧NSImage从本槽覆盖退出；SwiftUI状态身份退场时解除该状态持有。；共同消费与生命周期=## CaptureAppearanceDraft17／CaptureAppearanceSample2：19个原stored声明稳定增量
+
+原CSV`docs/00-总览/数据表/FrsetNext-函数清单.csv`实际19行均NOT_REVIEWED、reviewed_revision空；共同字段`module=Capture,has_body=0,property_kind=stored,accessors="""",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。下面两表给完整原身份；CSV的owner真实为Values，不能擅自改成另一个扫描身份。原image/camera是已REVIEWED_OK的stored_closure，不计入本19键。
+
+实际源码根`apps/FrsetNext/Sources/`；`Features/Capture/Screenshot/CaptureAppearanceDraft.swift`阅读版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Features/Capture/Screenshot/CaptureAppearanceSample.swift`阅读版`4764a1ec66dba63f5022966616dfed93debbcc8b`，两文件实际工作区diff均0。先复用4927–4928的完整current/init/save/discard/restoreDefaults及水印render/downscaled证据，再补本次stored身份、当前入口和退出边。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceDraft.swift（17键）
+
+
+完整新增消费边：`CaptureSettingsPane.body`22–25→`SettingsDraftEditor(id:section.draftID,makeDraft:)`→`CaptureSettingsDraft.appearance`32→`CaptureSettingsContent(draft:)`24。capture分支传同一草稿给比例142和命名143；ocr/watermark分支只编辑所属字段。嵌套CaptureAppearanceDraft.save完整体44–68沿原证据保留，实际分区保存入口是外层`CaptureSettingsDraft.func save() -> String?`58–103，不把预览或单次body赋值写成已落偏好。
+
+### file=Features/Capture/Screenshot/CaptureAppearanceSample.swift（2键）
+
+
+配置变更取消旧等待任务，页面退场由SwiftUI取消.task；同步render内部没有await，原取消判断和绘制入口不变。CGContext只在downscaled84–94/正式Watermark.applied同步调用内，rendered一个显示槽不等同只存在一个像素提供者。固定示意NSImage仍为原静态素材，预览不抓屏/不启摄像头；未拿配置引用或槽数估算驻留内存。
+
+必要退出补边实际文件版：`Features/Settings/Shell/SettingsEditingSession.swift=1123ddc09492a12e0d197a932928dddfd3aef0de`、`SettingsWindowController.swift=8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`、`SettingsRootView.swift=43c907216dc2223ea7a5081d1c70c79bf3a98e32`，三者本次定向diff均0。这里只读取必要消费者，不增加Settings原键：
+- `SettingsEditingSession.func draft<D: SettingsEditableDraft>(id: String, makeDraft: @escaping () -> D) -> D`109–122以entries持外层draft与保存/取消闭包，sink弱self；同ID复用，切页不释放草稿。SettingsDraftEditor.body248–250取这一个草稿，按钮273–289调用现有restoreDefaults/discard/save。
+- `SettingsWindowController.public func close()`210–224在原closeGeneration匹配的动画完成块218–220置isVisible=false并end；`public func windowWillClose(_ notification: Notification)`229–232也end。这里只读代码，不触发窗口、快照或动画。
+- `SettingsEditingSession.func end()`168–173清entries与dirty状态、递增generation；RootView63–67在不可见时移走content，可见时以generation作为content.id。草稿owner和预览状态的退出对应实际入口，不把单纯orderOut当作所有权自动释放。
+
+19键建议REVIEWED_OK，新增确定源码缺陷0、业务源码diff=0。实际预览取消/隐藏后的资源释放时间、水印拖动成本继续沿原实机/量测TODO；本节身份与退出证据已完整，稳定停写。",Features/Capture/Screenshot/CaptureAppearanceSample.swift:48,Capture
