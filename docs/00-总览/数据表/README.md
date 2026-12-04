@@ -11,7 +11,9 @@
 
 随后原B桥接头23键按包内九字段完整身份合入：非Swift表仍1,307项，23个无体声明的action及台账status为 `DECLARATION`，review_status仍 `NOT_REVIEWED`。22个现存自有定义的原执行体证据保留，另1个FSBarMergedButton为已删实现的遗留声明；C/ObjC原无体且NOT_REVIEWED筛选仍137，新执行体审阅0。当前审查记录8,483行、台账5,732行、属性表7,924行；源码及符号输入未变，两份原索引复用。
 
-| 文件 | 内容 | 生成方式 |
+原24持图存储声明32键随后合入：原Swift表仍12,878项，32键has_body=0并补REVIEWED_OK/KEEP；审查记录8,515行、台账5,764行、属性表7,926行。两条属性新增为PinnedScreenshotManager.hasHidden/lastImage；原函数体证据和性能TODO保留，执行体新增0。原CSV缺失的内联Box.image交原生成器单列处理。
+
+ | 文件 | 内容 | 生成方式 |
 |---|---|---|
 | `FrsetNext-函数清单.csv` | **Swift 声明清单**（属性 + 函数）。列：`module,file,owner,kind,name,signature,line,lines,complexity,feature_id,doc_path,perf_priority,review_status,reviewed_revision,review_note,action,measurement,perf_issue`；`signature` 为声明到 `{` 前的归一化文本，用于区分同名重载 | `python3 tools/func_table.py`（唯一解析器，勿手改） |
 | `FrsetNext-函数清单-非Swift.csv` | **非 Swift 索引**：`language,file,owner,kind,name,line,lines`，覆盖 `FrsetStatsBar/*.m`（ObjC 方法 + 内嵌 C 函数）、`*.c`、`tools/*.py`。声明级定位，不参与 Swift 台账对账 | `python3 tools/non_swift_func_table.py`（生成物） |

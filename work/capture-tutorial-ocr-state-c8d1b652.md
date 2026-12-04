@@ -613,3 +613,108 @@ public func show(sourceImage: CGImage, imageData: Data, text: String,
 
 本节交付：保留原实现，源码净差异0，源码停写。待实机字段沿原TODO：各持图出口后的实际驻留变化、长图画布与最终成图并存峰值、退出及约2GB现场所缺的同一进程/同一时刻分配与存活对象关联。稳定包仍为本文件，由主协调转27整合。
 
+## 持图stored声明消费者增量（2026-12-04）
+
+本节补齐32个原NOT_REVIEWED存储声明的消费者。执行体类别均为类型内stored声明/初始化，无独立函数体；建议状态REVIEWED_OK，源码净差异0。原函数、选区独立成图、同PNG增量与取消包沿前节原版本复用。
+
+原表读取树：`b3d41cfd52d0e4d796bf0549cacfbab064c6442d`。下列是实际源码文件最后提交；本节不替换原各节基点。
+
+| 实际项目相对文件 | 本次源码文件版 | 新增原键数 |
+| --- | --- | ---: |
+| `apps/FrsetNext/Sources/Features/Capture/OCR/OCRService.swift` | `0f00f957bfc80946ee0516fb2d7412295f0f78fa` | 2 |
+| `apps/FrsetNext/Sources/Features/Capture/OCR/ScreenshotOCRWindow.swift` | `48e66e62af06c6e39b386794d4f2bf5ea675ffd0` | 13 |
+| `apps/FrsetNext/Sources/Features/Capture/Pin/PinWindow.swift` | `0f00f957bfc80946ee0516fb2d7412295f0f78fa` | 7 |
+| `apps/FrsetNext/Sources/Features/Capture/Screenshot/CaptureActionChain.swift` | `c8d1b6529defe59c62d69c120e724d2db84cb6c2` | 10 |
+
+### 完整原键与逐槽消费者
+
+下表各行共同字段：`module=Capture,has_body=0,property_kind=stored,accessors=,lines=0,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；原`review_status=NOT_REVIEWED,reviewed_revision=,review_note=`。逐行file/owner/kind/name/signature/line与共同字段构成完整原键；建议阅读版按上表文件版记录。
+
+| file | owner | kind | name | 原signature | 原line | 消费/覆盖/退场证据 |
+| --- | --- | --- | --- | --- | ---: | --- |
+| `Features/Capture/OCR/OCRService.swift` | `ScreenshotOCRDirectImageStore` | let | `shared` | `public static let shared` | 11 | 进程期共享缓存根；private init17配置countLimit=12，image(for:)20–26提供命中或解码结果。 |
+| `Features/Capture/OCR/OCRService.swift` | `ScreenshotOCRDirectImageStore` | let | `cache` | `private let cache` | 15 | NSData→Box缓存；image22命中取Box.image，24存Box；关窗及取消没有联动清此缓存，条目退出后解除其键和值的持有。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRSourceScrollView` | let | `imageView` | `private let imageView` | 24 | 一次初始化；setImage38–44覆盖image并将同一imageView设为documentView，换图解除该槽对旧NSImage的持有。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRResultWindow` | let | `sourceScroll` | `private let sourceScroll` | 223 | init251–349装入分栏，302传源图；setSourceImage453–455转发换图；随结果窗视图树退场。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | let | `shared` | `public static let shared` | 623 | 长期控制器根；窗口、图像、输入数据和任务各有独立清槽规则。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | var | `window` | `private var window: ScreenshotOCRResultWindow?` | 625 | show658–698复用/赋值；windowWillClose817–826仅在通知对象匹配当前窗时清槽。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | var | `sourceImage` | `private var sourceImage: CGImage?` | 626 | show662覆盖，windowWillClose822置nil；同PNG增量沿原身份不同&&数据不同条件合并。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | var | `imageData` | `private var imageData: Data?` | 627 | show663覆盖，reRecognize780捕获本轮PNG，windowWillClose823置nil；任务输入另有持有。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | var | `isRecognizing` | `private var isRecognizing` | 628 | reRecognize780检查、781置true；invalidateRecognition654置false；Task的785–788仅在同代时收尾。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | var | `recognitionGeneration` | `private var recognitionGeneration` | 629 | invalidateRecognition653递增；reRecognize782保存；792–793及805–807共同筛取消、代次和窗口身份。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | var | `recognitionTask` | `private var recognitionTask: Task<Void, Never>?` | 630 | reRecognize783创建@MainActor、weak-win任务；同代defer787清槽；invalidateRecognition651–652取消并清槽。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | var | `translated` | `private var translated: (source: String, result: String)?` | 632 | translateCurrentText709读文本缓存、728写；invalidateTranslation647清空。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | var | `isTranslating` | `private var isTranslating` | 633 | translateCurrentText703防重入、713置true；invalidateTranslation646复位；同代Task defer719复位。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | var | `translationTask` | `private var translationTask: Task<Void, Never>?` | 634 | translateCurrentText716创建@MainActor、weak-win任务；同代defer720清槽；invalidateTranslation643–644取消并清槽。 |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | var | `translationGeneration` | `private var translationGeneration` | 635 | invalidateTranslation645递增；translateCurrentText715保存；725–727及733–734筛取消、代次和窗口身份。 |
+| `Features/Capture/Pin/PinWindow.swift` | `PinImageView` | let | `image` | `let image: CGImage` | 653 | init660–664保存输入，draw677–714消费；PinnedScreenshotContentView继承本类，图随窗口内容视图退场，其他根单列。 |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotManager` | let | `shared` | `public static let shared` | 1563 | 进程期管理器根；windows、lastImage及按键监视器分别按下列规则持有。 |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotManager` | var | `windows` | `private var windows: [PinnedScreenshotWindow]` | 1565 | show1615追加新窗口；windowDidClose1675–1679移除对应窗，closeAll1628–1632关闭并清数组；hideAll保留数组。 |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotManager` | var | `monitor` | `private var monitor: Any?` | 1566 | init1572–1597注册weak-self本地按键回调，deinit1599–1601移除；不按每张图重建。 |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotManager` | var | `activeWindow` | `private weak var activeWindow: PinnedScreenshotWindow?` | 1567 | weak槽；windowDidBecomeKey1670–1673更新，closeActive1663–1666消费；不延长窗口寿命。 |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotManager` | var | `hasHidden` | `private(set) var hasHidden` | 1568 | show1617、hideAll1634–1637、showAll1639–1642及closeAll1631更新；显隐状态不承载图像。 |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotManager` | var | `lastImage` | `public private(set) var lastImage: CGImage?` | 1570 | show1616覆盖；repinLast1646–1649将同一CGImage交回show；关窗/closeAll保留供上次钉图，下一次show覆盖。 |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionChain` | var | `sharedPanel` | `static var sharedPanel: CaptureActionToolbarPanel?` | 242 | @MainActor根槽；warmUp232–236只在nil时创建，present217–227复用；面板常驻，图像由finishDismissal清槽。 |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionToolbarPanel` | let | `model` | `private let model` | 249 | 初始化一次并交给hostingView；其中preview承接显示图，finishDismissal391清空preview。 |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionToolbarPanel` | var | `hostingView` | `private var hostingView: NSHostingView<CaptureActionToolbarView>?` | 250 | init256–282安装并在278保存；根视图消费同一model，关闭动作条保留视图树以供复用。 |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionToolbarPanel` | var | `currentImage` | `private var currentImage: CGImage?` | 251 | present317覆盖，execute430取本轮输入，finishDismissal389置nil。 |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionToolbarPanel` | var | `currentURL` | `private var currentURL: URL?` | 252 | present318覆盖，execute430取URL，finishDismissal390置nil；本槽保存URL。 |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionToolbarPanel` | var | `keyMonitor` | `private var keyMonitor: Any?` | 253 | installKeyMonitors405注册weak-self回调，读取当前面板状态；随常驻面板保留。 |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionToolbarPanel` | var | `onCaptureFinished` | `private var onCaptureFinished: (() -> Void)?` | 254 | present312–316取出旧回调后交接新回调；finishDismissal392–394取走并清槽，由原调用者执行。 |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionToolbarPanel` | var | `isDismissing` | `private var isDismissing` | 366 | present315复位，dismiss369–370拒绝同轮重复退场，finishDismissal388复位。 |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureToolbarModel` | var | `preview` | `@Published var preview: NSImage?` | 440 | present319包装输入CGImage，previewSection130–152消费；finishDismissal391置nil。 |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureToolbarModel` | var | `presentToken` | `@Published var presentToken` | 445 | present327及finishDismissal384递增；dismiss371取快照、376比较，旧动画完成块不清新一轮图。 |
+
+### 持有链、取消与最终退场
+
+动作条：`CaptureActionChain.sharedPanel → CaptureActionToolbarPanel → hostingView/model → model.preview`及`currentImage`。`present`覆盖上一轮输入；`dismiss`保存presentToken，动画完成时只处理本轮；`finishDismissal`递增token、orderOut，清currentImage/currentURL/model.preview并取走单次完成回调。`execute`在退场前取出的CGImage/URL由动作完成闭包持有，随后交既有动作入口；该短期交接与常驻面板清槽分别记录。previewSection消费NSImage显示，Retina像素与既有窗口尺寸路径保持。
+
+钉图：`PinnedScreenshotManager.shared.windows → PinnedScreenshotWindow.contentView → PinnedScreenshotContentView: PinImageView → image`。每次show创建一个新钉图；windowDidClose移除对应窗口，closeAll清数组，hideAll仅隐藏并继续持有。activeWindow是weak。另一路`shared.lastImage`按源码1570注释专供“上次钉图”，关窗后仍保留，下一次show覆盖；repinLast把同一个CGImage再交show。多个窗口/lastImage对同一CGImage的引用不按窗口数计为像素副本。
+
+识码结果：`ScreenshotOCRWindowController.shared.window → ScreenshotOCRResultWindow.sourceScroll → ScreenshotOCRSourceScrollView.imageView.image`，控制器另存sourceImage/imageData。setImage覆盖同一NSImageView.image并将该视图设为documentView；没有逐次创建一个新imageView。show沿原`身份不同 && PNG不同`判定换内容；同PNG的OCR/二维码增量保持原结果合并。windowWillClose仅匹配当前窗时失效识别/翻译，并清window/sourceImage/imageData。
+
+重新识别任务捕获本轮PNG Data；翻译任务捕获本轮文本，两者显式在@MainActor任务中发布。invalidate先请求取消并清任务槽/递增各自代次；成功、失败发布均筛Task取消、generation和窗口身份。defer只在同代时清进行中标志及任务槽，旧任务不覆盖新任务状态。控制器清槽与任务输入退场是各自出口：任务/底层原工作结束后才解除各自的输入持有。
+
+关窗之外的根：`ScreenshotOCRDirectImageStore.shared.cache → NSData键 / Box.image`。本轮补读声明11–17和cache的22/24消费点；初始化只配置countLimit=12。源码13为`private final class Box { let image: CGImage; init(_ image: CGImage) { self.image = image } }`，但原CSV没有该行原键，故仅作为持有边、不计入新增32键。该缓存与关窗/取消没有清槽联动，缓存条目退出后解除该条目的键/Box持有；窗口关闭不充当该缓存的释放出口。具体缓存条目与像素驻留、驱逐时机沿原量测TODO，保留现有缓存策略。
+
+同PNG可经finishRegion与DirectImageStore得到不同CGImage对象的原消费者证据继续沿前节。槽数、CGImage身份及NSData引用分别记录，不据它们推算像素副本或现场内存量。
+
+### 原完整执行体复用定位
+
+以下复用原REVIEWED_OK执行体/访问器，只补本节stored声明的调用边。原reviewed_revision保留；本次确认的无差异文件版见前表。原持图/长图完整原文仍沿前文JSONL3717/3720定位。
+
+| file | owner | 完整signature | 原行段 | 原reviewed_revision |
+| --- | --- | --- | --- | --- |
+| `Features/Capture/Annotation/ImageProcessor.swift` | `ImageProcessor` | `public static func nsImage(_ image: CGImage) -> NSImage` | 72–74 | `70030300` |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | `private func invalidateTranslation()` | 642–648 | `70030300` |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | `private func invalidateRecognition()` | 650–655 | `70030300` |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | `private func translateCurrentText()` | 702–741 | `70030300` |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | `private func reRecognize()` | 779–813 | `70030300` |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRWindowController` | `public func windowWillClose(_ notification: Notification)` | 817–826 | `70030300` |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotManager` | `public func show(image: CGImage, at origin: NSPoint? = nil, appearance: PinAppearance = .current) -> Bool` | 1610–1623 | `70030300` |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotManager` | `public func closeAll()` | 1628–1632 | `70030300` |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotManager` | `public func hideAll()` | 1634–1637 | `70030300` |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotManager` | `public func showAll()` | 1639–1642 | `70030300` |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotManager` | `public func repinLast() -> Bool` | 1646–1649 | `70030300` |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotManager` | `@objc private func windowDidClose(_ note: Notification)` | 1675–1679 | `70030300` |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionChain` | `public static func perform(id: String, image: CGImage, url: URL)` | 208–211 | `656f1143beea1aa66c3379b06d12673643b30c26+WORKTREE` |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionToolbarPanel` | `func present(image: CGImage, url: URL, completion: (() -> Void)? = nil)` | 311–348 | `70030300` |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionToolbarPanel` | `func dismiss(completion: (() -> Void)? = nil)` | 368–381 | `70030300` |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionToolbarPanel` | `func finishDismissal() -> (() -> Void)?` | 383–395 | `3c4585bd542ccf9a37a0b97ff9b69385c0def999` |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionToolbarPanel` | `private func execute(toolID: String)` | 429–434 | `656f1143beea1aa66c3379b06d12673643b30c26+WORKTREE` |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRSourceScrollView` | `func setImage(_ image: CGImage)` | 38–44 | `2e6be36205d8703fe19d8bbcfbfccc0dc52129f2+WORKTREE:ocr-unused-text-stack` |
+| `Features/Capture/OCR/ScreenshotOCRWindow.swift` | `ScreenshotOCRResultWindow` | `func setSourceImage(_ image: CGImage)` | 453–455 | `70030300` |
+| `Features/Capture/Pin/PinWindow.swift` | `PinImageView` | `init(image: CGImage, frame: NSRect, appearance: PinAppearance)` | 660–664 | `48c5fb11` |
+| `Features/Capture/Pin/PinWindow.swift` | `PinImageView` | `override func draw(_ dirtyRect: NSRect)` | 677–714 | `70030300` |
+| `Features/Capture/Pin/PinWindow.swift` | `PinnedScreenshotWindow` | `init(image: CGImage, origin: NSPoint, appearance: PinAppearance = .current)` | 1487–1522 | `70030300` |
+| `Features/Capture/Screenshot/CaptureActionToolbarView.swift` | `CaptureActionToolbarView` | `private var previewSection: some View` | 130–152 | `b37338950add598839924576672b4f0c1a688370` |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionChain` | `static func present(image: CGImage, url: URL, selectionAppKit: CGRect, completion: (() -> Void)? = nil)` | 217–227 | `70030300` |
+| `Features/Capture/Screenshot/CaptureActionChain.swift` | `CaptureActionChain` | `public static func warmUp()` | 232–236 | `70030300` |
+| `Features/Capture/OCR/OCRService.swift` | `ScreenshotOCRDirectImageStore` | `private init()` | 17–17 | `70030300` |
+| `Features/Capture/OCR/OCRService.swift` | `ScreenshotOCRDirectImageStore` | `public func image(for data: Data) -> CGImage?` | 20–26 | `70030300` |
+
+显示消费者的实际文件最后提交：`Screenshot/CaptureActionToolbarView.swift=85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，`Annotation/ImageProcessor.swift=cc463efb53513bd522486d161a2791285464855d`。原上游`Screenshot/ScreenshotManager.swift=d8f04049645649318b9118ba5bd5adbb956f6844`保持；finishRegion/手动识码/autoDetectQR的生产与主执行器发布沿前节。
+
+本增量结论：无新增确定源码缺陷；32个原声明可按本节补REVIEWED_OK。源码净差异0，本包停写；共享CSV/台账/模块文档/Git交Plato整合。实际驻留及任务/缓存退场时间仍沿原量测TODO。
+
+
