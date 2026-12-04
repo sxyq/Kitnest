@@ -89,6 +89,7 @@ public final class AIChatViewModel: ObservableObject {
     private var session: LLMChatSession?
     private var sessionLoadPending = false
     private var streamTask: Task<Void, Never>?
+    private var modelRefreshGeneration = 0
 
     public init() {
         // 首次进入时先把缓存模型铺上去，避免下拉空白
@@ -128,15 +129,21 @@ public final class AIChatViewModel: ObservableObject {
     }
 
     public func refreshModels() async {
-        await MainActor.run { isLoadingModels = true }
+        let generation = await MainActor.run {
+            modelRefreshGeneration += 1
+            isLoadingModels = true
+            return modelRefreshGeneration
+        }
         do {
             let list = try await LLMResolver.shared.availableModels(forceRefresh: true)
             await MainActor.run {
+                guard generation == self.modelRefreshGeneration else { return }
                 self.availableModels = list
                 self.isLoadingModels = false
             }
         } catch {
             await MainActor.run {
+                guard generation == self.modelRefreshGeneration else { return }
                 self.isLoadingModels = false
                 self.errorMessage = "拉取模型列表失败：\(error.localizedDescription)"
             }

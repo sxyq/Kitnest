@@ -5924,3 +5924,224 @@ index faebca6f..f327456e 100644
 
 下一相邻Capture入口为History/CaptureHistoryStore.swift与CaptureHistoryView.swift：旧updateOCR/识码路径消费者已在原MD735/863/1161等节读齐，只补当前原表stored中真实未交字段；随后Capture余项→Recording，Monitor/Storage新归属已由主协调改给B，本代理按最新分工不再接Storage声明。当前无send_input接口，准确稳定节路径留本线程供主协调转Plato。
 
+## AI_CHAT_MODEL_REFRESH_OVERLAP：刷新代次归属（FIXED；独立源码稳定包）
+
+唯一业务文件`apps/FrsetNext/Sources/Features/AI/Views/AIChatView.swift`；实际文件阅读版`c7ec1f05574c5aed6d800495bd8b2f010747b59e`，改前工作区diff=0，主协调2026-12-04明确单文件作者后实施+8/-1。AI/Views及AI目录无新增AGENTS.md，适用上级规则与既有三Skill复用；CodeGraph定向refreshModels命中原130。依据B原包`/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/reviewer-b-transferdock.json#ai_stored_delivery_handoff.source_findings[0]`，只提取该完整原因/键，不改B JSON。
+
+### 完整原键、阅读身份与实际范围
+
+原CSV定向读取版`5b4ec5823c209339b07464da318b498018c6d850`；共同module=AI、file=Features/AI/Views/AIChatView.swift、feature_id=AI、doc_path=docs/20-源码实现/Features/AI/模块说明.md。以下均为原实际产物身份，B的三个stored证据不重复计新增阅读；本次只修1函数并补其真实消费者。
+
+| owner | kind | name | 原完整signature | has_body/property_kind/accessors | 原line+lines | 原status/reviewed_revision |
+| --- | --- | --- | --- | --- | --- | --- |
+| `AIChatViewModel` | var | `errorMessage` | `@Published public var errorMessage: String?` | 0/stored/空 | 83+0 | NOT_REVIEWED/空 |
+| `AIChatViewModel` | var | `availableModels` | `@Published public var availableModels: [String]` | 0/stored/空 | 84+0 | NOT_REVIEWED/空 |
+| `AIChatViewModel` | var | `isLoadingModels` | `@Published public var isLoadingModels: Bool` | 0/stored/空 | 85+0 | NOT_REVIEWED/空 |
+| `AIChatViewModel` | func | `onAppear` | `public func onAppear()` | 1/空/空 | 104+25 | FIXED/20261128+wt |
+| `AIChatViewModel` | func | `refreshModels` | `public func refreshModels() async` | 1/空/空 | 130+15 | REVIEWED_OK/70030300 |
+| `AIChatViewModel` | func | `stop` | `public func stop()` | 1/空/空 | 173+4 | REVIEWED_OK/70030300 |
+| `AIChatView` | var | `body` | `public var body: some View` | 1/computed/get | 291+13 | REVIEWED_OK/1289dc2c7feebd303b28a034d93cb2429c1239c8 |
+| `AIChatView` | var | `header` | `private var header: some View` | 1/computed/get | 307+47 | REVIEWED_OK/1289dc2c7feebd303b28a034d93cb2429c1239c8 |
+
+refreshModels完整签名保持`public func refreshModels() async`，原130–144共15行，现131–151共21行；本次状态FIXED，原70030300阅读版保留。新增同类私有状态`private var modelRefreshGeneration = 0`在92行，非旧原表键；身份由Plato正常生成器产物取得，不先杜撰原CSV键。该Int只在既有MainActor.run块递增/读取，不由provider或聊天streamTask读写。
+
+### 改前完整函数
+
+```swift
+    public func refreshModels() async {
+        await MainActor.run { isLoadingModels = true }
+        do {
+            let list = try await LLMResolver.shared.availableModels(forceRefresh: true)
+            await MainActor.run {
+                self.availableModels = list
+                self.isLoadingModels = false
+            }
+        } catch {
+            await MainActor.run {
+                self.isLoadingModels = false
+                self.errorMessage = "拉取模型列表失败：\(error.localizedDescription)"
+            }
+        }
+    }
+```
+
+### 改后完整函数（一次回读后停写）
+
+```swift
+    public func refreshModels() async {
+        let generation = await MainActor.run {
+            modelRefreshGeneration += 1
+            isLoadingModels = true
+            return modelRefreshGeneration
+        }
+        do {
+            let list = try await LLMResolver.shared.availableModels(forceRefresh: true)
+            await MainActor.run {
+                guard generation == self.modelRefreshGeneration else { return }
+                self.availableModels = list
+                self.isLoadingModels = false
+            }
+        } catch {
+            await MainActor.run {
+                guard generation == self.modelRefreshGeneration else { return }
+                self.isLoadingModels = false
+                self.errorMessage = "拉取模型列表失败：\(error.localizedDescription)"
+            }
+        }
+    }
+```
+
+### 必要入口与消费者完整回读
+
+```swift
+    public func onAppear() {
+        provider = AISettings.providerKind
+        selectedModel = AISettings.selectedModel
+        guard session == nil, !sessionLoadPending else { return }
+        // 打开时接管最近一次会话，方便接着聊
+        sessionLoadPending = true
+        let store = LLMSessionStore.shared
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let loaded = store.listSessions(limit: 1).first.flatMap {
+                store.loadSession(id: $0.id)
+            }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.sessionLoadPending = false
+                guard self.session == nil, let loaded else { return }
+                self.session = loaded
+                self.messages = loaded.messages
+            }
+        }
+        // 未配置凭证时不自动拉模型列表：否则每次打开都会弹出「尚未配置 API Key」的错误横幅。
+        // 用户仍可在顶部模型菜单里手动点「刷新模型列表」。
+        if LLMService.shared.isConfigured {
+            Task { await refreshModels() }
+        }
+    }
+
+    public func stop() {
+        streamTask?.cancel()
+        streamTask = nil
+    }
+
+public struct AIChatView: View {
+    @StateObject private var model = AIChatViewModel()
+
+    public init() {}
+
+    public var body: some View {
+        VStack(spacing: 0) {
+            header
+            Divider()
+            messageList
+            if let error = model.errorMessage {
+                errorBanner(error)
+            }
+            Divider()
+            composer
+        }
+        .onAppear { model.onAppear() }
+    }
+
+    private var header: some View {
+        HStack(spacing: 8) {
+            Image(systemName: model.provider.iconName)
+                .foregroundStyle(.tint)
+            Text(model.provider.displayName)
+                .font(.system(size: 12, weight: .semibold))
+                .lineLimit(1)
+
+            Menu {
+                if model.availableModels.isEmpty {
+                    Text("尚无模型，请到设置页点击刷新")
+                } else {
+                    ForEach(model.availableModels, id: \.self) { item in
+                        Button(item) { model.selectedModel = item; AISettings.selectedModel = item }
+                    }
+                }
+                Divider()
+                Button("刷新模型列表") { Task { await model.refreshModels() } }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(model.selectedModel.isEmpty ? model.effectiveModel : model.selectedModel)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 11, weight: .bold))
+                }
+                .font(.system(size: 11))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(Color(NSColor.controlBackgroundColor)))
+            }
+            .menuStyle(.borderlessButton)
+            .frame(maxWidth: 180)
+
+            if model.isLoadingModels { ProgressView().controlSize(.small) }
+
+            Spacer()
+
+            Button(action: { model.startNewChat() }) {
+                Image(systemName: "square.and.pencil")
+            }
+            .buttonStyle(.borderless)
+            .help("新建会话")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+```
+
+原读取行号到当前行号：onAppear104–128→105–129；stop173–176→180–183；body291–303→298–310；header307–353→314–360，自动刷新Task126→127、按钮Task324→331、列表319→326、loading341→348、错误消费296→303。构造器init原93–96只铺cachedModels，现94–97，沿本轮改前完整读取，不改加载时机。
+
+### 真实异步/线程/退出归属
+
+B原因仍在当前读取版成立：onAppear的配置条件成立会建Task，菜单每次点击也新建Task，两个refreshModels独立await可交错。已有stop只cancel streamTask用于聊天流；刷新没有原任务句柄，主View.body只有onAppear，原scope没有onDisappear刷新取消。复用原MainActor.run做唯一同步点：每次开始在同块递增modelRefreshGeneration并置loading=true，返回该次代号；成功和失败两个原发布块最先比代号，旧代退出该块，不能改availableModels/errorMessage/isLoadingModels。最新代完成才结束loading；连续刷新仍允许，在途provider请求沿原生命周期完成。
+
+直接服务`Features/AI/Services/LLMResolver.swift`实际文件阅读版`bf9483dedb6eb09fbf618b91b53ef75bd4e1e75f`，完整`public func availableModels(for kind: LLMProviderKind? = nil, forceRefresh: Bool = false) async throws -> [String]`100–114已读：开始选provider/target、await该provider.availableModels106、存原缓存107返回；失败沿原cache stale或throw。该服务没有可供本View刷新取消的已有task句柄，不复用聊天streamTask或改变provider/API/缓存。上述同项目MainActor代次发布沿原Curtain/Island已读实现方式，只围绕B已证实的重叠请求，没有新增排队/备用通道/通用状态层。
+
+### 实际完整差异
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/AI/Views/AIChatView.swift b/apps/FrsetNext/Sources/Features/AI/Views/AIChatView.swift
+index 891b63d8..7829fe46 100644
+--- a/apps/FrsetNext/Sources/Features/AI/Views/AIChatView.swift
++++ b/apps/FrsetNext/Sources/Features/AI/Views/AIChatView.swift
+@@ -89,6 +89,7 @@ public final class AIChatViewModel: ObservableObject {
+     private var session: LLMChatSession?
+     private var sessionLoadPending = false
+     private var streamTask: Task<Void, Never>?
++    private var modelRefreshGeneration = 0
+ 
+     public init() {
+         // 首次进入时先把缓存模型铺上去，避免下拉空白
+@@ -128,15 +129,21 @@ public final class AIChatViewModel: ObservableObject {
+     }
+ 
+     public func refreshModels() async {
+-        await MainActor.run { isLoadingModels = true }
++        let generation = await MainActor.run {
++            modelRefreshGeneration += 1
++            isLoadingModels = true
++            return modelRefreshGeneration
++        }
+         do {
+             let list = try await LLMResolver.shared.availableModels(forceRefresh: true)
+             await MainActor.run {
++                guard generation == self.modelRefreshGeneration else { return }
+                 self.availableModels = list
+                 self.isLoadingModels = false
+             }
+         } catch {
+             await MainActor.run {
++                guard generation == self.modelRefreshGeneration else { return }
+                 self.isLoadingModels = false
+                 self.errorMessage = "拉取模型列表失败：\(error.localizedDescription)"
+             }
+```
+
+### 稳定交付与停写
+
+实际+8/-1、1个函数/1个私有代次声明；完整改后函数、onAppear/stop、View.body/header消费一次回读完成，该Swift现停写，状态FIXED。连续刷新先后完成/失败、loading展示及真实UI行为沿原实机TODO，编译由Plato统一串行。原MD仅追加此独立节，B JSON/共享CSV/docs/Git仍归各原作者；当前无send_input，主协调转本路径/行段给Plato。Curtain108声明与三个已交修复节继续保持稳定，接回Capture/History真实stored缺口；Recording归本代理，Monitor/Storage已转B。
+
