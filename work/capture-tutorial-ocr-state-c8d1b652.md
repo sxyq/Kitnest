@@ -6421,3 +6421,40 @@ PinChrome28 + PinSettingsPreview13 + PinWindow83，共124个当前NOT_REVIEWED�
 
 
 本节12键完整执行体及直接消费者已复用既有OCRService全文证据并窄回行；代码建议REVIEWED_OK，业务源差异0，本节停写。当前稳定新增Pin124+OCRRefiner8+OCRService12=144键；等Plato导入原MD前不改原MD其他已关闭区段。此运行工具未暴露send_input；原MD路径由主协调转Plato。后续从原CSV继续OCR完整文件，不运行诊断入口。
+## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+| 完整键身份（owner#kind#name#signature） | 初值/线程/实际读取消费 |
+|---|---|
+| `PPOCROCR#let#shared#public static let shared` @25 | 一次性helper内共享实例；helper为唯一识别调用者。 |
+| `Result#let#text#public let text: String` @29；`Result#let#confidence#public let confidence: Double` @30 | 识别文本/置信度值，在helper循环内打包为JSON；只回传文本和分值。 |
+| `PPOCROCR#let#inputHeight#private static let inputHeight` @34；`PPOCROCR#let#maxInputWidth#private static let maxInputWidth` @37 | 识别预处理尺寸常量；makeInput创建逐行小型RGBA及CHW Float临时缓冲。 |
+| `PPOCROCR#var#session#private var session: UnsafeMutableRawPointer?` @39；`PPOCROCR#var#creating#private var creating` @41；`PPOCROCR#var#dictionary#private var dictionary: [String]` @42；`PPOCROCR#var#loadError#private var loadError: String?` @43；`PPOCROCR#let#lock#private let lock` @44 | 锁保护会话懒加载、初始化标记、字典和错误；一次helper执行期间复用。成功会话无逐行销毁调用，随一次性helper退出整体释放；单次FSPPOCRRun结果由Swift defer调用FSPPOCRFree。 |
+| `PPOCROCR#var#libraryPath#public var libraryPath: String?` @47；`PPOCROCR#var#modelPath#public var modelPath: String?` @48；`PPOCROCR#var#dictionaryPath#public var dictionaryPath: String?` @49 | helper main35–37在识别前注入参数；ensureSession98–128据此建会话并读字典。主App不持有此单例实例。 |
+| `Result#let#text#let text: String` @23；`Result#let#confidence#let confidence: Double` @24 | Remote解析helper JSON后返回父进程，OCRService362–376按置信度决定是否替换Vision文本；不承载图像。 |
+| `PipeResult#let#lock#private let lock` @31；`PipeResult#var#data#private var data` @32 | Remote123–130两个后台reader分别写stdout/stderr；recognize75–169等待进程/信号后读取。局部PipeResult只持输出Data到当前调用返回。 |
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。
+
+## ScreenTranslator排版参数/行布局（7个原stored键）
+
+原CSV身份module=Capture、feature_id=CAPTURE、doc_path=`docs/20-源码实现/Features/Capture/模块说明.md`；`ScreenTranslator.swift`实际阅读版`480e0d15b11900b7b28d4487ecfe61471e3a4fc0`，当前差异0。本轮完整读取18–314，并读取ScreenshotManager/CaptureActionChain调用与渲染/钉图消费者。
+
+| 完整键 | 实际初值/消费 |
+|---|---|
+| `ScreenTranslator#let#textInset#static let textInset: CGFloat` @23 | 3像素；render186向内收缩文本绘制区。 |
+| `ScreenTranslator#let#fillOutset#static let fillOutset: CGFloat` @25 | 2像素；render181扩展背景遮盖框。 |
+| `ScreenTranslator#let#maxBlockChars#static let maxBlockChars` @27 | 600；runAsync58对识别文本逐块截断。 |
+| `ScreenTranslator#let#batchSize#static let batchSize` @29 | 24；translateBlocks113切分有序翻译批次。 |
+| `ScreenTranslator#let#numberedLineRegex#private static let numberedLineRegex: NSRegularExpression?` @106 | 预编译编号行解析正则；批量响应解析入口复用。 |
+| `TextLayout#var#lines#var lines: [String]` @273 | layout282–312以CoreText换行并写入；render202逐行绘制；每块局部布局值。 |
+| `TextLayout#var#lineHeight#var lineHeight: CGFloat` @274 | layout280计算字号行高；render201、212计算垂直起点及逐行偏移。 |
+
+调用关系：ScreenshotManager.performAction的.screenTranslate分支与CaptureActionChain的“屏幕翻译”动作都调`ScreenTranslator.run(image:pinOrigin:)`；run39创建MainActor任务，runAsync45–101按顺序OCR、等待AI翻译、后台render/PNG编码，最后stagePNG、registerCaptured并PinnedScreenshotManager.show。原CGImage由任务参数持有至绘制完成；render147–217暂时建立规范化RGBA整图和输出Context，返回新CGImage；PNG Data作为独立文件/历史内容传递，Pin持有输出CGImage至关闭或替换。TextLayout与七个静态参数不持有图像；文本任务完成后局部布局释放。当前调用方没有保存Task句柄或取消动作，因此翻译等待期间任务继续持有源图直到返回；这一行为对应翻译继续完成的既有产品流程，暂无独立用户取消契约。
+
+本节七键初值及消费均闭合，新增确定源码缺陷0、源码差异0，建议REVIEWED_OK。唯一待实机量测为不同截图像素尺寸/并发翻译期间render峰值及pin关闭后图像释放时点；现有日志未给这些指标与约2GB退出时刻的关联。节已停写，Capture统一由Plato并入记录；此运行工具无send_input，路径由主协调转Plato。下一组按原CSV继续OCRHelper后续完整文件，不重审上述链。

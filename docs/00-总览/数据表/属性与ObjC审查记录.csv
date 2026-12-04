@@ -5061,19 +5061,89 @@ Features/Audio/NowPlayingController.swift,NowPlayingController,position,var,CONF
 Features/Audio/NowPlayingController.swift,NowPlayingController,script,let,CONFIRM,REVIEWED_OK,,"let osascript JXA 源常量；经 MediaRemote 私有框架读取，不发生 Apple Events/权限弹窗
 2026-12-04 稳定存储声明；来源=/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/reviewer-b-transferdock.json#/audio_stored_complete_increment；完整键={""file"": ""Features/Audio/NowPlayingController.swift"", ""owner"": ""NowPlayingController"", ""kind"": ""let"", ""name"": ""script"", ""signature"": ""private static let script"", ""has_body"": ""0"", ""property_kind"": ""stored"", ""accessors"": """"}；逐键证据={""original_table_key"": {""file"": ""Features/Audio/NowPlayingController.swift"", ""owner"": ""NowPlayingController"", ""kind"": ""let"", ""name"": ""script"", ""signature"": ""private static let script"", ""has_body"": ""0"", ""property_kind"": ""stored"", ""accessors"": """"}, ""actual_file_revision"": ""d0f1e06aa411f750213e09d3e210dc7acbbe66e8"", ""declaration_line"": 181, ""declaration_source"": ""    private static let script = #\""\""\"""", ""execution_body_type"": ""Swift存储声明；has_body=0；构造调用/闭包类型无初始化闭包体"", ""initializer_or_injection"": ""static JXA多行字面量。"", ""direct_consumers"": ""request给osascript -l JavaScript -e及action/seconds/includeArtwork；MediaRemote读取和命令。"", ""thread_evidence"": ""NowPlayingController @MainActor，JXA由Process执行、读取Pipe后台后回MainActor并核同Process；封面网络await，file Data用detached.utility。"", ""cancellation_and_lifetime"": ""consumers有值启1秒Timer；最后注销invalidate/nil、terminate process/nil、cancel artworkTask/nil，明确保留snapshot与当前artwork供过渡正文。loadArtwork取消前任务、清旧图、递增artworkGeneration；await后Task.isCancelled拒绝发布；defer仅同代清句柄。file detached读取本身无取消转发。"", ""legacy_property_evidence"": {""file"": ""Features/Audio/NowPlayingController.swift"", ""owner"": ""NowPlayingController"", ""name"": ""script"", ""kind"": ""let"", ""verdict"": ""CONFIRM"", ""review_status"": ""REVIEWED_OK"", ""severity"": """", ""note"": ""let osascript JXA 源常量；经 MediaRemote 私有框架读取，不发生 Apple Events/权限弹窗"", ""evidence"": ""Features/Audio/NowPlayingController.swift:149"", ""group"": ""Audio""}, ""proposed_fields"": {""review_status"": ""REVIEWED_OK"", ""action"": ""保留""}, ""conclusion"": ""初始化、生产/直接消费、线程和取消释放边齐备；各自旧版完整执行体证据保留。"", ""direct_source_references"": [[86, ""task.arguments = [\""-l\"", \""JavaScript\"", \""-e\"", Self.script, action, String(seconds), includeArtwork ? \""1\"" : \""0\""]""]]}；文件共同证据={""file"": ""Features/Audio/NowPlayingController.swift"", ""actual_file_revision"": ""d0f1e06aa411f750213e09d3e210dc7acbbe66e8"", ""original_table_snapshot"": ""2026-12-04T13:44:07.024808+08:00"", ""key_count"": 25, ""reuse_evidence"": {""module_document"": ""docs/20-源码实现/Features/Audio/模块说明.md"", ""existing_body_versions"": [""1289dc2c7feebd303b28a034d93cb2429c1239c8"", ""20261126"", ""20261128+wt"", ""70030300""], ""policy"": ""既有完整函数体/属性证据用于原行为；仅补本文件声明与直接消费及保存释放边，版本变化部分定向补读。""}, ""evidence_groups"": {""mixer"": {""thread"": ""AudioMixerController/UI正式main路径，CoreAudio监听add/remove在main队列注册；refreshPlayingApps计时回main同步读取进程属性。"", ""life"": ""settingsConsumers非空维持2秒Timer；stopRefreshing移自己UUID，最后设置消费者撤Timer。输出监听由settingsConsumers或islandConsumers共同维持，两个集合均空才remove；playingApps/iconCache不会在停止刷新时自动清，下一次刷新按当前PID裁剪，无有声进程时清空。""}, ""playing"": {""thread"": ""NowPlayingController @MainActor，JXA由Process执行、读取Pipe后台后回MainActor并核同Process；封面网络await，file Data用detached.utility。"", ""life"": ""consumers有值启1秒Timer；最后注销invalidate/nil、terminate process/nil、cancel artworkTask/nil，明确保留snapshot与当前artwork供过渡正文。loadArtwork取消前任务、清旧图、递增artworkGeneration；await后Task.isCancelled拒绝发布；defer仅同代清句柄。file detached读取本身无取消转发。""}}, ""direct_source_positions"": [""NowPlayingController.swift:9-38"", ""NowPlayingController.swift:40-71"", ""NowPlayingController.swift:82-141"", ""NowPlayingController.swift:147-176"", ""NowPlayingController.swift:209-222""], ""retained_artwork"": ""setVisible最后注销只释放刷新工作，当前曲目和封面保留，实际原注释与消费链一致。""}","Features/Audio/NowPlayingController.swift:149
 Features/Audio/NowPlayingController.swift:181",Audio
-Features/Capture/OCR/PPOCROCREmote.swift,Result,text,let,CONFIRM,REVIEWED_OK,,存储属性 let text: String，OCR 结果载体，无副作用,Features/Capture/OCR/PPOCROCREmote.swift:23,Capture-b
-Features/Capture/OCR/PPOCROCREmote.swift,Result,confidence,let,CONFIRM,REVIEWED_OK,,存储属性 let confidence: Double，解析失败兜底 0，无副作用,Features/Capture/OCR/PPOCROCREmote.swift:24,Capture-b
+Features/Capture/OCR/PPOCROCREmote.swift,Result,text,let,CONFIRM,REVIEWED_OK,,"存储属性 let text: String，OCR 结果载体，无副作用
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCREmote.swift"", ""owner"": ""Result"", ""kind"": ""let"", ""name"": ""text"", ""signature"": ""let text: String""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=Remote解析helper JSON后返回父进程，OCRService362–376按置信度决定是否替换Vision文本；不承载图像。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCREmote.swift:23,Capture
+Features/Capture/OCR/PPOCROCREmote.swift,Result,confidence,let,CONFIRM,REVIEWED_OK,,"存储属性 let confidence: Double，解析失败兜底 0，无副作用
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCREmote.swift"", ""owner"": ""Result"", ""kind"": ""let"", ""name"": ""confidence"", ""signature"": ""let confidence: Double""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=Remote解析helper JSON后返回父进程，OCRService362–376按置信度决定是否替换Vision文本；不承载图像。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCREmote.swift:24,Capture
 Features/Capture/OCR/PPOCROCREmote.swift,PPOCROCREmote,helperURL,var,CONFIRM,REVIEWED_OK,,计算属性拼接 Bundle 内 Helper 路径，纯字符串操作，无 IO,Features/Capture/OCR/PPOCROCREmote.swift:28,Capture-b
 Features/Capture/OCR/PPOCROCREmote.swift,PPOCROCREmote,libraryPath,var,CONFIRM,REVIEWED_OK,,计算属性拼接 dylib 路径，纯字符串，无 IO,Features/Capture/OCR/PPOCROCREmote.swift:33,Capture-b
 Features/Capture/OCR/PPOCROCREmote.swift,PPOCROCREmote,modelPath,var,CONFIRM,REVIEWED_OK,,计算属性拼接模型路径，?? 兜底空串，无 IO,Features/Capture/OCR/PPOCROCREmote.swift:38,Capture-b
 Features/Capture/OCR/PPOCROCREmote.swift,PPOCROCREmote,dictionaryPath,var,CONFIRM,REVIEWED_OK,,计算属性拼接词典路径，同上，无 IO,Features/Capture/OCR/PPOCROCREmote.swift:42,Capture-b
 Features/Capture/OCR/PPOCROCREmote.swift,PPOCROCREmote,isAvailable,var,CONFIRM,REVIEWED_OK,,计算属性做 3 次 FileManager 文件存在检查；仅 recognize 入口调用一次，非热路径,Features/Capture/OCR/PPOCROCREmote.swift:47,Capture-b
-Features/Capture/OCR/ScreenTranslator.swift,ScreenTranslator,textInset,let,CONFIRM,REVIEWED_OK,,存储常量 3.0，块内边距排版参数,Features/Capture/OCR/ScreenTranslator.swift:23,Capture-b
-Features/Capture/OCR/ScreenTranslator.swift,ScreenTranslator,fillOutset,let,CONFIRM,REVIEWED_OK,,存储常量 2.0，底色填充外扩,Features/Capture/OCR/ScreenTranslator.swift:25,Capture-b
-Features/Capture/OCR/ScreenTranslator.swift,ScreenTranslator,maxBlockChars,let,CONFIRM,REVIEWED_OK,,存储常量 600，单块字符截断保护,Features/Capture/OCR/ScreenTranslator.swift:27,Capture-b
-Features/Capture/OCR/ScreenTranslator.swift,ScreenTranslator,batchSize,let,CONFIRM,REVIEWED_OK,,存储常量 24，批量翻译分批上限,Features/Capture/OCR/ScreenTranslator.swift:29,Capture-b
-Features/Capture/OCR/ScreenTranslator.swift,TextLayout,lines,var,CONFIRM,REVIEWED_OK,,存储属性 [String]，折行结果,Features/Capture/OCR/ScreenTranslator.swift:268,Capture-b
-Features/Capture/OCR/ScreenTranslator.swift,TextLayout,lineHeight,var,CONFIRM,REVIEWED_OK,,存储属性 CGFloat 行高,Features/Capture/OCR/ScreenTranslator.swift:269,Capture-b
+Features/Capture/OCR/ScreenTranslator.swift,ScreenTranslator,textInset,let,CONFIRM,REVIEWED_OK,,"存储常量 3.0，块内边距排版参数
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/ScreenTranslator.swift"", ""owner"": ""ScreenTranslator"", ""kind"": ""let"", ""name"": ""textInset"", ""signature"": ""static let textInset: CGFloat""}；实际阅读版=480e0d15b11900b7b28d4487ecfe61471e3a4fc0；初始化/消费者=3像素；render186向内收缩文本绘制区。；共同生命周期=## ScreenTranslator排版参数/行布局（7个原stored键）
+
+原CSV身份module=Capture、feature_id=CAPTURE、doc_path=`docs/20-源码实现/Features/Capture/模块说明.md`；`ScreenTranslator.swift`实际阅读版`480e0d15b11900b7b28d4487ecfe61471e3a4fc0`，当前差异0。本轮完整读取18–314，并读取ScreenshotManager/CaptureActionChain调用与渲染/钉图消费者。
+
+
+调用关系：ScreenshotManager.performAction的.screenTranslate分支与CaptureActionChain的“屏幕翻译”动作都调`ScreenTranslator.run(image:pinOrigin:)`；run39创建MainActor任务，runAsync45–101按顺序OCR、等待AI翻译、后台render/PNG编码，最后stagePNG、registerCaptured并PinnedScreenshotManager.show。原CGImage由任务参数持有至绘制完成；render147–217暂时建立规范化RGBA整图和输出Context，返回新CGImage；PNG Data作为独立文件/历史内容传递，Pin持有输出CGImage至关闭或替换。TextLayout与七个静态参数不持有图像；文本任务完成后局部布局释放。当前调用方没有保存Task句柄或取消动作，因此翻译等待期间任务继续持有源图直到返回；这一行为对应翻译继续完成的既有产品流程，暂无独立用户取消契约。
+
+本节七键初值及消费均闭合，新增确定源码缺陷0、源码差异0，建议REVIEWED_OK。唯一待实机量测为不同截图像素尺寸/并发翻译期间render峰值及pin关闭后图像释放时点；现有日志未给这些指标与约2GB退出时刻的关联。节已停写，Capture统一由Plato并入记录；此运行工具无send_input，路径由主协调转Plato。下一组按原CSV继续OCRHelper后续完整文件，不重审上述链。",Features/Capture/OCR/ScreenTranslator.swift:23,Capture
+Features/Capture/OCR/ScreenTranslator.swift,ScreenTranslator,fillOutset,let,CONFIRM,REVIEWED_OK,,"存储常量 2.0，底色填充外扩
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/ScreenTranslator.swift"", ""owner"": ""ScreenTranslator"", ""kind"": ""let"", ""name"": ""fillOutset"", ""signature"": ""static let fillOutset: CGFloat""}；实际阅读版=480e0d15b11900b7b28d4487ecfe61471e3a4fc0；初始化/消费者=2像素；render181扩展背景遮盖框。；共同生命周期=## ScreenTranslator排版参数/行布局（7个原stored键）
+
+原CSV身份module=Capture、feature_id=CAPTURE、doc_path=`docs/20-源码实现/Features/Capture/模块说明.md`；`ScreenTranslator.swift`实际阅读版`480e0d15b11900b7b28d4487ecfe61471e3a4fc0`，当前差异0。本轮完整读取18–314，并读取ScreenshotManager/CaptureActionChain调用与渲染/钉图消费者。
+
+
+调用关系：ScreenshotManager.performAction的.screenTranslate分支与CaptureActionChain的“屏幕翻译”动作都调`ScreenTranslator.run(image:pinOrigin:)`；run39创建MainActor任务，runAsync45–101按顺序OCR、等待AI翻译、后台render/PNG编码，最后stagePNG、registerCaptured并PinnedScreenshotManager.show。原CGImage由任务参数持有至绘制完成；render147–217暂时建立规范化RGBA整图和输出Context，返回新CGImage；PNG Data作为独立文件/历史内容传递，Pin持有输出CGImage至关闭或替换。TextLayout与七个静态参数不持有图像；文本任务完成后局部布局释放。当前调用方没有保存Task句柄或取消动作，因此翻译等待期间任务继续持有源图直到返回；这一行为对应翻译继续完成的既有产品流程，暂无独立用户取消契约。
+
+本节七键初值及消费均闭合，新增确定源码缺陷0、源码差异0，建议REVIEWED_OK。唯一待实机量测为不同截图像素尺寸/并发翻译期间render峰值及pin关闭后图像释放时点；现有日志未给这些指标与约2GB退出时刻的关联。节已停写，Capture统一由Plato并入记录；此运行工具无send_input，路径由主协调转Plato。下一组按原CSV继续OCRHelper后续完整文件，不重审上述链。",Features/Capture/OCR/ScreenTranslator.swift:25,Capture
+Features/Capture/OCR/ScreenTranslator.swift,ScreenTranslator,maxBlockChars,let,CONFIRM,REVIEWED_OK,,"存储常量 600，单块字符截断保护
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/ScreenTranslator.swift"", ""owner"": ""ScreenTranslator"", ""kind"": ""let"", ""name"": ""maxBlockChars"", ""signature"": ""static let maxBlockChars""}；实际阅读版=480e0d15b11900b7b28d4487ecfe61471e3a4fc0；初始化/消费者=600；runAsync58对识别文本逐块截断。；共同生命周期=## ScreenTranslator排版参数/行布局（7个原stored键）
+
+原CSV身份module=Capture、feature_id=CAPTURE、doc_path=`docs/20-源码实现/Features/Capture/模块说明.md`；`ScreenTranslator.swift`实际阅读版`480e0d15b11900b7b28d4487ecfe61471e3a4fc0`，当前差异0。本轮完整读取18–314，并读取ScreenshotManager/CaptureActionChain调用与渲染/钉图消费者。
+
+
+调用关系：ScreenshotManager.performAction的.screenTranslate分支与CaptureActionChain的“屏幕翻译”动作都调`ScreenTranslator.run(image:pinOrigin:)`；run39创建MainActor任务，runAsync45–101按顺序OCR、等待AI翻译、后台render/PNG编码，最后stagePNG、registerCaptured并PinnedScreenshotManager.show。原CGImage由任务参数持有至绘制完成；render147–217暂时建立规范化RGBA整图和输出Context，返回新CGImage；PNG Data作为独立文件/历史内容传递，Pin持有输出CGImage至关闭或替换。TextLayout与七个静态参数不持有图像；文本任务完成后局部布局释放。当前调用方没有保存Task句柄或取消动作，因此翻译等待期间任务继续持有源图直到返回；这一行为对应翻译继续完成的既有产品流程，暂无独立用户取消契约。
+
+本节七键初值及消费均闭合，新增确定源码缺陷0、源码差异0，建议REVIEWED_OK。唯一待实机量测为不同截图像素尺寸/并发翻译期间render峰值及pin关闭后图像释放时点；现有日志未给这些指标与约2GB退出时刻的关联。节已停写，Capture统一由Plato并入记录；此运行工具无send_input，路径由主协调转Plato。下一组按原CSV继续OCRHelper后续完整文件，不重审上述链。",Features/Capture/OCR/ScreenTranslator.swift:27,Capture
+Features/Capture/OCR/ScreenTranslator.swift,ScreenTranslator,batchSize,let,CONFIRM,REVIEWED_OK,,"存储常量 24，批量翻译分批上限
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/ScreenTranslator.swift"", ""owner"": ""ScreenTranslator"", ""kind"": ""let"", ""name"": ""batchSize"", ""signature"": ""static let batchSize""}；实际阅读版=480e0d15b11900b7b28d4487ecfe61471e3a4fc0；初始化/消费者=24；translateBlocks113切分有序翻译批次。；共同生命周期=## ScreenTranslator排版参数/行布局（7个原stored键）
+
+原CSV身份module=Capture、feature_id=CAPTURE、doc_path=`docs/20-源码实现/Features/Capture/模块说明.md`；`ScreenTranslator.swift`实际阅读版`480e0d15b11900b7b28d4487ecfe61471e3a4fc0`，当前差异0。本轮完整读取18–314，并读取ScreenshotManager/CaptureActionChain调用与渲染/钉图消费者。
+
+
+调用关系：ScreenshotManager.performAction的.screenTranslate分支与CaptureActionChain的“屏幕翻译”动作都调`ScreenTranslator.run(image:pinOrigin:)`；run39创建MainActor任务，runAsync45–101按顺序OCR、等待AI翻译、后台render/PNG编码，最后stagePNG、registerCaptured并PinnedScreenshotManager.show。原CGImage由任务参数持有至绘制完成；render147–217暂时建立规范化RGBA整图和输出Context，返回新CGImage；PNG Data作为独立文件/历史内容传递，Pin持有输出CGImage至关闭或替换。TextLayout与七个静态参数不持有图像；文本任务完成后局部布局释放。当前调用方没有保存Task句柄或取消动作，因此翻译等待期间任务继续持有源图直到返回；这一行为对应翻译继续完成的既有产品流程，暂无独立用户取消契约。
+
+本节七键初值及消费均闭合，新增确定源码缺陷0、源码差异0，建议REVIEWED_OK。唯一待实机量测为不同截图像素尺寸/并发翻译期间render峰值及pin关闭后图像释放时点；现有日志未给这些指标与约2GB退出时刻的关联。节已停写，Capture统一由Plato并入记录；此运行工具无send_input，路径由主协调转Plato。下一组按原CSV继续OCRHelper后续完整文件，不重审上述链。",Features/Capture/OCR/ScreenTranslator.swift:29,Capture
+Features/Capture/OCR/ScreenTranslator.swift,TextLayout,lines,var,CONFIRM,REVIEWED_OK,,"存储属性 [String]，折行结果
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/ScreenTranslator.swift"", ""owner"": ""TextLayout"", ""kind"": ""var"", ""name"": ""lines"", ""signature"": ""var lines: [String]""}；实际阅读版=480e0d15b11900b7b28d4487ecfe61471e3a4fc0；初始化/消费者=layout282–312以CoreText换行并写入；render202逐行绘制；每块局部布局值。；共同生命周期=## ScreenTranslator排版参数/行布局（7个原stored键）
+
+原CSV身份module=Capture、feature_id=CAPTURE、doc_path=`docs/20-源码实现/Features/Capture/模块说明.md`；`ScreenTranslator.swift`实际阅读版`480e0d15b11900b7b28d4487ecfe61471e3a4fc0`，当前差异0。本轮完整读取18–314，并读取ScreenshotManager/CaptureActionChain调用与渲染/钉图消费者。
+
+
+调用关系：ScreenshotManager.performAction的.screenTranslate分支与CaptureActionChain的“屏幕翻译”动作都调`ScreenTranslator.run(image:pinOrigin:)`；run39创建MainActor任务，runAsync45–101按顺序OCR、等待AI翻译、后台render/PNG编码，最后stagePNG、registerCaptured并PinnedScreenshotManager.show。原CGImage由任务参数持有至绘制完成；render147–217暂时建立规范化RGBA整图和输出Context，返回新CGImage；PNG Data作为独立文件/历史内容传递，Pin持有输出CGImage至关闭或替换。TextLayout与七个静态参数不持有图像；文本任务完成后局部布局释放。当前调用方没有保存Task句柄或取消动作，因此翻译等待期间任务继续持有源图直到返回；这一行为对应翻译继续完成的既有产品流程，暂无独立用户取消契约。
+
+本节七键初值及消费均闭合，新增确定源码缺陷0、源码差异0，建议REVIEWED_OK。唯一待实机量测为不同截图像素尺寸/并发翻译期间render峰值及pin关闭后图像释放时点；现有日志未给这些指标与约2GB退出时刻的关联。节已停写，Capture统一由Plato并入记录；此运行工具无send_input，路径由主协调转Plato。下一组按原CSV继续OCRHelper后续完整文件，不重审上述链。","Features/Capture/OCR/ScreenTranslator.swift:268
+Features/Capture/OCR/ScreenTranslator.swift:273",Capture
+Features/Capture/OCR/ScreenTranslator.swift,TextLayout,lineHeight,var,CONFIRM,REVIEWED_OK,,"存储属性 CGFloat 行高
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/ScreenTranslator.swift"", ""owner"": ""TextLayout"", ""kind"": ""var"", ""name"": ""lineHeight"", ""signature"": ""var lineHeight: CGFloat""}；实际阅读版=480e0d15b11900b7b28d4487ecfe61471e3a4fc0；初始化/消费者=layout280计算字号行高；render201、212计算垂直起点及逐行偏移。；共同生命周期=## ScreenTranslator排版参数/行布局（7个原stored键）
+
+原CSV身份module=Capture、feature_id=CAPTURE、doc_path=`docs/20-源码实现/Features/Capture/模块说明.md`；`ScreenTranslator.swift`实际阅读版`480e0d15b11900b7b28d4487ecfe61471e3a4fc0`，当前差异0。本轮完整读取18–314，并读取ScreenshotManager/CaptureActionChain调用与渲染/钉图消费者。
+
+
+调用关系：ScreenshotManager.performAction的.screenTranslate分支与CaptureActionChain的“屏幕翻译”动作都调`ScreenTranslator.run(image:pinOrigin:)`；run39创建MainActor任务，runAsync45–101按顺序OCR、等待AI翻译、后台render/PNG编码，最后stagePNG、registerCaptured并PinnedScreenshotManager.show。原CGImage由任务参数持有至绘制完成；render147–217暂时建立规范化RGBA整图和输出Context，返回新CGImage；PNG Data作为独立文件/历史内容传递，Pin持有输出CGImage至关闭或替换。TextLayout与七个静态参数不持有图像；文本任务完成后局部布局释放。当前调用方没有保存Task句柄或取消动作，因此翻译等待期间任务继续持有源图直到返回；这一行为对应翻译继续完成的既有产品流程，暂无独立用户取消契约。
+
+本节七键初值及消费均闭合，新增确定源码缺陷0、源码差异0，建议REVIEWED_OK。唯一待实机量测为不同截图像素尺寸/并发翻译期间render峰值及pin关闭后图像释放时点；现有日志未给这些指标与约2GB退出时刻的关联。节已停写，Capture统一由Plato并入记录；此运行工具无send_input，路径由主协调转Plato。下一组按原CSV继续OCRHelper后续完整文件，不重审上述链。","Features/Capture/OCR/ScreenTranslator.swift:269
+Features/Capture/OCR/ScreenTranslator.swift:274",Capture
 Features/Capture/OCR/ScreenTranslator.swift,TextLayout,height,var,CONFIRM,REVIEWED_OK,,"计算属性 lineHeight×max(1,lines.count)，O(1) 无副作用",Features/Capture/OCR/ScreenTranslator.swift:270,Capture-b
 Features/Capture/OCR/ScreenshotOCRWindow.swift,ScreenshotOCRSourceScrollView,imageView,let,CONFIRM,REVIEWED_OK,,存储 let NSImageView()，init 期创建，无副作用,Features/Capture/OCR/ScreenshotOCRWindow.swift:24；【2026-12-04 Capture32个持图存储声明补证；来源=work/capture-tutorial-ocr-state-c8d1b652.md#持图stored声明消费者增量；实际文件版=48e66e62af06c6e39b386794d4f2bf5ea675ffd0；完整签名=private let imageView；声明行=24；has_body=0/property_kind=stored/lines=0】实际消费/覆盖/退场=一次初始化；setImage38–44覆盖image并将同一imageView设为documentView，换图解除该槽对旧NSImage的持有。；原完整执行体及调用链按该包复用定位保留；存储声明新增审阅1，执行体新增0。,Capture-b
 Features/Capture/OCR/ScreenshotOCRWindow.swift,ScreenshotOCRSourceScrollView,textView,let,CONFIRM,REVIEWED_OK,,let 闭包显式搭建 storage→layoutManager→container 文本栈（v166.6 根因修复），init 一次性轻量,Features/Capture/OCR/ScreenshotOCRWindow.swift:26,Capture-b
@@ -14179,19 +14249,149 @@ Features/Capture/OCR/OCRService.swift,OCRService,urlLeadJunkRegex,let,CONFIRM,RE
 
 本节12键完整执行体及直接消费者已复用既有OCRService全文证据并窄回行；代码建议REVIEWED_OK，业务源差异0，本节停写。当前稳定新增Pin124+OCRRefiner8+OCRService12=144键；等Plato导入原MD前不改原MD其他已关闭区段。此运行工具未暴露send_input；原MD路径由主协调转Plato。后续从原CSV继续OCR完整文件，不运行诊断入口。",Features/Capture/OCR/OCRService.swift:606,Capture
 Features/Capture/OCR/OCRService.swift,OCRService,currentLanguages,var,CONFIRM,REVIEWED_OK,,计算属性读偏好（默认 zh-Hans+en-US），每次 runPass 读一次 UserDefaults，量级可忽略,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,shared,let,CONFIRM,REVIEWED_OK,,static let 单例，正确,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,Result,text,let,CONFIRM,REVIEWED_OK,,struct let 识别结果字段，无副作用,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,Result,confidence,let,CONFIRM,REVIEWED_OK,,struct let 识别结果字段，无副作用,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,inputHeight,let,CONFIRM,REVIEWED_OK,,static let 48，PP-OCR rec 标准输入高,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,maxInputWidth,let,CONFIRM,REVIEWED_OK,,static let 960，动态宽度上限（320 会压扁长行掉字，实测依据）,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,session,var,CONFIRM,REVIEWED_OK,,ONNX 会话指针，ensureSession 双检锁+creating 标志（2026-11-25 修复双重建会话泄漏），正确,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,creating,var,CONFIRM,REVIEWED_OK,,初始化中标志，锁内置位/复位，等待方轮询复用结果，修复后无竞态,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,dictionary,var,CONFIRM,REVIEWED_OK,,字典数组，init 时锁内赋值、recognize 锁内快照读取，正确,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,loadError,var,CONFIRM,REVIEWED_OK,,加载失败原因，锁内写、unavailableReason 锁内读，正确,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,lock,let,CONFIRM,REVIEWED_OK,,let NSLock 保护 session/dictionary/loadError/creating，正确,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,libraryPath,var,CONFIRM,REVIEWED_OK,,var 可注入资源路径（离线测试用），nil 时走 bundle 默认，无副作用,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,modelPath,var,CONFIRM,REVIEWED_OK,,var 可注入资源路径（离线测试用），nil 时走 bundle 默认，无副作用,,Capture-a
-Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,dictionaryPath,var,CONFIRM,REVIEWED_OK,,var 可注入资源路径（离线测试用），nil 时走 bundle 默认，无副作用,,Capture-a
+Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,shared,let,CONFIRM,REVIEWED_OK,,"static let 单例，正确
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""PPOCROCR"", ""kind"": ""let"", ""name"": ""shared"", ""signature"": ""public static let shared""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=一次性helper内共享实例；helper为唯一识别调用者。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:25,Capture
+Features/Capture/OCR/PPOCROCR.swift,Result,text,let,CONFIRM,REVIEWED_OK,,"struct let 识别结果字段，无副作用
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""Result"", ""kind"": ""let"", ""name"": ""text"", ""signature"": ""public let text: String""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=识别文本/置信度值，在helper循环内打包为JSON；只回传文本和分值。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:29,Capture
+Features/Capture/OCR/PPOCROCR.swift,Result,confidence,let,CONFIRM,REVIEWED_OK,,"struct let 识别结果字段，无副作用
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""Result"", ""kind"": ""let"", ""name"": ""confidence"", ""signature"": ""public let confidence: Double""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=识别文本/置信度值，在helper循环内打包为JSON；只回传文本和分值。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:30,Capture
+Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,inputHeight,let,CONFIRM,REVIEWED_OK,,"static let 48，PP-OCR rec 标准输入高
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""PPOCROCR"", ""kind"": ""let"", ""name"": ""inputHeight"", ""signature"": ""private static let inputHeight""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=识别预处理尺寸常量；makeInput创建逐行小型RGBA及CHW Float临时缓冲。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:34,Capture
+Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,maxInputWidth,let,CONFIRM,REVIEWED_OK,,"static let 960，动态宽度上限（320 会压扁长行掉字，实测依据）
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""PPOCROCR"", ""kind"": ""let"", ""name"": ""maxInputWidth"", ""signature"": ""private static let maxInputWidth""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=识别预处理尺寸常量；makeInput创建逐行小型RGBA及CHW Float临时缓冲。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:37,Capture
+Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,session,var,CONFIRM,REVIEWED_OK,,"ONNX 会话指针，ensureSession 双检锁+creating 标志（2026-11-25 修复双重建会话泄漏），正确
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""PPOCROCR"", ""kind"": ""var"", ""name"": ""session"", ""signature"": ""private var session: UnsafeMutableRawPointer?""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=锁保护会话懒加载、初始化标记、字典和错误；一次helper执行期间复用。成功会话无逐行销毁调用，随一次性helper退出整体释放；单次FSPPOCRRun结果由Swift defer调用FSPPOCRFree。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:39,Capture
+Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,creating,var,CONFIRM,REVIEWED_OK,,"初始化中标志，锁内置位/复位，等待方轮询复用结果，修复后无竞态
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""PPOCROCR"", ""kind"": ""var"", ""name"": ""creating"", ""signature"": ""private var creating""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=锁保护会话懒加载、初始化标记、字典和错误；一次helper执行期间复用。成功会话无逐行销毁调用，随一次性helper退出整体释放；单次FSPPOCRRun结果由Swift defer调用FSPPOCRFree。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:41,Capture
+Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,dictionary,var,CONFIRM,REVIEWED_OK,,"字典数组，init 时锁内赋值、recognize 锁内快照读取，正确
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""PPOCROCR"", ""kind"": ""var"", ""name"": ""dictionary"", ""signature"": ""private var dictionary: [String]""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=锁保护会话懒加载、初始化标记、字典和错误；一次helper执行期间复用。成功会话无逐行销毁调用，随一次性helper退出整体释放；单次FSPPOCRRun结果由Swift defer调用FSPPOCRFree。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:42,Capture
+Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,loadError,var,CONFIRM,REVIEWED_OK,,"加载失败原因，锁内写、unavailableReason 锁内读，正确
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""PPOCROCR"", ""kind"": ""var"", ""name"": ""loadError"", ""signature"": ""private var loadError: String?""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=锁保护会话懒加载、初始化标记、字典和错误；一次helper执行期间复用。成功会话无逐行销毁调用，随一次性helper退出整体释放；单次FSPPOCRRun结果由Swift defer调用FSPPOCRFree。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:43,Capture
+Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,lock,let,CONFIRM,REVIEWED_OK,,"let NSLock 保护 session/dictionary/loadError/creating，正确
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""PPOCROCR"", ""kind"": ""let"", ""name"": ""lock"", ""signature"": ""private let lock""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=锁保护会话懒加载、初始化标记、字典和错误；一次helper执行期间复用。成功会话无逐行销毁调用，随一次性helper退出整体释放；单次FSPPOCRRun结果由Swift defer调用FSPPOCRFree。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:44,Capture
+Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,libraryPath,var,CONFIRM,REVIEWED_OK,,"var 可注入资源路径（离线测试用），nil 时走 bundle 默认，无副作用
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""PPOCROCR"", ""kind"": ""var"", ""name"": ""libraryPath"", ""signature"": ""public var libraryPath: String?""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=helper main35–37在识别前注入参数；ensureSession98–128据此建会话并读字典。主App不持有此单例实例。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:47,Capture
+Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,modelPath,var,CONFIRM,REVIEWED_OK,,"var 可注入资源路径（离线测试用），nil 时走 bundle 默认，无副作用
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""PPOCROCR"", ""kind"": ""var"", ""name"": ""modelPath"", ""signature"": ""public var modelPath: String?""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=helper main35–37在识别前注入参数；ensureSession98–128据此建会话并读字典。主App不持有此单例实例。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:48,Capture
+Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,dictionaryPath,var,CONFIRM,REVIEWED_OK,,"var 可注入资源路径（离线测试用），nil 时走 bundle 默认，无副作用
+2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCR.swift"", ""owner"": ""PPOCROCR"", ""kind"": ""var"", ""name"": ""dictionaryPath"", ""signature"": ""public var dictionaryPath: String?""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=helper main35–37在识别前注入参数；ensureSession98–128据此建会话并读字典。主App不持有此单例实例。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCR.swift:49,Capture
 Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,isAvailable,var,CONFIRM,REVIEWED_OK,,计算属性 ensureSession() != nil；首次调用触发 dlopen+建会话（百 ms 级），注释声明调用方在 OCR 后台线程，可接受,,Capture-a
 Features/Capture/OCR/PPOCROCR.swift,PPOCROCR,unavailableReason,var,CONFIRM,REVIEWED_OK,,计算属性锁内读 loadError，供设置页展示，正确,,Capture-a
 Core/Motion/GenieMesh.swift,GenieRect,x,var,CONFIRM,REVIEWED_OK,,"struct 存储 0 默认，纯值
@@ -23929,3 +24129,31 @@ Features/Capture/OCR/OCRService.swift,OCRService,urlLineRegex,let,CONFIRM,REVIEW
 调用顺序沿完整既有服务体：imageData入口经ScreenshotOCRDirectImageStore解码/复用CGImage，recognizeObservations(image:quality:)跑单遍或thorough多遍；OCRLine/OCRVariant只在该请求内承接候选与配置，完成后转OCRTextObservation/String；thorough可把同一CGImage同步交当前Refiner，Local转远端一次性helper，取消与图像出口沿OCR前序完整证据。cleanLine及sanitizeURL仅处理输出文本。静态共享实例、正则及算法结构体没有把调用图像存成额外根；该13键没有新发现的额外像素副本或确定缺陷。
 
 本节12键完整执行体及直接消费者已复用既有OCRService全文证据并窄回行；代码建议REVIEWED_OK，业务源差异0，本节停写。当前稳定新增Pin124+OCRRefiner8+OCRService12=144键；等Plato导入原MD前不改原MD其他已关闭区段。此运行工具未暴露send_input；原MD路径由主协调转Plato。后续从原CSV继续OCR完整文件，不运行诊断入口。",Features/Capture/OCR/OCRService.swift:607,Capture
+Features/Capture/OCR/PPOCROCREmote.swift,PipeResult,lock,let,CONFIRM,REVIEWED_OK,,"2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCREmote.swift"", ""owner"": ""PipeResult"", ""kind"": ""let"", ""name"": ""lock"", ""signature"": ""private let lock""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=Remote123–130两个后台reader分别写stdout/stderr；recognize75–169等待进程/信号后读取。局部PipeResult只持输出Data到当前调用返回。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCREmote.swift:31,Capture
+Features/Capture/OCR/PPOCROCREmote.swift,PipeResult,data,var,CONFIRM,REVIEWED_OK,,"2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/PPOCROCREmote.swift"", ""owner"": ""PipeResult"", ""kind"": ""var"", ""name"": ""data"", ""signature"": ""private var data""}；实际阅读版=0f00f957bfc80946ee0516fb2d7412295f0f78fa；初始化/消费者=Remote123–130两个后台reader分别写stdout/stderr；recognize75–169等待进程/信号后读取。局部PipeResult只持输出Data到当前调用返回。；共同生命周期=## PP-OCR识别单例及一次性进程传输（17个原stored键）
+
+原CSV完整键归Capture；PPOCROCR.swift阅读版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，PPOCROCREmote.swift同版，OCRHelper/main.swift与frset_ocr_onnx.m版`e7facb517cd3fc10a446030a855c7101454bc111`；这些Swift/C文件本次所读差异0。完整执行体已从此前原证据复用；本轮读回PPOCROCR 1–249、Remote 1–198、OCRHelper 1–114、C桥SessionDestroy/Run/Free。无OCR目录AGENTS。
+
+
+实际图像生命周期：Remote75–169的单次同步请求在系统临时目录创建UUID工作目录；writeRaw175–197把CGImage绘入像素数组，编码FOCR1并写frame.raw；父进程用Process启动一次helper，stdout/stderr后台并行读取，原取消轮询终止helper并waitUntilExit，defer删除工作目录。helper顶层62–71从raw复制出pixels并由CGDataProvider建整图，90–105逐行CGImage.cropping后同步recognize，crop每轮结束释放，整图与输入Data随helper结束释放。子进程已超时/取消时父端等其退出再删输入文件，返回路径不保留CGImage。无行时helper直接退出。
+
+真实存在的瞬时重复像素：父端writeRaw在生成raw文件前短暂并存RGBA数组与FOCR1 Data；helper端contents(atPath:)的raw又经subdata产生一份pixels，直到子进程结束。此链每次只传当前一张图，旧子进程被wait后其内存归系统。当前没有现场时间/PID/进程内存指标把这些一次请求缓冲与12-03退出或约2GB时刻关联；不将其写成事故根因。
+
+17键均有完整初始化、读取者和任务结束路径；新增确定源码缺陷0，源码差异0，建议REVIEWED_OK。仅实机需补helper实际启动/退出、单图峰值与约2GB事件时间对应字段；不在当前工具内触发、重跑或量测。此稳定节停写，原MD路径`work/capture-tutorial-ocr-state-c8d1b652.md`；Plato统一更新CSV/文档/Git及必要合并编译。当前无send_input接口，路径由主协调转Plato；后续继续原CSV中OCR剩余完整文件，不读已闭合执行体。",Features/Capture/OCR/PPOCROCREmote.swift:32,Capture
+Features/Capture/OCR/ScreenTranslator.swift,ScreenTranslator,numberedLineRegex,let,CONFIRM,REVIEWED_OK,,"2026-12-04 PP-OCR/ScreenTranslator24稳定stored；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md；完整键={""file"": ""Features/Capture/OCR/ScreenTranslator.swift"", ""owner"": ""ScreenTranslator"", ""kind"": ""let"", ""name"": ""numberedLineRegex"", ""signature"": ""private static let numberedLineRegex: NSRegularExpression?""}；实际阅读版=480e0d15b11900b7b28d4487ecfe61471e3a4fc0；初始化/消费者=预编译编号行解析正则；批量响应解析入口复用。；共同生命周期=## ScreenTranslator排版参数/行布局（7个原stored键）
+
+原CSV身份module=Capture、feature_id=CAPTURE、doc_path=`docs/20-源码实现/Features/Capture/模块说明.md`；`ScreenTranslator.swift`实际阅读版`480e0d15b11900b7b28d4487ecfe61471e3a4fc0`，当前差异0。本轮完整读取18–314，并读取ScreenshotManager/CaptureActionChain调用与渲染/钉图消费者。
+
+
+调用关系：ScreenshotManager.performAction的.screenTranslate分支与CaptureActionChain的“屏幕翻译”动作都调`ScreenTranslator.run(image:pinOrigin:)`；run39创建MainActor任务，runAsync45–101按顺序OCR、等待AI翻译、后台render/PNG编码，最后stagePNG、registerCaptured并PinnedScreenshotManager.show。原CGImage由任务参数持有至绘制完成；render147–217暂时建立规范化RGBA整图和输出Context，返回新CGImage；PNG Data作为独立文件/历史内容传递，Pin持有输出CGImage至关闭或替换。TextLayout与七个静态参数不持有图像；文本任务完成后局部布局释放。当前调用方没有保存Task句柄或取消动作，因此翻译等待期间任务继续持有源图直到返回；这一行为对应翻译继续完成的既有产品流程，暂无独立用户取消契约。
+
+本节七键初值及消费均闭合，新增确定源码缺陷0、源码差异0，建议REVIEWED_OK。唯一待实机量测为不同截图像素尺寸/并发翻译期间render峰值及pin关闭后图像释放时点；现有日志未给这些指标与约2GB退出时刻的关联。节已停写，Capture统一由Plato并入记录；此运行工具无send_input，路径由主协调转Plato。下一组按原CSV继续OCRHelper后续完整文件，不重审上述链。",Features/Capture/OCR/ScreenTranslator.swift:106,Capture
