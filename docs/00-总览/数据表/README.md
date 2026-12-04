@@ -3,6 +3,8 @@
 本目录是全仓唯一的数据表目录（2026-11-23 自 `00-总览/数据表/` 迁入）。
 结论要能对回源码或 CSV；机器产物不要手工编辑。
 
+2026-12-04 存储四入口45键沿 `work/storage-four-entry-current-3bcfadb8.md` 按原完整键合入：四个存储声明补 `REVIEWED_OK/KEEP`，其余追加原体与消费者证据，header及地图body两项继续 `NEEDS_MEASUREMENT`。清单保留12,878项，声明签名、行号、has_body未变；定向复用 `func_table.apply_reviews/write_csv`，符号索引及模块依赖图沿当前348文件规模复用。模块说明定位 `Features/Monitor/Storage/模块说明.md`。
+
 | 文件 | 内容 | 生成方式 |
 |---|---|---|
 | `FrsetNext-函数清单.csv` | **Swift 声明清单**（属性 + 函数）。列：`module,file,owner,kind,name,signature,line,lines,complexity,feature_id,doc_path,perf_priority,review_status,reviewed_revision,review_note,action,measurement,perf_issue`；`signature` 为声明到 `{` 前的归一化文本，用于区分同名重载 | `python3 tools/func_table.py`（唯一解析器，勿手改） |
