@@ -39,6 +39,22 @@ OCRHelper独立头四键随后合入，沿原OCRHELPER归属及README文档路�
 
 ## 对账口径
 
+### 生成代码与生成物的实际去向（2026-12-05）
+
+本节依据 `6546ce50` 的两份原表、原生成器收集入口及已有文件标记，补充来源口径；下列数量沿原记录归属保留。
+
+| 来源 | 收集规则与实际去向 | 原表数量 |
+|---|---|---|
+| `Sources/FrsetStatsBar/frset_runcat_frames.c` 的预生成PNG字节资源 | 文件头第3行明确“资源内嵌封装（黑白双版预生成）”，资源来源为RunCat Neo。`collect()`收C源码，`scope_of()`按Sources路径归`runtime`；数组内容由资源封装持有，函数索引只收接口 | C文件2个有体函数均`REVIEWED_OK`；配套头文件2个无体声明为`NOT_REVIEWED`、`action=DECLARATION`。合计4条，均已计入非Swift原表；预生成标记指资源字节，未提供接口函数的生成来源 |
+| `FRONT/manual/index.html` | `tools/make_manual_site.py:13,126`定义并写入此唯一HTML；非Swift `LANGUAGES`不收`.html`，其中内联JS随HTML产物留存 | 输出HTML贡献0条；生成器本身3个Python函数及1个顶层入口已在非Swift原表，4条均`REVIEWED_OK`、`source_scope=tool` |
+| Swift编译器生成的ObjC入口 | `App/FrsetNextApp.swift:219–220`说明`application(_:open:)`满足代理要求后产生ObjC入口；Swift原表按源声明收录，生成器不读取二进制符号 | 自动生成的ObjC桥接入口新增索引条目0；源方法沿原Swift记录保留 |
+| 第三方Python `tools/mtapy/` | `non_swift_func_table.scope_of()`第一个路径分支统一归`third_party`，包含该目录下实现、demo与既有测试；当前源文件与原表证据未给这些条目整文件自动生成标记 | 20个文件、199条已计入非Swift原表：192 `REVIEWED_OK`、2 `FIXED`、5 `NEEDS_MEASUREMENT`；199条继续按第三方统计 |
+| 构建/缓存及文档索引产物 | Swift入口仅遍历`apps/FrsetNext/Sources`的`.swift`并排除`._*`；非Swift入口遍历Sources、tools、FRONT、deploy、docs/30-测试，另读apps/FrsetNext及其tools顶层，排除隐藏目录、`node_modules`、`__pycache__`和不支持的后缀。apps下build/DerivedData/`.build`及二进制、字节码、CSV、Markdown索引均不进入这些收集入口 | 此类产物的函数条目0；未盘点产物文件总数 |
+
+生成器没有按`generated`文字统一排除源码；范围内受支持的源文件继续按实际声明入表。Swift原表没有`source_scope`；非Swift原表该列只有`runtime/tool/existing_test/third_party/historical_tool/build`。两表均未保存逐文件`generated`、生成器来源或输入文件字段，因此无标记代码的生成来源数量仍未知；本节已给出可由现有标记与生产入口确定的去向。Swift中另一个“自动生成”命中为`PreviewMarkdownRenderer.swift:10`的标题目录功能描述，仍按普通源码归属。
+
+本来源补充沿用原状态：Swift的63条与非Swift的135条原`NOT_REVIEWED`均已有`action=DECLARATION`，合计198条已分类声明；真实未读0。上述预生成资源的两个头声明已包含在135条内。
+
 - 函数清单以 `apps/FrsetNext/Sources/**/*.swift` 为准，由 `tools/func_table.py` 唯一解析：
   多行字符串 / 块注释按状态剥离，属性访问器与闭包初始化器的体跳读，因此
   **getter 内局部 `let` 不计入成员、SQL 字面量里的 `{}` 不污染括号深度**（v259 修）。
