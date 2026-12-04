@@ -949,3 +949,71 @@ returnApplication当前没有关窗清槽，保留最近来源App对象供openRe
 
 Box.image新身份由Plato在原生成器补出实际键后另交；本节不猜owner/signature/line，不重复读取未变ImageMemoryStore完整文件。收到真实键后复用已读全文与缓存持图证据，只补新键身份、原阅读版及消费者对应。共享CSV/模块文档/索引/生成器/Git仍交Plato。
 
+## Capture事件、区段与缩略图stored声明（15原键；独立只读增量）
+
+本节接续873–951行，只补此前未计入的15个原表声明：CaptureEventBus 8键、CaptureSectionView 6键、CaptureModule 1键。前批32键、31键、12键不重复计数。原CSV已提交基点为`10c49464ddb2e06d453dfbe1423b87c66149578d`；本节保留实际提取时15行的NOT_REVIEWED/空reviewed_revision，稳定时共享表已有整合者的工作区改动，由Plato按完整键合入。
+
+### 实际文件读取版
+
+| 实际项目相对文件 | 文件最后提交 | 本节读取用途 |
+| --- | --- | --- |
+| apps/FrsetNext/Sources/Features/Capture/Screenshot/CaptureEventBus.swift | de4c2fc6109e2745004f1a746bbebcc250434946 | 补读10–27声明；复用92–102完整值类型 |
+| apps/FrsetNext/Sources/Features/Capture/Screenshot/CaptureSectionView.swift | cb7c2c5b28b0aa78d80074301e6a3bcd8584254e | 补9–12、258–260声明与各完整消费者；既有完整执行体版复用下表 |
+| apps/FrsetNext/Sources/Features/Capture/Screenshot/CaptureModule.swift | 261738798ec0e446cc3d20a8cab058cb05594903 | identifier与start12–161、capture230–243、translateSelection262–265的入口关联 |
+| apps/FrsetNext/Sources/App/AppBootstrap.swift | 0f00f957bfc80946ee0516fb2d7412295f0f78fa | start29/36/47注册、启动、接线；wireEventBuses228–285内三完整Capture回调和两个通知观察者 |
+| apps/FrsetNext/Sources/App/FrsetNextApp.swift | 0f00f957bfc80946ee0516fb2d7412295f0f78fa | applicationDidFinishLaunching33起的52行调用AppBootstrap.start；仅补启动边 |
+| apps/FrsetNext/Sources/Core/UI/Support.swift | e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56 | AppModule35–38与ModuleRegistry.register43–48、startAll49–55完整实现 |
+| apps/FrsetNext/Sources/Core/Runtime/StateCompat.swift | bf9483dedb6eb09fbf618b91b53ef75bd4e1e75f | StoredBox15–18、Stored21–36完整现有状态承载 |
+| apps/FrsetNext/Sources/Features/Capture/Screenshot/ScreenshotManager.swift | d8f04049645649318b9118ba5bd5adbb956f6844 | 前节完整执行体复用；本节补thumbnail1353–1355/loadThumbnail1358–1381到视图image槽 |
+| apps/FrsetNext/Sources/Features/Capture/Screenshot/Eyedropper.swift | 33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a | 单例215及完整buildPickerWindow325–362/finish282–292的事件与退出边 |
+| apps/FrsetNext/Sources/Features/Capture/OCR/ScreenshotOCRWindow.swift | 48e66e62af06c6e39b386794d4f2bf5ea675ffd0 | 完整reRecognize779–813的事件发布条件；关窗/换图完整证据沿616–720节 |
+
+上述源码读取时均无工作区差异；读取版取各文件最后提交，不取当前HEAD替代。沿路径仍只有项目根AGENTS；三份原技能与CodeGraph规则沿用，现有索引只读查询，不生成索引或修改共享表。
+
+### 完整原键及逐槽消费者
+
+共同原字段：`module=Capture,has_body=0,property_kind=stored,accessors=,lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md,perf_priority=,review_status=NOT_REVIEWED,reviewed_revision=,review_note=,action=,measurement=,perf_issue=,review2=,review3=`。下表file/owner/kind/name/signature/line与共同字段构成15个实际原键。执行体类别均为类型内stored声明/初始化，无独立函数体；保留原表owner，例如通知扩展的owner实际为Notification。
+
+| 原file | 原owner | kind | name | 原signature | 原line | 初始化、完整消费者及退出 |
+| --- | --- | --- | --- | --- | ---: | --- |
+| Features/Capture/Screenshot/CaptureEventBus.swift | CaptureEventBus | var | onImageCaptured | `public static var onImageCaptured: ((URL, Data) -> Void)?` | 12 | 初值nil；AppBootstrap.wireEventBuses230–240赋处理闭包。ScreenshotManager.registerCaptured1094与saveStitchedResult1532在既有主线程结果路径调用；闭包交ClipboardManager.insertImage、统计、主执行器图帘任务及工作流。静态槽保存处理闭包，不把每次入参URL/Data另存进此槽；下游各自持有沿原链。 |
+| Features/Capture/Screenshot/CaptureEventBus.swift | CaptureEventBus | var | onTextRecognized | `public static var onTextRecognized: ((String) -> Void)?` | 14 | 初值nil；wireEventBuses253–263赋完整闭包，空白结果退出，其余写文本历史/统计，并消费既有一次性翻译状态。ScreenshotManager.recognize1440与结果窗reRecognize802发布；传递String，不持CGImage。 |
+| Features/Capture/Screenshot/CaptureEventBus.swift | CaptureEventBus | var | onColorPicked | `public static var onColorPicked: ((String) -> Void)?` | 16 | 初值nil；wireEventBuses265–268写入HEX历史/取色统计。Eyedropper.buildPickerWindow327–355回调先核当前窗口身份及snapshotCancellation未取消，336发布；取消或无颜色不发布，finish282–292取消抓帧并移出原window。事件槽不保存取色屏幕图。 |
+| Features/Capture/Screenshot/CaptureEventBus.swift | Notification | let | frsetScreenshotTranslate | `static let frsetScreenshotTranslate` | 25 | 初值Notification.Name("frset.screenshotTranslate.request")；AppBootstrap243–246注册queue:.main的观察闭包并调用beginScreenshotTranslate。当前源码未找到以此通知名post的生产者；现有热键可直接走beginScreenshotTranslate。常量只存通知名，无图片/会话所有权；保留现有入口。 |
+| Features/Capture/Screenshot/CaptureEventBus.swift | Notification | let | frsetTranslateSelection | `static let frsetTranslateSelection` | 27 | 初值Notification.Name("frset.translateSelection.request")；CaptureModule.translateSelection262–265统计后post(object:nil)，AppBootstrap247–250以queue:.main接收并调用runTranslateSelection。常量无取消状态或图像。 |
+| Features/Capture/Screenshot/CaptureEventBus.swift | CapturedImage | let | id | `public let id: UUID` | 93 | init97–101使用默认UUID()或调用者id；CaptureSectionView.recentGrid169的ForEach消费Identifiable身份。reloadRecent重建记录、recent替换/截60沿722–872节；UUID不持图。 |
+| Features/Capture/Screenshot/CaptureEventBus.swift | CapturedImage | let | url | `public let url: URL` | 94 | init99保存文件地址；ScreenshotManager.registerCaptured1085、commitToSaveDirectory1260、扫描1346创建记录。thumbnailView175–194将同URL交缩略图、复制/OCR/标注/钉图与访达动作；记录仅保留地址，像素位于相应视图/缓存/任务。 |
+| Features/Capture/Screenshot/CaptureEventBus.swift | CapturedImage | let | createdAt | `public let createdAt: Date` | 95 | init100保存默认Date或扫描文件日期；扫描结果1349排序，thumbnailView193作为relativeText提示。覆盖/移除记录解除该值的容器持有，无图像根。 |
+| Features/Capture/Screenshot/CaptureModule.swift | CaptureModule | let | identifier | `public static let identifier` | 10 | 初值"capture"；AppBootstrap.start29注册类型，ModuleRegistry.register45–47按identifier去重/记录，startAll52–53读标识并调用start。静态String不持窗口、任务或图像。 |
+| Features/Capture/Screenshot/CaptureSectionView.swift | CaptureSectionView | var | manager | `@StateObject private var manager` | 9 | 初值ScreenshotManager.shared，引用既有单例；body16–41读取权限、识别/文字、状态、最近记录，onAppear刷新权限/目录；入口与上下文菜单调用同一manager。视图退出移除其状态持有，单例及thumbCache按原生命周期继续存在。 |
+| Features/Capture/Screenshot/CaptureSectionView.swift | CaptureSectionView | var | picker | `@StateObject private var picker` | 10 | 初值Eyedropper.shared；body26读message，entryButtons78启动同一picker。视图退出不作为取色会话取消；会话由原finish282–292结束。只增加已有对象的视图持有，不创建另一取色对象或屏幕图。 |
+| Features/Capture/Screenshot/CaptureSectionView.swift | CaptureSectionView | var | isStitching | `@Stored private var isStitching` | 12 | 初值false，由原StoredBox承载；完整pickAndStitch199–230在面板选图与帧数条件通过后215置true，218–220后台拼接/编码，221–228回main，222先复位，随后保存结果或写失败状态。无新增取消任务；用户已启动的拼接沿原完成路径结束，闭包结束解除局部result/PNG与状态承载引用。 |
+| Features/Capture/Screenshot/CaptureSectionView.swift | RecentCaptureThumbnail | let | url | `let url: URL` | 258 | thumbnailView176将CapturedImage.url注入；body264缓存查询及273的.task(id:url)使用同地址。地址不保存源图；ForEach记录身份/任务生命周期沿既有SwiftUI路径。 |
+| Features/Capture/Screenshot/CaptureSectionView.swift | RecentCaptureThumbnail | let | manager | `let manager: ScreenshotManager` | 259 | thumbnailView176注入父视图同一个单例，body264/274读取缓存/后台加载；节点退出解除视图引用，单例静态根保留。无另一缓存实例。 |
+| Features/Capture/Screenshot/CaptureSectionView.swift | RecentCaptureThumbnail | var | image | `@Stored private var image: NSImage?` | 260 | 初值nil；完整body262–276优先显示image，其次读thumbCache；.task(id:url) await loadThumbnail后赋同一返回NSImage。StoredBox.value是视图强根，thumbCache可同时持同一对象。没有像素复制代码；替换值、视图状态退出、任务结束及缓存条目退出是各自的解除根出口，不能把页面消失等同所有缓存像素立即释放。 |
+
+### 缩略图任务与事件发布的完整边
+
+`ScreenshotManager.public func loadThumbnail(for url: URL, maxSide: CGFloat = 240) async -> NSImage?`1358–1381带@MainActor：命中直接返回缓存；未命中创建utility detached任务，1362先筛取消，再以CGImageSourceCreateThumbnailAtIndex生成最长边maxSide的缩略图。1371–1375的既有withTaskCancellationHandler取消detached，1376在返回主执行器后筛外层取消，才把同一新NSImage写缓存并返回视图。ImageIO同步调用实际结束时机沿原量测TODO；不将cancel请求写成即时释放。视图.task取消后可能沿返回nil完成赋值；本批ForEach按不可变CapturedImage.id管理独立条目，未发现可确定覆盖新条目的路径，不添加状态或保护分支。
+
+`Stored<Value>.init(wrappedValue:)`24–26通过StateObject持StoredBox，`wrappedValue`28–31读写同一个box.value；Repeated body求值不直接新建另一像素对象。缩略图槽与缓存有两个所有者，源码没有因此产生两份图像像素。
+
+三Capture回调由App启动接线；正常UI入口、MainActor识别任务和AppKit取色回调在既有主线程路径同步调用它们，事件总线本身不提供跨线程调度或新的取消机制。ScreenshotManager识别发布沿原generation/Task取消条件；结果窗reRecognize779–813在await后792–793同时核任务取消、recognitionGeneration和window身份，过期/关窗结果不触发802的文字事件。换图/关窗完整函数沿原32键节复用。
+
+### 复用的完整执行体原记录
+
+| 原文件/owner | 完整原signature | 原line+lines | 原状态/原阅读版 |
+| --- | --- | --- | --- |
+| CaptureEventBus.swift / CapturedImage | `public init(id: UUID = UUID(), url: URL, createdAt: Date = Date())` | 97+5 | REVIEWED_OK / 70030300 |
+| CaptureModule.swift / CaptureModule | `public static func start()` | 12+150 | REVIEWED_OK / 70030300 |
+| CaptureModule.swift / CaptureModule | `public static func capture(_ mode: CaptureMode)` | 230+14 | REVIEWED_OK / 70030300 |
+| CaptureModule.swift / CaptureModule | `public static func translateSelection()` | 262+4 | REVIEWED_OK / 70030300 |
+| CaptureSectionView.swift / CaptureSectionView | `public var body: some View` | 16+26 | REVIEWED_OK / b37338950add598839924576672b4f0c1a688370 |
+| CaptureSectionView.swift / CaptureSectionView | `private var entryButtons: some View` | 67+49 | REVIEWED_OK / b37338950add598839924576672b4f0c1a688370 |
+| CaptureSectionView.swift / CaptureSectionView | `private var ocrResultArea: some View` | 135+28 | REVIEWED_OK / b37338950add598839924576672b4f0c1a688370 |
+| CaptureSectionView.swift / CaptureSectionView | `private var recentGrid: some View` | 166+8 | REVIEWED_OK / b37338950add598839924576672b4f0c1a688370 |
+| CaptureSectionView.swift / CaptureSectionView | `private func thumbnailView(_ item: CapturedImage) -> some View` | 175+20 | REVIEWED_OK / 70030300 |
+| CaptureSectionView.swift / CaptureSectionView | `private func pickAndStitch()` | 199+32 | FIXED / eac9a874+wt |
+| CaptureSectionView.swift / RecentCaptureThumbnail | `var body: some View` | 262+15 | REVIEWED_OK / b37338950add598839924576672b4f0c1a688370 |
+
+本批15键已补声明初始化、完整必要消费者、持图与取消/退出边，建议REVIEWED_OK。实际源码diff=0；稳定后本批源码停写，Plato整合本节15键，与前批12键/31键分开。原落盘、性能与约2GB字段沿原TODO，Box.image等待生成器提供真实原键后另补，不猜新身份。主协调新授权的STITCH-FILENAME-MODE与HISTORY-OCR-TARGET下一包单独开发，既有历史证据与基点保持。
