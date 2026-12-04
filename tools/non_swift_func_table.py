@@ -125,7 +125,7 @@ def scan_braced(text, language):
     for start, match, arrow_end in sorted(candidates, key=lambda item: item[0]):
         while code[start].isspace():
             start += 1
-        if language == "c" and re.match(r"return\b", code[start:]):
+        if language == "c" and re.match(r"(?:return|else)\b", code[start:]):
             continue
         if language == "shell":
             opening = code.find("{", start, match.end())
