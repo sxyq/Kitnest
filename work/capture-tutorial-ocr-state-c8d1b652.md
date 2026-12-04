@@ -4813,3 +4813,124 @@ index 3d4e7add..6a67f97d 100644
 ### 停写交接
 
 本包一项确定缺陷、三个执行体改动、单Swift +6/-14；完整原键/原状态、实际阅读版、前后体及消费者均稳定。仅本MD新增此节，CSV/docs/索引/Git/无UI串行编译由Plato统一。当前运行时ALL_TOOLS按name查询send_input结果为空，未尝试App跨线程投递；由主协调将本节准确路径/稳定行段交Plato（agent_id `01a23eb2-02b4-7311-89c0-926cf108251c`）。FloatingClipboardDesk.swift自本次回读后停写；回Capture连续原stored队列，前两节ImageProcessor3/MosaicTextOnly5亦为稳定增量，不重复旧链。
+
+
+## Capture Annotation相邻声明包：原表扣除及共同读取范围（27键）
+
+当前原CSV实际读取版`1a32ae4717977ba0904714bf10eaa5bf2755d674`，读取时该CSV及本包源文件/必要消费者相对已提交版本diff均为0。正式树`/Volumes/Lexar/Project/kitnest-performance`、分支main。已交Session/HUD/Coordinator/Preview/长图帧流/Stitcher42+8/ImageProcessor3/Mosaic5/ScreenshotManager/ScreenSnapshot及原32stored包由当前原表状态和本MD既有节扣除；本包仅以下三个此前NOT_REVIEWED文件的27键，不复计原执行体。B非Storage Monitor、A Clipboard不在本包范围。
+
+沿用适用AGENTS及review-governance、kitnest-perf-lens、fast-anything；本轮补齐完整规则原文，目标Annotation目录/work目录无额外AGENTS。CodeGraph status返回索引有效，query ObjectRemovalEngine定位唯一入口与applyRemoval；随后只读目标三文件和必要直接消费者。27键执行体类别均为stored声明。
+
+必要消费者的实际文件阅读版本：
+
+| 文件（均在apps/FrsetNext/Sources/下） | 实际文件版 |
+| --- | --- |
+| `Features/Capture/Annotation/AnnotationEditorWindow.swift` | `0f00f957bfc80946ee0516fb2d7412295f0f78fa` |
+| `Features/Capture/Annotation/AnnotationCompositor.swift` | `317a15f8d29cd45f280ed888b4d25c80ae9dd2f8` |
+| `Features/Capture/Screenshot/CaptureAppearanceDraft.swift` | `85571a9b6c7a52d7cd4bc7034c762d6234596bc3` |
+| `Features/Capture/Screenshot/CaptureAppearanceSample.swift` | `4764a1ec66dba63f5022966616dfed93debbcc8b` |
+| `Features/Capture/Screenshot/CaptureSettingsPane.swift` | `2291e6e7563eea7e4067940d818506907fe90db2` |
+| `Core/Runtime/Preferences.swift` | `47fa269fcacd7c1eff7c0a2e1f07bb9ff914015f` |
+
+## ObjectRemovalEngine：四个原stored声明（抹除引擎/瞬态像素持有稳定包）
+
+### 实际版本、身份与初值
+
+原文件：`Features/Capture/Annotation/ObjectRemovalEngine.swift`。实际读取版`8ebb2ff3b389a4c8285f53c31d6b0bd0ea1e9c7e`，工作区diff=0。完整读取当前文件1–370行，补齐唯一直接消费者AnnotationCanvasView.applyRemoval及成图替换/撤销/关闭边。未将原已审执行体另计新键。
+
+共同原字段：`module=Capture`、`feature_id=CAPTURE`、`doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；以下均为原扫描器实际stored键，`has_body=0`、`property_kind=stored`、`accessors=""`、`lines=0`，原`review_status=NOT_REVIEWED`、`reviewed_revision=""`。本节结论供Plato导入`REVIEWED_OK`，不替代原量测TODO。
+
+| owner | kind | name | 原完整signature | 原line | 初始化、直接消费者及释放范围 |
+| --- | --- | --- | --- | ---: | --- |
+| `ObjectRemovalEngine` | var | `engines` | `public static var engines: [RemovalEngine]` | 32 | 初值[DiffusionInpainter()]；本文件35–38取engines.first并同步调用协议inpaint。Capture定向引用只见此初始化及AnnotationCanvasView.applyRemoval936调用入口，未发现运行时追加/替换写者；静态数组保留引擎值，默认引擎只存name，无CGImage或工作缓冲字段。 |
+| `DiffusionInpainter` | let | `name` | `public let name` | 43 | 初值String「扩散修复（离线）」；满足RemovalEngine.name get协议。当前实际inpaint消费路径取首个引擎后只调用inpaint，没有读此显示名；保留元数据，生命周期随引擎值。 |
+| `DiffusionInpainter` | let | `workMaxSide` | `static let workMaxSide` | 48 | 初值Int384；DiffusionInpainter.inpaint57以min(1.0,384/max(w,h))求工作尺度，58–62创建同步降采样尺寸/数组；常量不持输入图，原图w/h仍用于最终原尺寸合成。 |
+| `DiffusionInpainter` | let | `omega` | `static let omega` | 50 | 初值Double1.85；sorSolve194复制到局部omega，212–215仅参与RGB超松弛更新；静态Double不持图，迭代状态均在本次调用局部数组。 |
+
+### 完整执行体及直接消费者边
+
+- `ObjectRemovalEngine.public static func inpaint(image: CGImage, mask: CGImage) -> CGImage?`35–38：数组为空返回nil，存在首个引擎就同步转发。
+- `DiffusionInpainter.public init()`45；`public func inpaint(image: CGImage, mask: CGImage) -> CGImage?`52–115：尺寸一致才降采样，74–81沿原空洞/全洞失败反馈；84进solveLevels；92–114生成填充/羽化/原尺寸结果，返回CGDataProvider承接的Data(ob)像素。输入image/mask、imgBuf、maskBuf、solution、filledBytes、baseBuf、fillBuf、featherBuf和ob属于本轮调用，四个stored键均不保存它们。var ob=baseBuf是Swift数组赋值，实际改写前后的存储关系沿值语义，未用引用数量计像素副本。
+- `static func solveLevels(imgBuf: [UInt8], isHole: [Bool], w: Int, h: Int) -> [Double]`121–152；`static func sorSolve(img: [UInt8], isHole: [Bool], w: Int, h: Int, iterations: Int, initial: [Double]?, upsampleFrom: (w: Int, h: Int)?) -> [Double]`155–223完整读取。多级数组/初值仅在当前同步栈中传递，无静态缓存或后台Task；228–369的最近邻、RGBA/灰度、模糊完整辅助体均已读。rgbaBytes276–289、rgbaGray292–306、downsample309–321的显式allocate均以defer deallocate收尾；返回Array另由返回值承接。CGContext(data:nil)和CGDataProvider产出的图像由局部结果/最终返回值持有。
+- 真实入口是`AnnotationCanvasView.override func mouseUp(with event: NSEvent)`654起的removal分支668–674：抓到非空stroke后调用`private func applyRemoval(stroke: [CGPoint])`892–957。本次完整读取applyRemoval：主线程建立灰度mask、defer释放ptr，932捕获当前base；935全局userInitiated队列同步跑引擎，937返回main。此任务未设计Task/DispatchWorkItem取消句柄；现有退出策略是弱self及940图像身份比较，旧底图结果不能替换已经换图的画布。
+- 完成前后台闭包保留base/mask；完成闭包还保留cleaned及记录所需stroke/r。main闭包self已释放或image身份变化时退出，闭包销毁解除这轮输入/结果引用；成功948替换image、949清旧马赛克缓存、950写imageSnapshot(old:base,new:cleaned)。这份旧图持有用于撤销，未另算成像素复制。
+- 已完整读取`private func record(_ op: EditOp, coalescing: Bool = true)`1389–1415、`private func trimOps()`1426–1439、`func undo()`1441–1450、`func redo()`1452–1460、`private func apply(_ op: EditOp, forward: Bool)`1462–1483及`func clear()`1485–1494：保留原40层/8个imageSnapshot限制；新操作清redoOps，clear清两栈，图像恢复经image didSet16清对应MosaicTextOnly旧缓存。此处仅消费证据，不把AnnotationEditorWindow原stored键计为本包新增。
+- `AnnotationEditorController.public func open(image: CGImage, tool: AnnotationTool? = nil)`2145–2183及`public func windowWillClose(_ notification: Notification)`2185–2196已完整补读：换图先关旧编辑窗并清window/sourcePath，关闭仅在通知窗身份匹配时写标注JSON并清两槽。画布deinit121只清对应识码缓存；画布、撤销栈、弹层及未完成计算各有自己的最后引用，不能把window=nil写成所有像素当场释放。
+
+### 本文件结论与实机字段
+
+四声明均有实际初值和消费/持有出口，源码diff=0，新确定缺陷0。后台抹除工作结束前保留输入、撤销栈保留新旧图均为当前真实行为；未据此推断约2GB现场。实机待确认字段沿原TODO：本轮输入尺寸、抹除耗时、关窗时在途计算持续时间、任务完成/撤销淘汰前后的实际footprint；当前不采集。该Swift及本节停写。
+
+## TextFontPopover：11个原stored声明（字体弹层/弱回调稳定包）
+
+### 实际版本、身份与初值
+
+原文件：`Features/Capture/Annotation/TextFontPopover.swift`。实际读取版`43c907216dc2223ea7a5081d1c70c79bf3a98e32`，工作区diff=0。完整读取当前文件1–140行；执行体body原证据a76e963b08839572257b18dd63c77883c147d999继续沿用，新增的是原stored初值和画布注入/改写/关闭消费者。
+
+共同原字段：`module=Capture`、`feature_id=CAPTURE`、`doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；以下均为原扫描器实际stored键，`has_body=0`、`property_kind=stored`、`accessors=""`、`lines=0`，原`review_status=NOT_REVIEWED`、`reviewed_revision=""`。本节结论供Plato导入`REVIEWED_OK`，不替代原量测TODO。
+
+| owner | kind | name | 原完整signature | 原line | 初始化、直接消费者及释放范围 |
+| --- | --- | --- | --- | ---: | --- |
+| `TextFontModel` | var | `size` | `@Published var size: Double` | 13 | 初值Double1；showFontPopover1171用当前annotation.lineWidth覆盖，body60–62读写滑杆并调用onSize，mutateSelectedText1160从外部改字号同步回此值。 |
+| `TextFontModel` | var | `weight` | `@Published var weight: Int` | 14 | 初值Int1；showFontPopover1172覆盖，body75–82用0/1/2分段控件读写并发onWeight，外部更新1161回传。 |
+| `TextFontModel` | var | `colorHex` | `@Published var colorHex: String` | 15 | 初值#FF3B30；showFontPopover1173覆盖；色板94–95/自定义117–118保存选色并发onColor，外部更新1162回传。只保留String。 |
+| `TextFontModel` | var | `onSize` | `var onSize: ((Double) -> Void)?` | 17 | 初值nil；showFontPopover1174赋[weak self]回调→applyTextSizeToSelection→mutateSelectedText；body61触发，不强持画布或图像。 |
+| `TextFontModel` | var | `onWeight` | `var onWeight: ((Int) -> Void)?` | 18 | 初值nil；showFontPopover1175赋[weak self]→applyWeightToSelection，body77触发；弱画布引用。 |
+| `TextFontModel` | var | `onColor` | `var onColor: ((String) -> Void)?` | 19 | 初值nil；showFontPopover1176赋[weak self]→applyColorToSelection；色板95/自定义118触发；弱画布引用。 |
+| `TextFontModel` | var | `onDelete` | `var onDelete: (() -> Void)?` | 20 | 初值nil；showFontPopover1177–1180赋弱回调，依次deleteSelectedText及closeFontPopover；body126–127触发。 |
+| `TextFontModel` | var | `onClose` | `var onClose: (() -> Void)?` | 22 | 初值nil；showFontPopover1181赋弱回调→closeFontPopover；body42关闭按钮和138 Esc调用，沿现有applicationDefined弹层流程。 |
+| `TextFontModel` | let | `sizeRange` | `static let sizeRange: ClosedRange<Double>` | 25 | 初值ClosedRange<Double>1...12；body62唯一滑杆范围消费者。实际字体绘制仍经AnnotationCompositor.fontSize634–636的max(12,min(lineWidth*6,72))；不把本文件注释6px起始当实际绘制结论。 |
+| `TextFontPopoverView` | var | `model` | `@ObservedObject var model: TextFontModel` | 29 | 无默认实例；makeFontPopover1189–1199创建NSHostingController(rootView:TextFontPopoverView(model:fontModel))注入画布1053的既有TextFontModel。ObservedObject观察同一对象，不复制底图。 |
+| `TextFontPopoverView` | let | `palette` | `private static let palette: [String]` | 31 | 初值8个十六进制色串#FF3B30/#FF9500/#FFCC00/#34C759/#0A84FF/#AF52DE/#FFFFFF/#1C1C1E；body91 ForEach生成色板，选色改model及现有回调。静态数组只存颜色String。 |
+
+### 完整消费者及发布/关闭
+
+- `TextFontPopoverView.var body: some View`34–139完整读到；值写入发生在SwiftUI Slider/Picker/Button/ColorPicker/Exit UI回调，无后台Task、图像字段或像素生产入口。
+- 画布`private func showFontPopover(for annotation: Annotation, at rect: CGRect)`1170–1187完整读取：每次打开先同步三个值、重绑五个弱回调，再复用或创建fontPopover，已显示时先close再show。下一次选中注入会覆盖旧样式与回调；闭包只弱持当前画布，未捕获图像或旧annotation。
+- `private func makeFontPopover() -> NSPopover`1189–1199完整读取：applicationDefined、animates=true、hosting root观察同一fontModel；`func closeFontPopover()`1201–1203只调用close，正常隐藏时保留弹层与模型供复用，未把隐藏写成销毁。
+- `func selectText(_ annotation: Annotation?)`1113–1120、`func applyTextSizeToSelection(_ value: CGFloat)`1123–1125、`func applyColorToSelection(_ hex: String)`1128–1131、`func applyWeightToSelection(_ value: Int)`1134–1136、`func deleteSelectedText()`1139–1146、`private func mutateSelectedText(_ body: (inout Annotation) -> Void)`1148–1165均完整补读。目标按selectedTextID在当前annotations中定位，写回/原撤销记录/工具条同步后再更新可见弹层；删除和取消选中均关弹层。
+- 关闭/换工具沿画布tool didSet22–33→selectText(nil)→close；onClose及Esc沿同一入口。上节完整open(image:tool:)/windowWillClose消费边复用；fontModel由画布、hosting视图持有，回调不反向强持画布。弹层保留的是数字/色串/弱回调，无源CGImage槽；最后的窗口/画布/hosting引用退出才结束各自持有。
+- 字重与字号实际消费补读AnnotationCompositor634–645：字号线宽*6且限12...72，字重0 regular、2 bold、其余semibold；保留现有绘制/Retina坐标与撤销合并行为。
+
+### 本文件结论与实机字段
+
+11声明源码证据齐，diff=0，新确定缺陷0。字体拖动手势、撤销合并、Esc/点空白/换工具的真实交互仍沿原TODO；本次没有改变样式、关闭策略或窗口生命周期。本文件和本节停写。
+
+## Watermark：12个原stored声明（配置值/偏好键/成图出口稳定包）
+
+### 实际版本、身份与初值
+
+原文件：`Features/Capture/Annotation/Watermark.swift`。实际读取版`85571a9b6c7a52d7cd4bc7034c762d6234596bc3`，工作区diff=0。完整读取当前文件1–161行；原current/偏好属性/applied/stamp执行体证据继续复用，补Configuration六值与六个键的真实初始化、保存、预览和成图持有边。
+
+共同原字段：`module=Capture`、`feature_id=CAPTURE`、`doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；以下均为原扫描器实际stored键，`has_body=0`、`property_kind=stored`、`accessors=""`、`lines=0`，原`review_status=NOT_REVIEWED`、`reviewed_revision=""`。本节结论供Plato导入`REVIEWED_OK`，不替代原量测TODO。
+
+| owner | kind | name | 原完整signature | 原line | 初始化、直接消费者及释放范围 |
+| --- | --- | --- | --- | ---: | --- |
+| `Configuration` | var | `enabled` | `public var enabled` | 16 | 初值false；Configuration.current24从Watermark.isEnabled注入；save30及CaptureSettingsDraft.save91回写，applied90判断，关闭则返回原输入图。 |
+| `Configuration` | var | `text` | `public var text` | 17 | 初值Kitnest；current24/Configuration.save31及SettingsDraft.save92读写；applied90–92用trim判空但实际绘制保留原text字符串，126–128 stamp消费。 |
+| `Configuration` | var | `opacity` | `public var opacity` | 18 | 初值Double0.16；current25/保存32与93读写，applied113限0...0.6后决定深浅两层文字alpha；设置滑杆0...0.5消费同一值。 |
+| `Configuration` | var | `angle` | `public var angle` | 19 | 初值Double-20.0；current25/保存33与94读写；设置Slider297给-60...60，applied136/153换算弧度旋转。只存角度值。 |
+| `Configuration` | var | `tile` | `public var tile` | 20 | 初值true；current26/保存34与95读写，applied131按值选择平铺双循环或149–155的单行右下绘制；设置Toggle278消费。 |
+| `Configuration` | var | `scale` | `public var scale` | 21 | 初值Double0.028；current26/保存35与96读写；设置Slider307范围0.012...0.06；applied110以原图像素宽乘比例并至少10px。 |
+| `Watermark` | let | `keyEnabled` | `static let keyEnabled` | 39 | 初值capture.watermark.enabled；isEnabled46–49以Bool默认false读写Preferences，无图片持有。 |
+| `Watermark` | let | `keyText` | `static let keyText` | 40 | 初值capture.watermark.text；text51–54以String默认Kitnest读写Preferences。 |
+| `Watermark` | let | `keyOpacity` | `static let keyOpacity` | 41 | 初值capture.watermark.opacity；opacity56–59以Double默认0.16读写Preferences。 |
+| `Watermark` | let | `keyAngle` | `static let keyAngle` | 42 | 初值capture.watermark.angle；angle62–65通过Double返回类型约束Preferences.value<T>读取并写newValue Double。该直接Double getter保留，不按其他模块CGFloat重载问题套用修改。 |
+| `Watermark` | let | `keyTile` | `static let keyTile` | 43 | 初值capture.watermark.tile；tile68–71以Bool默认true读写Preferences。 |
+| `Watermark` | let | `keyScale` | `static let keyScale` | 44 | 初值capture.watermark.scale；scale74–77以Double默认0.028读写Preferences。 |
+
+### 完整配置/绘制消费者与生命周期
+
+- `Configuration.static var current: Configuration`23–27、`func save()`29–36，以及六个Watermark偏好属性46–77完整读取；Preferences实际原文件为Core/Runtime/Preferences.swift，`public func value<T>(_ key: String, default fallback: T) -> T`16–19与`public func set(_ key: String, _ value: Any?)`20只做UserDefaults读取/写入。
+- `Watermark.public static func applied(to image: CGImage) -> CGImage`85–87转发.current；`public static func applied(to image: CGImage, configuration: Configuration) -> CGImage`89–160和嵌套`func stamp(at p: CGPoint)`126–129完整读取。未启用/空白/无有效尺寸或建context失败返回原图；成功在原尺寸CGContext画输入并叠字，保存/恢复NSGraphicsContext及CG状态，最后返回ctx.makeImage()或原图。Configuration与六个键均不持CGImage，绘制context只在同步调用中存活；有无新成图由实际执行分支决定。
+- 主编辑链是`AnnotationCanvasView.func composite() -> CGImage?`1497–1510：先合成标注，再按原半径/像素比例圆角，最后Watermark.applied；`@objc private func copyTapped()`1941–1944、`@objc private func saveTapped()`1946–1949在UI动作同步成图。完整controller.open(image:tool:)中onCopy2157–2160转ScreenshotManager.copyToPasteboard；onSave2161–2169编码PNG/savePNG/registerCaptured，现有截图/剪贴板执行体沿原包复用。无水印静态像素缓存。
+- 设置链补读`CaptureAppearanceDraft.Values.static var current: Values`19–29、`init()`38–42、`func save() -> String?`44–68、`func discard()`70–74、`func restoreDefaults()`76–80：values持Configuration副本，保存才落偏好，取消恢复saved，恢复默认用Values()；实际独立水印设置页经`CaptureSettingsDraft.func save() -> String?`58–103的watermark分支88–96仅写变化值，98同步失败返回错误，99–102更新saved。UI角度/透明度/平铺/字号滑杆278–310消费同一draft值；这些消费边未计作本包其他文件stored完成数。
+- `CaptureWatermarkPreview.var body: some View`50–73、`private static func render(_ configuration: Watermark.Configuration) -> NSImage?`76–82、`private static func downscaled(_ image: CGImage, maxWidth: Int) -> CGImage?`84–94已完整读取：task(id:configuration)先睡100ms，取消后70退出，随后同步render并替换@Stored rendered；render先把示意图宽限制640，再用同一applied，返回NSImage。同步render内部无可中断点，取消在绘制前判断；render返回后同一UI任务完成赋值，旧rendered由覆盖/状态生命周期退出解除本槽引用。静态示意底图沿其既有所有权保留，未把配置副本等同图片副本。
+
+### 本文件结论与实机字段
+
+12声明完整，源码diff=0，新确定缺陷0。实际旋转/透明度效果、连续拖动预览耗时与取消后画面行为仍为原交互/量测TODO；保留原导出水印语义、原像素尺寸与显示坐标，不依据本节推断现场内存。本文件和本节停写。
+
+### 本批稳定交接与后续目录
+
+本批新增真实原stored键4+11+12=27，业务源码实际diff=0，新确定缺陷0。三节仅追加此原MD，shared CSV/台账/索引/模块文档/Git由Plato唯一整合；当前无send_input接口，准确路径与行段由主协调转交。此27键/三文件证据现停写。下一批仍在Capture/Annotation，原表尚列AnnotationCompositor、AnnotationEditorWindow、AnnotationSelfTest、AnnotationToolbarView、BeautifyPanel的NOT_REVIEWED stored；本批仅引用其中必要消费者。按原连续文件/原MD证据再扣除后接续Capture→Recording→仅Storage相关Monitor。
