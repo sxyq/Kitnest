@@ -6458,3 +6458,148 @@ PinChrome28 + PinSettingsPreview13 + PinWindow83，共124个当前NOT_REVIEWED�
 调用关系：ScreenshotManager.performAction的.screenTranslate分支与CaptureActionChain的“屏幕翻译”动作都调`ScreenTranslator.run(image:pinOrigin:)`；run39创建MainActor任务，runAsync45–101按顺序OCR、等待AI翻译、后台render/PNG编码，最后stagePNG、registerCaptured并PinnedScreenshotManager.show。原CGImage由任务参数持有至绘制完成；render147–217暂时建立规范化RGBA整图和输出Context，返回新CGImage；PNG Data作为独立文件/历史内容传递，Pin持有输出CGImage至关闭或替换。TextLayout与七个静态参数不持有图像；文本任务完成后局部布局释放。当前调用方没有保存Task句柄或取消动作，因此翻译等待期间任务继续持有源图直到返回；这一行为对应翻译继续完成的既有产品流程，暂无独立用户取消契约。
 
 本节七键初值及消费均闭合，新增确定源码缺陷0、源码差异0，建议REVIEWED_OK。唯一待实机量测为不同截图像素尺寸/并发翻译期间render峰值及pin关闭后图像释放时点；现有日志未给这些指标与约2GB退出时刻的关联。节已停写，Capture统一由Plato并入记录；此运行工具无send_input，路径由主协调转Plato。下一组按原CSV继续OCRHelper后续完整文件，不重审上述链。
+
+## OCR相邻文件稳定批次：结果窗22声明与流式字符边界FIXED
+
+### 身份、阅读版与前节描述更正
+
+本批新增原stored键共46项：6424–6442节PP-OCR17项、6444–6460节ScreenTranslator7项、本节ScreenshotOCRWindow22项。Pin124/OCRRefiner8/OCRService12沿主线程已确认的13139d34，不重复计入。当前原CSV来自`docs/00-总览/数据表/FrsetNext-函数清单.csv`；本节22行共同字段为`module=Capture,file=Features/Capture/OCR/ScreenshotOCRWindow.swift,has_body=0,property_kind=stored,accessors="",lines=0,complexity=1,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`；读取时这些行均NOT_REVIEWED。下表line为这次原CSV真实行号，源码143行之后因本次+1净行而后移1行；Plato按原生成器更新位置。
+
+本文件实际阅读版`48e66e62af06c6e39b386794d4f2bf5ea675ffd0`，本次写前定向diff为空；写后标识为该版+`WORKTREE:OCR-STREAM-CHARACTER-BOUNDARY`，业务实际差异仅+3/-2。不是用仓库HEAD替代文件阅读版。未改6424–6460既有稳定正文。
+
+前节6454对`ScreenTranslator.numberedLineRegex`的“批量响应解析入口复用”描述不成立：本轮定向查找只有ScreenTranslator.swift106的声明；现行translateBatch124–139直接调用TranslationToolSession.shared.translateNumberedBlocks，没有读取这个正则。该stored键的真实结论是“静态可选正则声明，当前无消费者”；本次不将未消费字段扩展成业务修复。前节6460之后入口应为ScreenshotOCRWindow剩余22项，OCRHelper/main.swift旧键已沿412–466、1514–1588节闭合，无须重读。
+
+### 22个原stored完整身份及持有出口
+
+| owner | kind | name | 完整signature | 原CSV line | 初值、完整消费者与退出 |
+|---|---|---|---|---|---|
+| OCRReadOnlyScrollView | var | streamFull | `private var streamFull` | 103 | ""；text.setter118及stream129覆盖；text.get115在Timer有效期间返回完整原文。纯String，本轮覆盖或视图释放退出。 |
+| OCRReadOnlyScrollView | var | streamCursor | `private var streamCursor` | 104 | 0；stream130重置，Timer140–148读取/推进，最后finishStream。只记本轮UTF-16位置，不持图。 |
+| OCRReadOnlyScrollView | var | streamTimer | `private var streamTimer: Timer?` | 105 | nil；stream注册RunLoop.main.common的60Hz Timer；新stream/text.setter先cancelStream；finishStream也invalidate并nil。闭包weak self，视图释放后下一次回调自行invalidate，不形成Timer→视图强环。 |
+| ScreenshotOCRResultWindow | let | resultScroll | `private let resultScroll` | 224 | OCRReadOnlyScrollView(frame:.zero)；init286–287/setResultText467传OCR正文，resultText448–452与organizeText/versionChanged读当前文字；随窗口视图层释放。 |
+| ScreenshotOCRResultWindow | let | qrScroll | `private let qrScroll` | 226 | NSScrollView()；setupRightPane373–389以qrStack为documentView；tabChanged518切显隐；随窗口释放，不承载截图像素。 |
+| ScreenshotOCRResultWindow | let | qrStack | `private let qrStack` | 227 | NSStackView()；setupRightPane配置；rebuildQRRows545–560先移除旧行再按当前payload重建。旧行从视图树退出，无累加列表。 |
+| ScreenshotOCRResultWindow | var | qrPayloads | `private var qrPayloads: [String]` | 228 | []；setQRPayloads503–507覆盖；selectQRTab、rebuildQRRows、copyQR、openQR读取；只存文本，换图时由既有show671替换。 |
+| ScreenshotOCRResultWindow | let | translatedScroll | `private let translatedScroll` | 230 | OCRReadOnlyScrollView(frame:.zero)；setTranslatedText534–541传译文/占位；setResultText458写""并取消旧Timer；tabChanged519切显隐。 |
+| ScreenshotOCRResultWindow | let | tabControl | `private let tabControl` | 232 | 三标签NSSegmentedControl，trackingMode.selectOne；init308–313选择OCR页；selectQRTab/selectTranslateTab/setResultText改页，tabChanged按页展示并仅在翻译页调onTranslate。 |
+| ScreenshotOCRResultWindow | let | rightPane | `private let rightPane` | 234 | NSView()；setupRightPane392–413装入三个滚动区及文本工具，labelledRightPane417–427装入外层，随窗口退出。 |
+| ScreenshotOCRResultWindow | let | rightPaneLabel | `private let rightPaneLabel` | 235 | labelWithString("识别文本")；labelledRightPane设置布局，tabChanged523按页覆盖标题；没有任务/图片引用。 |
+| ScreenshotOCRResultWindow | let | organizeButton | `private let organizeButton` | 236 | "整理换行"按钮；setupRightPane397–401设target/action为organizeText；updateTextInfo497按原文是否空启用，tabChanged520切显隐。 |
+| ScreenshotOCRResultWindow | let | versionControl | `private let versionControl` | 237 | "原文"/"整理后"，selectOne；setResultText清选态并隐藏；organizeText471–480建草稿并选整理版；versionChanged482–491保存草稿/切原文。 |
+| ScreenshotOCRResultWindow | let | textInfo | `private let textInfo` | 238 | 空label；updateTextInfo493–498更新字数与合并换行数，tabChanged522切显隐；纯文本显示。 |
+| ScreenshotOCRResultWindow | let | copyButton | `private let copyButton` | 239 | "复制全文"按钮；init324–330设copyTapped及Cmd+Return；selectionObserver/updateTextInfo按选区改为"复制选中内容"；copyTapped只调onCopy。 |
+| ScreenshotOCRResultWindow | var | originalText | `private var originalText` | 240 | ""；init285及setResultText461写当前OCR正文；organizeText474、versionChanged484/487读取，换结果覆盖。 |
+| ScreenshotOCRResultWindow | var | organizedDraft | `private var organizedDraft: String?` | 241 | nil；organizeText首次转换写草稿，versionChanged保留用户整理版编辑；setResultText462清nil；不持图/异步结果。 |
+| ScreenshotOCRResultWindow | var | mergedBreaks | `private var mergedBreaks` | 242 | 0；organizeText475由转换结果写入；updateTextInfo495消费，只有organizedDraft非nil时显示。换结果清draft后旧计数不显示，下次整理覆盖。 |
+| ScreenshotOCRResultWindow | var | selectionObserver | `private var selectionObserver: NSObjectProtocol?` | 243 | nil；init343–344对resultScroll.textView登记.main观察者，闭包weak self；deinit360–364注销token。 |
+| ScreenshotOCRResultWindow | var | onCopy | `var onCopy: (() -> Void)?` | 246 | nil；Controller.show680装入weak-controller闭包；copyTapped613→copyResult772–777→ClipboardManager.copyText。 |
+| ScreenshotOCRResultWindow | var | onReRecognize | `var onReRecognize: (() -> Void)?` | 247 | nil；Controller.show681装入weak-controller闭包；redoWrapped614→reRecognize779–813，取消/代次/窗口身份沿原616–720节。 |
+| ScreenshotOCRResultWindow | var | onTranslate | `var onTranslate: (() -> Void)?` | 249 | nil；Controller.show682装入weak-controller闭包；tabChanged524→translateCurrentText702–741，等待后按取消/代次/窗口身份发布。 |
+
+上述初始化及UI消费在结果窗既有主线程入口/NSControl选择器和.main观察回调内执行；Timer显式注册主RunLoop。控制器show本身没有新增Actor隔离或调用通道。本轮完整读了新增声明对应的init/setupRightPane、stream/text、整理版本切换、二维码行构建/复制/打开及这些直接消费者；控制器失效识别/翻译完整体和原图缓存边复用616–720节，不重新审全ScreenshotManager/Pin链。
+
+换图与最终退场：show658–698仍先更新控制器sourceImage/imageData，原imageChanged判定及同图OCR/二维码合并保留；新结果setResultText清旧译文并取消对应流式Timer，resultScroll的新stream也先取消旧Timer。setQRPayloads替数组、rebuildQRRows移除旧行。窗口关闭817–826仍仅处理当前窗口身份，失效识别/翻译、清window/sourceImage/imageData；窗口deinit注销selectionObserver。Timer弱视图，只在自身闭包保留本轮NSString文本；它不持有CGImage。底层尚未结束的识别任务和原DirectImageStore缓存各沿原出口释放，清窗口槽不写成所有像素立即回收。未把新增22槽或多个图像引用计作像素副本。
+
+### OCR-STREAM-CHARACTER-BOUNDARY：确定原因与最小修复
+
+受影响完整原执行体键：
+`module=Capture,file=Features/Capture/OCR/ScreenshotOCRWindow.swift,owner=OCRReadOnlyScrollView,kind=func,name=stream,signature=func stream(_ fullText: String),has_body=1,property_kind="",accessors="",line=127,lines=25,complexity=5,feature_id=CAPTURE,doc_path=docs/20-源码实现/Features/Capture/模块说明.md`。
+原表该执行体REVIEWED_OK/reviewed_revision=70030300；真实写前文件版仍为上列48e66e62，不改写旧阅读历史。此次完成26行完整体回读，状态只能FIXED。
+
+原实现按NSString.length计算UTF-16位置，再用固定len直接substring。以源码推导输入"A😀B"为例，总长4、step=2，首段[0,2)在表情代理项中间结束；从NSString截成Swift String再经NSAttributedString追加会破坏完整字符。finishStream仅补链接与布局，没有把textStorage恢复成streamFull。流式结束后text.get切到textView.string，resultText/复制全文/翻译都可消费这份分段结果。包含组合附加符、ZWJ序列的文本也要求完整字符边界；这里不运行示例程序或UI。
+
+本机SDK依据：`/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSString.h`，213–215明确建议用composed-character range处理代理项/字符簇，259在substringWithRange声明旁写明“Use with rangeOfComposedCharacterSequencesForRange: to avoid breaking up character sequences”，485–486说明该API扩展范围以纳入重叠的完整组合字符；macOS10.5起可用。实际采用现有Foundation方法，不加库或缓存。
+
+修复只将本帧NSRange扩为完整字符序列，并把streamCursor设为该range末端；保留原fullText、60Hz、step公式、weak self、RunLoop mode、cancelStream及finishStream路径。首段起点是0，每次推进到完整字符末端，下帧不会回退或重复追加。单个字符簇可能占用多个UTF-16单元，原步长只作为每帧目标值。
+
+改前完整函数（原127–151）：
+```swift
+    func stream(_ fullText: String) {
+        cancelStream()
+        streamFull = fullText
+        streamCursor = 0
+        applyAttributed("")
+        let ns = fullText as NSString
+        let total = ns.length
+        guard total > 0 else { return }
+
+        let step = max(2, Int(ceil(Double(total) / 72.0)))   // 72 帧 ≈ 1.2s
+        let attributes = baseAttributes
+        let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] t in
+            guard let self else { t.invalidate(); return }
+            let remain = total - self.streamCursor
+            guard remain > 0 else { self.finishStream(); return }
+            let len = min(step, remain)
+            let chunk = ns.substring(with: NSRange(location: self.streamCursor, length: len))
+            self.streamCursor += len
+            self.textView.textStorage?.append(
+                NSAttributedString(string: chunk, attributes: attributes))
+            if self.streamCursor >= total { self.finishStream() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        streamTimer = timer
+    }
+```
+
+改后完整函数（实际127–152）：
+```swift
+    func stream(_ fullText: String) {
+        cancelStream()
+        streamFull = fullText
+        streamCursor = 0
+        applyAttributed("")
+        let ns = fullText as NSString
+        let total = ns.length
+        guard total > 0 else { return }
+
+        let step = max(2, Int(ceil(Double(total) / 72.0)))   // 72 帧 ≈ 1.2s
+        let attributes = baseAttributes
+        let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] t in
+            guard let self else { t.invalidate(); return }
+            let remain = total - self.streamCursor
+            guard remain > 0 else { self.finishStream(); return }
+            let len = min(step, remain)
+            let range = ns.rangeOfComposedCharacterSequences(for: NSRange(location: self.streamCursor, length: len))
+            let chunk = ns.substring(with: range)
+            self.streamCursor = NSMaxRange(range)
+            self.textView.textStorage?.append(
+                NSAttributedString(string: chunk, attributes: attributes))
+            if self.streamCursor >= total { self.finishStream() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        streamTimer = timer
+    }
+```
+
+实际业务diff（定向git diff --numstat为3 / 2）：
+```diff
+@@ -140,8 +140,9 @@ final class OCRReadOnlyScrollView: NSScrollView {
+             let remain = total - self.streamCursor
+             guard remain > 0 else { self.finishStream(); return }
+             let len = min(step, remain)
+-            let chunk = ns.substring(with: NSRange(location: self.streamCursor, length: len))
+-            self.streamCursor += len
++            let range = ns.rangeOfComposedCharacterSequences(for: NSRange(location: self.streamCursor, length: len))
++            let chunk = ns.substring(with: range)
++            self.streamCursor = NSMaxRange(range)
+             self.textView.textStorage?.append(
+                 NSAttributedString(string: chunk, attributes: attributes))
+             if self.streamCursor >= total { self.finishStream() }
+```
+
+### 必要消费者回读、取消与停写边界
+
+写后一次完整回读了stream127–152、text114–121、cancelStream154–157、finishStream166–170及以下消费体；另将窗口关闭出口一并回读。原函数完整身份不改名，143后行号只后移1。
+
+| 完整签名 | 改后行段 | 实际消费 |
+|---|---|---|
+| `ScreenshotOCRResultWindow.var resultText: String` | 449–453 | 选区非空返回选区，否则读resultScroll.text；流式结束后的全文必须仍保持原字符。 |
+| `ScreenshotOCRResultWindow.func setResultText(_ text: String)` | 458–470 | 清旧译文，替换原文和草稿状态，再对新非空OCR文本调用同一stream。 |
+| `ScreenshotOCRResultWindow.func setTranslatedText(_ text: String?)` | 535–542 | 非nil译文走同一stream，nil占位仍走text.setter取消旧Timer。 |
+| `ScreenshotOCRWindowController.private func translateCurrentText()` | 703–742 | resultText取本次源文；Task仍只在取消/代次/窗口身份匹配后setTranslatedText。 |
+| `ScreenshotOCRWindowController.private func copyResult()` | 773–778 | 把window.resultText交ClipboardManager.copyText，故读取完整流式落字结果。 |
+| `ScreenshotOCRWindowController.public func windowWillClose(_ notification: Notification)` | 818–827 | 保留原失效两类任务、清窗口和源图/PNG；未引入其他关闭行为。 |
+
+本批46个stored键完成，新增确定源码问题1项已最小处理，源码状态FIXED；其余声明建议REVIEWED_OK。源码`ScreenshotOCRWindow.swift`从本节起停写，供Plato统一无UI编译、原表/模块文档/Git整合。字符流显示、复制/翻译与窗口退出的真实行为留原实机TODO；未执行UI、编译、测试或量测。约2GB现场窄读按主协调最新分工由B承接，本批不新增现场归因。
+
+正式send_input不在当前运行工具中，稳定路径由本线程交主协调转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。本批原表与声明身份已于同一次串行读取取得；源码之外只追加本原MD，旧稳定节不迁移。后续Capture入口为原表尚缺的Screenshot/CaptureActionChain连续声明，Recording/Monitor/Storage不再读取。

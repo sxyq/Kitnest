@@ -140,8 +140,9 @@ final class OCRReadOnlyScrollView: NSScrollView {
             let remain = total - self.streamCursor
             guard remain > 0 else { self.finishStream(); return }
             let len = min(step, remain)
-            let chunk = ns.substring(with: NSRange(location: self.streamCursor, length: len))
-            self.streamCursor += len
+            let range = ns.rangeOfComposedCharacterSequences(for: NSRange(location: self.streamCursor, length: len))
+            let chunk = ns.substring(with: range)
+            self.streamCursor = NSMaxRange(range)
             self.textView.textStorage?.append(
                 NSAttributedString(string: chunk, attributes: attributes))
             if self.streamCursor >= total { self.finishStream() }
