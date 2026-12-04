@@ -253,15 +253,7 @@ public final class FloatingClipDeskStore: ObservableObject {
         tagGroupID = prev.tagGroupID
         tagFilterID = prev.tagFilterID
         // 选中项：查询回来后按 id 复原
-        if let id = prev.selectedID {
-            DispatchQueue.main.async { [weak self] in
-                guard let self, self.selectedItemID != id,
-                      let index = self.items.firstIndex(where: { $0.id == id }) else { return }
-                self.selectedIndex = index
-                self.rebuildPreviewModel()
-                self.scrollRequest += 1
-            }
-        }
+        reload(restoringSelectionID: prev.selectedID)
         return true
     }
 
@@ -370,7 +362,7 @@ public final class FloatingClipDeskStore: ObservableObject {
     // MARK: 查询
 
     /// 重新查询（debounce = true 用于输入过程中，避免每个字符打一次 SQL）
-    public func reload(debounce: Bool = false) {
+    public func reload(debounce: Bool = false, restoringSelectionID: String? = nil) {
         if settingsPreview {
             let selectedID = selectedItemID
             items = previewSource.filter {
@@ -390,7 +382,7 @@ public final class FloatingClipDeskStore: ObservableObject {
         isLoading = true
         let work = DispatchWorkItem { [weak self] in
             self?.pending = nil
-            self?.fetch()
+            self?.fetch(restoringSelectionID: restoringSelectionID)
         }
         pending = work
         if debounce {
@@ -400,7 +392,7 @@ public final class FloatingClipDeskStore: ObservableObject {
         }
     }
 
-    private func fetch(append: Bool = false) {
+    private func fetch(append: Bool = false, restoringSelectionID: String? = nil) {
         let kind = self.kind
         let search = self.search.trimmingCharacters(in: .whitespacesAndNewlines)
         let query = ClipboardQuery(filter: kind, search: search, tagID: tagFilterID,
@@ -437,7 +429,7 @@ public final class FloatingClipDeskStore: ObservableObject {
                       query.tagGroupID == self.tagGroupID,
                       query.noteOnly == self.noteOnly else { return }
                 self.queryWork = nil
-                let selectedID = self.selectedItemID
+                let selectedID = restoringSelectionID ?? self.selectedItemID
                 let queryChanged = kind != self.loadedKind || search != self.loadedSearch
                     || query.tagID != self.loadedTagFilterID
                     || query.favoriteOnly != self.loadedFavoriteOnly
@@ -475,7 +467,7 @@ public final class FloatingClipDeskStore: ObservableObject {
                     restored = min(self.selectedIndex, max(0, updated.count - 1))
                 }
                 if self.selectedIndex != restored { self.selectedIndex = restored }
-                if queryChanged { self.scrollRequest += 1 }
+                if queryChanged || restoringSelectionID != nil { self.scrollRequest += 1 }
                 self.rebuildPreviewModel()
             }
         }

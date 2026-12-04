@@ -4266,3 +4266,550 @@ CaptureModule.swift42–57另有环境变量FRSET_MOSAIC_PROBE=1的原诊断消�
 
 5个原stored键稳定，业务diff=0，新确定问题0，本文件停读停写。仅原MD追加本节，工具无正式send_input，由主协调转Plato整合原表/docs/Git；不新建报告。当前Capture两文件收束后优先已授权FloatingClipboardDesk.goBackFilter选中恢复，源码唯一文件按主协调归属，随后回Capture→Recording→存储相关Monitor。
 
+## Clipboard goBackFilter：筛选快照选中ID随有效查询发布（FIXED独立源码包）
+
+### 实际读取版本、唯一范围与状态
+
+- 唯一业务文件：`apps/FrsetNext/Sources/Features/Clipboard/Floating/FloatingClipboardDesk.swift`；修改前实际文件版`b4aeaa17130dd88cf261656db3038942c68e56a5`且工作区diff为空，修改后`b4aeaa17130dd88cf261656db3038942c68e56a5+wt`，下附实际完整diff为工作区标识，+6/-14。源码现停写，状态FIXED。
+- 来源：`/Users/sunyiyang/Documents/Codex/2026-12-04/git-agents-md-users-sunyiyang-codex/work/A-source-review-handoff.json#clipboard_floating_desk_one_hundred_increment.source_findings[0]`已完整读取；A原阅读版与当前文件版相同。CodeGraph query goBackFilter命中本文件243行附近；再完整读取当前goBackFilter/reload/fetch及必要消费者后开发。
+- 当前原CSV实际读取版`236ede92ebb31a213339dff9e2e9626798c89b05`。以下保留实际旧键及旧状态；fetch原NEEDS_MEASUREMENT的实机性能TODO持续，源码本缺陷FIXED不冒充VERIFIED。三个改动执行体的原键迁移由Plato负责，A的100 stored证据不重复计数。
+
+### 原完整身份与签名迁移
+
+共同字段：module=`Clipboard`，file=`Features/Clipboard/Floating/FloatingClipboardDesk.swift`，feature_id=`CLIPBOARD`，doc_path=`docs/20-源码实现/Features/Clipboard/模块说明.md`。
+
+| owner | kind | name | 原完整signature | 原line+lines | has_body/property_kind/accessors | 原状态/阅读字段 |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `FloatingClipDeskStore` | var | `scrollRequest` | `@Published private(set) var scrollRequest` | 88+0 | 0/stored/- | NOT_REVIEWED / `` |
+| `FloatingClipDeskStore` | var | `selectedIndex` | `@Published public var selectedIndex: Int` | 112+0 | 0/stored/- | NOT_REVIEWED / `` |
+| `FloatingClipDeskStore` | var | `selectedItemID` | `public var selectedItemID: String?` | 120+3 | 1/computed/get | REVIEWED_OK / `1289dc2c7feebd303b28a034d93cb2429c1239c8` |
+| `DeskFilterState` | var | `selectedID` | `public var selectedID: String?` | 219+0 | 0/stored/- | NOT_REVIEWED / `` |
+| `FloatingClipDeskStore` | var | `filterHistory` | `private var filterHistory: [DeskFilterState]` | 222+0 | 0/stored/- | NOT_REVIEWED / `` |
+| `FloatingClipDeskStore` | func | `currentFilterState` | `public func currentFilterState() -> DeskFilterState` | 226+6 | 1/-/- | REVIEWED_OK / `70030300` |
+| `FloatingClipDeskStore` | func | `pushFilterSnapshot` | `public func pushFilterSnapshot()` | 234+6 | 1/-/- | REVIEWED_OK / `70030300` |
+| `FloatingClipDeskStore` | func | `goBackFilter` | `public func goBackFilter() -> Bool` | 243+24 | 1/-/- | REVIEWED_OK / `70030300` |
+| `FloatingClipDeskStore` | func | `reload` | `public func reload(debounce: Bool = false)` | 373+29 | 1/-/- | REVIEWED_OK / `70030300` |
+| `FloatingClipDeskStore` | func | `fetch` | `private func fetch(append: Bool = false)` | 403+82 | 1/-/- | NEEDS_MEASUREMENT / `20261128+wt` |
+| `FloatingClipDeskStore` | func | `isCurrentQuery` | `private func isCurrentQuery(_ generation: Int) -> Bool` | 486+5 | 1/-/- | REVIEWED_OK / `70030300` |
+| `FloatingClipDeskStore` | func | `loadMoreIfNeeded` | `public func loadMoreIfNeeded(_ item: ClipboardItem)` | 522+4 | 1/-/- | REVIEWED_OK / `70030300` |
+| `FloatingClipDeskStore` | var | `previewTargetItem` | `public var previewTargetItem: ClipboardItem?` | 554+6 | 1/computed/get | REVIEWED_OK / `1289dc2c7feebd303b28a034d93cb2429c1239c8` |
+| `FloatingClipDeskStore` | func | `rebuildPreviewModel` | `public func rebuildPreviewModel(debounce: Bool = false)` | 566+46 | 1/-/- | REVIEWED_OK / `70030300` |
+| `FloatingClipDeskStore` | func | `suspendPreview` | `func suspendPreview()` | 613+14 | 1/-/- | REVIEWED_OK / `70030300` |
+
+| 原执行体键 | 修改后完整signature | 修改后完整行段 |
+| --- | --- | --- |
+| FloatingClipDeskStore / func / goBackFilter | `public func goBackFilter() -> Bool` | 243–258 |
+| FloatingClipDeskStore / func / reload | `public func reload(debounce: Bool = false, restoringSelectionID: String? = nil)` | 365–393 |
+| FloatingClipDeskStore / func / fetch | `private func fetch(append: Bool = false, restoringSelectionID: String? = nil)` | 395–476 |
+
+### 确定因果及当前最小实现
+
+旧goBackFilter恢复筛选后发main.async，在旧items中找prev.selectedID；目标只在后台新结果中时该块直接return。旧fetch随后仅以发布前当前selectedItemID在新结果中找，导致快照目标丢失、回到当前共有项或0。A给出的非首项A/当前筛选不含A/恢复块先于查询发布条件与当前完整函数吻合。
+
+现在goBackFilter将prev.selectedID通过reload(restoringSelectionID:)传给fetch同轮闭包；reload沿原queryGeneration增代及取消pending/queryWork，最后这轮覆盖筛选didSet产生的中间代次，不另做按ID查询。后台fetch及main发布均保留原isCurrentQuery，发布还保留八项筛选匹配；通过后先以本轮显式恢复ID优先、未传时仍取当前selectedItemID，再对updated查索引。items与loaded字段先更新，随后selectedIndex、scrollRequest、rebuildPreviewModel；显式恢复即使筛选相同也触发既有滚动消费者。未找到目标仍走原queryChanged回0/原索引限界语义；普通reload、append、设置预览调用参数默认nil保留现状。
+
+恢复ID只由本轮两个既有DispatchWorkItem/发布闭包捕获，无新增stored槽、队列或锁；后续新查询与suspendPreview的原增代会令旧发布退出。reload中最后一次有效查询复用原fetch/count，不另建立恢复通道。
+
+### 三个改动函数：真实before/after完整体
+
+#### goBackFilter before（原文件242–266）
+
+```swift
+    @discardableResult
+    public func goBackFilter() -> Bool {
+        guard !settingsPreview, let prev = filterHistory.popLast() else { return false }
+        canGoBack = !filterHistory.isEmpty
+        // 顺序：先恢复搜索词再恢复分类，避免中间态触发多余查询
+        search = prev.search
+        kind = prev.kind
+        favoriteOnly = prev.favoriteOnly
+        favoriteLevel = prev.favoriteLevel
+        recentOnly = prev.recentOnly
+        noteOnly = prev.noteOnly
+        tagGroupID = prev.tagGroupID
+        tagFilterID = prev.tagFilterID
+        // 选中项：查询回来后按 id 复原
+        if let id = prev.selectedID {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.selectedItemID != id,
+                      let index = self.items.firstIndex(where: { $0.id == id }) else { return }
+                self.selectedIndex = index
+                self.rebuildPreviewModel()
+                self.scrollRequest += 1
+            }
+        }
+        return true
+    }
+```
+
+#### goBackFilter after（工作区242–258）
+
+```swift
+    @discardableResult
+    public func goBackFilter() -> Bool {
+        guard !settingsPreview, let prev = filterHistory.popLast() else { return false }
+        canGoBack = !filterHistory.isEmpty
+        // 顺序：先恢复搜索词再恢复分类，避免中间态触发多余查询
+        search = prev.search
+        kind = prev.kind
+        favoriteOnly = prev.favoriteOnly
+        favoriteLevel = prev.favoriteLevel
+        recentOnly = prev.recentOnly
+        noteOnly = prev.noteOnly
+        tagGroupID = prev.tagGroupID
+        tagFilterID = prev.tagFilterID
+        // 选中项：查询回来后按 id 复原
+        reload(restoringSelectionID: prev.selectedID)
+        return true
+    }
+```
+
+#### reload before（原文件373–401）
+
+```swift
+    public func reload(debounce: Bool = false) {
+        if settingsPreview {
+            let selectedID = selectedItemID
+            items = previewSource.filter {
+                kind.matches($0) && (search.isEmpty ||
+                    ($0.content ?? $0.displayTitle).localizedCaseInsensitiveContains(search))
+            }
+            totalInKind = items.count
+            selectedIndex = selectedID.flatMap { id in items.firstIndex { $0.id == id } } ?? 0
+            rebuildPreviewModel()
+            return
+        }
+        queryStateLock.lock()
+        queryGeneration += 1
+        queryStateLock.unlock()
+        pending?.cancel()
+        queryWork?.cancel()
+        isLoading = true
+        let work = DispatchWorkItem { [weak self] in
+            self?.pending = nil
+            self?.fetch()
+        }
+        pending = work
+        if debounce {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.06, execute: work)
+        } else {
+            work.perform()
+        }
+    }
+```
+
+#### reload after（工作区365–393）
+
+```swift
+    public func reload(debounce: Bool = false, restoringSelectionID: String? = nil) {
+        if settingsPreview {
+            let selectedID = selectedItemID
+            items = previewSource.filter {
+                kind.matches($0) && (search.isEmpty ||
+                    ($0.content ?? $0.displayTitle).localizedCaseInsensitiveContains(search))
+            }
+            totalInKind = items.count
+            selectedIndex = selectedID.flatMap { id in items.firstIndex { $0.id == id } } ?? 0
+            rebuildPreviewModel()
+            return
+        }
+        queryStateLock.lock()
+        queryGeneration += 1
+        queryStateLock.unlock()
+        pending?.cancel()
+        queryWork?.cancel()
+        isLoading = true
+        let work = DispatchWorkItem { [weak self] in
+            self?.pending = nil
+            self?.fetch(restoringSelectionID: restoringSelectionID)
+        }
+        pending = work
+        if debounce {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.06, execute: work)
+        } else {
+            work.perform()
+        }
+    }
+```
+
+#### fetch before（原文件403–484）
+
+```swift
+    private func fetch(append: Bool = false) {
+        let kind = self.kind
+        let search = self.search.trimmingCharacters(in: .whitespacesAndNewlines)
+        let query = ClipboardQuery(filter: kind, search: search, tagID: tagFilterID,
+                                   favoriteOnly: favoriteOnly,
+                                   favoriteLevel: favoriteLevel, tagGroupID: tagGroupID,
+                                   recentOnly: recentOnly,
+                                   noteOnlyOverride: noteOnly ? true : nil,
+                                   limit: append ? 120 : max(120, items.count),
+                                   offset: append ? items.count : 0)
+        queryStateLock.lock()
+        let generation = queryGeneration
+        queryStateLock.unlock()
+        let currentTotal = totalInKind
+
+        isLoading = true
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.isCurrentQuery(generation) else { return }
+            var resolvedQuery = query
+            if !search.isEmpty {
+                resolvedQuery.precomputedOCRDedupeKeys = ClipboardOCRTextStorage.matchingDedupeKeys(query: search)
+            }
+            let fetched = autoreleasepool { ClipboardRepository.shared.fetch(resolvedQuery) }
+            let total = append ? currentTotal
+                : ClipboardRepository.shared.count(resolvedQuery)
+            DispatchQueue.main.async {
+                guard self.isCurrentQuery(generation) else { return }
+                // 查询期间用户又改了条件：丢弃这次结果，避免列表和分类/搜索不一致
+                guard kind == self.kind,
+                      search == self.search.trimmingCharacters(in: .whitespacesAndNewlines),
+                      query.tagID == self.tagFilterID,
+                      query.favoriteOnly == self.favoriteOnly,
+                      query.favoriteLevel == self.favoriteLevel,
+                      query.recentOnly == self.recentOnly,
+                      query.tagGroupID == self.tagGroupID,
+                      query.noteOnly == self.noteOnly else { return }
+                self.queryWork = nil
+                let selectedID = self.selectedItemID
+                let queryChanged = kind != self.loadedKind || search != self.loadedSearch
+                    || query.tagID != self.loadedTagFilterID
+                    || query.favoriteOnly != self.loadedFavoriteOnly
+                    || query.favoriteLevel != self.loadedFavoriteLevel
+                    || query.recentOnly != self.loadedRecentOnly
+                    || query.tagGroupID != self.loadedTagGroupID
+                    || query.noteOnly != self.loadedNoteOnly
+                let updated: [ClipboardItem]
+                if append {
+                    let existingIDs = Set(self.items.map(\.id))
+                    updated = self.items + fetched.filter { !existingIDs.contains($0.id) }
+                } else {
+                    updated = fetched
+                }
+                if self.items != updated { self.items = updated }
+                if self.totalInKind != total { self.totalInKind = total }
+                self.loadedKind = kind
+                self.loadedSearch = search
+                self.loadedTagFilterID = query.tagID
+                self.loadedFavoriteOnly = query.favoriteOnly
+                self.loadedFavoriteLevel = query.favoriteLevel
+                self.loadedRecentOnly = query.recentOnly
+                self.loadedTagGroupID = query.tagGroupID
+                self.loadedNoteOnly = query.noteOnly
+                self.isLoading = false
+                // v286 分类切换保位置：新列表里还有原选中项就落到它现在的
+                // index，只有找不到时才回 0（原实现 queryChanged 一律回顶）。
+                let index = selectedID.flatMap { id in updated.firstIndex { $0.id == id } }
+                let restored: Int
+                if let index {
+                    restored = index
+                } else if queryChanged {
+                    restored = 0
+                } else {
+                    restored = min(self.selectedIndex, max(0, updated.count - 1))
+                }
+                if self.selectedIndex != restored { self.selectedIndex = restored }
+                if queryChanged { self.scrollRequest += 1 }
+                self.rebuildPreviewModel()
+            }
+        }
+        queryWork = work
+        queue.async(execute: work)
+    }
+```
+
+#### fetch after（工作区395–476）
+
+```swift
+    private func fetch(append: Bool = false, restoringSelectionID: String? = nil) {
+        let kind = self.kind
+        let search = self.search.trimmingCharacters(in: .whitespacesAndNewlines)
+        let query = ClipboardQuery(filter: kind, search: search, tagID: tagFilterID,
+                                   favoriteOnly: favoriteOnly,
+                                   favoriteLevel: favoriteLevel, tagGroupID: tagGroupID,
+                                   recentOnly: recentOnly,
+                                   noteOnlyOverride: noteOnly ? true : nil,
+                                   limit: append ? 120 : max(120, items.count),
+                                   offset: append ? items.count : 0)
+        queryStateLock.lock()
+        let generation = queryGeneration
+        queryStateLock.unlock()
+        let currentTotal = totalInKind
+
+        isLoading = true
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.isCurrentQuery(generation) else { return }
+            var resolvedQuery = query
+            if !search.isEmpty {
+                resolvedQuery.precomputedOCRDedupeKeys = ClipboardOCRTextStorage.matchingDedupeKeys(query: search)
+            }
+            let fetched = autoreleasepool { ClipboardRepository.shared.fetch(resolvedQuery) }
+            let total = append ? currentTotal
+                : ClipboardRepository.shared.count(resolvedQuery)
+            DispatchQueue.main.async {
+                guard self.isCurrentQuery(generation) else { return }
+                // 查询期间用户又改了条件：丢弃这次结果，避免列表和分类/搜索不一致
+                guard kind == self.kind,
+                      search == self.search.trimmingCharacters(in: .whitespacesAndNewlines),
+                      query.tagID == self.tagFilterID,
+                      query.favoriteOnly == self.favoriteOnly,
+                      query.favoriteLevel == self.favoriteLevel,
+                      query.recentOnly == self.recentOnly,
+                      query.tagGroupID == self.tagGroupID,
+                      query.noteOnly == self.noteOnly else { return }
+                self.queryWork = nil
+                let selectedID = restoringSelectionID ?? self.selectedItemID
+                let queryChanged = kind != self.loadedKind || search != self.loadedSearch
+                    || query.tagID != self.loadedTagFilterID
+                    || query.favoriteOnly != self.loadedFavoriteOnly
+                    || query.favoriteLevel != self.loadedFavoriteLevel
+                    || query.recentOnly != self.loadedRecentOnly
+                    || query.tagGroupID != self.loadedTagGroupID
+                    || query.noteOnly != self.loadedNoteOnly
+                let updated: [ClipboardItem]
+                if append {
+                    let existingIDs = Set(self.items.map(\.id))
+                    updated = self.items + fetched.filter { !existingIDs.contains($0.id) }
+                } else {
+                    updated = fetched
+                }
+                if self.items != updated { self.items = updated }
+                if self.totalInKind != total { self.totalInKind = total }
+                self.loadedKind = kind
+                self.loadedSearch = search
+                self.loadedTagFilterID = query.tagID
+                self.loadedFavoriteOnly = query.favoriteOnly
+                self.loadedFavoriteLevel = query.favoriteLevel
+                self.loadedRecentOnly = query.recentOnly
+                self.loadedTagGroupID = query.tagGroupID
+                self.loadedNoteOnly = query.noteOnly
+                self.isLoading = false
+                // v286 分类切换保位置：新列表里还有原选中项就落到它现在的
+                // index，只有找不到时才回 0（原实现 queryChanged 一律回顶）。
+                let index = selectedID.flatMap { id in updated.firstIndex { $0.id == id } }
+                let restored: Int
+                if let index {
+                    restored = index
+                } else if queryChanged {
+                    restored = 0
+                } else {
+                    restored = min(self.selectedIndex, max(0, updated.count - 1))
+                }
+                if self.selectedIndex != restored { self.selectedIndex = restored }
+                if queryChanged || restoringSelectionID != nil { self.scrollRequest += 1 }
+                self.rebuildPreviewModel()
+            }
+        }
+        queryWork = work
+        queue.async(execute: work)
+    }
+```
+
+### 必要消费者与线程/取消/预览生命周期
+
+入口复用A已完整读取的sidebarPane/body证据；本次只补调用边。当前.onExitCommand790–810完整回读，793调用goBackFilter；侧栏Button1211–1213调用同函数。筛选快照来自以下原函数，未改：
+
+`currentFilterState`工作区226–231：
+
+```swift
+    public func currentFilterState() -> DeskFilterState {
+        DeskFilterState(kind: kind, favoriteOnly: favoriteOnly, favoriteLevel: favoriteLevel,
+                        recentOnly: recentOnly, noteOnly: noteOnly,
+                        tagGroupID: tagGroupID, tagFilterID: tagFilterID,
+                        search: search, selectedID: selectedItemID)
+    }
+```
+
+`pushFilterSnapshot`工作区234–239：
+
+```swift
+    public func pushFilterSnapshot() {
+        guard !settingsPreview else { return }
+        filterHistory.append(currentFilterState())
+        if filterHistory.count > 30 { filterHistory.removeFirst() }
+        if !canGoBack { canGoBack = true }
+    }
+```
+
+`isCurrentQuery`工作区478–482：
+
+```swift
+    private func isCurrentQuery(_ generation: Int) -> Bool {
+        queryStateLock.lock()
+        defer { queryStateLock.unlock() }
+        return generation == queryGeneration
+    }
+```
+
+`loadMoreIfNeeded`工作区514–517：
+
+```swift
+    public func loadMoreIfNeeded(_ item: ClipboardItem) {
+        guard !settingsPreview, !isLoading, item.id == items.last?.id, items.count < totalInKind else { return }
+        fetch(append: true)
+    }
+```
+
+`previewTargetItem`工作区546–551：
+
+```swift
+    public var previewTargetItem: ClipboardItem? {
+        if let id = hoveredItemID, let item = items.first(where: { $0.id == id }) {
+            return item
+        }
+        return selectedItem
+    }
+```
+
+`rebuildPreviewModel`工作区558–603：
+
+```swift
+    public func rebuildPreviewModel(debounce: Bool = false) {
+        let target = previewTargetItem
+        if settingsPreview { previewModel = target.flatMap { previewContents[$0.id] }; return }
+        if let item = target, previewModel?.item == item {
+            previewTask?.cancel()
+            previewRequestedItem = nil
+            return
+        }
+        if let item = target, let cached = previewCache.object(forKey: item.id as NSString),
+           cached.model.item == item {
+            previewTask?.cancel()
+            previewRequestedItem = nil
+            previewModel = cached.model
+            return
+        }
+        if debounce, previewRequestedItem == target { return }
+        previewTask?.cancel()
+        previewRequestedItem = target
+        guard let item = target else {
+            previewModel = nil
+            return
+        }
+        // 2026-11-19：悬停仅合并最终选择，取消的任务在读盘前退出。
+        previewTask = Task { @MainActor [weak self] in
+            if debounce { try? await Task.sleep(nanoseconds: 60_000_000) }
+            guard !Task.isCancelled else { return }
+            let loader = Task.detached(priority: .userInitiated) { () -> PreviewPopoverContentModel? in
+                guard !Task.isCancelled else { return nil }
+                let text = PreviewPopoverDataBridge.shared.fullText(for: item)
+                guard !Task.isCancelled else { return nil }
+                return PreviewPopoverContentModel(item: item, source: .floatingPreview,
+                    sessionID: UUID(), inlineText: text, fullTextLoaded: true)
+            }
+            let model = await withTaskCancellationHandler(operation: { await loader.value },
+                                                          onCancel: { loader.cancel() })
+            guard !Task.isCancelled, let self, self.previewTargetItem == item else { return }
+            self.previewRequestedItem = nil
+            self.previewTask = nil
+            self.previewModel = model
+            if let model, model.inlineText.utf8.count <= 1_048_576,
+               [.text, .fileBackedText, .markdown, .json, .code].contains(model.kind) {
+                self.previewCache.setObject(CachedPreview(model), forKey: item.id as NSString,
+                                            cost: model.inlineText.utf8.count)
+            }
+        }
+    }
+```
+
+`suspendPreview`工作区605–618：
+
+```swift
+    func suspendPreview() {
+        queryStateLock.lock()
+        queryGeneration += 1
+        queryStateLock.unlock()
+        pending?.cancel()
+        queryWork?.cancel()
+        pending = nil
+        isLoading = false
+        previewTask?.cancel()
+        previewRequestedItem = nil
+        previewModel = nil
+        hoveredItemID = nil
+        previewCache.removeAllObjects()
+    }
+```
+
+- UI按钮/Esc在主线程调用；reload的筛选写入、快照ID捕获及pending perform仍在原调用线程，60ms主队列防抖路径保持。queryGeneration以原NSLock访问，现有后台队列原名`frset.clipdesk.query`，定义277行；SQLite fetch/count在原queue的DispatchWorkItem中，主队列校代及筛选后才发布。
+- grid当前1492–1499、list1579–1586的完整scrollRequest闭包均在发布后读取selectedItemID，再main.async/原PanelMotion滚到该id；无需改UI消费者。selectedItemID120–122由最终items/selectedIndex计算，保持Retina/排版/触控与原滚动动画。
+- rebuildPreviewModel完整体已回读：目标仍按previewTargetItem悬停优先/选中回落；原previewTask取消、detached loader取消传递、发布前Task.isCancelled及目标相等条件持续。新恢复ID不持图、不改变预览内容或缓存寿命。
+- suspendPreview完整体已回读：增queryGeneration、取消查询/pending与previewTask，清请求/模型/hover/cache；旧恢复闭包仅能结束，不会跨退出覆盖新列表。loadMoreIfNeeded仍fetch(append:true)，默认恢复参数nil。
+- 同目录外部直接调用FloatingClipboardWindow.swift:219的`FloatingClipDeskStore.shared.reload()`沿原完整窗口包复用；新增参数有默认值，调用签名无迁移需求。浮动工作台自身其余reload/fetch调用均已定向搜索，未增加业务文件。
+- 原sidebarWidth读取190.0仍在工作区681行，当前差异只含下列六处，无改动该已交成果。无需新实机采集；回退非首项/同筛选不同选中/途中改筛选或关闭/网格与列表定位的真实行为交Plato保留原验证TODO，源码只记FIXED。
+
+### 实际完整差异
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/Clipboard/Floating/FloatingClipboardDesk.swift b/apps/FrsetNext/Sources/Features/Clipboard/Floating/FloatingClipboardDesk.swift
+index 3d4e7add..6a67f97d 100644
+--- a/apps/FrsetNext/Sources/Features/Clipboard/Floating/FloatingClipboardDesk.swift
++++ b/apps/FrsetNext/Sources/Features/Clipboard/Floating/FloatingClipboardDesk.swift
+@@ -253,15 +253,7 @@ public final class FloatingClipDeskStore: ObservableObject {
+         tagGroupID = prev.tagGroupID
+         tagFilterID = prev.tagFilterID
+         // 选中项：查询回来后按 id 复原
+-        if let id = prev.selectedID {
+-            DispatchQueue.main.async { [weak self] in
+-                guard let self, self.selectedItemID != id,
+-                      let index = self.items.firstIndex(where: { $0.id == id }) else { return }
+-                self.selectedIndex = index
+-                self.rebuildPreviewModel()
+-                self.scrollRequest += 1
+-            }
+-        }
++        reload(restoringSelectionID: prev.selectedID)
+         return true
+     }
+ 
+@@ -370,7 +362,7 @@ public final class FloatingClipDeskStore: ObservableObject {
+     // MARK: 查询
+ 
+     /// 重新查询（debounce = true 用于输入过程中，避免每个字符打一次 SQL）
+-    public func reload(debounce: Bool = false) {
++    public func reload(debounce: Bool = false, restoringSelectionID: String? = nil) {
+         if settingsPreview {
+             let selectedID = selectedItemID
+             items = previewSource.filter {
+@@ -390,7 +382,7 @@ public final class FloatingClipDeskStore: ObservableObject {
+         isLoading = true
+         let work = DispatchWorkItem { [weak self] in
+             self?.pending = nil
+-            self?.fetch()
++            self?.fetch(restoringSelectionID: restoringSelectionID)
+         }
+         pending = work
+         if debounce {
+@@ -400,7 +392,7 @@ public final class FloatingClipDeskStore: ObservableObject {
+         }
+     }
+ 
+-    private func fetch(append: Bool = false) {
++    private func fetch(append: Bool = false, restoringSelectionID: String? = nil) {
+         let kind = self.kind
+         let search = self.search.trimmingCharacters(in: .whitespacesAndNewlines)
+         let query = ClipboardQuery(filter: kind, search: search, tagID: tagFilterID,
+@@ -437,7 +429,7 @@ public final class FloatingClipDeskStore: ObservableObject {
+                       query.tagGroupID == self.tagGroupID,
+                       query.noteOnly == self.noteOnly else { return }
+                 self.queryWork = nil
+-                let selectedID = self.selectedItemID
++                let selectedID = restoringSelectionID ?? self.selectedItemID
+                 let queryChanged = kind != self.loadedKind || search != self.loadedSearch
+                     || query.tagID != self.loadedTagFilterID
+                     || query.favoriteOnly != self.loadedFavoriteOnly
+@@ -475,7 +467,7 @@ public final class FloatingClipDeskStore: ObservableObject {
+                     restored = min(self.selectedIndex, max(0, updated.count - 1))
+                 }
+                 if self.selectedIndex != restored { self.selectedIndex = restored }
+-                if queryChanged { self.scrollRequest += 1 }
++                if queryChanged || restoringSelectionID != nil { self.scrollRequest += 1 }
+                 self.rebuildPreviewModel()
+             }
+         }
+```
+
+### 停写交接
+
+本包一项确定缺陷、三个执行体改动、单Swift +6/-14；完整原键/原状态、实际阅读版、前后体及消费者均稳定。仅本MD新增此节，CSV/docs/索引/Git/无UI串行编译由Plato统一。当前运行时ALL_TOOLS按name查询send_input结果为空，未尝试App跨线程投递；由主协调将本节准确路径/稳定行段交Plato（agent_id `01a23eb2-02b4-7311-89c0-926cf108251c`）。FloatingClipboardDesk.swift自本次回读后停写；回Capture连续原stored队列，前两节ImageProcessor3/MosaicTextOnly5亦为稳定增量，不重复旧链。
