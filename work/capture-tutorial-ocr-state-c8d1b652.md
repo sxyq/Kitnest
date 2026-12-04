@@ -5233,3 +5233,201 @@ imageScale178–181明确定义为fitRect.width/image.width（视图点/图像�
 10个原stored静态证据齐，保留existing_test，源码diff=0、新确定缺陷0；工具实际效果与原量测TODO维持。此节与该Swift停写。扣本轮AnnotationCompositor11/Editor63/Toolbar52/Beautify18/本文件10后，本轮新增stored合计154；两项函数NEEDS_FIX各在本MD5049与5175节，等待主协调唯一文件授权。
 
 当前原表其余Capture目录仍列Curtain、History、OCR、Pin、Screenshot、Workflow，部分行可能已交待导入，不能把原NOT_REVIEWED总量当真实未读。下一入口是CurtainController.swift原13 stored，先与已交MD扣除，再逐完整相邻文件推进；Recording→仅Monitor/Storage顺序保持。当前ALL_TOOLS按send_input查询为空，主协调转本MD稳定节给Plato（01a23eb2-02b4-7311-89c0-926cf108251c），未重试跨线程App路由。
+
+## TEXT-WRAP-UNITS：AnnotationCanvasView.updateEditorBoxSize源码修复（FIXED；独立稳定包）
+
+正式树`/Volumes/Lexar/Project/kitnest-performance`；唯一业务文件`apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationEditorWindow.swift`。实际读取版`0f00f957bfc80946ee0516fb2d7412295f0f78fa`；改前该文件工作区diff=0，改后相对此版单行+1/-1。依据前节5049–5068，2026-12-04主协调明确单文件源码作者后实施。状态FIXED，实际UI与不同显示比例的换行沿原TODO，编译由Plato统一。
+
+完整原键：module=Capture；file=Features/Capture/Annotation/AnnotationEditorWindow.swift；owner=AnnotationCanvasView；kind=func；name=updateEditorBoxSize；signature=`private func updateEditorBoxSize()`；line=1282；lines=47；has_body=1；property_kind/accessors为空；feature_id=CAPTURE；doc_path=docs/20-源码实现/Features/Capture/模块说明.md。原表REVIEWED_OK/reviewed_revision=70030300，最新只读定位已报NEEDS_FIX；本节为实际源码FIXED。相关stored完整原身份见4968–5068，textAnchor/textEditor/textEditorBox/textEditorBorder仅补消费关系，源码声明保持。
+
+### 实际改前完整函数（1282–1328）
+
+```swift
+    private func updateEditorBoxSize() {
+        guard let field = textEditor, let box = textEditorBox, let border = textEditorBorder else { return }
+        let font = field.font ?? .systemFont(ofSize: 13)
+        let shown = field.stringValue.isEmpty
+            ? (field.placeholderString ?? "输入文字")
+            : field.stringValue
+
+        let padX: CGFloat = 28      // 左右各 12 + 光标余量
+        let padY: CGFloat = 18      // 上下留白
+        // 宽度上限 = 提交时的换行宽度（视图坐标），保证「输入框看到的换行」=「画布上的换行」
+        let wrapPts = (textAnchor.map { textWrapWidth(for: $0) } ?? (fitRect.width * 0.82)) / max(imageScale, 0.01)
+        let maxW = min(bounds.width - 12, max(180, wrapPts))
+
+        // 单行宽度（不换行）
+        let unwrapped = ceil((shown as NSString).size(withAttributes: [.font: font]).width)
+        let singleLine = unwrapped + padX <= maxW
+        let targetWidth = singleLine ? max(110, unwrapped + padX) : maxW
+
+        // 高度：按 targetWidth 内的排版高度算（单行时就是一个行高）
+        let textRect = (shown as NSString).boundingRect(
+            with: CGSize(width: max(20, targetWidth - padX), height: CGFloat.greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            attributes: [.font: font])
+        let targetHeight = max(34, ceil(textRect.height) + padY)
+
+        guard abs(targetWidth - box.frame.width) > 0.5
+            || abs(targetHeight - box.frame.height) > 0.5 else { return }
+
+        var frame = box.frame
+        // 宽度：左边缘不动；贴到右边缘时改为右不动，避免长文飞出画布
+        if frame.maxX + (targetWidth - frame.width) > bounds.width - 6 {
+            frame.origin.x = max(6, bounds.width - 6 - targetWidth)
+        }
+        // 高度：上边缘不动，向下生长；超出画布底部则整体上移
+        if frame.maxY + (targetHeight - frame.height) > bounds.height - 6 {
+            frame.origin.y = max(6, bounds.height - 6 - targetHeight)
+        }
+        frame.size.width = targetWidth
+        frame.size.height = targetHeight
+        box.frame = frame
+
+        // 文字区：水平内边距 12，垂直居中
+        let innerH = max(ceil(displayFontSize(of: font) * 1.35), ceil(textRect.height))
+        field.frame = NSRect(x: 12, y: max(6, (targetHeight - innerH) / 2),
+                             width: targetWidth - 24, height: innerH)
+        border.path = Self.roundedRectPath(box.bounds, radius: 7)
+    }
+```
+
+### 实际改后完整函数（1282–1328，一次完整回读）
+
+```swift
+    private func updateEditorBoxSize() {
+        guard let field = textEditor, let box = textEditorBox, let border = textEditorBorder else { return }
+        let font = field.font ?? .systemFont(ofSize: 13)
+        let shown = field.stringValue.isEmpty
+            ? (field.placeholderString ?? "输入文字")
+            : field.stringValue
+
+        let padX: CGFloat = 28      // 左右各 12 + 光标余量
+        let padY: CGFloat = 18      // 上下留白
+        // 宽度上限 = 提交时的换行宽度（视图坐标），保证「输入框看到的换行」=「画布上的换行」
+        let wrapPts = textAnchor.map { textWrapWidth(for: $0) * imageScale } ?? (fitRect.width * 0.82)
+        let maxW = min(bounds.width - 12, max(180, wrapPts))
+
+        // 单行宽度（不换行）
+        let unwrapped = ceil((shown as NSString).size(withAttributes: [.font: font]).width)
+        let singleLine = unwrapped + padX <= maxW
+        let targetWidth = singleLine ? max(110, unwrapped + padX) : maxW
+
+        // 高度：按 targetWidth 内的排版高度算（单行时就是一个行高）
+        let textRect = (shown as NSString).boundingRect(
+            with: CGSize(width: max(20, targetWidth - padX), height: CGFloat.greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            attributes: [.font: font])
+        let targetHeight = max(34, ceil(textRect.height) + padY)
+
+        guard abs(targetWidth - box.frame.width) > 0.5
+            || abs(targetHeight - box.frame.height) > 0.5 else { return }
+
+        var frame = box.frame
+        // 宽度：左边缘不动；贴到右边缘时改为右不动，避免长文飞出画布
+        if frame.maxX + (targetWidth - frame.width) > bounds.width - 6 {
+            frame.origin.x = max(6, bounds.width - 6 - targetWidth)
+        }
+        // 高度：上边缘不动，向下生长；超出画布底部则整体上移
+        if frame.maxY + (targetHeight - frame.height) > bounds.height - 6 {
+            frame.origin.y = max(6, bounds.height - 6 - targetHeight)
+        }
+        frame.size.width = targetWidth
+        frame.size.height = targetHeight
+        box.frame = frame
+
+        // 文字区：水平内边距 12，垂直居中
+        let innerH = max(ceil(displayFontSize(of: font) * 1.35), ceil(textRect.height))
+        field.frame = NSRect(x: 12, y: max(6, (targetHeight - innerH) / 2),
+                             width: targetWidth - 24, height: innerH)
+        border.path = Self.roundedRectPath(box.bounds, radius: 7)
+    }
+```
+
+### 必要消费者完整回读及复用边
+
+```swift
+    private var imageScale: CGFloat {
+        let iw = CGFloat(image.width)
+        return iw > 0 ? fitRect.width / iw : 1
+    }
+
+    private func textWrapWidth(for anchor: CGPoint) -> CGFloat {
+        let margin: CGFloat = 32
+        return min(CGFloat(image.width) * 0.82,
+                   max(240, CGFloat(image.width) - anchor.x - margin))
+    }
+
+    func controlTextDidChange(_ obj: Notification) {
+        // 每敲一个字：虚线框宽跟着文字走（左边缘不动，向右生长）
+        updateEditorBoxSize()
+    }
+
+    func finishTextEditing(commit: Bool) {
+        guard let field = textEditor else { return }
+        let raw = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        let anchor = textAnchor
+        textEditor = nil
+        textAnchor = nil
+        textEditorBorder = nil
+        textEditorBox?.removeFromSuperview()
+        textEditorBox = nil
+        window?.makeFirstResponder(self)
+        guard commit, !raw.isEmpty, let anchor else { remarkStart = nil; needsDisplay = true; return }
+
+        // 备注（v220）：起点 + 文本框两个点，走 .remark 标注而不是普通文字
+        if let start = remarkStart {
+            remarkStart = nil
+            let remark = Annotation(tool: .remark, points: [start, anchor], text: raw,
+                                    colorHex: AnnotationCompositor.hex(of: color),
+                                    lineWidth: textSize,
+                                    weight: 1)
+            annotations.append(remark)
+            record(.annotation(remark))
+            needsDisplay = true
+            onChange?()
+            return
+        }
+
+        // 存「逻辑文本 + 换行宽度」（图像像素）：绘制时按此宽度软换行，调字号后自动重排
+        let wrapWidthImage = textWrapWidth(for: anchor)
+        let a = Annotation(tool: .text, points: [anchor], text: raw,
+                           colorHex: AnnotationCompositor.hex(of: color),
+                           lineWidth: textSize,
+                           weight: 1,
+                           wrapWidth: wrapWidthImage)
+        annotations.append(a)
+        record(.annotation(a))
+        // 落字后自动选中 + 弹字体配置：与「点已有文字」同一套交互
+        selectText(a)
+        if let rect = textSelectionViewRect() {
+            showFontPopover(for: a, at: rect)
+        }
+        needsDisplay = true
+        onChange?()
+    }
+```
+
+主线程UI路径：beginTextEditing1214–1269经imagePoint保存原图像素textAnchor→controlTextDidChange1590–1593→updateEditorBoxSize；textWrapWidth输出像素宽，imageScale为点/像素，本次仅将两者相乘。nil分支直接沿fitRect.width*0.82点宽。finishTextEditing仍以像素wrapWidth保存Annotation，绘制按既有imageScale缩放；布局上下限、字号/字体、内边距、位置调整和提交/取消完整原体保留。初始化与AnnotationCompositor必要完整执行体复用4938–5068的真实文件阅读版，不重复审阅。
+
+### 实际差异与停写
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationEditorWindow.swift b/apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationEditorWindow.swift
+index 24cbae35..0caadf72 100644
+--- a/apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationEditorWindow.swift
++++ b/apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationEditorWindow.swift
+@@ -1289,7 +1289,7 @@ final class AnnotationCanvasView: NSView {
+         let padX: CGFloat = 28      // 左右各 12 + 光标余量
+         let padY: CGFloat = 18      // 上下留白
+         // 宽度上限 = 提交时的换行宽度（视图坐标），保证「输入框看到的换行」=「画布上的换行」
+-        let wrapPts = (textAnchor.map { textWrapWidth(for: $0) } ?? (fitRect.width * 0.82)) / max(imageScale, 0.01)
++        let wrapPts = textAnchor.map { textWrapWidth(for: $0) * imageScale } ?? (fitRect.width * 0.82)
+         let maxW = min(bounds.width - 12, max(180, wrapPts))
+ 
+         // 单行宽度（不换行）
+```
+
+实际变更1个函数、+1/-1，改后完整体及必要消费者已回读；该Swift自本次回读后停写。像素与点换算的源码因果闭合，实机交互仍沿原TODO，供Plato定向资料/Git及统一串行编译。本包追加原MD，不改变4938–5235既有稳定节。
+
+

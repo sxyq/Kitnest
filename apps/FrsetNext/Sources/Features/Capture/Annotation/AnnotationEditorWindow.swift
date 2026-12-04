@@ -1289,7 +1289,7 @@ final class AnnotationCanvasView: NSView {
         let padX: CGFloat = 28      // 左右各 12 + 光标余量
         let padY: CGFloat = 18      // 上下留白
         // 宽度上限 = 提交时的换行宽度（视图坐标），保证「输入框看到的换行」=「画布上的换行」
-        let wrapPts = (textAnchor.map { textWrapWidth(for: $0) } ?? (fitRect.width * 0.82)) / max(imageScale, 0.01)
+        let wrapPts = textAnchor.map { textWrapWidth(for: $0) * imageScale } ?? (fitRect.width * 0.82)
         let maxW = min(bounds.width - 12, max(180, wrapPts))
 
         // 单行宽度（不换行）
