@@ -9495,5 +9495,28 @@ CGImage入口完整读回沿原函数，仅因前面新增一行移至102–124�
 
 源码状态FIXED，统一编译/实机字段由Plato按原安排处理。OCRService.swift和本节完整读回后停写；共享CSV/台账/docs/Git仅整合者写。当前若无正式send_input，交主协调转原MD稳定行段，不记录虚拟接收回执。
 
+## 2026-12-05 新diag与10:22后应用日志增量
+
+### 新diag字段及旧记录对照
+
+实际文件：`/Library/Logs/DiagnosticReports/Kitnest_2026-12-05-122122_sunyiyangdeMacBook-Air.diag`，mtime `2026-12-05 12:39:21 +0800`。原MD没有该文件名；其`2147.49 MB`数值与341–409节已记录的disk-writes累计数相同，但这是另一份报告/进程区间，不是内存值。
+
+| 字段 | 原报告内容 |
+| --- | --- |
+| Date/Time / End time | `2026-12-04 21:37:23.340 +0800` / `2026-12-05 12:21:21.570 +0800` |
+| PID / UUID / 安装路径 | `37676` / `6348E03C-994F-39A9-BA6A-9896FF39E8B4` / `/Applications/Kitnest.app/Contents/MacOS/Kitnest` |
+| Event / Action taken | `disk writes` / `none` |
+| Writes | `2147.49 MB` file-backed memory dirtied over `53038s`，平均`40.49 KB/s`；报告阈值`2147.48 MB`、观察窗口`86400s` |
+| Powerstats Footprint | `13.67 MB -> 281.20 MB`，max `359.45 MB`；采样`2026-12-04 21:37:23.456`至`2026-12-05 11:48:13.559 +0800`，89 samples |
+| 页面/CPU信息 | `Pageins=1636605 pages`不是驻留内存字段；未报告进程CPU总量，`Active cpus=10`为系统字段 |
+
+Heaviest stack（原文件42–55行）：`start_wqthread` → `_pthread_wqthread` → libdispatch → `Kitnest +23772 [0x10444dcdc]` → `Kitnest +157120 [0x10446e5c0]` → `Kitnest +133804 [0x104468aac]` → `StringProtocol.write(to:atomically:encoding:)` → `write`。应用帧保持匿名；首帧相对偏移`0x5cdc`与既有同UUID现场偏移相同，本报告显示其采样调用链落在Foundation文件写入路径，不据此扩展旧SIGBUS归因。
+
+### 应用日志截止后增量
+
+来源`~/Library/Application Support/FrsetNext/logs/2026-12-05.log`。相对原模块`10:22:22`截止，现有STATUS延至`18:56:23.702`；本次区间footprint范围`222–285 MB`，最后记录`246 MB`。该日志STATUS没有PID/UUID字段；本区间未见>=1024MB footprint或SIGBUS、SIGKILL、EXC_BAD_ACCESS、Jetsam、termination、crash字样。故新diag确认的是disk writes与同一运行区间内最高359.45MB的Footprint，仍未出现约2GB内存指标及其时刻/分配持有者证据。
+
+本增量仅补新diag及`10:22:22`后的日志字段；旧PID4116报告、SIGBUS指令和旧2GB缺项沿前节，不重读扩展。此节读回后停写，由Plato整合。
+
 
 
