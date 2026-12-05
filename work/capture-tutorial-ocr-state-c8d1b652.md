@@ -9668,6 +9668,72 @@ diff --git a/apps/FrsetNext/Sources/App/FrsetNextApp.swift b/apps/FrsetNext/Sour
 
 源码已完整读回改动函数、URL选择与12秒消费者，状态仅 FIXED。必要合并编译由Plato安排；首次内容、2秒mtime、外部删除后重建、12秒判活的实机确认及实际写盘变化仍属原TODO。本节完整读回后，该Swift及本稳定节停写；源码包与地址证据交主协调/Plato整合。
 
+## APPEND-GRAY-ROWMEANS：真实单帧融合候选量测，不采纳
+
+### 实际范围、原身份与输入
+
+本批只量测 `LongScreenshotStitcher.append` 内灰度生成与行摘要这两个计算步骤，未执行完整 append、图像对齐、条带追加、窗口或滚动会话。正式源码差异为零，已有 FIXED 与实机/性能 TODO 身份保持原记录。
+
+共同原字段：module=Capture，file=Features/Capture/LongScreenshot/LongScreenshotStitcher.swift，owner=LongScreenshotStitcher，kind=func，has_body=1，feature_id=CAPTURE，doc_path=docs/20-源码实现/Features/Capture/模块说明.md。
+
+| name | 完整 signature | 原表 line / reviewed_revision / status |
+| --- | --- | --- |
+| append | `func append(frame: CGImage, hintDY: Double, scrollSinceAppend: Double = 0) -> Outcome` | 236 / `3387219dc3c05edddea1973ee42b8891d1b0c7cc+WORKTREE:lastNote-instance` / FIXED |
+| grayBuffer | `private static func grayBuffer(_ fb: LongShotRGBA) -> [UInt8]` | 520 / `70030300` / REVIEWED_OK |
+| rowMeans | `private static func rowMeans(_ g: [UInt8], w: Int, h: Int) -> [Double]` | 535 / `70030300` / REVIEWED_OK |
+
+旧原文件版及完整 append/Session 消费链复用本 MD 7585–9256；上述版本是对应原证据版本，不改成当前 HEAD。本批读取当前灰度/行摘要公式，并在同一临时入口分别执行原两步与融合候选。
+
+实际 PNG：`/Volumes/Lexar/Project/kitnest-performance/docs/assets/website-shots/settings.png`，1880×1304，2,451,520 像素。旧1869×1277不是本批输入。图像一次解码后复用一份只读 RGBA：9,806,080 B。每份 gray 为2,451,520 B，means 为1304×8=10,432 B；两份等价参考加当前结果和源 RGBA 的可见数组负载合计17,191,936 B，不含图像解码瞬态、运行时及编译器内存。
+
+### 原方法、候选与同语义比较
+
+原方法逐像素执行 `(77*r + 150*g + 29*b) >> 8` 生成灰度，再以 `step=max(1,width/320)=5` 沿每行 x=0,5,…,1875 取376点，1304行共490,304次采样；整数顺序累加后只做一次 Double 除法。源码“最多320点”注释不是本尺寸实际点数。
+
+融合候选仍按行与 x 升序计算所有灰度，用 `x == nextSample` 分支选择同一批采样点并 `nextSample += step`；没有逐像素取模。累加点与顺序保持原式。它减少490,304次独立灰度读取，但向2,451,520个像素迭代加入采样分支，并把原线性灰度循环改为按行循环。实际更慢，候选不进入正式实现。
+
+同一输入、同一进程，原方法20次后融合方法20次，串行运行；两个参考输出逐元素比较，且每次调用在计时结束后与对应参考比较。输出 gray 与 means 全部一致。计时覆盖计算与结果数组分配，不含 PNG 解码、数组等价比较或完整 append。
+
+```text
+frame=1880x1304 pixels=2451520 rgbaBytes=9806080 step=5 samples=490304
+equalGray=true equalMeans=true
+method original iterations 20 medianSeconds 0.001557792 p95Seconds 0.001907 maxSeconds 0.00205625 equal true sink 4080
+method fused iterations 20 medianSeconds 0.001932084 p95Seconds 0.002027875 maxSeconds 0.002060583 equal true sink 4080
+```
+
+| 方法 | 调用次数 | median ms | P95 ms | max ms |
+| --- | ---: | ---: | ---: | ---: |
+| original | 20 | 1.557792 | 1.907000 | 2.056250 |
+| fused | 20 | 1.932084 | 2.027875 | 2.060583 |
+
+原入口 median 取排序后索引10的上中位值，P95取索引18，max取索引19。20项逐次耗时留在进程内 samples，实际工具输出未逐项打印；进程已结束，现有结果只保留上述分布统计，本批不再重跑补数。
+
+### 固定资源、原生结果与停写边界
+
+一次启动前 task-resources 分配：本机普通磁盘、workers=1、threads=1、batch=20、nice10；`swiftc -O -j 1`，no-WMO。原/新计算共享单帧源数组，批内不采样或调参。启动时内存压力 warning、Swap free=775,883,325 B、建议内存预算159,186,944 B；按固定串行方案完成。
+
+实际执行 `task_resources.py ... run --plan .../kitnest-append-plan.o5tJGsyOwU/plan.json`，原脚本先编译，再运行同一个 append_bench；原生结果：
+
+```text
+status=completed
+exit_code=0
+duration_seconds=3.614167
+cpu_seconds=1.579268
+cpu_avg_cores=0.4369659730720799
+cpu_scope=waited_children_cpu_time
+max_rss_bytes=177242112
+max_rss_scope=waited_children_max_rss_not_tree_peak
+cpu_peak_cores=null
+memory_avg_bytes=null
+memory_tree_peak_bytes=null
+resource_anomalies=[]
+finished_at_epoch=1796503432.961966
+```
+
+duration/CPU/RSS口径覆盖本次编译及量测子进程，不能拆成单个 kernel 的资源消耗；任务树峰值未知。正式 task-resources 历史沿 `/Users/sunyiyang/.agent-global/task-resources/history.jsonl` 保留。
+
+本次无用途临时物范围明确为 `/tmp/kitnest-append-measure.h3Z2aJ/` 的 append_bench.swift、run.sh、append_bench，以及 `/var/folders/qg/9dwb4nzn18bfx3yj6183n9h80000gn/T/kitnest-append-plan.o5tJGsyOwU/` 的 spec.json、plan.json；交付时清理这五个文件及两个空目录。正式资源历史与既有模块缓存保留。融合候选不采纳，本节完整读回后停写；计算槽已交20，完整 append/滚动会话仍沿原 TODO。
+
 
 
 
