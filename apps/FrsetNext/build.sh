@@ -11,6 +11,7 @@ SRC="${FRSETNEXT_SOURCE_ROOT:-$ROOT/Sources}"
 # 编译、签名在暂存包内完成；签名通过后移除旧安装并放入新包，退出时删除暂存包。
 APP_NAME="${KITNEST_APP_NAME:-Kitnest}"
 INFO_PLIST="${KITNEST_INFO_PLIST:-$ROOT/Info.plist}"
+NO_DEPLOY="${KITNEST_NO_DEPLOY:-0}"
 SIGNING_IDENTITY="2EFBEE27CEFEF9F60C03BA222A972127D9286542"
 SIGNING_BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$INFO_PLIST")"
 SIGNING_REQUIREMENT="identifier \"$SIGNING_BUNDLE_ID\" and certificate leaf = H\"2efbee27cefef9f60c03ba222a972127d9286542\""
@@ -20,6 +21,8 @@ if ! security find-identity -v -p codesigning 2>/dev/null | grep -Fq "$SIGNING_I
 fi
 # 外置 exFAT 工作树需把 bundle 留在 APFS，避免 AppleDouble 边车文件破坏签名。
 BUILD_ROOT="${KITNEST_BUILD_ROOT:-$ROOT/build.noindex}"
+# 单个同步 openrsync 任务；1MiB 差分块上限、8MiB/s 传输限速。
+COPY_ARGS=(-aE --no-whole-file -B 1048576 --bwlimit=8192)
 # 并行工作台/Lite 构建曾改写共用目标文件；本次暂存与链接输入由同一目录持有。
 mkdir -p "$BUILD_ROOT/.staging"
 # 2026-11-26（存储治理）：trap 只清「本次」的暂存包；构建被强杀（kill -9 / 断电 /
@@ -28,22 +31,23 @@ mkdir -p "$BUILD_ROOT/.staging"
 find "$BUILD_ROOT/.staging" -maxdepth 1 -name "kitnest.*" -type d -mtime +1 \
     -exec rm -rf {} + 2>/dev/null || true
 STAGE=$(mktemp -d "$BUILD_ROOT/.staging/kitnest.XXXXXX")
+STAGE_ID="${STAGE##*.}"
 APP="$STAGE/$APP_NAME.app"
 BUILD_LOG="$STAGE/build.log"
 trap 'cp "$BUILD_LOG" /tmp/frsetnext_build.log; rm -rf "$STAGE"' EXIT
 # 同一工作区的并行编辑会使 Swift 读到中途变化的输入；本次编译只读这份暂存输入。
-ditto "$SRC" "$STAGE/Sources"
+rsync "${COPY_ARGS[@]}" "$SRC/" "$STAGE/Sources/" || exit $?
 SRC="$STAGE/Sources"
 SDK="$(xcrun --show-sdk-path)"
 
-# 优化档位：固定 `-O` + **关闭全模块优化（no-WMO）**，编译并发限制为 2。
+# 优化档位：固定 `-O` + **关闭全模块优化（no-WMO）**，编译并发默认 2。
 # 为什么关 WMO：`-O` 的 whole-module-optimization 会把 120+ 个源文件当成**一个优化单元**，
 # 峰值内存比 typecheck 高一个数量级（实测 26.9MB → 310.6MB，11.5×），在本机
 # （16GB RAM + swap 已近满）必然被系统 SIGKILL（退出码 137）。
 # 关闭 WMO 后 swiftc **逐文件**优化，峰值降到单文件量级；产出的可执行文件功能完全等价，
 # 只损失跨文件的少量内联/去虚化机会（对本 App 无感）。
 OPT_FLAGS="-O -no-whole-module-optimization"
-SWIFT_JOBS=2
+SWIFT_JOBS="${KITNEST_SWIFT_JOBS:-2}"
 BUILD_NICE=10
 
 echo "== 源码统计 =="
@@ -63,7 +67,7 @@ echo "== 资源 =="
 # 本地化资源必须在**签名前**拷入 bundle：codesign --deep 会对 bundle 整体做签名封印，
 # 签完再添加文件会导致签名失效（资源被判定为篡改），故拷贝严格排在签名步骤之前（契约 §10.2）。
 if [ -d "$ROOT/Resources" ]; then
-  cp -R "$ROOT/Resources/." "$APP/Contents/Resources/"
+  rsync "${COPY_ARGS[@]}" "$ROOT/Resources/" "$APP/Contents/Resources/" || exit $?
   find "$APP/Contents/Resources" -name '._*' -delete
   find "$APP/Contents/Resources" -name 'Localizable.strings' | sort | sed 's/^/  打包: /'
 else
@@ -74,7 +78,7 @@ fi
 # 必须**在签名前**拷入 bundle：codesign 之后添加文件会破坏签名封印。
 if [ -f "$ROOT/Vendor/ocr/libonnxruntime.dylib" ]; then
   mkdir -p "$APP/Contents/Frameworks"
-  cp "$ROOT/Vendor/ocr/libonnxruntime.dylib" "$APP/Contents/Frameworks/libonnxruntime.dylib"
+  rsync "${COPY_ARGS[@]}" "$ROOT/Vendor/ocr/libonnxruntime.dylib" "$APP/Contents/Frameworks/libonnxruntime.dylib" || exit $?
   echo "  打包 ONNX Runtime: $(du -h "$APP/Contents/Frameworks/libonnxruntime.dylib" | cut -f1)"
 else
   echo "  （无 Vendor/ocr/libonnxruntime.dylib，跳过本地 OCR 运行时）"
@@ -299,6 +303,12 @@ if [ "$SIGN_STATE" != "已签名 ✓" ]; then
   echo "  ⚠ 签名未通过 —— 产物可能无法运行"
   exit 1
 fi
+if [ "$NO_DEPLOY" = "1" ]; then
+  BUILD_ONLY_APP="$BUILD_ROOT/$APP_NAME-build-only-$STAGE_ID.app"
+  mv "$APP" "$BUILD_ONLY_APP" || exit $?
+  echo "已构建（未部署）: $BUILD_ONLY_APP"
+  exit 0
+fi
 # ============================================================================
 # 部署到固定路径 /Applications（2026-10-18 v31）
 #
@@ -320,7 +330,7 @@ if [ -d "$DEPLOY" ] && pgrep -f "$DEPLOY/Contents/MacOS/$APP_NAME" >/dev/null 2>
 fi
 
 rm -rf "$DEPLOY_STAGE"
-if ditto "$APP" "$DEPLOY_STAGE" 2>/dev/null; then
+if rsync "${COPY_ARGS[@]}" "$APP/" "$DEPLOY_STAGE/" 2>/dev/null; then
   # 复制后校验：签名有效就保持原样——绝不能用 `--deep` 重签，否则会把 helper
   # 的代码身份改成主 app 的 identifier（两个不同可执行文件不应共用身份）。
   # 只有复制导致封印失效时才补签（不带 --deep，helper 保留自身签名）。

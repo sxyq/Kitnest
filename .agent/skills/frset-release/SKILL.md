@@ -19,10 +19,10 @@ Kitnest（原名 FrsetNext，macOS 菜单栏工具）默认使用 `/Volumes/Lexa
 - `build.sh` 固定使用源码中指定的 FrsetDev 签名身份与 requirement；证书缺失或签名身份不符时停止构建，禁止临时签名回退。主程序、helper 与随包动态库共用该证书。
 - 更新包解压后由 `AppUpdateChecker.installUpdate` 核验同一 FrsetDev 证书与应用标识，成功才准备替换。`codesign` 内联表达式参数写为 `--test-requirement==<表达式>`；第一个等号分隔命令选项，第二个表示表达式内容。本机既有 Kitnest 通过，系统计算器因身份不同返回 3。
 - v30/v32 历史结论：从旧签名身份迁移后，TCC 不会自动改写旧授权记录，最终安装版需重新授权一次；此后保持同一身份，不能每次部署都要求用户授权。不要运行 `tccutil reset`。
-- 构建固定 no-WMO、Swift 并发 2、`nice -n 10`。本机 16GB 内存下完整构建不与其他完整构建并发；不得通过环境变量恢复 WMO 或提高并发。
-- 外置源码构建用 `KITNEST_BUILD_ROOT` 把中间产物放在 APFS 临时目录，只部署 `/Applications/Kitnest.app`。本地构建不创建备份，收尾清理本次临时包和目录。
+- 构建固定no-WMO、默认Swift并发2、`nice -n 10`；task-resources低负载档可用`KITNEST_SWIFT_JOBS=1`降为单工位1。本机16GB内存下只运行一个完整构建，禁止恢复WMO或提高默认2。
+- 外置源码构建用`KITNEST_BUILD_ROOT`把中间产物放在普通APFS目录。默认部署`/Applications/Kitnest.app`；已获授权的不部署准备使用`KITNEST_NO_DEPLOY=1`，固定签名通过后保留`Kitnest-build-only-<stage-id>.app`并在部署前退出，不触碰安装App。本地构建不创建备份。
 - Git 仓库位置、工作树与分支政策及提交流程统一见 `docs/00-总览/开发工作流.md`。
-- `build.sh` 从暂存包直接部署，结束时自动删除暂存 App 与 OCR 目标文件，不在 `build.noindex` 常留第二个 App；打包仍读取唯一正式安装。
+- `build.sh`默认从暂存包部署；不部署模式先移出已签App，再由原trap清理本次stage与OCR目标文件，日志沿`/tmp/frsetnext_build.log`保留。复制沿单个串行rsync的`-aE --no-whole-file -B 1048576 --bwlimit=8192`，差分块上限1MiB、传输上限8MiB/s；打包仍读取唯一正式安装。
 - 部署后查看 `ScreenshotManager` 启动日志中的屏幕录制权限状态；“已获得”且抓帧成功时保持授权状态，不再要求用户重复授权。
 
 ## 执行步骤
@@ -32,6 +32,13 @@ Kitnest（原名 FrsetNext，macOS 菜单栏工具）默认使用 `/Volumes/Lexa
    /Volumes/Lexar/Project/kitnest-performance/apps/FrsetNext/build.sh 2>&1 | grep -E "error:|✗|已部署" | head -6
    ```
    验收：输出含「已部署(原子)」且签名 requirement 与 `build.sh` 固定值一致。失败则看 /tmp/frsetnext_build.log 的首个 error。构建期间不要并行编辑源文件（build/ 清理可能打断）。
+
+   用户仅授权准备完整App时，先按task-resources固定参数，再执行原入口的不部署模式：
+   ```bash
+   KITNEST_NO_DEPLOY=1 KITNEST_SWIFT_JOBS=1 KITNEST_BUILD_ROOT=/private/tmp/kitnest-build \
+     /Volumes/Lexar/Project/kitnest-performance/apps/FrsetNext/build.sh
+   ```
+   输出`已构建（未部署）`并保留App后，系统/UI阶段仍等待原授权；不据此执行后续部署、冷启动或DMG。
 
 2. **冷启动闸门（仅用户明确授权可打断时执行；默认跳过并如实标注「未跑」）**：
    ```bash
