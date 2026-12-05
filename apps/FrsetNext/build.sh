@@ -77,7 +77,7 @@ fi
 # 必须**在签名前**拷入 bundle：codesign 之后添加文件会破坏签名封印。
 if [ -f "$ROOT/Vendor/ocr/libonnxruntime.dylib" ]; then
   mkdir -p "$APP/Contents/Frameworks"
-  rsync "${COPY_ARGS[@]}" "$ROOT/Vendor/ocr/libonnxruntime.dylib" "$APP/Contents/Frameworks/libonnxruntime.dylib" || exit $?
+  rsync "${COPY_ARGS[@]}" "$ROOT/Vendor/ocr/libonnxruntime.dylib" "$APP/Contents/Frameworks/" || exit $?
   echo "  打包 ONNX Runtime: $(du -h "$APP/Contents/Frameworks/libonnxruntime.dylib" | cut -f1)"
 else
   echo "  （无 Vendor/ocr/libonnxruntime.dylib，跳过本地 OCR 运行时）"

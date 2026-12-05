@@ -24,6 +24,7 @@ Kitnest（原名 FrsetNext，macOS 菜单栏工具）默认使用 `/Volumes/Lexa
 - Git 仓库位置、工作树与分支政策及提交流程统一见 `docs/00-总览/开发工作流.md`。
 - `build.sh`默认从暂存包部署；不部署模式先移出已签App，再由原trap清理本次stage与OCR目标文件，日志沿`/tmp/frsetnext_build.log`保留。复制沿单个串行rsync的`-aE --no-whole-file -B 1048576 --bwlimit=8192`，差分块上限1MiB、传输上限8MiB/s；打包仍读取唯一正式安装。
 - 外置ExFAT复制完成后，原入口在任何签名前统一清理本次暂存App中的AppleDouble文件与扩展属性，避免Finder元数据导致签名失败；不清理源文件或安装App属性。
+- ONNX普通文件沿原rsync复制到已创建的`Contents/Frameworks/`目录，保留目录尾斜杠；原文件名目标曾被openrsync建立为同名目录，导致库嵌套后App签名失败。库的签名和运行消费路径仍为`Contents/Frameworks/libonnxruntime.dylib`。
 - 部署后查看 `ScreenshotManager` 启动日志中的屏幕录制权限状态；“已获得”且抓帧成功时保持授权状态，不再要求用户重复授权。
 
 ## 执行步骤
