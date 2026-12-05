@@ -14,6 +14,8 @@
 | `ui_arch_audit.py` | 全量 UI 组件 / 交互 / 分层画像：生成 `数据表/源文件分层与组件画像.csv`（每文件 31 列），并打印设计令牌采用率等度量；与 `func_table` 同源扫描 | `python3 tools/ui_arch_audit.py`（`--check` 只打印） |
 | `check.sh` | typecheck + 跨模块耦合扫描 | `./tools/check.sh` |
 
+2026-12-06退役旧`perf_audit/mark.py`、`perf_audit/reindex.py`、`perf_audit/remove_dead.py`及`perfaudit/theme_coverage.py`（670行、18个现行键）。它们只生产或消费旧LIST/LEDGER/TRAIL及主题CSV；当前正式入口沿上表六个生成器，无调用迁移。原CSV留在`docs/90-历史归档/性能审计/`，原阅读及删除去向留在现有函数审查记录。`docs/30-测试/原版功能核对/extract_frsetnext.py`仅保留同源解析的历史说明。
+
 > UI / 架构审计的三件产物：`docs/90-历史归档/审计报告/全量UI交互与DDD架构审计报告.md`（详细报告）、
 > `docs/00-总览/数据表/UI与架构审计清单.csv`（51 条整改 backlog）、
 > `docs/00-总览/数据表/源文件分层与组件画像.csv`（生成器产物，勿手改）。

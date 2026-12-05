@@ -142,6 +142,7 @@ def main() -> int:
         for path in files:
             code = file_code[path]
             raw = code.split("\n")
+            local_types = declared_types(code)
             for owner, names in module_types.items():
                 if owner == module:
                     continue
@@ -150,10 +151,11 @@ def main() -> int:
                         continue
                     if len(type_owners[name]) > 1:      # 重名，另在 B 段报告
                         continue
-                    if name in declared_types(code):    # 本文件自己声明的同名类型
+                    if name in local_types:             # 本文件自己声明的同名类型
                         continue
-                    for index, line in enumerate(code.split("\n"), start=1):
-                        if re.search(r"\b" + re.escape(name) + r"\b", line):
+                    pattern = re.compile(r"\b" + re.escape(name) + r"\b")
+                    for index, line in enumerate(raw, start=1):
+                        if pattern.search(line):
                             snippet = raw[index - 1].strip() if index - 1 < len(raw) else ""
                             findings[(owner, name, path)].append((index, snippet))
                             total += 1

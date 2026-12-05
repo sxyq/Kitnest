@@ -31,3 +31,7 @@ The `fast-anything` CLI measures, records, builds, checks and swaps. You write t
 - Don't enable a port that hasn't passed verify.
 - If a function shows ✗ (I/O, randomness, globals, lives in the entry script), say why it can't be ported yet.
   Suggest moving pure logic into its own module when that's the blocker.
+
+## Kitnest已执行范围（2026-12-06）
+
+正式collect的真实profile为440.285ms；本批保留`masked/pairs`纯函数分析，不为该短负载引入Rust依赖。coupling真实main的profile定位到重复`declared_types`，现直接复用每文件声明与行数组、每候选正则；同输入六轮完整main报告仅排除生成时间后相同，中位260.566931→39.037831秒。此结果来自未插桩比较，不能与collect或插桩耗时计算加速比；实际输入、资源及原键证据见开发工作流与原函数审查记录。
