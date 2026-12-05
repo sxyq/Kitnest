@@ -781,11 +781,11 @@ final class InstanceLock {
         return true
     }
 
-    /// 持锁期间维持心跳：2s 一次写文件，纯后台队列，不碰主线程。
+    /// 首次写入 PID，随后后台每 2s 更新心跳文件时间。
     private func startHeartbeat() {
         // 清理旧心跳放到后台：acquire() 在启动路径上，不该在主线程做目录遍历。
         DispatchQueue.global(qos: .utility).async { Self.pruneForeignHeartbeats() }
-        touchHeartbeat()
+        try? "\(getpid())\n".write(to: ownHeartbeatURL, atomically: true, encoding: .utf8)
         let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .utility))
         timer.schedule(deadline: .now() + 2, repeating: 2)
         timer.setEventHandler { [weak self] in self?.touchHeartbeat() }
@@ -794,7 +794,12 @@ final class InstanceLock {
     }
 
     private func touchHeartbeat() {
-        try? "\(getpid())\n".write(to: ownHeartbeatURL, atomically: true, encoding: .utf8)
+        let url = ownHeartbeatURL
+        do {
+            try FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: url.path)
+        } catch {
+            try? "\(getpid())\n".write(to: url, atomically: true, encoding: .utf8)
+        }
     }
 
     /// 清掉别人留下的、已经过期的心跳文件（按 pid 分文件后的清理；只碰本 App 目录）。

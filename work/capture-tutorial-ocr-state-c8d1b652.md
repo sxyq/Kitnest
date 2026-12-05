@@ -9510,13 +9510,164 @@ CGImage入口完整读回沿原函数，仅因前面新增一行移至102–124�
 | Powerstats Footprint | `13.67 MB -> 281.20 MB`，max `359.45 MB`；采样`2026-12-04 21:37:23.456`至`2026-12-05 11:48:13.559 +0800`，89 samples |
 | 页面/CPU信息 | `Pageins=1636605 pages`不是驻留内存字段；未报告进程CPU总量，`Active cpus=10`为系统字段 |
 
-Heaviest stack（原文件42–55行）：`start_wqthread` → `_pthread_wqthread` → libdispatch → `Kitnest +23772 [0x10444dcdc]` → `Kitnest +157120 [0x10446e5c0]` → `Kitnest +133804 [0x104468aac]` → `StringProtocol.write(to:atomically:encoding:)` → `write`。应用帧保持匿名；首帧相对偏移`0x5cdc`与既有同UUID现场偏移相同，本报告显示其采样调用链落在Foundation文件写入路径，不据此扩展旧SIGBUS归因。
+Heaviest stack（原文件42–55行）：`start_wqthread` → `_pthread_wqthread` → libdispatch → `Kitnest +23772 [0x10444dcdc]` → `Kitnest +157120 [0x10446e5c0]` → `Kitnest +133804 [0x104468aac]` → `StringProtocol.write(to:atomically:encoding:)` → `write`。报告原应用帧为匿名；后续同文档“三帧定向归属与 INSTANCE-HEARTBEAT-MTIME”以同UUID限定指令、URL字串及暂存源码补齐为通用闭包跳板、心跳弱回调和touchHeartbeat原子写入，排除FSBarLog。安装Swift符号仍未恢复；首帧相对偏移`0x5cdc`不单独作为业务身份，也不扩展旧SIGBUS归因。
 
 ### 应用日志截止后增量
 
 来源`~/Library/Application Support/FrsetNext/logs/2026-12-05.log`。相对原模块`10:22:22`截止，现有STATUS延至`18:56:23.702`；本次区间footprint范围`222–285 MB`，最后记录`246 MB`。该日志STATUS没有PID/UUID字段；本区间未见>=1024MB footprint或SIGBUS、SIGKILL、EXC_BAD_ACCESS、Jetsam、termination、crash字样。故新diag确认的是disk writes与同一运行区间内最高359.45MB的Footprint，仍未出现约2GB内存指标及其时刻/分配持有者证据。
 
 本增量仅补新diag及`10:22:22`后的日志字段；旧PID4116报告、SIGBUS指令和旧2GB缺项沿前节，不重读扩展。此节读回后停写，由Plato整合。
+
+### 三帧定向归属与 INSTANCE-HEARTBEAT-MTIME 源码稳定包（FIXED）
+
+#### 同 UUID 指令、字串与源码对应
+
+本报告三帧对应 InstanceLock 心跳写入；此前过程消息将其归到 FSBarLog 的判断撤回。FSBarLog 是 ObjC 文件写入，本次直接调用为 Swift.StringProtocol.write。9513 行保留的匿名标签指安装镜像没有恢复具名符号；下列业务对应来自实际指令、URL 字串和同 UUID 暂存源码。
+
+原报告 `/Library/Logs/DiagnosticReports/Kitnest_2026-12-05-122122_sunyiyangdeMacBook-Air.diag` 1–27、42–59、268 行：区间 `2026-12-04 21:37:23.340 +0800` 至 `2026-12-05 12:21:21.570 +0800`，PID `37676`，UUID `6348E03C-994F-39A9-BA6A-9896FF39E8B4`。此报告应用基址为 `0x104448000`；PID4116 旧现场的 `0x104440000` 不用于本次地址换算。
+
+复用同 UUID 二进制 `/Users/sunyiyang/Desktop/Project/frset-rebuild/apps/FrsetNext/build.noindex/.staging/kitnest.86q1yI/Kitnest.app/Contents/MacOS/Kitnest`，仅以 LLDB 静态 target 读取已限定函数。以下地址均为未滑动地址，静态镜像基址 `0x100000000`。
+
+| 报告偏移 / 运行地址 | 实际函数区间与指令 | 源码对应 |
+| --- | --- | --- |
+| `+23772 / +0x5cdc / 0x10444dcdc` | 复用既有 `[0x100005cc0,0x100005cec)`；`0x100005cd8 blr x19`，下一条即本帧返回地址 | 通用闭包跳板，本身没有业务专属身份 |
+| `+157120 / +0x265c0 / 0x10446e5c0` | `[0x100026588,0x1000265d8)`；`0x1000265b0 swift_weakLoadStrong`，`0x1000265bc bl 0x1000209a8`，返回 `0x1000265c0` | `InstanceLock.startHeartbeat()` 的 `[weak self] self?.touchHeartbeat()` 回调 |
+| `+133804 / +0x20aac / 0x104468aac` | `[0x1000209a8,0x100020b00)`；`getpid`、PID 字符串转换、`0x100020a60 mov w0,#0xa` 后 String.append；`0x100020a74 getpid`，`0x100020a7c bl 0x10001fa4c`；`0x100020aa8` 直接调用 `Swift.StringProtocol.write(to:atomically:encoding:)`，`w1=1`，UTF-8 编码 | `InstanceLock.touchHeartbeat()` 生成 PID 加换行、选择本 PID URL 并原子写入 |
+
+URL 辅助函数 `[0x10001fa4c,0x10001fb58)`：`0x10001facc` 直接显示字串 `instance.heartbeat.`，随后追加传入 PID 的 description，`0x10001fb24` 调用 `Foundation.URL.appendingPathComponent`。由此排除 Swift Logger、日志文件名及 FSBarLog 的路径对应。
+
+同 UUID 暂存源码 `.../kitnest.86q1yI/Sources/App/FrsetNextApp.swift` 的 `heartbeatURL` 704–706、`startHeartbeat` 782–791、`touchHeartbeat` 793–795 与该指令链一致。安装精确源码提交仍未知，暂存源码不标成当前工作树提交。报告 43–50 行为工作线程、root queue 与 dispatch source 回调，与 utility DispatchSourceTimer 一致。
+
+#### 原完整键、读取版与消费者
+
+业务文件 `/Volumes/Lexar/Project/kitnest-performance/apps/FrsetNext/Sources/App/FrsetNextApp.swift`，修改前最近文件提交 `0f00f957bfc80946ee0516fb2d7412295f0f78fa`，修改前该文件工作区差异为空；本包读取版为该文件版加本节实际工作区差异。状态 FIXED，完整签名未变。
+
+原身份来自 `docs/00-总览/数据表/FrsetNext-函数清单.csv` 的实际匹配行，共同 `module=App`、`file=App/FrsetNextApp.swift`、`owner=InstanceLock`、`feature_id=APP`、`doc_path=docs/20-源码实现/App/模块说明.md`：
+
+| kind / name | 完整 signature | 原 line / has_body / property_kind / accessors | 原 reviewed_revision / 原状态 | 本包 |
+| --- | --- | --- | --- | --- |
+| `func / startHeartbeat` | `private func startHeartbeat()` | `785 / 1 / 空 / 空` | `70030300 / REVIEWED_OK` | 源码 FIXED；新范围785–794 |
+| `func / touchHeartbeat` | `private func touchHeartbeat()` | `796 / 1 / 空 / 空` | `70030300 / REVIEWED_OK` | 源码 FIXED；新范围796–803 |
+| `func / heartbeatURL` | `private func heartbeatURL(for pid: pid_t) -> URL` | `707 / 1 / 空 / 空` | `c7e2f9e0+wt / REVIEWED_OK` | 未改消费者，707–709 |
+| `var / ownHeartbeatURL` | `private var ownHeartbeatURL: URL` | `711 / 1 / computed / get` | `0f00f957bfc80946ee0516fb2d7412295f0f78fa / REVIEWED_OK` | 未改消费者，711 |
+| `func / heartbeatStale` | `private func heartbeatStale(within seconds: TimeInterval = 12) -> Bool` | `821 / 1 / 空 / 空` | `20261126 / FIXED` | 保留历史状态；未改体移至826–835 |
+
+`AppDelegate.enforceSingleMenubarOwner() -> Bool` 109–161 在启动链同步调用 `InstanceLock.acquire() -> Bool`；已完整阅读 acquire 730–782，四个接受启动出口733、766、771、780调用 startHeartbeat。原首次 touchHeartbeat 也是该同步启动调用；本包保留首次写入时机。timer 由 shared 持有，global utility、首次延迟2秒、每2秒、弱捕获均保持。
+
+`heartbeatStale` 只要求文件内容解析为 holderPid 且 modificationDate 距当前不超过12秒。`pruneForeignHeartbeats` 806–820 排除当前 PID 文件，仅清其他 PID 的过期心跳。InstanceLock 内相关完整实现已连续读至类末，启动直接消费者已读到返回；没有另一个本 PID 周期内容生产者。
+
+`Core/UI/Support.swift` 508–539 的 `AppDirectories.base` 实际文件版 `e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56`。目标后缀确定为 `instance.heartbeat.37676`；release 默认绝对路径为 `/Users/sunyiyang/Library/Application Support/FrsetNext/instance.heartbeat.37676`。该 getter 允许环境变量 `KITNEST_DATA_DIR` 或 defaults `KitnestDataDir` 覆盖；本报告未给本 PID 启动时这两项值，实际基目录保留为 `AppDirectories.base`，不把默认路径冒充现场已记录路径。
+
+#### 修改前完整函数
+
+```swift
+    /// 持锁期间维持心跳：2s 一次写文件，纯后台队列，不碰主线程。
+    private func startHeartbeat() {
+        // 清理旧心跳放到后台：acquire() 在启动路径上，不该在主线程做目录遍历。
+        DispatchQueue.global(qos: .utility).async { Self.pruneForeignHeartbeats() }
+        touchHeartbeat()
+        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .utility))
+        timer.schedule(deadline: .now() + 2, repeating: 2)
+        timer.setEventHandler { [weak self] in self?.touchHeartbeat() }
+        timer.resume()
+        heartbeat = timer
+    }
+
+    private func touchHeartbeat() {
+        try? "\(getpid())\n".write(to: ownHeartbeatURL, atomically: true, encoding: .utf8)
+    }
+```
+
+#### 修改后完整函数与必要消费者
+
+```swift
+    /// 首次写入 PID，随后后台每 2s 更新心跳文件时间。
+    private func startHeartbeat() {
+        // 清理旧心跳放到后台：acquire() 在启动路径上，不该在主线程做目录遍历。
+        DispatchQueue.global(qos: .utility).async { Self.pruneForeignHeartbeats() }
+        try? "\(getpid())\n".write(to: ownHeartbeatURL, atomically: true, encoding: .utf8)
+        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .utility))
+        timer.schedule(deadline: .now() + 2, repeating: 2)
+        timer.setEventHandler { [weak self] in self?.touchHeartbeat() }
+        timer.resume()
+        heartbeat = timer
+    }
+
+    private func touchHeartbeat() {
+        let url = ownHeartbeatURL
+        do {
+            try FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: url.path)
+        } catch {
+            try? "\(getpid())\n".write(to: url, atomically: true, encoding: .utf8)
+        }
+    }
+```
+
+以下消费者完整体未改：
+
+```swift
+    private func heartbeatURL(for pid: pid_t) -> URL {
+        AppDirectories.base.appendingPathComponent("instance.heartbeat.\(pid)")
+    }
+
+    private var ownHeartbeatURL: URL { heartbeatURL(for: getpid()) }
+
+    private func heartbeatStale(within seconds: TimeInterval = 12) -> Bool {
+        let holder = holderPid
+        guard holder > 0 else { return true }
+        let heartbeatURL = heartbeatURL(for: holder)
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: heartbeatURL.path),
+              let mtime = attrs[.modificationDate] as? Date else { return true }
+        guard let text = try? String(contentsOf: heartbeatURL, encoding: .utf8),
+              pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)) == holder else { return true }
+        return Date().timeIntervalSince(mtime) > seconds
+    }
+```
+
+首次在原启动入口原子写入 PID；普通 tick 只设置 modificationDate。设置时间失败时执行原先的原子写入一次，覆盖文件被外部删除后的重建及原有可写条件，写入失败仍沿用 try?。没有预先 fileExists 判断或持久打开旧 inode，因此删除后下一次 tick 可重新生成路径；原2秒周期和12秒判活继续适用。
+
+#### 实际差异与稳定边界
+
+`git diff --numstat -- apps/FrsetNext/Sources/App/FrsetNextApp.swift` 实际为 `8 / 3`；包含一行对应注释更新。完整业务差异如下，省略 Git 自动输出的 index 元数据：
+
+```diff
+diff --git a/apps/FrsetNext/Sources/App/FrsetNextApp.swift b/apps/FrsetNext/Sources/App/FrsetNextApp.swift
+--- a/apps/FrsetNext/Sources/App/FrsetNextApp.swift
++++ b/apps/FrsetNext/Sources/App/FrsetNextApp.swift
+@@ -781,11 +781,11 @@ final class InstanceLock {
+         return true
+     }
+ 
+-    /// 持锁期间维持心跳：2s 一次写文件，纯后台队列，不碰主线程。
++    /// 首次写入 PID，随后后台每 2s 更新心跳文件时间。
+     private func startHeartbeat() {
+         // 清理旧心跳放到后台：acquire() 在启动路径上，不该在主线程做目录遍历。
+         DispatchQueue.global(qos: .utility).async { Self.pruneForeignHeartbeats() }
+-        touchHeartbeat()
++        try? "\(getpid())\n".write(to: ownHeartbeatURL, atomically: true, encoding: .utf8)
+         let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .utility))
+         timer.schedule(deadline: .now() + 2, repeating: 2)
+         timer.setEventHandler { [weak self] in self?.touchHeartbeat() }
+@@ -794,7 +794,12 @@ final class InstanceLock {
+     }
+ 
+     private func touchHeartbeat() {
+-        try? "\(getpid())\n".write(to: ownHeartbeatURL, atomically: true, encoding: .utf8)
++        let url = ownHeartbeatURL
++        do {
++            try FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: url.path)
++        } catch {
++            try? "\(getpid())\n".write(to: url, atomically: true, encoding: .utf8)
++        }
+     }
+ 
+     /// 清掉别人留下的、已经过期的心跳文件（按 pid 分文件后的清理；只碰本 App 目录）。
+```
+
+本报告确认该周期原子写盘路径出现在 heaviest stack：三帧分别75、73、73个采样命中。报告累计 `2147.49 MB file backed memory dirtied` 没有按函数拆分字节数、心跳实际调用次数、每次元数据物理写入量，累计值不分配给单一路径。FSBarLog 后台队列改动不覆盖 InstanceLock，本包独立修复现行心跳内容重复写入。
+
+源码已完整读回改动函数、URL选择与12秒消费者，状态仅 FIXED。必要合并编译由Plato安排；首次内容、2秒mtime、外部删除后重建、12秒判活的实机确认及实际写盘变化仍属原TODO。本节完整读回后，该Swift及本稳定节停写；源码包与地址证据交主协调/Plato整合。
+
 
 
 
