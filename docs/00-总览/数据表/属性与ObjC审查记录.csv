@@ -15762,7 +15762,7 @@ lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPre
 本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
 
 交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",Features/Capture/LongScreenshot/LongScreenshotSession.swift:90,Capture
-Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,lastRawFrame,var,CONFIRM,REVIEWED_OK,,"上一原始帧（运动检测），单帧驻留被新帧覆盖，无堆积
+Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,lastRawFrame,var,FIX,FIXED,,"上一原始帧（运动检测），单帧驻留被新帧覆盖，无堆积
 2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""lastRawFrame"", ""signature"": ""private var lastRawFrame: CGImage?""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值nil；updateMotionCrop499以defer每轮覆盖为本轮未按运动列裁剪的输入图，500–501借上一帧比较；锁定cropRange后仍沿原defer覆盖。该CGImage引用保留到下次覆盖或Session退场；未见额外重绘调用，不能把一个引用计成一份独立像素。取消/完成不单独清此槽，Coordinator终态清Session，weak回调不成环。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
 
 | 实际文件 | 完整signature | 行段/对应职责 |
@@ -15786,7 +15786,8 @@ lastRawFrame每轮覆盖的是未按运动列裁剪的输入CGImage；pendingPre
 
 本节实际业务diff=0，完整字段证据稳定后停写。实机TODO：终态到最后系统抓帧/queued块退出的时间、FrameStream停止完成、底层provider共享与释放、实际画布/预览峰值。约2GB/退出现场增量现由本代理承接；旧MD2468的B归属已过时，下一独立节只读既有新报告/日志补具体字段。
 
-交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。",Features/Capture/LongScreenshot/LongScreenshotSession.swift:92,Capture
+交付路径仍本MD；本轮没有正式multi_agent/send_input，由主协调将本节准确行范围转Plato `01a23eb2-02b4-7311-89c0-926cf108251c`。共享CSV/台账/模块文档/索引/Git由Plato整合。
+8f135f4845401d0b2e42e6604b240e9f09650aaf+WORKTREE:LONGSHOT-RAWFRAME-RELEASE；2026-12-05 LONGSHOT-RAWFRAME-RELEASE；来源=work/capture-tutorial-ocr-state-c8d1b652.md:9114–9266；captureTick→updateMotionCrop；运动列锁定后唯一prev读取已由cropRange条件跳过，defer改为cropRange仍为nil才保存frame，否则清lastRawFrame；锁定成功当次及后续tick解除无消费者的原帧持有。锁定前两帧比较、pendingCrop、recrop条件和追加行为保持；不指定为旧约2GB事件原因。",Features/Capture/LongScreenshot/LongScreenshotSession.swift:92,Capture
 Features/Capture/LongScreenshot/LongScreenshotSession.swift,LongScreenshotSession,pendingDeltaX,var,CONFIRM,REVIEWED_OK,,"滚动累积提示，captureTick 取走并清零，持锁读写，正确
 2026-12-04 长图Session/HUD/Coordinator声明补证；来源=/Volumes/Lexar/Project/kitnest-performance/work/capture-tutorial-ocr-state-c8d1b652.md:3336–3636；完整键={""file"": ""Features/Capture/LongScreenshot/LongScreenshotSession.swift"", ""owner"": ""LongScreenshotSession"", ""kind"": ""var"", ""name"": ""pendingDeltaX"", ""signature"": ""private var pendingDeltaX: Double""}；实际文件阅读版=c798d663b50ff996aada21777a98ecf902f5454f；初始化/线程/消费者/覆盖与退出=初值0；onScroll315锁内累积，captureTick406/408同锁取走清零；横向位移提示，不持图。；直接Coordinator阅读版=346e5e32bd070953412a9b74b856f165917000c6；完整生命周期依据=### 必要完整消费者及入口映射
 

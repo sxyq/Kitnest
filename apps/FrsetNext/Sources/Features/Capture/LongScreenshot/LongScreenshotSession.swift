@@ -496,7 +496,7 @@ final class LongScreenshotSession {
     // MARK: 运动区检测（静止后台 → 只截滚动区）
 
     private func updateMotionCrop(with frame: CGImage) {
-        defer { lastRawFrame = frame }
+        defer { lastRawFrame = cropRange == nil ? frame : nil }
         guard cropRange == nil, let prev = lastRawFrame, prev.width == frame.width else { return }
         guard let r = LongScreenshotMotionCrop.movingColumns(previous: prev, current: frame) else {
             pendingCrop = nil

@@ -9111,3 +9111,156 @@ Coordinator.handleSessionFinished282–320：
 
 本包不新增2GB事件归因。业务源码及本稳定节读回后停写，Plato统一资料、编译和Git。当前正式send_input未提供，由主协调转原路径给Plato（01a23eb2-02b4-7311-89c0-926cf108251c），投递/接收状态以其实际回执为准。
 
+## LONGSHOT-RAWFRAME-RELEASE：运动区锁定后解除无消费者的原帧持有
+
+状态FIXED；业务源码已完整读回并停写。单文件实际差异+1/-1，仅修改LongScreenshotSession.updateMotionCrop的既有defer赋值。原lastNote实例隔离、运动检测/对齐、帧流、采样与终态逻辑沿原实现。
+
+### 实际文件版、原键与范围
+
+源码：`/Volumes/Lexar/Project/kitnest-performance/apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotSession.swift`。本轮修改前文件最后提交为`8f135f4845401d0b2e42e6604b240e9f09650aaf`，定向Git状态为空；原文件26255字节、mtime_ns=1796409244790000000。修改后为26280字节、mtime_ns=1796438222070000000，工作区标识`8f135f4845401d0b2e42e6604b240e9f09650aaf+WORKTREE:LONGSHOT-RAWFRAME-RELEASE`；后缀仅说明本包未提交改动。
+
+以下完整原字段来自本轮现有FrsetNext-函数清单.csv，保留原reviewed_revision；两个受影响原键建议FIXED，历史REVIEWED_OK及70030300/c798d663证据继续保留。
+
+```json
+[
+  {
+    "module": "Capture",
+    "file": "Features/Capture/LongScreenshot/LongScreenshotSession.swift",
+    "owner": "LongScreenshotSession",
+    "kind": "var",
+    "name": "lastRawFrame",
+    "signature": "private var lastRawFrame: CGImage?",
+    "has_body": "0",
+    "property_kind": "stored",
+    "line": "92",
+    "lines": "0",
+    "feature_id": "CAPTURE",
+    "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "c798d663b50ff996aada21777a98ecf902f5454f",
+    "suggested_status": "FIXED",
+    "actual_read_revision": "8f135f4845401d0b2e42e6604b240e9f09650aaf",
+    "worktree": "LONGSHOT-RAWFRAME-RELEASE"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/LongScreenshot/LongScreenshotSession.swift",
+    "owner": "LongScreenshotSession",
+    "kind": "func",
+    "name": "updateMotionCrop",
+    "signature": "private func updateMotionCrop(with frame: CGImage)",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "498",
+    "lines": "16",
+    "feature_id": "CAPTURE",
+    "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300",
+    "suggested_status": "FIXED",
+    "actual_read_revision": "8f135f4845401d0b2e42e6604b240e9f09650aaf",
+    "worktree": "LONGSHOT-RAWFRAME-RELEASE"
+  }
+]
+```
+
+直接消费者原键仍为Capture / Features/Capture/LongScreenshot/LongScreenshotSession.swift / LongScreenshotSession / func / captureTick / private func captureTick(force: Bool)，337–473，has_body=1；原reviewed_revision=c798d663b50ff996aada21777a98ecf902f5454f+WORKTREE:lastNote-consumer，原FIXED继续。输入生产者为同文件/同owner/func/captureFrameSync/private func captureFrameSync() -> CGImage?，520–561，has_body=1，原REVIEWED_OK/70030300。控制字段为同文件/同owner/var/cropRange/private var cropRange: Range<Int>?，88行，stored/has_body=0，原REVIEWED_OK/c798d663b50ff996aada21777a98ecf902f5454f。以上消费者与控制字段没有本包源码改动。
+
+### 确定因果与最小语义
+
+本文件lastRawFrame的唯一读取是updateMotionCrop中500行的prev绑定，前置条件为cropRange == nil；其唯一赋值为499行defer。cropRange的唯一赋值为507行：连续两次运动列相近且stitcher.recrop成功才设置，Session不复用且未有清回nil的调用。旧defer在锁定后仍每帧强持输入图；该图已无后续运动比较消费者。
+
+captureTick416行调用此函数，随后417–424仍以当前局部frame按已锁定列区间裁图并交stitcher.append。同步回退captureFrameSync520–561先取整屏CGImage，再560行cropping返回选区子图；SDK裁剪保留原图的原文和位置复用本MD7511起的已读证据。由此旧lastRawFrame可在锁定后持续持有该整屏provider链，直至覆盖或Session退场。当前改动解除这一已无消费者的根；当前tick局部frame/target、帧流latest和其它实际消费者各按原结束点解除自己的持有。
+
+改后defer在cropRange仍为nil时照常保存frame；锁定成功的同次调用及之后的调用保存nil。两次连续检测、pendingCrop更新、recrop成功条件、列区间、灰度/NCC、像素与颜色处理均沿原函数。运动区未锁定时，前一帧继续为下一次比较所必需，原生命周期保留。
+
+### 修改前完整函数
+
+```swift
+    private func updateMotionCrop(with frame: CGImage) {
+        defer { lastRawFrame = frame }
+        guard cropRange == nil, let prev = lastRawFrame, prev.width == frame.width else { return }
+        guard let r = LongScreenshotMotionCrop.movingColumns(previous: prev, current: frame) else {
+            pendingCrop = nil
+            return
+        }
+        if let p = pendingCrop, LongScreenshotMotionCrop.similar(p, r),
+           stitcher.recrop(xRange: r) {
+            cropRange = r
+            Log.info("Capture", "长截图：检测到静止背景，只保留滚动区 x=\(r.lowerBound)..<\(r.upperBound)"
+                     + "（宽 \(r.count)px，原宽 \(frame.width)px）")
+        } else {
+            pendingCrop = r
+        }
+    }
+```
+
+### 修改后完整函数
+
+```swift
+    private func updateMotionCrop(with frame: CGImage) {
+        defer { lastRawFrame = cropRange == nil ? frame : nil }
+        guard cropRange == nil, let prev = lastRawFrame, prev.width == frame.width else { return }
+        guard let r = LongScreenshotMotionCrop.movingColumns(previous: prev, current: frame) else {
+            pendingCrop = nil
+            return
+        }
+        if let p = pendingCrop, LongScreenshotMotionCrop.similar(p, r),
+           stitcher.recrop(xRange: r) {
+            cropRange = r
+            Log.info("Capture", "长截图：检测到静止背景，只保留滚动区 x=\(r.lowerBound)..<\(r.upperBound)"
+                     + "（宽 \(r.count)px，原宽 \(frame.width)px）")
+        } else {
+            pendingCrop = r
+        }
+    }
+```
+
+### 实际完整差异
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotSession.swift b/apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotSession.swift
+index 9ab89299..9c72ee16 100644
+--- a/apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotSession.swift
++++ b/apps/FrsetNext/Sources/Features/Capture/LongScreenshot/LongScreenshotSession.swift
+@@ -496,7 +496,7 @@ final class LongScreenshotSession {
+     // MARK: 运动区检测（静止后台 → 只截滚动区）
+ 
+     private func updateMotionCrop(with frame: CGImage) {
+-        defer { lastRawFrame = frame }
++        defer { lastRawFrame = cropRange == nil ? frame : nil }
+         guard cropRange == nil, let prev = lastRawFrame, prev.width == frame.width else { return }
+         guard let r = LongScreenshotMotionCrop.movingColumns(previous: prev, current: frame) else {
+             pendingCrop = nil
+```
+
+### 完整调用链、队列与读回
+
+- LongScreenshotSession.start179–214将首帧工作提交原com.frset.long-screenshot串行队列；startSampling217–233沿同队列调用captureTick。finish261–290也在同队列执行补采。updateMotionCrop和lastRawFrame原有访问继续留在该串行队列，cancel没有新增跨队列写图槽。
+- 本轮完整读取updateMotionCrop498–513、captureTick337–473、captureFrameSync520–561，以及start/cancel/finish/stopFrameStream必要生命周期。改后一次完整回读上述三个直接故障/消费者函数；captureTick完整体复用本MD8604起最后一份修改后体（lastNote消费者已合8f135f48），其运动列调用、裁图、append、进度与预览逻辑保持。
+- LongScreenshotMotionCrop.movingColumns(previous:current:)26–119、similar122–127，以及LongScreenshotStitcher.recrop(xRange:)406–447实际完整体已读：前者返回值区间，后者生成裁后RGBA/gray并清旧anchorFrame/cachedImage，不把原CGImage存入stitcher；本包不改这两文件。
+- Session终态与Coordinator解除所有权复用本MD8888起及Session34原完整消费者；未锁定时保留lastRawFrame至最后在途Session退出的既有行为继续。FrameStream.stop119–129锁内清stream/latest，didOutputSampleBuffer152–173拒绝停止后的重新发布，异步stopCapture返回前系统任务可继续持有其对象。
+
+### 本轮图像/provider边界增量
+
+仅对原包未知出口和SIGBUS受影响入口补边，不另计原stored审阅数量。以下当前源文件读取时Capture目录无其它源码差异。
+
+| 当前实际文件读取版 | 函数/原证据对应 | 真实引用与出口 |
+| --- | --- | --- |
+| ScreenshotManager.swift / 000125b99d3809435d674e6d74e0c6b7831d0d34；ImageProcessor.swift / cc463efb53513bd522486d161a2791285464855d | commitRegion670–694、commitWindow917–956、commitWindows965–1027、finishRegion697–751；原小图/SIGBUS包复用 | 单窗冻结图裁剪回退同样交finishRegion；多窗先局部合成后交同一入口。后台编码后710行从PNG Data成图，动作条/钉图/自动QR均接新PNG源CGImage。原cropped由编码任务持到任务实际结束，取消经task.cancel及代次拒绝发布，未登记输出按原路径删除。 |
+| NativeRegionCapture.swift、ScreenSnapshot.swift / 46b1d793dd7a4ab80bbf054ca689f777803425d1 | Native.run原完整体，170–176；ScreenSnapshot.captureWindowForScreenshotSync691–709 | BMP按URL建ImageIO source并要求立即解码；取消/超时先终止采集进程，再沿原完成通知删文件。窗口回退裁剪只作本次局部结果，随后走上述PNG交接。原Native/SIGBUS源码和二进制证据不重做。 |
+| CaptureActionChain.swift / c8d1b6529defe59c62d69c120e724d2db84cb6c2 | present311–348、dismiss368–381、finishDismissal383–395、execute429–434；原32键包 | model.preview/currentImage分别持同图的NSImage包装和CGImage；清图在finishDismissal。已点击动作的dismiss completion捕获当前image/url，持续至调用perform返回；这是动作已接受后的独立局部持有。替换会话prepareCaptureSession沿finishDismissal同步清旧槽。 |
+| PinWindow.swift / 0f00f957bfc80946ee0516fb2d7412295f0f78fa | PinnedScreenshotManager.show1610–1623、closeAll1628–1632、repinLast1646–1649、windowDidClose1675–1679；原Pin124包 | windows持窗口内容image，关窗移除对应窗口；隐藏继续持有。lastImage独立保留最近一张用于repinLast，下一次show覆盖，关闭所有窗口不清这一正式功能根。 |
+| ScreenshotOCRWindow.swift / b178a35fd4067701f408282565fd2a8d66da2ec4；OCRService.swift / 0f00f957bfc80946ee0516fb2d7412295f0f78fa | show659–699、reRecognize780–814、windowWillClose818–827；DirectImageStore.image20–26、recognizeObservations103–123 | 换图沿原同PNG增量条件，关闭取消识别/翻译并清控制器window/sourceImage/imageData；结果窗imageView随窗口内容退出。thorough任务持本轮图至同步Vision实际返回，取消与代次拒绝旧发布。独立全局根NSCache的NSData键/Box.image沿原countLimit12及系统驱逐，关窗不清该缓存；同PNG可由finishRegion及缓存分别解码，未按对象或引用数换算物理副本。 |
+| QRCodeRecognizer.swift / c8d1b6529defe59c62d69c120e724d2db84cb6c2 | recognize15–35、run38–63；ScreenshotManager.autoDetectQR1497–1511 | detached任务强持image/request及自动完成闭包中的encodedPNG；替换/公共取消把取消传VNRequest.cancel并拒绝旧MainActor发布。正在初始化或执行的系统调用实际返回前仍持输入；手动已进入结果模态框后沿已接受交互完成，未把取消请求写成即时释放。 |
+| LongScreenshotFrameStream.swift / d2730596f4c9461feef9365a3cd029534c0d16e8；LongScreenshotStitcher.swift / 8f135f4845401d0b2e42e6604b240e9f09650aaf | stop119–129、输出152–173、Session.enqueuePreview475–494；stitcher.canvas147–164/preview169–184 | 流最新图覆盖或stop清，已完成转换在stopped后不回存；pendingPreview单槽覆盖，终态清槽。画布RGBA/gray及最终CGImage分别有真实用途；最终图交下游后与Session画布各自退出。原lastNote实例修复保持。 |
+| LongScreenshotPreviewWindow.swift / 046e90f6f6d6f216112bc4c0db2109d465d4c5f4；LongScreenshotMotionCrop.swift / 0f00f957bfc80946ee0516fb2d7412295f0f78fa | PreviewController.show284–337/windowWillClose378–380；原Preview20及运动列包 | 文档持最终图；换图先关闭旧窗，willClose按身份清控制器window。已点击保存/复制的串行编码块强持其点击时图，关窗后仍完成已接受动作，main回调结束后解除该局部引用。 |
+
+### 尚缺字段、实机去向与停写
+
+本次确定消除的是锁定后lastRawFrame这一无消费者持有根，未把该根指定为旧约2GB事件原因。像素驻留仍缺同一请求的CGImage/provider对象身份、来源通道/行跨度、存活字节、NSCache驱逐时间、Vision和SCStream取消至实际返回的时刻。FrameStream.latest、活动窗口、lastImage和OCR缓存均可能继续持有相关图，各按上表原功能保留。
+
+实机TODO沿原长截图窗口项：流成功与同步回退两通道，核连续两次运动检测锁定、锁定后裁切/对齐/最终图、取消与马上重开；记录运行文件版、锁定时刻及对应图像实际驻留变化。主协调交Plato统一必要编译与资料/Git，当前包仅源码FIXED。
+
+本节完整回读后，LongScreenshotSession.swift和本稳定节停写。其它Capture源码无本包改动；旧现场及新Jetsam/GeometryReader业务归属由Plato继续。正式投递只按当前工具实际能力，不把路径交接写作接收回执。
+
