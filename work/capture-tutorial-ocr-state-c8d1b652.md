@@ -3327,6 +3327,22 @@ index 24af1264..512ceac3 100644
     }
 ```
 
+## 2026-12-05 02:43 GeometryReader三帧的源码关联
+
+样本为`/Users/sunyiyang/Library/Application Support/FrsetNext/logs/hang-024321-1.txt`，PID37676，镜像加载基址`0x104448000`，应用UUID`6348E03C-994F-39A9-BA6A-9896FF39E8B4`。同UUID暂存Mach-O以LLDB静态读取，未附加进程。相对加载基址的偏移换算如下：
+
+| 样本应用偏移 | 运行地址 | 静态函数区间 | 静态指令/函数内位置 |
+| --- | --- | --- | --- |
+| `0x672074` | `0x104aba074` | `0x100671fa4–0x100672154` | 函数内`+0xd0`；`0x100672070`直接调用下一函数`0x100672154`，随后取`SwiftUI.Alignment.center` |
+| `0x672300` | `0x104aba300` | `0x100672154–0x1006725c8` | 函数内`+0x1ac`；紧随`SwiftUI.Canvas<EmptyView>.init`调用返回 |
+| `0x672550` | `0x104aba550` | `0x100672154–0x1006725c8` | 同一函数内`+0x3fc` |
+
+首函数静态调用`SwiftUI.GeometryProxy`元数据访问器，并将GeometryProxy参数传给第二函数。第二函数调用`SwiftUI.Canvas<EmptyView>.init`，渲染闭包地址为`0x10067a410`；随后构造的LocalizedStringKey插值字面部分解为“暂无”和“读数”，中间插值为String。当前与同UUID暂存源码均只有`Features/Monitor/Views/MonitorCharts.swift:247`出现`Text("暂无\\(data.names[0])读数")`；`MonitorTrendChart`起始133，`private var plot: some View`起始219，其GeometryReader闭包包含该Canvas与文本。因此这些帧关联到`MonitorTrendChart.plot`的GeometryReader内容闭包；`0x672074`位于几何调用侧，另外两帧位于该内容闭包。
+
+关联依据为静态函数边界、GeometryProxy/Canvas调用及唯一匹配的LocalizedStringKey插值字面。Mach-O三处栈符号仍匿名，未声称恢复Swift符号名。当前源码与暂存源码第247行一致；当前工作树`MonitorCharts.swift`无本地差异，最近文件提交`43c90721`。安装二进制的精确源码提交未知。匿名帧与`MonitorTrendChart.plot`的静态关联有效；上一条进度中“未建立直接映射”的表述不准确，以本节静态关联为准。
+
+现行`plot`完整体（同文件219–296）窄读：`geometry.size.width`只在`MonitorChartInput`事件闭包中用于`nearest`命中计算；hover事件可更新`hovered`，click/drag/move可经`pin`更新`fixed`。这是输入动作引发的交互状态更新，不是布局尺寸变化触发的状态回写。`Canvas`闭包只绘制网格、序列和marker，没有GeometryReader尺寸发布/写回调用。`data.end`变化时的`onChange`独立更新`scale`，不由几何尺寸触发。当前未发现几何→状态布局反馈链或由此可定案的源码缺陷；布局占用和事件频次仍待获授权的实机观察。
+
 ### 稳定交接
 
 实际源码仅CodeLexer.swift `+1/-1`；源码已停写，状态FIXED。前后完整forLanguage及必要直接消费者已回读，13项原命令数量与范围保持。Plato负责统一无UI编译、原CSV/模块文档/索引及Git整合；实际主题/大小写预览仍按原实机TODO。本节与前节FrameStream十声明分别交付。
