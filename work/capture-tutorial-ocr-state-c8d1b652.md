@@ -9264,3 +9264,220 @@ index 9ab89299..9c72ee16 100644
 
 本节完整回读后，LongScreenshotSession.swift和本稳定节停写。其它Capture源码无本包改动；旧现场及新Jetsam/GeometryReader业务归属由Plato继续。正式投递只按当前工具实际能力，不把路径交接写作接收回执。
 
+## OCR-CANCEL-BEFORE-DECODE：取消的重新识别先于缓存解码退出
+
+状态FIXED；独立源码包+1/-0，业务写入仅Features/Capture/OCR/OCRService.swift，完整读回后停写。LongScreenshotSession原稳定节保持停写。
+
+### 完整原键与实际读取版
+
+```json
+{
+  "module": "Capture",
+  "file": "Features/Capture/OCR/OCRService.swift",
+  "owner": "OCRService",
+  "kind": "func",
+  "name": "recognizeObservations",
+  "signature": "public func recognizeObservations(imageData: Data, quality: OCRQuality) async throws -> [OCRTextObservation]",
+  "has_body": "1",
+  "property_kind": "",
+  "line": "86",
+  "lines": "8",
+  "feature_id": "CAPTURE",
+  "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+  "review_status": "REVIEWED_OK",
+  "reviewed_revision": "70030300",
+  "suggested_status": "FIXED",
+  "actual_read_revision": "0f00f957bfc80946ee0516fb2d7412295f0f78fa",
+  "worktree": "OCR-CANCEL-BEFORE-DECODE"
+}
+```
+
+实际源码文件`/Volumes/Lexar/Project/kitnest-performance/apps/FrsetNext/Sources/Features/Capture/OCR/OCRService.swift`，本轮修改前定向状态为空；文件最后提交`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，原函数86–93行。当前阅读版记为`0f00f957bfc80946ee0516fb2d7412295f0f78fa+WORKTREE:OCR-CANCEL-BEFORE-DECODE`；函数现86–94行，仅新增第88行项目已有Task.checkCancellation()。原历史REVIEWED_OK/70030300记录保留。
+
+必要窗口消费者实际文件版`b178a35fd4067701f408282565fd2a8d66da2ec4`；ScreenshotManager文件版`000125b99d3809435d674e6d74e0c6b7831d0d34`。本轮未改消费者。
+
+### 真实取消、持图与发布因果
+
+结果窗redoWrapped调用Controller.reRecognize；其MainActor任务捕获本次imageData和generation，只在await识别后判断Task取消/窗口身份。关窗windowWillClose或换图show调用invalidateRecognition，取消任务、清句柄并递增代次；尚未开始的任务仍可运行到OCRService的Data入口。旧入口在响应取消之前先调用ScreenshotOCRDirectImageStore.image(for:)，缓存未命中会ImageIO解码并将Box(image)以NSData键存进进程期NSCache。后续CGImage入口thorough虽把取消转detached并在返回时抛取消，仍已经新增了不属于任何有效识别的缓存持有。窗口清sourceImage/imageData与发布代次无法解除这一独立根。
+
+缓存未命中的实际上游：ScreenshotManager.autoDetectQR1497–1511只以已有CGImage执行条码识别，命中后show(sourceImage:imageData:text:"",qrPayloads:selectQR:true)，这条入口不经过OCRService的Data缓存。结果窗仍安装重新识别按钮和onReRecognize回调，因此首次从二维码结果窗发起文字识别可在该缓存尚无本图时到达上述路径。原文消费者沿本次实际窄读确认，没有借缓存驱逐假设构造入口。
+
+本包在Data识别入口、任何缓存访问或解码之前复用Task.checkCancellation，已取消任务直接抛CancellationError；原reRecognize的catch按Task取消和窗口/代次条件静默退出。正常请求、缓存命中、fast/thorough、文本组装、图片像素与颜色和窗口流程保持。若取消发生在同步解码已开始之后，解码按既有同步路径完成；本包没有添加取消中断层、缓存删除或新策略。
+
+### 修改前完整函数
+
+```swift
+    public func recognizeObservations(imageData: Data,
+                                     quality: OCRQuality) async throws -> [OCRTextObservation] {
+        // 经图片缓存解码，重复识别同一张图时省一次解码
+        guard let image = ScreenshotOCRDirectImageStore.shared.image(for: imageData) else {
+            throw CaptureError.invalidImage
+        }
+        return try await recognizeObservations(image: image, quality: quality)
+    }
+```
+
+### 修改后完整函数
+
+```swift
+    public func recognizeObservations(imageData: Data,
+                                     quality: OCRQuality) async throws -> [OCRTextObservation] {
+        try Task.checkCancellation()
+        // 经图片缓存解码，重复识别同一张图时省一次解码
+        guard let image = ScreenshotOCRDirectImageStore.shared.image(for: imageData) else {
+            throw CaptureError.invalidImage
+        }
+        return try await recognizeObservations(image: image, quality: quality)
+    }
+```
+
+### 实际完整差异
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/Capture/OCR/OCRService.swift b/apps/FrsetNext/Sources/Features/Capture/OCR/OCRService.swift
+index 91d31402..3af7153d 100644
+--- a/apps/FrsetNext/Sources/Features/Capture/OCR/OCRService.swift
++++ b/apps/FrsetNext/Sources/Features/Capture/OCR/OCRService.swift
+@@ -85,6 +85,7 @@ public final class OCRService: OCRServiceProtocol {
+     /// 定位用途必须用本机 Vision（AI 通道不给坐标），故此方法不随引擎切换。
+     public func recognizeObservations(imageData: Data,
+                                      quality: OCRQuality) async throws -> [OCRTextObservation] {
++        try Task.checkCancellation()
+         // 经图片缓存解码，重复识别同一张图时省一次解码
+         guard let image = ScreenshotOCRDirectImageStore.shared.image(for: imageData) else {
+             throw CaptureError.invalidImage
+```
+
+### 直接消费者完整读回
+
+完整消费者：`apps/FrsetNext/Sources/Features/Capture/OCR/OCRService.swift` 20–26
+
+```swift
+    public func image(for data: Data) -> CGImage? {
+        let key = data as NSData
+        if let box = cache.object(forKey: key) { return box.image }
+        guard let image = ImageProcessor.cgImage(from: data) else { return nil }
+        cache.setObject(Box(image), forKey: key)
+        return image
+    }
+```
+
+完整消费者：`apps/FrsetNext/Sources/Features/Capture/OCR/OCRService.swift` 79–82
+
+```swift
+    public func recognizeText(imageData: Data, quality: OCRQuality) async throws -> String {
+        let observations = try await recognizeObservations(imageData: imageData, quality: quality)
+        return Self.assemble(Self.readingOrder(observations))
+    }
+```
+
+完整消费者：`apps/FrsetNext/Sources/Features/Capture/OCR/ScreenshotOCRWindow.swift` 780–814
+
+```swift
+    private func reRecognize() {
+        guard !isRecognizing, let data = imageData, let win = window else { return }
+        isRecognizing = true
+        let generation = recognitionGeneration
+        recognitionTask = Task { @MainActor [weak win] in
+            defer {
+                if self.recognitionGeneration == generation {
+                    self.isRecognizing = false
+                    self.recognitionTask = nil
+                }
+            }
+            do {
+                let text = try await OCRService.shared.recognizeText(imageData: data, quality: .thorough)
+                guard let win, !Task.isCancelled, self.recognitionGeneration == generation,
+                      self.window === win else { return }
+                // spec 13 §4：未读取到文字场景（0x10000d45c，重新识别为空）
+                guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    Toast.show("未读取到文字", icon: "exclamationmark.circle.fill")
+                    HapticService.shared.perform(.operationFailed)
+                    return
+                }
+                win.setResultText(text)
+                self.invalidateTranslation()
+                CaptureEventBus.onTextRecognized?(text)
+                HapticService.shared.perform(.ocr)
+            } catch {
+                guard let win, !Task.isCancelled, !error.isLLMCancellation,
+                      self.recognitionGeneration == generation,
+                      self.window === win else { return }
+                Toast.show("文字识别失败", icon: "exclamationmark.circle.fill")   // spec 13 §4：OCR 失败场景
+                HapticService.shared.perform(.operationFailed)
+                Log.error("Capture", "重新识别失败: \(error.localizedDescription)")
+            }
+        }
+    }
+```
+
+完整消费者：`apps/FrsetNext/Sources/Features/Capture/OCR/ScreenshotOCRWindow.swift` 651–656
+
+```swift
+    private func invalidateRecognition() {
+        recognitionTask?.cancel()
+        recognitionTask = nil
+        recognitionGeneration += 1
+        isRecognizing = false
+    }
+```
+
+完整消费者：`apps/FrsetNext/Sources/Features/Capture/OCR/ScreenshotOCRWindow.swift` 818–827
+
+```swift
+    public func windowWillClose(_ notification: Notification) {
+        if (notification.object as? ScreenshotOCRResultWindow) === window {
+            invalidateRecognition()
+            invalidateTranslation()
+            window = nil
+            sourceImage = nil
+            imageData = nil
+            // selectionObserver 由窗口自己 deinit 注销（见 ScreenshotOCRResultWindow.deinit）
+        }
+    }
+```
+
+CGImage入口完整读回沿原函数，仅因前面新增一行移至102–124：
+
+```swift
+    public func recognizeObservations(image: CGImage,
+                                      quality: OCRQuality = .fast) async throws -> [OCRTextObservation] {
+        switch quality {
+        case .fast:
+            return try Self.singlePass(image: image)
+        case .thorough:
+            // 整段多遍识别丢到后台线程（多遍合计几百毫秒，不能占主线程）
+            // 2026-11-26 修复：Task.detached 不继承调用方取消——用户关掉结果窗 / 取消翻译后，
+            // 仍会把多遍 Vision（含 PP-OCR 子进程、往 /tmp 写整幅 RGBA）跑完。
+            // 这里用 withTaskCancellationHandler 把外层取消转给内层任务，
+            // 且在结果返回后再查一次取消，确保取消后不把结果交回去。
+            let task = Task.detached(priority: .userInitiated) {
+                Self.multiPassSync(image: image)
+            }
+            return try await withTaskCancellationHandler {
+                let result = await task.value
+                try Task.checkCancellation()
+                return result
+            } onCancel: {
+                task.cancel()
+            }
+        }
+    }
+```
+
+进一步执行体复用原已读OCRService全文：multiPassSync现271起先构造variants、runPass锚识别，各段之间消费Task取消；runPass现482起首先Task.checkCancellation。现有thorough取消处理不会回退清理已放入NSCache的图，本包因此把既有取消判断放到新增持图之前。
+
+### 三个长期消费者与关闭边界的增量结论
+
+- 动作条CaptureActionToolbarPanel.execute429–434在点击时捕获image/url，dismiss368–381完成动画后finishDismissal383–395清currentImage/currentURL/model.preview，再执行已接受动作。替换会话同步finishDismissal且递增presentToken；旧动画不能清掉新一轮槽。这个已接受动作的局部图像随动作实际执行完解除，不把隐藏面板当成任务完成。
+- PinWindow现行0f00f957：manager.windowDidClose1675–1679移除windows及对应通知；activeWindow是weak。view.onClose、toolbar、menu和动画完成闭包均弱捕获内容/窗口；chromeHideTimer与hudHideTimer也弱捕获view。未旋转/翻转只交同CGImage，真正变换时才生成输出。annotateClicked1442–1455/copyClicked1457–1473固定点击时image与变换值，后台操作不持view；关闭钉图后已接受标注/复制仍完成。lastImage为再次钉图保留，不能当作关窗遗漏。
+- OCR结果窗show同PNG增量允许autoQR/文字分别到达；窗口控制器关窗时取消自己的重新识别/翻译、清持图和窗口。selectionObserver弱捕获窗口并在deinit注销；文字流式Timer弱捕获滚动视图，窗口退出后下一tick自行invalidate，未形成持图强环。ScreenshotManager.captureGeneration及recognitionTask/qrRecognitionTask属于截图任务，替换截图/cancelCapture取消；关闭结果窗只取消窗口自己的任务。该范围如需“关闭结果窗同时取消另一路尚未完成的自动QR/首次OCR”需要明确其属于哪次截图，当前未以无身份的全局取消覆盖另一有效操作。
+
+三个消费者路径截至当前源码没有另一项已定案释放缺陷；原PNG独立成图、手动二维码取消和结果窗流式修复直接复用。缓存驱逐时刻、Vision实际返回时刻、关闭后最终图像/provider驻留、同PNG不同CGImage底层页共享继续原实机TODO。本包没有把源级路径关联为约2GB现场原因；旧SIGBUS/安装反汇编及B诊断记录沿原结果。
+
+### 稳定交接
+
+源码状态FIXED，统一编译/实机字段由Plato按原安排处理。OCRService.swift和本节完整读回后停写；共享CSV/台账/docs/Git仅整合者写。当前若无正式send_input，交主协调转原MD稳定行段，不记录虚拟接收回执。
+
+
+

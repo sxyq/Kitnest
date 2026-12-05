@@ -85,6 +85,7 @@ public final class OCRService: OCRServiceProtocol {
     /// 定位用途必须用本机 Vision（AI 通道不给坐标），故此方法不随引擎切换。
     public func recognizeObservations(imageData: Data,
                                      quality: OCRQuality) async throws -> [OCRTextObservation] {
+        try Task.checkCancellation()
         // 经图片缓存解码，重复识别同一张图时省一次解码
         guard let image = ScreenshotOCRDirectImageStore.shared.image(for: imageData) else {
             throw CaptureError.invalidImage
