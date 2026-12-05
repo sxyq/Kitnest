@@ -68,7 +68,6 @@ echo "== 资源 =="
 # 签完再添加文件会导致签名失效（资源被判定为篡改），故拷贝严格排在签名步骤之前（契约 §10.2）。
 if [ -d "$ROOT/Resources" ]; then
   rsync "${COPY_ARGS[@]}" "$ROOT/Resources/" "$APP/Contents/Resources/" || exit $?
-  find "$APP/Contents/Resources" -name '._*' -delete
   find "$APP/Contents/Resources" -name 'Localizable.strings' | sort | sed 's/^/  打包: /'
 else
   echo "  （无 Resources/ 目录，跳过本地化资源打包）"
@@ -83,6 +82,10 @@ if [ -f "$ROOT/Vendor/ocr/libonnxruntime.dylib" ]; then
 else
   echo "  （无 Vendor/ocr/libonnxruntime.dylib，跳过本地 OCR 运行时）"
 fi
+
+# 签名前移除复制到 bundle 的 AppleDouble 与扩展属性；源文件保持不变。
+find "$APP" -name '._*' -delete
+xattr -cr "$APP"
 
 echo "== 资源预检 =="
 # 编译前显式打印 swap 水位：本机 16GB + swap 近满时，任何 -O 编译都可能被 SIGKILL。
