@@ -39,18 +39,18 @@ final class LongScreenshotCaptureStream {
         }
 
         // ② 全局 keyDown：只处理 Esc（观察不拦截，目标 App 行为不受影响）
-        globalKeyMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
+        globalKeyMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown]) { [weak session] event in
             guard event.keyCode == 0x35 else { return }
-            DispatchQueue.main.async { self?.session?.cancel() }
+            DispatchQueue.main.async { [weak session] in session?.cancel() }
         }
         // ③ 本 App 聚焦时：Esc 取消 / Return 完成（Return 不再全局监听）
-        localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
+        localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { [weak session] event in
             switch event.keyCode {
             case 0x35:
-                DispatchQueue.main.async { self?.session?.cancel() }
+                DispatchQueue.main.async { [weak session] in session?.cancel() }
                 return nil
             case 0x24:
-                DispatchQueue.main.async { self?.session?.finish() }
+                DispatchQueue.main.async { [weak session] in session?.finish() }
                 return nil
             default:
                 return event
