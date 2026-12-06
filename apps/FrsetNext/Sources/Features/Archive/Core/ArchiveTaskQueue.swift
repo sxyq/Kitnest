@@ -217,13 +217,19 @@ public final class ArchiveTaskQueue: ObservableObject {
 
     // MARK: 汇总（进度面板顶部）
 
-    public var runningCount: Int { tasks.filter { $0.state == .running }.count }
-    public var waitingCount: Int { tasks.filter { $0.state == .waiting }.count }
-    public var failedCount: Int { tasks.filter { $0.state == .failed }.count }
     /// 有任务未收尾（退出/关窗保护的判据）
     public var hasActiveTasks: Bool { tasks.contains { !$0.isFinished } }
     public var summaryText: String {
-        "运行中 \(runningCount) · 等待 \(waitingCount) · 失败 \(failedCount)"
+        var counts = (running: 0, waiting: 0, failed: 0)
+        for task in tasks {
+            switch task.state {
+            case .running: counts.running += 1
+            case .waiting: counts.waiting += 1
+            case .failed: counts.failed += 1
+            case .done, .cancelled: break
+            }
+        }
+        return "运行中 \(counts.running) · 等待 \(counts.waiting) · 失败 \(counts.failed)"
     }
 
     public func clearFinished() {

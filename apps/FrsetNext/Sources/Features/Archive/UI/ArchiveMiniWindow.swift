@@ -255,7 +255,11 @@ struct ArchiveMiniView: View {
     }
 
     private var sortedEntries: [ArchiveEntry] {
-        model.entries.filter { $0.isDirectory } + model.entries.filter { !$0.isDirectory }
+        var result: [ArchiveEntry] = []
+        result.reserveCapacity(model.entries.count)
+        for entry in model.entries where entry.isDirectory { result.append(entry) }
+        for entry in model.entries where !entry.isDirectory { result.append(entry) }
+        return result
     }
 
     private var footer: some View {

@@ -132,7 +132,7 @@ final class ArchiveFileBoxModel: ObservableObject {
     }
 
     /// 来源权限提示汇总
-    var unreadableCount: Int { items.filter { !$0.isReadable }.count }
+    var unreadableCount: Int { items.reduce(0) { $0 + ($1.isReadable ? 0 : 1) } }
 }
 
 // MARK: - 浮窗内容
@@ -156,8 +156,9 @@ struct ArchiveFileBoxView: View {
             } else {
                 fileList
             }
-            if model.unreadableCount > 0 {
-                permissionHint
+            let unreadableCount = model.unreadableCount
+            if unreadableCount > 0 {
+                permissionHint(unreadableCount: unreadableCount)
             }
         }
         .frame(width: 300, height: 360)
@@ -249,11 +250,11 @@ struct ArchiveFileBoxView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var permissionHint: some View {
+    private func permissionHint(unreadableCount: Int) -> some View {
         HStack(spacing: 4) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 11))
-            Text("\(model.unreadableCount) 个文件不可读，压缩前请检查权限（系统设置 → 隐私与安全性 → 文件与文件夹）")
+            Text("\(unreadableCount) 个文件不可读，压缩前请检查权限（系统设置 → 隐私与安全性 → 文件与文件夹）")
                 .font(.system(size: 11))
                 .lineLimit(2)
         }

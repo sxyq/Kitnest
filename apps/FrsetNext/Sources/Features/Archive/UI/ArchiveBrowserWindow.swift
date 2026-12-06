@@ -352,7 +352,15 @@ public final class ArchiveBrowserModel: ObservableObject {
     // MARK: 选中
 
     public var selectedEntries: [ArchiveEntry] {
-        visibleEntries.filter { selection.contains($0.path) }
+        if searchText.isEmpty {
+            return visibleEntries.filter { selection.contains($0.path) }
+        }
+        let query = searchText
+        return entries.filter { entry in
+            selection.contains(entry.path)
+                && (showAuxiliary || !ArchiveCore.isAuxiliary(entry.path))
+                && entry.path.localizedCaseInsensitiveContains(query)
+        }
     }
 
     /// v127（ArcZip P1）：图标视图点选（⌘ 切换 / ⇧ 连选 / 普通点选）

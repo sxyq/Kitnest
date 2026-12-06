@@ -9906,3 +9906,113 @@ peak memory footprint = 14025328 B
 task-resources编译加执行批次结果：status=completed、exit_code=0、duration_seconds=2.564115、cpu_seconds=1.7675669999999999、cpu_avg_cores=0.6893477866632346、max_rss_bytes=216891392。CPU口径`waited_children_cpu_time`，RSS口径`waited_children_max_rss_not_tree_peak`；任务树同时峰值、平均内存及峰值CPU未知。共享资源历史保持在`/Users/sunyiyang/.agent-global/task-resources/history.jsonl`。
 
 本包完整读回后停写，仅交方法量测与上述精确剩余UI项，原FIXED/历史身份不变。本批无用途临时物为`/tmp/kitnest-pin-sample.mxWX5X/production.swift`、`main.swift`、`run.sh`、`spec.json`、`plan.json`、`pin_sample`，交付时逐项删除后删除空目录；真实PNG、共享历史及既有模块缓存保留。计算槽释放，后续批次另行统一安排。
+
+## ARCHIVE-SELECTION-MINI-ARRAYS：两处原属性源码最小改动，FIXED
+
+### 原完整身份与读取版
+
+共同字段：module=Archive，kind=var，has_body=1，property_kind=computed，accessors=get，feature_id=ARCHIVE，doc_path=docs/20-源码实现/Features/Archive/模块说明.md。开始修改时两文件工作区差异均为空；只改下表原getter，无消费者签名变化。
+
+| file / owner / name | 完整signature | 原表line / 原reviewed_revision / 原状态 | 实际文件读取版与本包状态 |
+| --- | --- | --- | --- |
+| Features/Archive/UI/ArchiveBrowserWindow.swift / ArchiveBrowserModel / selectedEntries | `public var selectedEntries: [ArchiveEntry]` | 354 / `c84d3c9dbb396f2b7cd31e96d8adc620905bc4d8+WORKTREE(reload+1/-1已交)` / NEEDS_MEASUREMENT | `92df9a4d1362dc2acd90eb8909d82df75720e827` + WORKTREE本包+9/-1；FIXED |
+| Features/Archive/UI/ArchiveMiniWindow.swift / ArchiveMiniView / sortedEntries | `private var sortedEntries: [ArchiveEntry]` | 257 / `b37338950add598839924576672b4f0c1a688370` / NEEDS_MEASUREMENT | `d1c1526c3826f1ff1b74da3081f026c3aa32a223` + WORKTREE本包+5/-1；FIXED |
+
+### selectedEntries：完整前后体与同范围依据
+
+改前：
+
+```swift
+    public var selectedEntries: [ArchiveEntry] {
+        visibleEntries.filter { selection.contains($0.path) }
+    }
+```
+
+改后（354–364）：
+
+```swift
+    public var selectedEntries: [ArchiveEntry] {
+        if searchText.isEmpty {
+            return visibleEntries.filter { selection.contains($0.path) }
+        }
+        let query = searchText
+        return entries.filter { entry in
+            selection.contains(entry.path)
+                && (showAuxiliary || !ArchiveCore.isAuxiliary(entry.path))
+                && entry.path.localizedCaseInsensitiveContains(query)
+        }
+    }
+```
+
+完整读取当前`visibleEntries`（141–160）：非空query的原序逻辑为全包entries逐项排除aux，再localizedCaseInsensitiveContains，最后本getter对全部搜索命中项另做selection过滤。现在仍遍历全包并保留entries顺序，先做同一selection路径判定；只对选中路径的条目执行原aux/search谓词，直接生成最终选中数组，不再构造整份搜索结果中间数组。没有遍历Set来改变结果顺序，没有缩到currentPath，没有重排/去重或丢掉被选中的可见条目。
+
+空query仍走原`visibleEntries.filter`，因此childIndex惰性代次、当前层级、隐式目录合成、目录在前与localizedStandardCompare排序（原rebuildChildIndexIfNeeded 181–217）全部沿原实现。非空query保留原全包范围及localizedCaseInsensitiveContains，不引用childIndex，辅助文件showAuxiliary语义相同。该getter仍为同步计算，不新增状态、缓存、取消或后台任务。
+
+必要直接消费者已读：本文件`performAddFiles(_:temporaryDirectories:)`用first目录决定添加位置；`deleteSelected()`/`renameSelected()`/`extractSelected()`取同一可见选择及first/数组；`copyEntryPathsToPasteboard()`保留无可见选中时selection回退与原排序；`ArchiveInspectorContent.init(model:)`对相同选中集汇总size。外部`ArchiveEntryTable.rightMouseDown(with:)`（ArchiveEntryTable.swift:50–60）、ArchiveEntryDrag.swift的`menuPreview/menuEnter/menuOpenExternal`（105–128）及拖出targets（223–235）依赖原first或原有序数组。改后完整回读getter、visibleEntries、extractSelected和多选详情消费者；其他消费者无源码差异。所有变更只减少派生筛选工作，不改变selection写入、reload代次、预览/取消或提取路径。
+
+### sortedEntries：完整前后体与分组依据
+
+改前：
+
+```swift
+    private var sortedEntries: [ArchiveEntry] {
+        model.entries.filter { $0.isDirectory } + model.entries.filter { !$0.isDirectory }
+    }
+```
+
+改后（257–263）：
+
+```swift
+    private var sortedEntries: [ArchiveEntry] {
+        var result: [ArchiveEntry] = []
+        result.reserveCapacity(model.entries.count)
+        for entry in model.entries where entry.isDirectory { result.append(entry) }
+        for entry in model.entries where !entry.isDirectory { result.append(entry) }
+        return result
+    }
+```
+
+原两份filter数组再拼接改为单个预留容量的结果数组；仍两次顺序遍历，目录与非目录各组均保持model.entries原序，没有增加比较器或排序复杂度。每个条目恰进入一组，因此容量为原entries.count；没有假定原输入已目录分组，也没有对原条目去重。
+
+完整读取`ArchiveMiniModel.reload()`（124–131）：ArchiveCore.list回调仍仅发布entries/loading/listError；`ArchiveMiniView.content`（222–255）的原错误/loading/empty分支不变，唯一sortedEntries消费者`ForEach(sortedEntries, id: \.id)`（248–250）仍将同一条目交MiniEntryRow与model.openEntry。模型的isPinned只影响窗口层级；无新增持久派生数组、缓存或失效规则。改后完整回读getter与content消费者。
+
+### 本次实际源码差异
+
+```diff
+--- a/apps/FrsetNext/Sources/Features/Archive/UI/ArchiveBrowserWindow.swift
++++ b/apps/FrsetNext/Sources/Features/Archive/UI/ArchiveBrowserWindow.swift
+@@ -352,7 +352,15 @@ public final class ArchiveBrowserModel: ObservableObject {
+     // MARK: 选中
+ 
+     public var selectedEntries: [ArchiveEntry] {
+-        visibleEntries.filter { selection.contains($0.path) }
++        if searchText.isEmpty {
++            return visibleEntries.filter { selection.contains($0.path) }
++        }
++        let query = searchText
++        return entries.filter { entry in
++            selection.contains(entry.path)
++                && (showAuxiliary || !ArchiveCore.isAuxiliary(entry.path))
++                && entry.path.localizedCaseInsensitiveContains(query)
++        }
+     }
+ 
+     /// v127（ArcZip P1）：图标视图点选（⌘ 切换 / ⇧ 连选 / 普通点选）
+--- a/apps/FrsetNext/Sources/Features/Archive/UI/ArchiveMiniWindow.swift
++++ b/apps/FrsetNext/Sources/Features/Archive/UI/ArchiveMiniWindow.swift
+@@ -255,7 +255,11 @@ struct ArchiveMiniView: View {
+     }
+ 
+     private var sortedEntries: [ArchiveEntry] {
+-        model.entries.filter { $0.isDirectory } + model.entries.filter { !$0.isDirectory }
++        var result: [ArchiveEntry] = []
++        result.reserveCapacity(model.entries.count)
++        for entry in model.entries where entry.isDirectory { result.append(entry) }
++        for entry in model.entries where !entry.isDirectory { result.append(entry) }
++        return result
+     }
+ 
+     private var footer: some View {
+```
+
+实际git diff --numstat为Browser +9/-1、Mini +5/-1，总+14/-2。源码完整体与必要消费者阅读/改后回读已完成，状态仅FIXED。原真实src.zip/parser量测9737–9830没有执行这两个UI属性，不能复用其时长或字段等价结果为本包实测；本次未制造条目或新增benchmark。原大归档搜索/选中、Mini大列表运行耗时与交互TODO保留；必要primary编译由Plato统一串行执行。两业务源码及本节读回后停写；共享原表、模块资料、索引和Git由Plato整合。本轮没有新的重计算、UI或临时产物。
