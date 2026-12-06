@@ -9829,3 +9829,80 @@ feed中位220.563128→217.122917ms，第三对223.584339→276.198174ms变慢�
 
 下一候选仅准备输入与原证据：module=Capture，file=Features/Capture/Pin/PinWindow.swift，owner=PinStyle，kind=func，name=sampledBorderColor，signature=`public static func sampledBorderColor(for image: CGImage?) -> NSColor`，has_body=1，feature_id=CAPTURE，原表line=68、reviewed_revision=48c5fb11、review_status=NEEDS_MEASUREMENT。真实输入复用`/Volumes/Lexar/Project/kitnest-performance/docs/assets/website-shots/settings.png`（234,604 B、1880×1304）。现行方法只建32×32×4=4,096 B取样位图、统计四周3px环共348点；一份源图解码RGBA为9,806,080 B量级，运行时/解码瞬态另计。原消费者为`PinImageView.autoBorderColor`懒属性（658）及描边颜色选择（673），原48c5fb11证据说明仅自动色且borderWidth>0首次描边触发。可离屏仅执行生产取样与颜色返回，不运行Pin窗口/draw或剪贴板；本轮尚未准备或执行该候选，计算槽保留给20。
 
+## PIN-AUTO-BORDER-REAL-PNG：生产方法首调用、返回色与暖调用成本
+
+### 完整原键与实际范围
+
+module=Capture；file=Features/Capture/Pin/PinWindow.swift；owner=PinStyle；kind=func；name=sampledBorderColor；signature=`public static func sampledBorderColor(for image: CGImage?) -> NSColor`；has_body=1；property_kind/accessors为空；feature_id=CAPTURE；doc_path=docs/20-源码实现/Features/Capture/模块说明.md；原表line=68、lines=31、reviewed_revision=48c5fb11、review_status=NEEDS_MEASUREMENT。
+
+实际读取文件最后提交版为`0f00f957bfc80946ee0516fb2d7412295f0f78fa`，读取时该文件工作区差异为空；当前方法完整体68–98行原样提取到一次性Swift入口。本批业务源码差异0，没有优化候选或新增缓存。
+
+原`perf_issue`为“自动描边首次显示仍同步缩放整图，耗时待实测”；原`measurement`为“源码追读 init 与 draw 确认，仅 borderWidth > 0 且使用自动色时触发采样；自动色主线程耗时待授权时段实测”。本批直接在命令行主线程执行该生产方法，实际覆盖分配32×32上下文、源图缩放、边缘亮度累加及返回NSColor；不运行`PinImageView.draw`、窗口首次显示或帧时序。方法子项已取得数据，原键仍保留NEEDS_MEASUREMENT，剩余仅实际Pin首次自动描边/主线程帧延迟，不扩大为其他窗口的验证要求。
+
+### 真实输入、采样与消费者条件
+
+输入`/Volumes/Lexar/Project/kitnest-performance/docs/assets/website-shots/settings.png`，234,604 B，PNG IHDR为1880×1304、8-bit、color_type=6。ImageIO实际得到CGImage为32bits/pixel、bytesPerRow=7520；对应逻辑像素跨度9,806,080 B。输入文件用每块65,536 B、16MiB/s串行读入一次，创建一个CGImage供全部方法调用复用；没有反复解码输入或持有多帧。
+
+原方法每次只创建32×32×4=4,096 B目标位图，使用原DeviceRGB及premultipliedLast，`ctx.draw`把源图缩到32×32；扫描1024个坐标，仅四周3px环的348点参与原式`0.2126*r + 0.7152*g + 0.0722*b`，顺序不变。没有按源图1880×1304逐像素Swift遍历。
+
+直接消费者：`PinImageView.image`为`let`（653），`private lazy var autoBorderColor`（658）调用本方法，`borderColor`（667–675）只在非white/black/accent时读取自动色，`draw`的`borderWidth > 0`分支（702–713）才消费描边色。宽度/颜色菜单（1371–1378）仅改appearance并`needsDisplay=true`；同一视图的lazy值不失效，切回auto复用原结果，图像不可在此视图内换源。每张新钉图构造新`PinnedScreenshotContentView`（1508起），新的图像对象有独立首次计算。暖调用用于限定方法成本，不记成真实draw每次都重新采样。
+
+### 一次固定批次与原始方法结果
+
+只编译一次生产方法原文及轻量入口，`swiftc -O -j 1 -num-threads 1`、无WMO、nice10；20次方法调用在同一命令行主线程串行执行，每次用autoreleasepool释放临时对象，计时只包住生产方法。取色/一致性比较/输出在计时区外。未启动NSApplication、窗口或任何采样探针。
+
+```text
+input /Volumes/Lexar/Project/kitnest-performance/docs/assets/website-shots/settings.png fileBytes 234604 width 1880 height 1304 bitsPerPixel 32 bytesPerRow 7520 readWithRateLimitMs 19.414459 imageCreationMs 38.115541 mainThread true
+call 1 nanoseconds 41980750 white 0.08 alpha 0.45
+call 2 nanoseconds 37833 white 0.08 alpha 0.45
+call 3 nanoseconds 7959 white 0.08 alpha 0.45
+call 4 nanoseconds 9625 white 0.08 alpha 0.45
+call 5 nanoseconds 5375 white 0.08 alpha 0.45
+call 6 nanoseconds 5209 white 0.08 alpha 0.45
+call 7 nanoseconds 738500 white 0.08 alpha 0.45
+call 8 nanoseconds 15792 white 0.08 alpha 0.45
+call 9 nanoseconds 3834 white 0.08 alpha 0.45
+call 10 nanoseconds 5500 white 0.08 alpha 0.45
+call 11 nanoseconds 3417 white 0.08 alpha 0.45
+call 12 nanoseconds 4250 white 0.08 alpha 0.45
+call 13 nanoseconds 5459 white 0.08 alpha 0.45
+call 14 nanoseconds 3166 white 0.08 alpha 0.45
+call 15 nanoseconds 2750 white 0.08 alpha 0.45
+call 16 nanoseconds 2667 white 0.08 alpha 0.45
+call 17 nanoseconds 2666 white 0.08 alpha 0.45
+call 18 nanoseconds 2667 white 0.08 alpha 0.45
+call 19 nanoseconds 2666 white 0.08 alpha 0.45
+call 20 nanoseconds 2625 white 0.08 alpha 0.45
+method PinStyle.sampledBorderColor calls 20 firstCallMs 41.98075 warmCalls 19 warmMedianMs 0.00425 warmP95Ms 0.7385 warmMaxMs 0.7385 allReturnedColorsEqual true
+```
+
+暖调用19次中位取排序索引9，P95取ceil(19×0.95)-1=18，因而本批P95与max相同。首调用41.98075ms覆盖本入口首次上下文绘制/原方法执行，现有数据没有把这段时间细分为ImageIO惰性解码、CoreGraphics或NSColor首次使用和调度成本；不把它单独命名为缩放耗时，也不将0.00425ms写成真实窗口首次描边耗时。创建CGImage的38.115541ms另计，未强制预解码或改变生产色彩处理。
+
+全部20次返回原方法的深色分支`NSColor(white: 0.08, alpha: 0.45)`，NSColor相等比较全部true。没有修改公式、采样像素、颜色空间、lazy触发、动态外观或源码。没有由这批单图结果提出新优化。
+
+### 固定资源、原生统计与交付
+
+task-resources在批次启动前一次选定本机普通磁盘workers=1、threads=1、batch=20、nice10。建议内存预算0、memory pressure=warning、Swap余量低于2GiB，按固定单工位完成；批内不持续采样或调参。
+
+方法进程由原生`/usr/bin/time -l`直接提供：
+
+```text
+0.40 real 0.02 user 0.02 sys
+maximum resident set size = 22626304 B
+page reclaims = 1439
+page faults = 356
+swaps = 0
+block input operations = 0
+block output operations = 0
+voluntary context switches = 201
+involuntary context switches = 708
+instructions retired = 376374434
+cycles elapsed = 170748096
+peak memory footprint = 14025328 B
+```
+
+此RSS/footprint覆盖输入读取、ImageIO源图创建、20次方法、AppKit等运行时及结果输出；不是4096B目标缓冲的单独峰值。`swaps=0`仅为该原生子进程统计，不表述整机Swap状态改善。
+
+task-resources编译加执行批次结果：status=completed、exit_code=0、duration_seconds=2.564115、cpu_seconds=1.7675669999999999、cpu_avg_cores=0.6893477866632346、max_rss_bytes=216891392。CPU口径`waited_children_cpu_time`，RSS口径`waited_children_max_rss_not_tree_peak`；任务树同时峰值、平均内存及峰值CPU未知。共享资源历史保持在`/Users/sunyiyang/.agent-global/task-resources/history.jsonl`。
+
+本包完整读回后停写，仅交方法量测与上述精确剩余UI项，原FIXED/历史身份不变。本批无用途临时物为`/tmp/kitnest-pin-sample.mxWX5X/production.swift`、`main.swift`、`run.sh`、`spec.json`、`plan.json`、`pin_sample`，交付时逐项删除后删除空目录；真实PNG、共享历史及既有模块缓存保留。计算槽释放，后续批次另行统一安排。
