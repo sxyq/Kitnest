@@ -12858,6 +12858,14 @@ index d15ca823..a935aaa8 100644
 
 整合读回：原25键及16个新/迁移身份均在原审查记录/台账唯一匹配；5个旧签名记REMOVE并保留原阅读，32个变化现行键FIXED、4必要未改消费者沿原状态。func_table仅两文件生成一次，现行声明195→206，原索引按+142行/+11声明同步；CodeGraph两文件/231节点exit0。原性能问题与未覆盖运行条件留在原行，未执行UI或新量测。
 
+## 2026-12-06 PIN-SMALL-FADE-CLOSE：淡出期间缩图保留关闭按钮
+
+源码仅Pin/PinWindow.swift +3/-1：hideChrome的0.18秒淡出完成回调按当前isSmallMode设置closeButton.isHidden，小图恢复alphaValue=1。入口守卫、chromeVisible及动画时长保持；缩放经applyZoom/setScale→窗口frame→layout后，完成回调继续保留小图关闭入口。
+
+复用本包已记录的单primary/344上下文类型编译：Swift6.4.2沿Swift5/arm64 macOS13、原SDK及桥接头；单frontend/线程1/no-WMO/nice10/普通磁盘。1.807963208秒、exit0、0错误、1条既有discardableResult警告；waited-children CPU1.000122秒、最大RSS246759424字节，任务树峰值未知。W-044保留淡出期间跨阈值、点击关闭及正常尺寸收起/重显待实机。
+
+原函数清单12890行全部保留，仅Pin文件63行变化：62行坐标+2，hideChrome一行更新体行数/复杂度与本包证据；与当前源码221声明一致。台账补齐59个坐标，两原索引仅同步Pin段及总行数+2，不运行全量清单生成器。原PIN-PREPARE-CHAIN增补另留工作区，不随本包提交。
+
 
 
 

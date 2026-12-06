@@ -58,6 +58,8 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 
 ### 仍准确（保留）
 
+- 钉图小模式关闭（2026-12-06）：hideChrome入口的isSmallMode判断只约束新淡出；0.18秒动画期间缩图后，完成回调也须按当前模式保留关闭钮并恢复alpha=1。只读源码与一次primary编译已完成，跨阈值交互沿W-044待实机。
+
 - 剪贴板后台匹配（2026-11-30）：`clipboard.$items` 回调直接把发布数组传入 `refreshClipboardMatches(items:)`；`@Published` 在赋值前发送，不能在该回调回读旧 `clipboard.items` 后缓存结果。设置预览只随样例变化刷新；新条目、编辑及删除后的窗口交互待实机量测。
 
 - 单文件Swift类型编译（2026-11-30）：`nice -n 10 swiftc -frontend -typecheck -primary-file <变更文件> <其余主应用源码>`沿原SDK、arm64 macOS13、Swift5和FrsetStatsBar桥接头运行；直接使用一个前端，不传驱动参数`-j`或WMO参数，复用已有系统/项目模块缓存。排除MemoryHelper、OCRHelper与`._*`，每次重算上下文数；344个其余源码只作上下文。2026-11-29工具窗和系统按钮文件的历史耗时分别为1.22秒、1.08秒。

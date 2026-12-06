@@ -880,7 +880,9 @@ final class PinnedScreenshotContentView: PinImageView {
         }, completionHandler: { [weak self] in
             guard let self, !self.chromeVisible else { return }
             self.toolbar.isHidden = true
-            self.closeButton.isHidden = true
+            // 淡出期间缩成小图时，保留当前模式唯一的鼠标关闭入口。
+            self.closeButton.isHidden = !self.isSmallMode
+            if self.isSmallMode { self.closeButton.alphaValue = 1 }
         })
     }
 
