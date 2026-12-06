@@ -1,5 +1,11 @@
 # 20-源码实现
 
+## 2026-12-06 工具读写与归档提取证据
+
+`tools/func_table.py`当前文件版`fbd615c678ac52405304b0a6f729d5d014d80cd1`补记`read_csv(path)`与`write_csv(path, rows, fieldnames)`。前者以`newline`保留CSV字段内换行；后者复用未变化记录的原始表示，只重写发生变化的记录。调用路径包括函数表生成器、台账与reconcile工具，均为离线串行资料处理。
+
+归档脚本`docs/90-历史归档/性能审计/extract_ast_csv.py`按文件版`d1e2115f18a656ea87a93d6f13a6160263f5b8c5`记录`swift_scope_stack`、`count_params`及顶层执行，共2个函数和1个顶层项。108行脚本导入时即遍历并写CSV，`ROOT`/`OUT`仍指向旧`frset-rebuild`目录，且没有`__main__`保护；这是历史归档脚本，不作为现行工具入口。
+
 ## 2026-12-04 工具Swift二十七个存储原键
 
 B稳定tools_swift_stored_complete_increment进入原非Swift清单及原审查记录/台账/属性表：tools/pasteboard_backup.swift十二键实际版3de45398b5a3ec57b8694174bbb141437b7676c6，tools/shotkit.swift十五键实际版9716aac9cf0aa329f48f354190f813451d22ebc8，均REVIEWED_OK/has_body0。source_scope=tool，顶层及while/do局部值沿原stored身份，单列为现有第一方工具，不计普通生产入口或新增执行体。
