@@ -366,20 +366,9 @@ struct StorageManagerRootView: View {
 
     private var candidates: [CleanupCandidate] { store.candidates() }
 
-    private var selectedBytes: Int64 {
-        DiskIndexStore.independentPaths(Array(selectedPaths)).reduce(Int64(0)) {
-            $0 + (DiskIndexStore.findNode(store.snapshot?.root, path: $1)?.size ?? 0)
-        }
-    }
-
     /// 全部可清理项合计（大数字主指标——用户点开面板最想知道的就是「能腾出多少」）
     private var cleanableBytes: Int64 {
         candidates.reduce(Int64(0)) { $0 + $1.node.size }
-    }
-
-    /// 其中「确认后清理」的部分（常见缓存）
-    private var safeBytes: Int64 {
-        candidates.filter { $0.safe }.reduce(Int64(0)) { $0 + $1.node.size }
     }
 
     /// 磁盘整体已用（对比索引量用：两者差额来自系统卷 / TCC 保护目录 / APFS 快照）
@@ -718,7 +707,7 @@ struct StorageManagerRootView: View {
                 Spacer()
                 // 空清单不显示全选（否则一个 0 项也会显示「取消全选」，像是已选中了东西）
                 if !candidates.isEmpty {
-                    let all = Set(candidates.map { $0.id })
+                    let all = Set(candidates.lazy.map { $0.id })
                     Button(all.isSubset(of: selectedPaths) ? "取消全选" : "全选") {
                         if all.isSubset(of: selectedPaths) { selectedPaths.subtract(all) }
                         else { selectedPaths.formUnion(all) }
@@ -734,7 +723,11 @@ struct StorageManagerRootView: View {
             Divider()
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
-                    Text("已选 \(DiskIndexStore.independentPaths(Array(selectedPaths)).count) 项")
+                    let selected = DiskIndexStore.independentPaths(Array(selectedPaths))
+                    let selectedBytes = selected.reduce(Int64(0)) {
+                        $0 + (DiskIndexStore.findNode(store.snapshot?.root, path: $1)?.size ?? 0)
+                    }
+                    Text("已选 \(selected.count) 项")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .help("父目录包含的子项只计一次")

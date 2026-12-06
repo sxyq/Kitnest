@@ -10016,3 +10016,432 @@ task-resources编译加执行批次结果：status=completed、exit_code=0、dur
 ```
 
 实际git diff --numstat为Browser +9/-1、Mini +5/-1，总+14/-2。源码完整体与必要消费者阅读/改后回读已完成，状态仅FIXED。原真实src.zip/parser量测9737–9830没有执行这两个UI属性，不能复用其时长或字段等价结果为本包实测；本次未制造条目或新增benchmark。原大归档搜索/选中、Mini大列表运行耗时与交互TODO保留；必要primary编译由Plato统一串行执行。两业务源码及本节读回后停写；共享原表、模块资料、索引和Git由Plato整合。本轮没有新的重计算、UI或临时产物。
+
+## STORAGE-CONTROLS-LOCAL-SELECTION：局部复用与safeBytes删除稳定包
+
+### 原身份、读取版及改动边界
+
+唯一业务文件`apps/FrsetNext/Sources/Features/Monitor/Storage/StorageManagerWindow.swift`，实际文件读取版`e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56`；修改开始该文件工作区差异为空。本包以该文件版+WORKTREE标识，实际差异+6/-13。新目录Monitor/Storage及其Monitor父目录未提供额外AGENTS；沿已完整读取且未变的全局/项目规则、review-governance、kitnest-perf-lens与FastAnything方法处理，不迁移语言。
+
+原CSV实际五个目标及本次补充删除的safeBytes完整原记录如下，保留原身份及历史阅读版；perf_issue实际为`—`，measurement为空。safeBytes原action=KEEP，本次去向明确改为REMOVE：
+
+```json
+[
+  {
+    "module": "Monitor",
+    "file": "Features/Monitor/Storage/StorageManagerWindow.swift",
+    "owner": "StorageManagerRootView",
+    "kind": "var",
+    "name": "selectedBytes",
+    "signature": "private var selectedBytes: Int64",
+    "has_body": "1",
+    "property_kind": "computed",
+    "accessors": "get",
+    "line": "369",
+    "lines": "5",
+    "feature_id": "STORAGE",
+    "doc_path": "docs/20-源码实现/Features/Monitor/Storage/模块说明.md",
+    "review_status": "NEEDS_MEASUREMENT",
+    "reviewed_revision": "e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56",
+    "perf_issue": "—",
+    "measurement": ""
+  },
+  {
+    "module": "Monitor",
+    "file": "Features/Monitor/Storage/StorageManagerWindow.swift",
+    "owner": "StorageManagerRootView",
+    "kind": "var",
+    "name": "cleanableBytes",
+    "signature": "private var cleanableBytes: Int64",
+    "has_body": "1",
+    "property_kind": "computed",
+    "accessors": "get",
+    "line": "376",
+    "lines": "3",
+    "feature_id": "STORAGE",
+    "doc_path": "docs/20-源码实现/Features/Monitor/Storage/模块说明.md",
+    "review_status": "NEEDS_MEASUREMENT",
+    "reviewed_revision": "e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56",
+    "perf_issue": "—",
+    "measurement": ""
+  },
+  {
+    "module": "Monitor",
+    "file": "Features/Monitor/Storage/StorageManagerWindow.swift",
+    "owner": "StorageManagerRootView",
+    "kind": "var",
+    "name": "header",
+    "signature": "private var header: some View",
+    "has_body": "1",
+    "property_kind": "computed",
+    "accessors": "get",
+    "line": "615",
+    "lines": "67",
+    "feature_id": "STORAGE",
+    "doc_path": "docs/20-源码实现/Features/Monitor/Storage/模块说明.md",
+    "review_status": "NEEDS_MEASUREMENT",
+    "reviewed_revision": "e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56",
+    "perf_issue": "—",
+    "measurement": ""
+  },
+  {
+    "module": "Monitor",
+    "file": "Features/Monitor/Storage/StorageManagerWindow.swift",
+    "owner": "StorageManagerRootView",
+    "kind": "var",
+    "name": "candidateControls",
+    "signature": "private var candidateControls: some View",
+    "has_body": "1",
+    "property_kind": "computed",
+    "accessors": "get",
+    "line": "713",
+    "lines": "82",
+    "feature_id": "STORAGE",
+    "doc_path": "docs/20-源码实现/Features/Monitor/Storage/模块说明.md",
+    "review_status": "NEEDS_MEASUREMENT",
+    "reviewed_revision": "e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56",
+    "perf_issue": "—",
+    "measurement": ""
+  },
+  {
+    "module": "Monitor",
+    "file": "Features/Monitor/Storage/StorageManagerWindow.swift",
+    "owner": "StorageManagerRootView",
+    "kind": "var",
+    "name": "agentSheet",
+    "signature": "private var agentSheet: some View",
+    "has_body": "1",
+    "property_kind": "computed",
+    "accessors": "get",
+    "line": "1257",
+    "lines": "60",
+    "feature_id": "STORAGE",
+    "doc_path": "docs/20-源码实现/Features/Monitor/Storage/模块说明.md",
+    "review_status": "NEEDS_MEASUREMENT",
+    "reviewed_revision": "e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56",
+    "perf_issue": "—",
+    "measurement": ""
+  },
+  {
+    "module": "Monitor",
+    "file": "Features/Monitor/Storage/StorageManagerWindow.swift",
+    "owner": "StorageManagerRootView",
+    "kind": "var",
+    "name": "safeBytes",
+    "signature": "private var safeBytes: Int64",
+    "has_body": "1",
+    "property_kind": "computed",
+    "accessors": "get",
+    "line": "381",
+    "lines": "3",
+    "complexity": "1",
+    "feature_id": "STORAGE",
+    "doc_path": "docs/20-源码实现/Features/Monitor/Storage/模块说明.md",
+    "perf_priority": "",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56",
+    "review_note": "【2026-12-01完整体交付；作者01a22d77-99cf-7f23-8955-4f751587740a；原消息411执行属性/StorageManagerWindow第2批14/28。该文件28目标已交齐；确定缺陷0，源码保留。safeBytes仅本文件定义未见使用，未当成活跃热点；候选getter已对照store.candidates的scannedAt缓存。其余性能疑项只标NEEDS_MEASUREMENT。】证据方式=CURRENT_COMPLETE_EXECUTABLE_PROPERTY_BODY；实际来源=e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56；filter safe后求和；private属性本文件除定义无消费者，未改现有清理选择逻辑，不能将它计作活跃每帧工作。\n执行线程：UI布局/主线程事件路径；getter本身不派发；频率：只读getter；量测：只读源码；原UI交互/释放量/绘制成本TODO保留。；duty_trigger=只读getter；accessors=get",
+    "action": "KEEP",
+    "measurement": "",
+    "perf_issue": "—",
+    "review2": "",
+    "review3": ""
+  }
+]
+```
+
+| 原键 | 本轮源码结论与位置 | 状态建议 |
+| --- | --- | --- |
+| selectedBytes / private var selectedBytes: Int64 | 原369–373计算体移入candidateControls唯一消费点；不再保留原computed属性。当前726的selected及727–729的局部selectedBytes共用一份独立路径。局部let为一次ViewBuilder求值的临时结果，不是新stored属性或持久状态。 | 原getter以删除/迁入唯一消费者映射处理，源码问题FIXED；不得继续把旧getter当作现存体导入。 |
+| candidateControls / private var candidateControls: some View | 当前702–787；数量与字节共用independentPaths，Set使用lazy.map直接生成。 | FIXED；真实布局/交互耗时TODO保留。 |
+| private var cleanableBytes: Int64 | 当前370–372，源码保留，具体依据见下。 | 保留原NEEDS_MEASUREMENT，不将静态阅读登记为实测。 |
+| private var header: some View | 当前604–670，源码保留，具体依据见下。 | 保留原NEEDS_MEASUREMENT，不将静态阅读登记为实测。 |
+| private var agentSheet: some View | 当前1250–1309，源码保留，具体依据见下。 | 保留原NEEDS_MEASUREMENT，不将静态阅读登记为实测。 |
+
+### 具体重复工作、生产者与消费者
+
+原candidateControls在数量Text先调用`DiskIndexStore.independentPaths(Array(selectedPaths))`，随后selectedBytes getter再对相同selectedPaths执行一次；两条均在同一同步ViewBuilder求值中。DiskIndex.swift实际文件版`c41755c3fbe6678f7e617f0b247e62073e6d98df`，完整`static func independentPaths(_ paths: [String]) -> [String]`（1103–1114）每次重建Set、按原字典序排序、逐路径沿父目录排除重复。现在在同一HStack内只计算一次selected，数量取count、字节按同一数组原顺序reduce；每条独立路径仍按原`static func findNode(_ node: DiskNode?, path: String) -> DiskNode?`（1091–1100）查当前内存snapshot树、相同缺失值0与Int64求和。没有建立树索引或新缓存，没有改变bytes口径与父子路径语义。
+
+原`Set(candidates.map { $0.id })`先生成完整ID数组再建Set，改为`Set(candidates.lazy.map { $0.id })`，只移除这份中间数组。CleanupCandidate.id（DiskIndex.swift:657）仍为node.path；全选/取消全选按同一Set、同一isSubset判断，按钮事件沿原selectedPaths进行union/subtract。这个集合原本就会被按钮闭包持有，本包没有增加持久派生状态。
+
+唯一显示消费者仍为`private func bodyColumns(_ layout: StorageBodyLayout, regionHeight: CGFloat) -> some View`内candidateControls（当前483），再由`body`在isWindowVisible的GeometryReader内容内使用。选择生产者为候选行切换、详情页加入/取消选择、全选按钮；索引换代`handleIndexRevisionChange()`仍按当前树排除失效选择。局部selected/字节只参与本轮Text构造，未被移到废纸篓按钮捕获，不延长snapshot树持有。
+
+动作时机保留：`pendingTrash = DiskIndexStore.independentPaths(Array(selectedPaths))`仍在按钮点击时执行（当前764），不是复用可能过期的显示期数组；随后confirmTrash与原alert、`selectedBytesForPending()`和`performTrash()`沿原流程。确认框按已捕获pendingTrash计算字节，与显示控件不是同一时点的重复工作，不能删除这次计算。showAgentSheet、关闭、导航和索引卸载通知完全沿原实现。
+
+### 另外三目标为何保留
+
+- `cleanableBytes`只在header主指标读取一次，对store.candidates的已有结果做一次node.size求和；header没有第二处同轮同口径字节汇总，不新增缓存。
+- `header`显示清理候选、已索引、数据卷已用和可用四种不同口径；后两者消费已有Stored值，布局不调用refreshDiskSpace。refreshDiskSpace的文件系统读取仍在appear/激活/重新显示/索引换代事件；工具栏rescan仅由用户按钮执行。原HeaderHeightMeter与>0.5变化阈值、连续曲面几何、动效和触控板路径未调整。
+- `agentSheet`显示区只调用一次`buildAgentPrompt()`。该函数中的三次candidates访问命中DiskIndexStore按scannedAt保存的既有candidateCache（930–960），不是三次树遍历；largestDirectories（964–979）已有largestDirectoryCache，snapshot.didSet（664–674）同时清两者。cache miss仅在原索引换代后必要重建，没有读取文件像素或逐项磁盘属性。`copyAgentPrompt()`在用户点击时再次构建提示词是取最新快照的独立消费，不能把显示期文字常驻或直接替代点击期内容。
+
+五目标及必要生产者完整阅读完成；本轮确定问题是一次显示中重复的路径规范化、可移除的ID中间数组及没有消费者的private safeBytes旧属性。旧GeometryReader现场及约2GB数字不作为本包归因依据。
+
+### selectedBytes原完整体与迁移
+
+改前：
+```swift
+    private var selectedBytes: Int64 {
+        DiskIndexStore.independentPaths(Array(selectedPaths)).reduce(Int64(0)) {
+            $0 + (DiskIndexStore.findNode(store.snapshot?.root, path: $1)?.size ?? 0)
+        }
+    }
+```
+
+改后：原computed属性删除，完整求和体原样位于下列candidateControls内的局部selectedBytes。全文件直接引用核对后只剩该局部定义及其Text消费，没有遗漏调用者；原键变化由Plato生成器同步。
+
+### candidateControls改前完整体（713–794）
+
+```swift
+    private var candidateControls: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Text("清理候选 · \(candidates.count) 项")
+                    .font(.system(size: 12, weight: .semibold))
+                Spacer()
+                // 空清单不显示全选（否则一个 0 项也会显示「取消全选」，像是已选中了东西）
+                if !candidates.isEmpty {
+                    let all = Set(candidates.map { $0.id })
+                    Button(all.isSubset(of: selectedPaths) ? "取消全选" : "全选") {
+                        if all.isSubset(of: selectedPaths) { selectedPaths.subtract(all) }
+                        else { selectedPaths.formUnion(all) }
+                    }
+                    .font(.system(size: 11))
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Theme.accent)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+
+            Divider()
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    Text("已选 \(DiskIndexStore.independentPaths(Array(selectedPaths)).count) 项")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .help("父目录包含的子项只计一次")
+                    Spacer()
+                    Text(StorageFormat.bytes(selectedBytes))
+                        .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                }
+
+                HStack(spacing: 8) {
+                    // v212：不替用户做删除决策——生成提示词交给本地 Agent 判断
+                    Button {
+                        showAgentSheet = true
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "text.bubble")
+                                .font(.system(size: 10.5))
+                            Text("让 Agent 清理")
+                                .font(.system(size: 11.5, weight: .medium))
+                        }
+                        .foregroundStyle(Theme.accent)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 28)
+                        .background(Capsule(style: .continuous).fill(Theme.accent.opacity(0.10)))
+                        .overlay(Capsule(style: .continuous)
+                            .strokeBorder(Theme.accent.opacity(0.22), lineWidth: 0.8))
+                        .contentShape(Capsule(style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .focusable(false)
+                    .disabled(store.snapshot == nil)
+                    .help("把本次扫描明细整理成提示词，复制后粘给你本地的 Agent（Codex / Claude Code 等），由它判断怎么清")
+
+                    Button {
+                        pendingTrash = DiskIndexStore.independentPaths(Array(selectedPaths))
+                        confirmTrash = true
+                    } label: {
+                        Text("移到废纸篓")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 28)
+                            .background(Capsule(style: .continuous).fill(Theme.accent))
+                    }
+                    .buttonStyle(.plain)
+                    .focusable(false)
+                    .disabled(selectedPaths.isEmpty)
+                    .opacity(selectedPaths.isEmpty ? 0.45 : 1)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(Color.primary.opacity(0.03))
+
+            Divider()
+        }
+    }
+```
+
+### candidateControls改后完整体（702–787）
+
+```swift
+    private var candidateControls: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Text("清理候选 · \(candidates.count) 项")
+                    .font(.system(size: 12, weight: .semibold))
+                Spacer()
+                // 空清单不显示全选（否则一个 0 项也会显示「取消全选」，像是已选中了东西）
+                if !candidates.isEmpty {
+                    let all = Set(candidates.lazy.map { $0.id })
+                    Button(all.isSubset(of: selectedPaths) ? "取消全选" : "全选") {
+                        if all.isSubset(of: selectedPaths) { selectedPaths.subtract(all) }
+                        else { selectedPaths.formUnion(all) }
+                    }
+                    .font(.system(size: 11))
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Theme.accent)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+
+            Divider()
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    let selected = DiskIndexStore.independentPaths(Array(selectedPaths))
+                    let selectedBytes = selected.reduce(Int64(0)) {
+                        $0 + (DiskIndexStore.findNode(store.snapshot?.root, path: $1)?.size ?? 0)
+                    }
+                    Text("已选 \(selected.count) 项")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .help("父目录包含的子项只计一次")
+                    Spacer()
+                    Text(StorageFormat.bytes(selectedBytes))
+                        .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                }
+
+                HStack(spacing: 8) {
+                    // v212：不替用户做删除决策——生成提示词交给本地 Agent 判断
+                    Button {
+                        showAgentSheet = true
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "text.bubble")
+                                .font(.system(size: 10.5))
+                            Text("让 Agent 清理")
+                                .font(.system(size: 11.5, weight: .medium))
+                        }
+                        .foregroundStyle(Theme.accent)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 28)
+                        .background(Capsule(style: .continuous).fill(Theme.accent.opacity(0.10)))
+                        .overlay(Capsule(style: .continuous)
+                            .strokeBorder(Theme.accent.opacity(0.22), lineWidth: 0.8))
+                        .contentShape(Capsule(style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .focusable(false)
+                    .disabled(store.snapshot == nil)
+                    .help("把本次扫描明细整理成提示词，复制后粘给你本地的 Agent（Codex / Claude Code 等），由它判断怎么清")
+
+                    Button {
+                        pendingTrash = DiskIndexStore.independentPaths(Array(selectedPaths))
+                        confirmTrash = true
+                    } label: {
+                        Text("移到废纸篓")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 28)
+                            .background(Capsule(style: .continuous).fill(Theme.accent))
+                    }
+                    .buttonStyle(.plain)
+                    .focusable(false)
+                    .disabled(selectedPaths.isEmpty)
+                    .opacity(selectedPaths.isEmpty ? 0.45 : 1)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(Color.primary.opacity(0.03))
+
+            Divider()
+        }
+    }
+```
+
+### safeBytes：完整原键、无入口依据与REMOVE去向
+
+本次补充只定向核对safeBytes。删除前完整标识符匹配在业务源码中仅命中StorageManagerWindow.swift声明；其他withUnsafeBytes文本不是该属性引用。同一类型为Swift `struct StorageManagerRootView: View`，属性为无`@objc`/`dynamic`/包装器标注的`private` computed getter，不具Objective-C选择子/KVC动态公开入口；没有初始化副作用或外部调用接口。原五目标和其余函数体不重读。
+
+实际读取版仍为`e10eb4eec0d7a62d476c69c81fd4ea0a3064bc56`+本包工作区。原CSV完整身份为module=Monitor、file=Features/Monitor/Storage/StorageManagerWindow.swift、owner=StorageManagerRootView、kind=var、name=safeBytes、signature=`private var safeBytes: Int64`、has_body=1、property_kind=computed、accessors=get、原line=381、lines=3、feature_id=STORAGE、doc_path=docs/20-源码实现/Features/Monitor/Storage/模块说明.md。删除前本包源码坐标为专属注释374、属性375–377；原文件版对应注释380、属性381–383。
+
+删除完整原体及专属注释：
+```swift
+    /// 其中「确认后清理」的部分（常见缓存）
+    private var safeBytes: Int64 {
+        candidates.filter { $0.safe }.reduce(Int64(0)) { $0 + $1.node.size }
+    }
+```
+
+改后无替代函数或状态，`cleanableBytes`结束后直接接原磁盘整体已用说明；`.safe`仍供原候选提示词/行文使用，不删除该字段或清理逻辑。全文件精确safeBytes标识符匹配结果为0。该完整原键去向REMOVE，理由为未消费private getter死代码删除；由Plato在原生成器/资料同步移除现存执行体，保留历史原键记录，不为已删除属性设置运行量测TODO。
+
+### 实际源码差异与交付
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/Monitor/Storage/StorageManagerWindow.swift b/apps/FrsetNext/Sources/Features/Monitor/Storage/StorageManagerWindow.swift
+index df6b13be..b35080d1 100644
+--- a/apps/FrsetNext/Sources/Features/Monitor/Storage/StorageManagerWindow.swift
++++ b/apps/FrsetNext/Sources/Features/Monitor/Storage/StorageManagerWindow.swift
+@@ -366,22 +366,11 @@ struct StorageManagerRootView: View {
+ 
+     private var candidates: [CleanupCandidate] { store.candidates() }
+ 
+-    private var selectedBytes: Int64 {
+-        DiskIndexStore.independentPaths(Array(selectedPaths)).reduce(Int64(0)) {
+-            $0 + (DiskIndexStore.findNode(store.snapshot?.root, path: $1)?.size ?? 0)
+-        }
+-    }
+-
+     /// 全部可清理项合计（大数字主指标——用户点开面板最想知道的就是「能腾出多少」）
+     private var cleanableBytes: Int64 {
+         candidates.reduce(Int64(0)) { $0 + $1.node.size }
+     }
+ 
+-    /// 其中「确认后清理」的部分（常见缓存）
+-    private var safeBytes: Int64 {
+-        candidates.filter { $0.safe }.reduce(Int64(0)) { $0 + $1.node.size }
+-    }
+-
+     /// 磁盘整体已用（对比索引量用：两者差额来自系统卷 / TCC 保护目录 / APFS 快照）
+     /// 磁盘「已用」字节数。
+     ///
+@@ -718,7 +707,7 @@ struct StorageManagerRootView: View {
+                 Spacer()
+                 // 空清单不显示全选（否则一个 0 项也会显示「取消全选」，像是已选中了东西）
+                 if !candidates.isEmpty {
+-                    let all = Set(candidates.map { $0.id })
++                    let all = Set(candidates.lazy.map { $0.id })
+                     Button(all.isSubset(of: selectedPaths) ? "取消全选" : "全选") {
+                         if all.isSubset(of: selectedPaths) { selectedPaths.subtract(all) }
+                         else { selectedPaths.formUnion(all) }
+@@ -734,7 +723,11 @@ struct StorageManagerRootView: View {
+             Divider()
+             VStack(alignment: .leading, spacing: 8) {
+                 HStack(spacing: 10) {
+-                    Text("已选 \(DiskIndexStore.independentPaths(Array(selectedPaths)).count) 项")
++                    let selected = DiskIndexStore.independentPaths(Array(selectedPaths))
++                    let selectedBytes = selected.reduce(Int64(0)) {
++                        $0 + (DiskIndexStore.findNode(store.snapshot?.root, path: $1)?.size ?? 0)
++                    }
++                    Text("已选 \(selected.count) 项")
+                         .font(.system(size: 11))
+                         .foregroundStyle(.secondary)
+                         .help("父目录包含的子项只计一次")
+```
+
+`git diff --numstat`实际输出：
+```text
+6	13	apps/FrsetNext/Sources/Features/Monitor/Storage/StorageManagerWindow.swift
+```
+
+前批已一次完整读回candidateControls、剩余字节getter及直接bodyColumns消费，核对selectedBytes仅局部使用；原header/agentSheet/buildAgentPrompt/copyAgentPrompt和pendingTrash确认/执行链证据继续复用。本次仅回读safeBytes删除边界及精确引用结果，不重复前五体。最终6个原键中2个FIXED/迁移、safeBytes为REMOVE、3个保留原TODO；源码不扩至其他文件，NEEDS_MEASUREMENT不整体改为VERIFIED。
+
+本批只有轻量读改，无编译/benchmark/测试、数据构造或新计算任务；Plato当前primary编译独占槽保持。实际性能数值、真实多选/全选/确认动作与原Storage授权提示高度、曲面/回弹/触控板UI确认仍沿原模块TODO，由主协调排期。StorageManagerWindow.swift及本稳定段读回后停写，Plato唯一负责共享CSV/台账/模块文档/索引/Git与必要统一编译。
