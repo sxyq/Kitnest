@@ -43,6 +43,9 @@ enum LongScreenshotCaptureStatus {
 ///   · 去掉「光标必须在选区内」的限制（手一抖就不采是旧版最隐蔽的坑）；
 ///   · 收尾前强制补采一帧，避免「点了完成但最后一小段没进去」。
 final class LongScreenshotSession {
+    let timingStarted = DispatchTime.now().uptimeNanoseconds
+    private let captureTrace: String
+    private var trace: String { "\(captureTrace) session_ns=\(timingStarted) display=\(displayID)" }
 
     // MARK: 几何与目标（+0x10/+0x18 选区、捕获目标）
 
@@ -139,7 +142,12 @@ final class LongScreenshotSession {
                 if !newValue.isActive { pendingPreview = nil }
                 return true
             }
-            if changed { onStateChange?(newValue) }
+            if changed {
+                if !newValue.isActive {
+                    Log.info("Capture", "计时 stage=8 event=long-terminal t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) state=\(newValue)")
+                }
+                onStateChange?(newValue)
+            }
         }
     }
 
@@ -156,7 +164,8 @@ final class LongScreenshotSession {
     // MARK: 初始化
 
     init(selectionRectAppKit: CGRect, selectionRectCG: CGRect,
-         displayID: CGDirectDisplayID, windowID: CGWindowID = 0) {
+         displayID: CGDirectDisplayID, windowID: CGWindowID = 0, trace: String = "") {
+        self.captureTrace = trace
         self.selectionRectAppKit = selectionRectAppKit
         self.selectionRectCG = selectionRectCG
         self.displayID = displayID
@@ -182,7 +191,7 @@ final class LongScreenshotSession {
         var streamStarted = false
         if #available(macOS 14.0, *), !frameStreamStarted {
             frameStreamStarted = true
-            let fs = LongScreenshotFrameStream()
+            let fs = LongScreenshotFrameStream(trace: trace)
             let shouldStart = lock.withLock {
                 frameStream = fs
                 return !isStopped && !isCancelled
@@ -246,6 +255,7 @@ final class LongScreenshotSession {
 
     /// Esc 取消
     func cancel() {
+        Log.info("Capture", "计时 stage=6 event=long-cancel t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace)")
         guard state.isActive else { return }
         lock.withLock {
             isStopped = true
@@ -259,6 +269,8 @@ final class LongScreenshotSession {
 
     /// 正常收尾：**先补采一帧**（用户可能刚滚完就点完成），再出图
     func finish() {
+        let requested = DispatchTime.now().uptimeNanoseconds
+        Log.info("Capture", "计时 stage=6 event=long-finish-request t_ns=\(requested) \(trace)")
         guard state.isActive else { return }
         let shouldFinish = lock.withLock {
             guard !isStopped else { return false }
@@ -276,10 +288,14 @@ final class LongScreenshotSession {
             self.stopFrameStream()
             // 补采可能与 Esc 并行；取消后不再复制整张长图。
             guard !self.lock.withLock({ self.isCancelled }) else { return }
+            let canvasStart = DispatchTime.now().uptimeNanoseconds
             let image = self.stitcher.canvas
+            let canvasEnd = DispatchTime.now().uptimeNanoseconds
+            Log.info("Capture", "计时 stage=7 event=long-canvas start_ns=\(canvasStart) end_ns=\(canvasEnd) request_ns=\(requested) \(self.trace) result=\(image == nil ? "failed" : "success")")
             let summary = "长截图收尾：画布 \(self.stitcher.canvasWidth)×\(self.stitcher.canvasHeight)，追加 \(self.stitcher.appendedRows) 行"
                 + (self.stitcher.didDropContent ? "，⚠️ 有一段因滚动过快未能对齐" : "")
             DispatchQueue.main.async {
+                Log.info("Capture", "计时 stage=7 event=long-main-delivery start_ns=\(canvasEnd) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(self.trace) result=\(self.state.isActive ? "success" : "cancelled")")
                 // 成图期间也可取消；终态和结果一并在主线程发布。
                 guard self.state.isActive else { return }
                 self.state = .finished
@@ -335,6 +351,7 @@ final class LongScreenshotSession {
     // MARK: 采样 tick（串行队列上执行）
 
     private func captureTick(force: Bool) {
+        let tickStarted = DispatchTime.now().uptimeNanoseconds
         lock.lock()
         let stopped = isStopped
         let cancelled = isCancelled
@@ -380,7 +397,7 @@ final class LongScreenshotSession {
                 return
             }
             captureFailures += 1
-            Log.warn("Capture", "长截图采帧失败（第 \(captureFailures) 次）——若连续 3 次将终止")
+            Log.warn("Capture", "长截图采帧失败（第 \(captureFailures) 次）——若连续 3 次将终止 \(trace) t_ns=\(DispatchTime.now().uptimeNanoseconds)")
             if captureFailures >= 3 {
                 lock.withLock { isStopped = true }
                 stopSampling()
@@ -414,14 +431,23 @@ final class LongScreenshotSession {
         // 框选里混进静止后台时（后台窗口/侧边栏/桌面），整幅对齐会被静止部分带偏。
         // 先找出「正在滚动」的列区间并锁定，之后所有帧只截这块。
         updateMotionCrop(with: frame)
-        let target = cropRange.flatMap { r -> CGImage? in
+        let cropStarted = DispatchTime.now().uptimeNanoseconds
+        let cropped = cropRange.flatMap { r -> CGImage? in
             // 同步兜底路径的画面宽度可能与帧流差 1-2px，越界就退回整幅（不裁）
             let x0 = max(0, min(r.lowerBound, frame.width - 1))
             let x1 = min(r.upperBound, frame.width)
             guard x1 - x0 >= 32 else { return nil }
             return frame.cropping(to: CGRect(x: x0, y: 0, width: x1 - x0, height: frame.height))
-        } ?? frame
+        }
+        let cropEnded = DispatchTime.now().uptimeNanoseconds
+        let target = cropped ?? frame
+        let appendStarted = DispatchTime.now().uptimeNanoseconds
         let outcome = stitcher.append(frame: target, hintDY: delta, scrollSinceAppend: scrollSinceAppend)
+        let appendEnded = DispatchTime.now().uptimeNanoseconds
+        if UserDefaults.standard.bool(forKey: "probe.capturePhases") {
+            Log.info("Capture", "计时 stage=7 event=long-target-crop start_ns=\(cropStarted) end_ns=\(cropEnded) \(trace) result=\(cropRange == nil ? "not-needed" : (cropped == nil ? "fallback" : "success"))")
+            Log.info("Capture", "计时 stage=7 event=long-append start_ns=\(appendStarted) end_ns=\(appendEnded) tick_start_ns=\(tickStarted) \(trace) outcome=\(outcome) height=\(stitcher.canvasHeight)")
+        }
 
         switch outcome {
         case .appended(let rows):
@@ -473,6 +499,7 @@ final class LongScreenshotSession {
     }
 
     private func enqueuePreview(_ image: CGImage, canvasSize: CGSize) {
+        let queued = DispatchTime.now().uptimeNanoseconds
         let shouldEnqueue = lock.withLock {
             guard currentState.isActive else { return false }
             pendingPreview = (image, canvasSize)
@@ -489,7 +516,12 @@ final class LongScreenshotSession {
                 self.previewDeliveryScheduled = false
                 return self.currentState.isActive ? pending : nil
             }
-            if let pending { self.onPreview?(pending.image, pending.canvasSize) }
+            if let pending {
+                if UserDefaults.standard.bool(forKey: "probe.capturePhases") {
+                    Log.info("Capture", "计时 stage=4 event=long-preview-delivery start_ns=\(queued) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(self.trace) height=\(Int(pending.canvasSize.height))")
+                }
+                self.onPreview?(pending.image, pending.canvasSize)
+            }
         }
     }
 

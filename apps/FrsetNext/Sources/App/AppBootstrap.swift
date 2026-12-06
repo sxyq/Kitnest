@@ -227,7 +227,7 @@ enum AppBootstrap {
 
     private static func wireEventBuses() {
         // 截图完成 → 写入剪贴板历史（若剪贴板模块可用）
-        CaptureEventBus.onImageCaptured = { url, data in
+        CaptureEventBus.onImageCaptured = { url, data, trace in
             ClipboardManager.shared.insertImage(data: data, fileURL: url, sourceApp: "Kitnest")
             DatabaseManager.shared.bumpStat("screenshot_count")
             // v261：图帘（设置 → 截图与钉图 → 图帘，默认关闭）。
@@ -236,7 +236,7 @@ enum AppBootstrap {
                 ImageCurtainController.shared.attach(url: url)
             }
             // v264：自定义工作流（默认没有启用项，等于零开销）
-            CaptureWorkflowRunner.shared.imageCaptured(url: url, data: data)
+            CaptureWorkflowRunner.shared.imageCaptured(url: url, data: data, trace: trace)
         }
 
         // 面板截图功能菜单 → 截图翻译 / 划词翻译（Capture 模块发通知，App 层持有会话）

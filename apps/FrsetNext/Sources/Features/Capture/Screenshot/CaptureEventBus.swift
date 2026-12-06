@@ -8,8 +8,8 @@ import Foundation
 /// 而原作中「截图后写入剪贴板历史」是一条真实链路（ClipboardOCRTextStorage）。
 /// 这里改成回调：由 App 总控在接线阶段把 onImageCaptured 指向剪贴板模块的入库函数。
 public enum CaptureEventBus {
-    /// 图片已落盘：参数为文件 URL 与 PNG 原始数据
-    public static var onImageCaptured: ((URL, Data) -> Void)?
+    /// 图片已落盘：文件 URL、PNG 原始数据及捕获请求身份（无捕获上下文时为空）。
+    public static var onImageCaptured: ((URL, Data, String) -> Void)?
     /// OCR 产出的文本（供剪贴板、翻译等模块消费）
     public static var onTextRecognized: ((String) -> Void)?
     /// 取色成功的 HEX 文本，由 App 层写入历史并记录取色次数。

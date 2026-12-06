@@ -92,6 +92,7 @@ final class LongScreenshotCoordinator: NSObject {
     /// 选区阶段的覆盖层（复用截图选区交互）
     private var selectionOverlays: [ScreenshotOverlayWindow] = []
     private var selectionTask: Task<Void, Never>?
+    private var selectionTrace = ""
 
     private override init() { super.init() }
 
@@ -114,6 +115,7 @@ final class LongScreenshotCoordinator: NSObject {
 
     /// 进入选区阶段（复用截图覆盖层：每屏一层，框选后启动会话）
     func beginSelection() {
+        let entered = DispatchTime.now().uptimeNanoseconds
         // v108（用户：「点击之后没有提示开始运行」）：进入框选即给提示
         Toast.show("长截图：请框选要捕获的区域（Esc 取消）",
                    icon: "crop")
@@ -121,13 +123,17 @@ final class LongScreenshotCoordinator: NSObject {
             Log.warn("Capture", "长截图：已有会话进行中，忽略本次框选请求")
             return
         }
-        ScreenshotManager.shared.handoffToLongScreenshotSelection()
+        let generation = ScreenshotManager.shared.handoffToLongScreenshotSelection()
         closeSelectionOverlays()
         let screens = NSScreen.screens
         let point = NSEvent.mouseLocation
         let priority = screens.first { $0.frame.contains(point) } ?? NSScreen.main ?? screens.first
         let epoch = ScreenSnapshot.beginEpoch(reason: "long-screenshot-selection")
+        selectionTrace = "pid=\(ProcessInfo.processInfo.processIdentifier) generation=\(generation) epoch=\(epoch)"
+        let trace = selectionTrace
+        Log.info("Capture", "计时 stage=1 event=entry t_ns=\(entered) \(trace) mode=long")
         selectionTask = Task { @MainActor in
+            defer { Log.info("Capture", "计时 stage=1 event=selection-task-end t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) cancelled=\(Task.isCancelled) current=\(ScreenSnapshot.isCurrentEpoch(epoch))") }
             // v32：权限以真实抓屏能力为准（preflight 会假阴性）
             // v139：这里**不再因权限判定失败而直接 return**——用户实测「点了没反应」：
             // 权限在启动时已确认获得（日志「屏幕录制权限启动实况：已获得」），但
@@ -135,17 +141,18 @@ final class LongScreenshotCoordinator: NSObject {
             // 让覆盖层先出来，真抓不到帧时由会话自己报错。
             let ok = await ScreenshotManager.shared.ensureScreenRecordingPermission()
             guard !Task.isCancelled, ScreenSnapshot.isCurrentEpoch(epoch) else { return }
-            Log.info("Capture", "长截图：进入选区阶段（权限检查=\(ok)）")
-            await self.beginSelectionUI(screens: screens, priority: priority, epoch: epoch)
+            Log.info("Capture", "长截图：进入选区阶段（权限检查=\(ok)） \(trace) t_ns=\(DispatchTime.now().uptimeNanoseconds)")
+            await self.beginSelectionUI(screens: screens, priority: priority, epoch: epoch, generation: generation, trace: trace)
         }
     }
 
     @MainActor
-    private func beginSelectionUI(screens: [NSScreen], priority: NSScreen?, epoch: Int) async {
+    private func beginSelectionUI(screens: [NSScreen], priority: NSScreen?, epoch: Int, generation: Int, trace: String) async {
         let started = DispatchTime.now().uptimeNanoseconds
+        Log.info("Capture", "计时 stage=1 event=freeze-start t_ns=\(started) \(trace)")
         // 与普通截图共用采集及显示阶段，抓帧前不激活、不显示覆盖层。
         let snapshots = await ScreenshotManager.streamScreenSnapshots(
-            screens: screens, priority: priority, epoch: epoch) { _, _ in }
+            screens: screens, priority: priority, epoch: epoch, generation: generation) { _, _ in }
         guard !Task.isCancelled, ScreenSnapshot.isCurrentEpoch(epoch) else { return }
         let primaryHeight = screens.first?.frame.height ?? 0
         let hitsTask = Task.detached(priority: .userInitiated) {
@@ -161,6 +168,7 @@ final class LongScreenshotCoordinator: NSObject {
         for (screen, result) in snapshots {
             guard case .success(let snapshot)? = result else { continue }
             let window = ScreenshotOverlayWindow(screen: screen, snapshot: snapshot, windowHits: hits)
+            window.overlayView.captureTrace = "\(trace) display=\(ScreenSnapshot.displayID(of: screen).map(String.init) ?? "?")"
             window.overlayView.onCommit = { [weak self, weak window] rect in
                 guard let self, let window else { return }
                 guard ScreenSnapshot.isCurrentEpoch(epoch) else { self.cancelSelection(); return }
@@ -172,30 +180,31 @@ final class LongScreenshotCoordinator: NSObject {
         }
         guard !prepared.isEmpty else {
             let error = ScreenshotManager.captureFailure(in: snapshots)
-            Log.warn("Capture", "长截图：\(error.localizedDescription)")
+            Log.warn("Capture", "长截图：\(error.localizedDescription) \(trace) stage=4 result=failed t_ns=\(DispatchTime.now().uptimeNanoseconds)")
             Toast.show(error.localizedDescription, icon: "exclamationmark.triangle", isWarning: true)
             return
         }
         let frozenMs = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
         ScreenshotManager.showOverlays(prepared, priority: priority, frozenMs: frozenMs, since: started)
-        Log.info("Capture", "长截图：已请求显示选区覆盖层（\(selectionOverlays.count) 屏）")
+        Log.info("Capture", "长截图：已请求显示选区覆盖层（\(selectionOverlays.count) 屏） \(trace) stage=5 t_ns=\(DispatchTime.now().uptimeNanoseconds)")
     }
 
     /// 选区确认：换算全局坐标 → 关覆盖层 → 启动会话
     private func commitSelection(rect: CGRect, window: ScreenshotOverlayWindow) {
+        Log.info("Capture", "计时 stage=6 event=confirm t_ns=\(DispatchTime.now().uptimeNanoseconds) \(window.overlayView.captureTrace) mode=long")
         let screenFrame = window.frame
         // 视图内矩形 → AppKit 全局坐标（左下原点）
         let appKit = rect.offsetBy(dx: screenFrame.minX, dy: screenFrame.minY)
         guard let screen = window.screen,
               let displayID = ScreenSnapshot.displayID(of: screen) else {
-            Log.error("Capture", "长截图选区无法映射到目标显示器")
+            Log.error("Capture", "长截图选区无法映射到目标显示器 \(window.overlayView.captureTrace) stage=6 result=failed t_ns=\(DispatchTime.now().uptimeNanoseconds)")
             return
         }
 
         closeSelectionOverlays()
 
         guard appKit.width >= 8, appKit.height >= 8 else {
-            Log.warn("Capture", "长截图：选区过小，已取消")
+            Log.warn("Capture", "长截图：选区过小，已取消 \(window.overlayView.captureTrace) stage=6 result=cancelled t_ns=\(DispatchTime.now().uptimeNanoseconds)")
             return
         }
         startSession(appKit: appKit, displayID: displayID)
@@ -204,16 +213,22 @@ final class LongScreenshotCoordinator: NSObject {
     /// v137：复用「上一次正常截图的选区」直接进入长截图（动作工具条「长截图」入口）。
     /// 用户需求：普通截图后那条长条动作栏里，加一个用当前框选区域直接上下滚动长截图的按钮。
     @discardableResult
-    func beginFromLastSelection() -> Bool {
+    func beginFromLastSelection(trace: String = "") -> Bool {
         let appKit = ScreenshotManager.shared.lastSelectionAppKit
         guard !appKit.isNull, appKit.width >= 8, appKit.height >= 8 else { return false }
         guard session == nil else { return true }   // 已有会话
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(appKit) }),
               let displayID = ScreenSnapshot.displayID(of: screen) else { return false }
+        let trace = trace.isEmpty ? "pid=\(ProcessInfo.processInfo.processIdentifier) reuse_ns=\(DispatchTime.now().uptimeNanoseconds)" : trace
+        Log.info("Capture", "计时 stage=1 event=entry t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) mode=long-reuse")
         selectionTask = Task { @MainActor in
+            var result = "permission-failed"
+            defer { Log.info("Capture", "计时 stage=1 event=reuse-task-end t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=\(result) cancelled=\(Task.isCancelled)") }
             guard await ScreenshotManager.shared.ensureScreenRecordingPermission() else { return }
             guard !Task.isCancelled else { return }
+            self.selectionTrace = trace
             self.startSession(appKit: appKit, displayID: displayID)
+            result = "session-started"
         }
         return true
     }
@@ -229,10 +244,13 @@ final class LongScreenshotCoordinator: NSObject {
         let session = LongScreenshotSession(selectionRectAppKit: appKit,
                                             selectionRectCG: cg,
                                             displayID: displayID,
-                                            windowID: 0)
+                                            windowID: 0, trace: selectionTrace)
+        let trace = "\(selectionTrace) session_ns=\(session.timingStarted) display=\(displayID)"
+        Log.info("Capture", "计时 stage=6 event=long-session t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace)")
         session.onFinish = { [weak self, weak session] state, image in
+            Log.info("Capture", "计时 stage=8 event=long-main-delivery t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) state=\(state) image=\(image != nil)")
             self?.handleSessionFinished(state: state, image: image,
-                                        dropped: state == .finished && (session?.droppedContent ?? false))
+                                        dropped: state == .finished && (session?.droppedContent ?? false), trace: trace)
         }
         // v150：进度 = 画布真实高度 + 是否「没有新内容」（HUD 据此换状态文案）
         session.onProgress = { [weak self] height, status in
@@ -242,6 +260,9 @@ final class LongScreenshotCoordinator: NSObject {
         let preview = LongScreenshotLivePreviewPanel()
         livePreview = preview
         session.onPreview = { [weak preview] image, canvasSize in
+            if UserDefaults.standard.bool(forKey: "probe.capturePhases") {
+                Log.info("Capture", "计时 stage=5 event=long-preview-request t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) height=\(Int(canvasSize.height))")
+            }
             preview?.update(image: image, canvasSize: canvasSize, near: appKit)
         }
         self.session = session
@@ -265,6 +286,7 @@ final class LongScreenshotCoordinator: NSObject {
     }
 
     private func cancelSelection() {
+        Log.info("Capture", "计时 stage=6 event=selection-cancel t_ns=\(DispatchTime.now().uptimeNanoseconds) \(selectionTrace)")
         closeSelectionOverlays()
     }
 
@@ -279,7 +301,8 @@ final class LongScreenshotCoordinator: NSObject {
 
     // MARK: 会话收尾
 
-    private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false) {
+    private func handleSessionFinished(state: LongScreenshotState, image: CGImage?, dropped: Bool = false, trace: String = "") {
+        defer { Log.info("Capture", "计时 stage=8 event=long-result-dispatched t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) state=\(state)") }
         stream.stop()
         session = nil
         // v74：收尾时关闭采集期 HUD 与选区边框
@@ -300,7 +323,8 @@ final class LongScreenshotCoordinator: NSObject {
             // v137（用户反馈「点击完成没有正确复制到剪贴板」）：收尾即复制——
             // 与普通截图"完成即可粘贴"的心智一致；编辑器里仍可再复制/保存
             let copied = ScreenshotManager.shared.copyToPasteboard(image)
-            LongScreenshotPreviewController.shared.show(image: image)
+            Log.info("Capture", "计时 stage=8 event=long-finish-copy t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) copied=\(copied)")
+            LongScreenshotPreviewController.shared.show(image: image, trace: trace)
             if copied {
                 if dropped {
                     Toast.show("长截图完成（有一段因滚动过快跳过），已复制到剪贴板", icon: "checkmark.circle.fill")

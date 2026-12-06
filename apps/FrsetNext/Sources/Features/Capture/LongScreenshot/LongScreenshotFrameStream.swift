@@ -20,6 +20,12 @@ import VideoToolbox
 
 @available(macOS 14.0, *)
 final class LongScreenshotFrameStream: NSObject, SCStreamOutput {
+    private let trace: String
+
+    init(trace: String) {
+        self.trace = trace
+        super.init()
+    }
 
     private let lock = NSLock()
     private var latest: CGImage?
@@ -39,6 +45,8 @@ final class LongScreenshotFrameStream: NSObject, SCStreamOutput {
     /// 启动帧流（后台完成；调用方不等待——tick 在帧到达前走同步回退）。
     /// 实例一旦 stop，迟到的 start 不再重新打开 SCK。
     func start(displayID: CGDirectDisplayID, selectionRectCG: CGRect) {
+        let started = DispatchTime.now().uptimeNanoseconds
+        let trace = self.trace
         // 入队前固定代次；stop() 可发生在 Task 第一次获得执行机会之前。
         let generation: Int? = lock.withLock {
             guard !startRequested, !stopped else { return nil }
@@ -47,8 +55,10 @@ final class LongScreenshotFrameStream: NSObject, SCStreamOutput {
         }
         guard let generation else { return }
         Task { [weak self] in
+            var result = "failed"
+            defer { Log.info("Capture", "计时 stage=2 event=long-stream-start-end start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) cancelled=\(Task.isCancelled) result=\(result)") }
             guard let self else { return }
-            guard self.lock.withLock({ generation == self.startGeneration }) else { return }
+            guard self.lock.withLock({ generation == self.startGeneration }) else { result = "stopped"; return }
             do {
                 let content = try await SCShareableContent
                     .excludingDesktopWindows(false, onScreenWindowsOnly: true)
@@ -104,10 +114,12 @@ final class LongScreenshotFrameStream: NSObject, SCStreamOutput {
                     return false
                 }
                 if stopped {
+                    result = "stopped"
                     try? await s.stopCapture()
                     Log.info("Capture", "长截图帧流启动完成前已被停止，流已收掉")
                     return
                 }
+                result = "success"
                 Log.info("Capture", "长截图帧流已启动 \(cfg.width)×\(cfg.height)@30fps"
                          + "（选区 \(Int(local.width))×\(Int(local.height)) 点，倍率 \(String(format: "%.2f", scale))）")
             } catch {
@@ -151,6 +163,7 @@ final class LongScreenshotFrameStream: NSObject, SCStreamOutput {
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer,
                 of type: SCStreamOutputType) {
+        let received = DispatchTime.now().uptimeNanoseconds
         guard type == .screen, sampleBuffer.isValid else { return }
         guard let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false)
                 as? [[SCStreamFrameInfo: Any]],
@@ -159,6 +172,9 @@ final class LongScreenshotFrameStream: NSObject, SCStreamOutput {
         guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         var cg: CGImage?
         if VTCreateCGImageFromCVPixelBuffer(pixelBuffer, options: nil, imageOut: &cg) == noErr, let cg {
+            if !loggedFrameSize || UserDefaults.standard.bool(forKey: "probe.capturePhases") {
+                Log.info("Capture", "计时 stage=3 event=long-frame-decoded start_ns=\(received) end_ns=\(DispatchTime.now().uptimeNanoseconds) frame_seconds=\(CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds) \(trace) result=success")
+            }
             if !loggedFrameSize {
                 loggedFrameSize = true
                 Log.info("Capture", "长截图首帧实际 \(cg.width)×\(cg.height)")

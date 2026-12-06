@@ -97,6 +97,10 @@ enum NativeRegionCapture {
             if removeOnReturn { try? FileManager.default.removeItem(at: tmp) }
         }
         let started = DispatchTime.now().uptimeNanoseconds
+        var result = "failed"
+        var stage = 2
+        var stageStarted = started
+        defer { Log.info("Capture", "计时 stage=\(stage) event=native-end start_ns=\(stageStarted) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=\(result)") }
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
         task.arguments = arguments
@@ -106,17 +110,22 @@ enum NativeRegionCapture {
         let cancelledBeforeLaunch = Task.isCancelled
         let epochInvalidatedBeforeLaunch = isCancelled()
         guard !cancelledBeforeLaunch, !epochInvalidatedBeforeLaunch else {
+            result = "cancelled"
             Log.info("Capture", "原生像素截图：启动前取消 \(trace) taskCancelled=\(cancelledBeforeLaunch) epochInvalidated=\(epochInvalidatedBeforeLaunch)")
             return nil
         }
         guard DispatchTime.now().uptimeNanoseconds < deadline else {
+            result = "budget-expired"
             Log.warn("Capture", "原生像素截图：启动前通道预算已用尽 \(trace)")
             return .failure(.captureFailed)
         }
         let done = DispatchGroup()
         done.enter()
         task.terminationHandler = { _ in done.leave() }
-        do { try task.run() } catch {
+        do {
+            try task.run()
+            Log.info("Capture", "计时 stage=2 event=native-launched t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) child_pid=\(task.processIdentifier)")
+        } catch {
             done.leave()
             Log.warn("Capture", "原生像素截图：启动 screencapture 失败 \(error.localizedDescription)")
             return .failure(.captureFailed)
@@ -127,13 +136,14 @@ enum NativeRegionCapture {
             let taskCancelled = Task.isCancelled
             let epochInvalidated = isCancelled()
             if taskCancelled || epochInvalidated {
+                result = "cancelled"
                 // 2026-11-30 C4/C6：退出后再删，避免子进程在 defer 删除后重建临时图。
                 removeOnReturn = false
                 done.notify(queue: .global(qos: .utility)) {
                     try? FileManager.default.removeItem(at: tmp)
                 }
                 task.terminate()
-                Log.info("Capture", "原生像素截图：终止 pid=\(task.processIdentifier) \(trace) taskCancelled=\(taskCancelled) epochInvalidated=\(epochInvalidated)")
+                Log.info("Capture", "原生像素截图：终止 child_pid=\(task.processIdentifier) \(trace) taskCancelled=\(taskCancelled) epochInvalidated=\(epochInvalidated)")
                 return nil
             }
             if DispatchTime.now().uptimeNanoseconds > deadline {
@@ -142,24 +152,29 @@ enum NativeRegionCapture {
                     try? FileManager.default.removeItem(at: tmp)
                 }
                 task.terminate()
-                Log.warn("Capture", "原生像素截图：screencapture 超时 pid=\(task.processIdentifier) \(trace) deadline=channel")
+                result = "timeout"
+                Log.warn("Capture", "原生像素截图：screencapture 超时 child_pid=\(task.processIdentifier) \(trace) deadline=channel")
                 return .failure(.captureFailed)
             }
         }
         let taskCancelledAfterExit = Task.isCancelled
         let epochInvalidatedAfterExit = isCancelled()
         guard !taskCancelledAfterExit, !epochInvalidatedAfterExit else {
-            Log.info("Capture", "原生像素截图：进程退出后丢弃 pid=\(task.processIdentifier) \(trace) taskCancelled=\(taskCancelledAfterExit) epochInvalidated=\(epochInvalidatedAfterExit)")
+            result = "cancelled"
+            Log.info("Capture", "原生像素截图：进程退出后丢弃 child_pid=\(task.processIdentifier) \(trace) taskCancelled=\(taskCancelledAfterExit) epochInvalidated=\(epochInvalidatedAfterExit)")
             return nil
         }
         guard task.terminationStatus == 0 else {
-            Log.warn("Capture", "原生像素截图：screencapture 退出码 \(task.terminationStatus) pid=\(task.processIdentifier) \(trace)")
+            Log.warn("Capture", "原生像素截图：screencapture 退出码 \(task.terminationStatus) child_pid=\(task.processIdentifier) \(trace)")
             return .failure(.captureFailed)
         }
         // v292（性能第二轮 B1）：拆开「进程退出 → 文件读取 → 解码」三段。
         // 旧日志把整段都算作抓取耗时，容易把 BMP 文件读取/解码误归因为 screencapture 本身。
         let procMs = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
         let readStart = DispatchTime.now().uptimeNanoseconds
+        stage = 3
+        stageStarted = readStart
+        Log.info("Capture", "计时 stage=2 event=native-exited t_ns=\(readStart) start_ns=\(started) end_ns=\(readStart) \(trace) child_pid=\(task.processIdentifier) exit=\(task.terminationStatus) result=success")
         // 2026-11-24 v293：不再 `Data(contentsOf:)`——BMP 单张 14.7MB，
         // 先整体复制进内存再交给 ImageIO，等于多一次 14.7MB memcpy 和一份峰值占用。
         // 现在直接按 URL 建 source，并强制立即解码（shouldCacheImmediately）：
@@ -167,19 +182,22 @@ enum NativeRegionCapture {
         let attrs = try? FileManager.default.attributesOfItem(atPath: tmp.path)
         let fileBytes = (attrs?[.size] as? NSNumber)?.intValue ?? 0
         let decoded = DispatchTime.now().uptimeNanoseconds
+        Log.info("Capture", "计时 stage=3 event=decode-start t_ns=\(decoded) metadata_start_ns=\(readStart) \(trace)")
         guard let src = CGImageSourceCreateWithURL(tmp as CFURL, nil),
               let img = CGImageSourceCreateImageAtIndex(
                 src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary) else {
-            Log.warn("Capture", "原生像素截图：输出图像解码失败")
+            Log.warn("Capture", "原生像素截图：输出图像解码失败 \(trace) stage=3 t_ns=\(DispatchTime.now().uptimeNanoseconds)")
             return .failure(.invalidImage)
         }
-        guard !Task.isCancelled, !isCancelled() else { return nil }
+        guard !Task.isCancelled, !isCancelled() else { result = "cancelled"; return nil }
         let readMs = Double(decoded - readStart) / 1_000_000
         let fileMB = Double(fileBytes) / 1_048_576
         let decodeMs = Double(DispatchTime.now().uptimeNanoseconds - decoded) / 1_000_000
         let ms = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
         Log.info("Capture", String(format: "原生像素截图：%@ 进程 %.0fms · 文件 %.1fMB 元数据 %.1fms · 读取/解码 %.1fms · 总计 %.0fms %d×%dpx",
-                                   (tmp.pathExtension), procMs, fileMB, readMs, decodeMs, ms, img.width, img.height))
+                                   (tmp.pathExtension), procMs, fileMB, readMs, decodeMs, ms, img.width, img.height)
+                 + " \(trace) stage=3 end_ns=\(DispatchTime.now().uptimeNanoseconds) child_pid=\(task.processIdentifier)")
+        result = "success"
         return .success(img)
     }
 }

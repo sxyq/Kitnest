@@ -137,13 +137,15 @@ final class ScreenshotOverlayView: NSView {
     /// v292 B1：显示请求锚点（showOverlays 写入）；首次真实输入事件记录距请求的耗时。
     /// 口径：这是事件到达覆盖层的时刻，不代表系统已完成合成呈现。
     var presentedAt: UInt64 = 0
+    var captureTrace = ""
     private var didLogFirstInput = false
 
-    private func noteFirstInput(_ kind: String) {
+    private func noteFirstInput(_ kind: String, eventTimestamp: TimeInterval) {
         guard !didLogFirstInput, presentedAt > 0 else { return }
         didLogFirstInput = true
         let ms = Double(DispatchTime.now().uptimeNanoseconds - presentedAt) / 1_000_000
-        Log.info("Capture", String(format: "覆盖层首次输入：%@ 距显示请求 %.0fms", kind, ms))
+        Log.info("Capture", String(format: "覆盖层首次输入：%@ 距显示请求 %.0fms", kind, ms)
+                 + " \(captureTrace) stage=6 request_ns=\(presentedAt) input_ns=\(DispatchTime.now().uptimeNanoseconds) event_seconds=\(eventTimestamp)")
     }
     /// v126（性能审计 F0553）：缓存标签字体与属性字典，避免 drawSizeLabel 每帧重建
     private static let labelFont = NSFont.systemFont(ofSize: 12, weight: .medium)
@@ -350,7 +352,7 @@ final class ScreenshotOverlayView: NSView {
         keyMonitor = DeleteKeyMonitor { [weak self] event in
             guard let self else { return false }
             if event.window === self.window {
-                self.noteFirstInput(event.type == .rightMouseDown ? "rightMouseDown" : "keyDown")
+                self.noteFirstInput(event.type == .rightMouseDown ? "rightMouseDown" : "keyDown", eventTimestamp: event.timestamp)
             }
             if event.type == .rightMouseDown { self.onCancel?(); return true }
             // 53 = Esc，51 = Delete
@@ -396,7 +398,7 @@ final class ScreenshotOverlayView: NSView {
     // MARK: 鼠标
 
     override func mouseDown(with event: NSEvent) {
-        noteFirstInput("mouseDown")
+        noteFirstInput("mouseDown", eventTimestamp: event.timestamp)
         let p = convert(event.locationInWindow, from: nil)
         // ⌘ 单击 = 勾选/取消勾选一个窗口（多选），不立即截
         if event.modifierFlags.contains(.command),
@@ -485,7 +487,7 @@ final class ScreenshotOverlayView: NSView {
 
     override func mouseMoved(with event: NSEvent) {
         guard !draggingRegion, startPoint == nil else { return }
-        noteFirstInput("mouseMoved")
+        noteFirstInput("mouseMoved", eventTimestamp: event.timestamp)
         let p = convert(event.locationInWindow, from: nil)
         currentPoint = p
         // 悬停永远做整窗识别（用缓存的 rects，零 CG 调用）：单击就是截这个窗口

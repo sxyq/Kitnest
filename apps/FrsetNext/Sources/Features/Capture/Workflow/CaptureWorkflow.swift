@@ -216,9 +216,12 @@ public final class CaptureWorkflowRunner {
     private init() {}
 
     /// 截图落盘后调用（App 层接线）。只在有启用工作流时才做任何事。
-    public func imageCaptured(url: URL, data: Data) {
+    public func imageCaptured(url: URL, data: Data, trace: String = "") {
+        let queued = DispatchTime.now().uptimeNanoseconds
+        Log.info("Workflow", "计时 stage=8 event=enqueue t_ns=\(queued) \(trace) file=\(url.path)")
         pendingLock.lock()
         guard pendingJobs < maximumPendingJobs else {
+            Log.info("Workflow", "计时 stage=8 event=queue-full t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) file=\(url.path)")
             pendingLock.unlock()
             DispatchQueue.main.async {
                 Toast.show("截图工作流队列已满，截图已保留但未执行工作流", icon: "exclamationmark.triangle", isWarning: true)
@@ -229,14 +232,16 @@ public final class CaptureWorkflowRunner {
         pendingLock.unlock()
         queue.async { [weak self] in
             guard let self else { return }
+            Log.info("Workflow", "计时 stage=8 event=dequeue t_ns=\(DispatchTime.now().uptimeNanoseconds) queued_ns=\(queued) \(trace) file=\(url.path)")
             defer {
                 self.pendingLock.lock()
                 self.pendingJobs -= 1
                 self.pendingLock.unlock()
             }
             let workflows = WorkflowStore.load().filter { $0.enabled && !$0.steps.isEmpty }
+            defer { Log.info("Workflow", "计时 stage=8 event=job-end t_ns=\(DispatchTime.now().uptimeNanoseconds) queued_ns=\(queued) \(trace) file=\(url.path) workflows=\(workflows.count)") }
             for workflow in workflows {
-                if let failure = self.run(workflow, url: url, data: data) {
+                if let failure = self.run(workflow, url: url, data: data, trace: trace) {
                     self.presentFailure(failure)
                 }
             }
@@ -253,6 +258,7 @@ public final class CaptureWorkflowRunner {
     }
 
     private struct StepFailure {
+        let trace: String
         let workflow: CaptureWorkflow
         let stepIndex: Int
         let context: Context
@@ -262,19 +268,28 @@ public final class CaptureWorkflowRunner {
     }
 
     private func run(_ workflow: CaptureWorkflow, url: URL, data: Data,
-                     from startIndex: Int = 0, context: Context? = nil) -> StepFailure? {
+                     from startIndex: Int = 0, context: Context? = nil, trace captureTrace: String = "") -> StepFailure? {
         var ctx = context ?? Context(fileURL: url, name: url.deletingPathExtension().lastPathComponent)
+        let started = DispatchTime.now().uptimeNanoseconds
+        let trace = "\(captureTrace) file=\(url.path) workflow=\(workflow.id) attempt_ns=\(started)"
+        var result = "failed"
+        defer { Log.info("Workflow", "计时 stage=8 event=workflow-end t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=\(result)") }
         Log.info("Workflow", "开始执行「\(workflow.name)」（\(workflow.steps.count) 步）")
         for (index, step) in workflow.steps.enumerated().dropFirst(startIndex) {
+            let stepStart = DispatchTime.now().uptimeNanoseconds
+            Log.info("Workflow", "计时 stage=8 event=step-start t_ns=\(stepStart) \(trace) index=\(index) step=\(step.id) kind=\(step.kind.rawValue)")
             do {
                 try perform(step, data: data, ctx: &ctx)
+                Log.info("Workflow", "计时 stage=8 event=step-end t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) index=\(index) step=\(step.id) result=success")
             } catch {
+                Log.info("Workflow", "计时 stage=8 event=step-end t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) index=\(index) step=\(step.id) result=failed")
                 Log.error("Workflow", "「\(workflow.name)」步骤 \(step.kind.rawValue) 失败：\(error.localizedDescription)")
-                return StepFailure(workflow: workflow, stepIndex: index, context: ctx,
+                return StepFailure(trace: captureTrace, workflow: workflow, stepIndex: index, context: ctx,
                                    url: url, data: data, message: error.localizedDescription)
             }
         }
         Log.info("Workflow", "「\(workflow.name)」结束（文本 \(ctx.text.count) 字，URL=\(ctx.uploadedURL.isEmpty ? "无" : "有")）")
+        result = "success"
         return nil
     }
 
@@ -289,7 +304,7 @@ public final class CaptureWorkflowRunner {
             guard alert.runModal() == .alertFirstButtonReturn else { return }
             self.queue.async {
                 if let next = self.run(failure.workflow, url: failure.url, data: failure.data,
-                                       from: failure.stepIndex, context: failure.context) {
+                                       from: failure.stepIndex, context: failure.context, trace: failure.trace) {
                     self.presentFailure(next)
                 }
             }

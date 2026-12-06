@@ -38,6 +38,10 @@ public final class ScreenshotManager: ObservableObject {
 
     private var overlays: [ScreenshotOverlayWindow] = []
     private var captureGeneration = 0
+    private var captureEpoch: Int?
+    private var captureTrace: String {
+        "pid=\(ProcessInfo.processInfo.processIdentifier) generation=\(captureGeneration) epoch=\(captureEpoch.map(String.init) ?? "?")"
+    }
     /// 当前这轮冻结抓帧任务（连按时要能叫停，别让旧进程继续抢 WindowServer）
     private var snapshotTask: Task<Void, Never>?
     private var recognitionTask: Task<Void, Never>?
@@ -363,14 +367,20 @@ public final class ScreenshotManager: ObservableObject {
         prepareCaptureSession(completion: completion)
         let generation = captureGeneration
         let epoch = ScreenSnapshot.beginEpoch(reason: "region-capture")
+        captureEpoch = epoch
+        let trace = captureTrace
+        Log.info("Capture", "计时 stage=1 event=entry t_ns=\(entered) \(trace) mode=region")
         let screens = NSScreen.screens
         let priority = currentScreen()
         returnApplication = NSWorkspace.shared.frontmostApplication
         snapshotTask = Task { @MainActor in
+            var result = "permission-failed"
+            defer { Log.info("Capture", "计时 stage=1 event=task-end t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=\(result) cancelled=\(Task.isCancelled) current=\(generation == self.captureGeneration)") }
             // 已授权时不要再走一次跨线程的权限异步函数（每次截图都白白多两次调度跳转）
             if !self.hasPermission {
                 guard await self.ensureScreenRecordingPermission() else {
                     guard !Task.isCancelled, generation == self.captureGeneration else { return }
+                    Log.info("Capture", "计时 stage=1 event=permission-failed t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace)")
                     HapticService.shared.perform(.operationFailed)
                     self.finishCaptureSession()
                     return
@@ -381,7 +391,8 @@ public final class ScreenshotManager: ObservableObject {
             let displayIDs = screens.compactMap { ScreenSnapshot.displayID(of: $0) }
                 .map { String($0) }.joined(separator: ",")
             Log.info("Capture", String(format: "快捷键→冻结开始 %.1fms generation=%d epoch=%d displays=%@",
-                                       wait, generation, epoch, displayIDs))
+                                       wait, generation, epoch, displayIDs) + " \(trace) t_ns=\(DispatchTime.now().uptimeNanoseconds)")
+            result = "freeze-dispatched"
             self.beginCapture(flow: flow, generation: generation, epoch: epoch,
                               screens: screens, priority: priority)
         }
@@ -414,8 +425,11 @@ public final class ScreenshotManager: ObservableObject {
         // 代价是双屏要多等慢的那块（实测 +66~70ms），换来的是画面真实性；
         // 减少等待靠「抓帧期间并行建窗」，不是靠提前显示。
         let started = DispatchTime.now().uptimeNanoseconds
+        let trace = captureTrace
         let primaryHeight = screens.first?.frame.height ?? 0
         snapshotTask = Task { @MainActor [weak self] in
+            var result = "cancelled"
+            defer { Log.info("Capture", "计时 stage=4 event=freeze-task-end t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) epoch=\(epoch) result=\(result) cancelled=\(Task.isCancelled)") }
             guard let self, !Task.isCancelled, self.isCapturing,
                   generation == self.captureGeneration, ScreenSnapshot.isCurrentEpoch(epoch) else { return }
             // 窗口命中列表：一轮只枚举一次（后台），双屏不再主线程枚举两遍。
@@ -431,6 +445,7 @@ public final class ScreenshotManager: ObservableObject {
                       ScreenSnapshot.isCurrentEpoch(epoch), let image else { return }
                 let window = self.makeOverlay(screen: screen, image: image,
                                               flow: flow, hits: hits)
+                window.overlayView.captureTrace = "\(trace) display=\(ScreenSnapshot.displayID(of: screen).map(String.init) ?? "?")"
                 prepared.append((screen, window))
             }
             // 命中列表在**第一块抓完之后**再取：它只要几毫秒，而冻结不能被它拖慢。
@@ -441,10 +456,12 @@ public final class ScreenshotManager: ObservableObject {
                                                   priority: priority,
                                                   epoch: epoch,
                                                   generation: generation) { screen, image in
+                    let callbackStarted = DispatchTime.now().uptimeNanoseconds
                     if !hitsReady {
                         hitsReady = true
                         hits = await hitsTask.value
                     }
+                    Log.info("Capture", "计时 stage=4 event=callback-ready start_ns=\(callbackStarted) hits_ready_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) epoch=\(epoch) display=\(ScreenSnapshot.displayID(of: screen).map(String.init) ?? "?")")
                     prepare(screen, image, hits: hits)
                 }
             } onCancel: {
@@ -454,8 +471,9 @@ public final class ScreenshotManager: ObservableObject {
             guard !Task.isCancelled, self.isCapturing, generation == self.captureGeneration,
                   ScreenSnapshot.isCurrentEpoch(epoch) else { return }
             Log.info("Capture", String(format: "截图冻结完成 %.0fms · %d 块（抓帧前未改窗口状态、未激活）",
-                                       frozenMs, prepared.count))
+                                       frozenMs, prepared.count) + " \(trace) epoch=\(epoch) t_ns=\(DispatchTime.now().uptimeNanoseconds)")
             guard !prepared.isEmpty else {
+                result = "failed"
                 let failure = Self.captureFailure(in: snapshots)
                 self.closeOverlays()
                 self.isCapturing = false
@@ -468,6 +486,7 @@ public final class ScreenshotManager: ObservableObject {
             }
             Self.showOverlays(prepared, priority: priority, frozenMs: frozenMs,
                               since: started)
+            result = "display-requested"
         }
     }
 
@@ -498,7 +517,8 @@ public final class ScreenshotManager: ObservableObject {
         Log.info("Capture", String(format:
             "覆盖层上屏请求 %.0fms（冻结 %.0fms · 激活 %.0fms · %d 块 · key=%@）",
             Double(t1 - started) / 1_000_000, frozenMs,
-            Double(tActivate - t0) / 1_000_000, prepared.count, keyLabel))
+            Double(tActivate - t0) / 1_000_000, prepared.count, keyLabel)
+            + " \(prepared[keyIndex].window.overlayView.captureTrace) stage=5 start_ns=\(t0) activate_ns=\(tActivate) end_ns=\(t1)")
     }
 
     /// 建一块覆盖层（可见性由 showOverlays 统一负责）。
@@ -510,6 +530,7 @@ public final class ScreenshotManager: ObservableObject {
         let window = ScreenshotOverlayWindow(screen: screen, snapshot: image,
                                              windowHits: hits)
         let t1 = DispatchTime.now().uptimeNanoseconds
+        Log.info("Capture", "计时 stage=4 event=window-created start_ns=\(t0) end_ns=\(t1) \(captureTrace) display=\(ScreenSnapshot.displayID(of: screen).map(String.init) ?? "?")")
         if case .toolbar = flow { window.overlayView.recentClipboardHint = recentClipboardHint }
         // v264：固定比例（设置里选中哪组就锁哪组；没选 = 自由 + ⇧ 正方形）
         if let ratio = CaptureRatioStore.selected {
@@ -567,6 +588,7 @@ public final class ScreenshotManager: ObservableObject {
         let ordered = orderedScreens(screens, priority: priority)
         let box = ScreenListBox(ordered)
         let streamStart = DispatchTime.now().uptimeNanoseconds
+        let trace = "pid=\(ProcessInfo.processInfo.processIdentifier) generation=\(generation.map(String.init) ?? "?") epoch=\(epoch.map(String.init) ?? "?")"
         let priorityLabel = priority.flatMap { ScreenSnapshot.displayID(of: $0) }.map { "D\($0)" } ?? "无"
         // 矩形和窗口 ID 在预算前同次读取，SCK 后续不再等待主线程补取 ID。
         let exclusion = await MainActor.run {
@@ -596,7 +618,7 @@ public final class ScreenshotManager: ObservableObject {
                                                                                 toast: exclusion)
                     let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000
                     Log.info("Capture", String(format: "流式子任务 %@ 完成 %.0fms",
-                                               displayID.map { "D\($0)" } ?? "?", ms))
+                                               displayID.map { "D\($0)" } ?? "?", ms) + " \(trace) start_ns=\(t0) end_ns=\(DispatchTime.now().uptimeNanoseconds)")
                     return (index, result, ms)
                 }
             }
@@ -612,7 +634,7 @@ public final class ScreenshotManager: ObservableObject {
                 let sinceStart = Double(DispatchTime.now().uptimeNanoseconds - streamStart) / 1_000_000
                 let idLabel = ScreenSnapshot.displayID(of: box.screens[index]).map { "D\($0)" } ?? "?"
                 Log.info("Capture", String(format: "流式快照 %@：子任务 %.0fms · 主线程回调 %.0fms · 至今 %.0fms（光标屏 %@）",
-                                           idLabel, taskMs, readyMs, sinceStart, priorityLabel))
+                                           idLabel, taskMs, readyMs, sinceStart, priorityLabel) + " \(trace) stage=4 callback_start_ns=\(waitStart) callback_end_ns=\(DispatchTime.now().uptimeNanoseconds)")
                 if next < ordered.count {
                     if Task.isCancelled || (epoch.map { !ScreenSnapshot.isCurrentEpoch($0) } ?? false) {
                         group.cancelAll()
@@ -629,7 +651,7 @@ public final class ScreenshotManager: ObservableObject {
                                                                                     toast: exclusion)
                         let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000
                         Log.info("Capture", String(format: "流式子任务 %@ 完成 %.0fms",
-                                                   displayID.map { "D\($0)" } ?? "?", ms))
+                                                   displayID.map { "D\($0)" } ?? "?", ms) + " \(trace) start_ns=\(t0) end_ns=\(DispatchTime.now().uptimeNanoseconds)")
                         return (index, result, ms)
                     }
                 }
@@ -668,6 +690,9 @@ public final class ScreenshotManager: ObservableObject {
     }
 
     private func commitRegion(rect: CGRect, window: ScreenshotOverlayWindow) {
+        let started = DispatchTime.now().uptimeNanoseconds
+        let trace = window.overlayView.captureTrace
+        Log.info("Capture", "计时 stage=6 event=confirm t_ns=\(started) \(trace) mode=area")
         let screenFrame = window.frame
         let snapshot = window.overlayView.snapshot
         closeOverlays()
@@ -680,8 +705,10 @@ public final class ScreenshotManager: ObservableObject {
         lastSelectionAppKit = global
         let flow = pendingFlow
 
+        let cropStarted = DispatchTime.now().uptimeNanoseconds
         guard let snapshot,
               let image = ImageProcessor.crop(snapshot, rectInPoints: global, screenFrame: screenFrame) else {
+            Log.info("Capture", "计时 stage=7 event=crop start_ns=\(cropStarted) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=failed")
             statusMessage = CaptureError.captureFailed.errorDescription
             HapticService.shared.perform(.operationFailed)
             Log.error("Capture", "选区截图失败：没有有效的触发时冻结帧")
@@ -689,15 +716,18 @@ public final class ScreenshotManager: ObservableObject {
             finishCaptureSession()
             return
         }
+        Log.info("Capture", "计时 stage=7 event=crop start_ns=\(cropStarted) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=success")
         Log.info("Capture", "选区截图使用触发时冻结帧：\(Int(global.width))×\(Int(global.height))pt → \(image.width)×\(image.height)px")
-        finishRegion(image, flow: flow, global: global)
+        finishRegion(image, flow: flow, global: global, trace: trace)
     }
 
     /// 选区截图拿到图之后的收尾（原 commitRegion 的 switch 部分）
     private func finishRegion(_ cropped: CGImage, flow: PendingFlow, global: CGRect,
-                              mode: String? = nil, detectQR: Bool = true) {
+                              mode: String? = nil, detectQR: Bool = true, trace: String) {
         let generation = captureGeneration
         let modeTag = mode ?? currentModeTag
+        let queued = DispatchTime.now().uptimeNanoseconds
+        Log.info("Capture", "计时 stage=7 event=enqueue t_ns=\(queued) \(trace) mode=\(modeTag)")
         let save: Bool
         if case .direct(.save) = flow { save = true } else { save = false }
         let directory = save ? saveDirectory : stagingDirectory
@@ -705,18 +735,37 @@ public final class ScreenshotManager: ObservableObject {
         snapshotTask = Task { @MainActor in
             // 2026-11-30 C5：原算法与命名保留；整图编码和文件写入移出主线程。
             // 裁剪图会持有整屏冻结帧；复用已编码的 PNG 成图后再交给长期界面。
-            let task = Task.detached(priority: .userInitiated) { () -> (data: Data, url: URL, image: CGImage)? in
-                guard !Task.isCancelled, let data = ImageProcessor.pngData(cropped),
-                      let image = ImageProcessor.cgImage(from: data),
-                      !Task.isCancelled,
-                      let url = Self.writePNG(data, to: directory, fileName: name) else { return nil }
-                return (data, url, image)
+            let task = Task.detached(priority: .userInitiated) { () -> (stored: (data: Data, url: URL, image: CGImage)?, readyAt: UInt64) in
+                var result = "failed"
+                defer { Log.info("Capture", "计时 stage=7 event=worker-end t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=\(Task.isCancelled ? "cancelled" : result)") }
+                guard !Task.isCancelled else { return (nil, DispatchTime.now().uptimeNanoseconds) }
+                let encodeStart = DispatchTime.now().uptimeNanoseconds
+                let data = ImageProcessor.pngData(cropped)
+                let encodeEnd = DispatchTime.now().uptimeNanoseconds
+                Log.info("Capture", "计时 stage=7 event=encode start_ns=\(encodeStart) end_ns=\(encodeEnd) queued_ns=\(queued) \(trace) result=\(data == nil ? "failed" : "success")")
+                guard let data else { return (nil, DispatchTime.now().uptimeNanoseconds) }
+                let decodeStart = DispatchTime.now().uptimeNanoseconds
+                let image = ImageProcessor.cgImage(from: data)
+                let decodeEnd = DispatchTime.now().uptimeNanoseconds
+                Log.info("Capture", "计时 stage=7 event=decode start_ns=\(decodeStart) end_ns=\(decodeEnd) \(trace) result=\(image == nil ? "failed" : "success")")
+                guard let image else { return (nil, DispatchTime.now().uptimeNanoseconds) }
+                guard !Task.isCancelled else { return (nil, DispatchTime.now().uptimeNanoseconds) }
+                let writeStart = DispatchTime.now().uptimeNanoseconds
+                let url = Self.writePNG(data, to: directory, fileName: name)
+                let writeEnd = DispatchTime.now().uptimeNanoseconds
+                Log.info("Capture", "计时 stage=7 event=write start_ns=\(writeStart) end_ns=\(writeEnd) \(trace) result=\(url == nil ? "failed" : "success") file=\(url?.path ?? "")")
+                guard let url else { return (nil, DispatchTime.now().uptimeNanoseconds) }
+                result = "success"
+                return ((data, url, image), DispatchTime.now().uptimeNanoseconds)
             }
-            let stored = await withTaskCancellationHandler {
+            let completed = await withTaskCancellationHandler {
                 await task.value
             } onCancel: {
                 task.cancel()
             }
+            let delivered = DispatchTime.now().uptimeNanoseconds
+            let stored = completed.stored
+            Log.info("Capture", "计时 stage=7 event=main-delivery start_ns=\(completed.readyAt) end_ns=\(delivered) \(trace) result=\(Task.isCancelled || generation != self.captureGeneration ? "cancelled" : (stored == nil ? "failed" : "success"))")
             guard !Task.isCancelled, generation == self.captureGeneration else {
                 if let stored {
                     // 只删除本任务新建且尚未登记的文件，不动已有截图。
@@ -734,18 +783,18 @@ public final class ScreenshotManager: ObservableObject {
                 return
             }
             if !save { self.scheduleStagingCleanup() }
-            self.registerCaptured(url: url, data: data, playSound: true, mode: modeTag)
+            self.registerCaptured(url: url, data: data, playSound: true, mode: modeTag, trace: trace)
             HapticService.shared.perform(.screenshot)
             if detectQR { self.autoDetectQR(in: image, encodedPNG: data) }
             // v267：右下角拖拽角标整套移除（用户：「之前不是没让你加」）。
             // 截图完成后只保留动作工具条，不再有任何自动浮在右下角的预览窗。
             switch flow {
             case .direct(let action):
-                self.apply(action, to: image, url: url, encodedPNG: data)
+                self.apply(action, to: image, url: url, encodedPNG: data, trace: trace)
                 self.finishCaptureSession()
             case .toolbar:
                 CaptureActionChain.present(image: image, url: url, selectionAppKit: global,
-                                           completion: self.takeCaptureSessionCompletion())
+                                           completion: self.takeCaptureSessionCompletion(), trace: trace)
             }
         }
     }
@@ -761,16 +810,18 @@ public final class ScreenshotManager: ObservableObject {
         }
     }
 
-    func handoffToLongScreenshotSelection() {
+    func handoffToLongScreenshotSelection() -> Int {
         MainActor.assumeIsolated {
             cancelCapture(reason: "long-screenshot-selection")
         }
+        return captureGeneration
     }
 
     private func cancelCapture(reason: String) {
         let cancelledGeneration = captureGeneration
+        let trace = captureTrace
         captureGeneration += 1
-        Log.info("Capture", "截图会话取消：reason=\(reason) generation=\(cancelledGeneration)")
+        Log.info("Capture", "截图会话取消：reason=\(reason) \(trace) t_ns=\(DispatchTime.now().uptimeNanoseconds)")
         // 抓帧还没结束就取消：终止在跑的 screencapture，别让它把下一轮的窗口服务抢走
         snapshotTask?.cancel()
         snapshotTask = nil
@@ -810,12 +861,18 @@ public final class ScreenshotManager: ObservableObject {
 
     /// 全屏截图：抓鼠标所在屏幕（v162：自适应通道，按系统版本选 SCK/legacy）
     public func captureFullScreen() {
+        let entered = DispatchTime.now().uptimeNanoseconds
         let screen = currentScreen()
         let action = defaultAction
         prepareCaptureSession()
         let generation = captureGeneration
         let epoch = ScreenSnapshot.beginEpoch(reason: "full-screen-capture")
+        captureEpoch = epoch
+        let trace = captureTrace
+        Log.info("Capture", "计时 stage=1 event=entry t_ns=\(entered) \(trace) mode=full")
         snapshotTask = Task { @MainActor in
+            var outcome = "permission-failed"
+            defer { Log.info("Capture", "计时 stage=1 event=task-end t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=\(outcome) cancelled=\(Task.isCancelled) current=\(generation == self.captureGeneration)") }
             guard await ensureScreenRecordingPermission() else {
                 guard !Task.isCancelled, generation == self.captureGeneration else { return }
                 HapticService.shared.perform(.operationFailed)
@@ -824,15 +881,18 @@ public final class ScreenshotManager: ObservableObject {
             }
             guard !Task.isCancelled, generation == self.captureGeneration else { return }
             guard let screen else {
+                outcome = "no-screen"
                 HapticService.shared.perform(.operationFailed)
                 self.finishCaptureSession()
                 return
             }
             self.currentModeTag = "full"   // v130②：历史库模式标签
+            Log.info("Capture", "计时 stage=1 event=freeze-start t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) epoch=\(epoch)")
 
             // v166.7：优先原生像素（screencapture，后台）；失败才回退 1x 的 SCK/legacy
             let result = await ScreenSnapshot.captureScreenForScreenshot(screen, epoch: epoch,
                                                                           generation: generation)
+            outcome = "cancelled"
             guard !Task.isCancelled, generation == self.captureGeneration else { return }
             guard let result else {
                 self.finishCaptureSession()
@@ -840,8 +900,10 @@ public final class ScreenshotManager: ObservableObject {
             }
             switch result {
             case .success(let image):
-                self.handle(image, action: action)
+                outcome = "image-ready"
+                self.handle(image, action: action, trace: trace)
             case .failure(let error):
+                outcome = "capture-failed"
                 self.statusMessage = error.errorDescription
                 if case .permissionDenied = error { self.hasPermission = false }
                 HapticService.shared.perform(.operationFailed)
@@ -874,6 +936,8 @@ public final class ScreenshotManager: ObservableObject {
     /// 走原生像素通道（screencapture，后台），失败再回退 SCK/legacy 快照；
     /// 拿到图后交给 `finishRegion`，与拖框截图共用一条收尾路径（落盘 + 动作条 + 历史）。
     private func commitFullScreen(screen: NSScreen) {
+        let trace = overlays.first(where: { $0.screen === screen })?.overlayView.captureTrace ?? captureTrace
+        Log.info("Capture", "计时 stage=6 event=confirm t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) mode=full")
         let flow = pendingFlow
         let snapshot = overlays.first(where: { $0.screen === screen })?.overlayView.snapshot
         closeOverlays()
@@ -889,7 +953,8 @@ public final class ScreenshotManager: ObservableObject {
             return
         }
         Log.info("Capture", "空白单击全屏使用触发时冻结帧：\(snapshot.width)×\(snapshot.height)px")
-        finishRegion(snapshot, flow: flow, global: global)
+        Log.info("Capture", "计时 stage=7 event=crop-skip t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=not-needed")
+        finishRegion(snapshot, flow: flow, global: global, trace: trace)
     }
 
     // MARK: 窗口截图（v267：并入自适应，不再是一个独立模式）
@@ -916,6 +981,9 @@ public final class ScreenshotManager: ObservableObject {
     /// 提交窗口选择：优先 SCK 窗口级抓取（排除遮挡窗口），回退覆盖层快照裁剪
     private func commitWindow(rect: CGRect, windowID: CGWindowID, clickPoint: CGPoint,
                               window: ScreenshotOverlayWindow) {
+        let started = DispatchTime.now().uptimeNanoseconds
+        let trace = window.overlayView.captureTrace
+        Log.info("Capture", "计时 stage=6 event=confirm t_ns=\(started) \(trace) window=\(windowID)")
         let screenFrame = window.frame
         let snapshot = window.overlayView.snapshot
         closeOverlays()
@@ -933,6 +1001,8 @@ public final class ScreenshotManager: ObservableObject {
         Log.info("Capture", "窗口截图：windowID=\(windowID) rect=\(Int(global.width))×\(Int(global.height))pt @\(Int(global.minX)),\(Int(global.minY))")
 
         snapshotTask = Task { @MainActor in
+            var result = "failed"
+            defer { Log.info("Capture", "计时 stage=7 event=window-image start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=\(Task.isCancelled || generation != self.captureGeneration ? "cancelled" : result)") }
             var image: CGImage?
             if windowID != 0, #available(macOS 14.0, *) {
                 image = await ScreenSnapshot.captureWindowForScreenshot(
@@ -951,7 +1021,8 @@ public final class ScreenshotManager: ObservableObject {
             }
             // 与区域截图同一条收尾路径（落盘 + 广播 + 动作工具条/默认动作）
             // 2026-11-26：用 await 前快照的 flow / modeTag（见上方注释）
-            self.finishRegion(image, flow: flow, global: global, mode: modeTag)
+            result = "success"
+            self.finishRegion(image, flow: flow, global: global, mode: modeTag, trace: trace)
         }
     }
 
@@ -964,6 +1035,9 @@ public final class ScreenshotManager: ObservableObject {
     /// 需要单独文件时，单窗口截图本来就还在。
     private func commitWindows(items: [(rect: CGRect, windowID: CGWindowID, clickPoint: CGPoint)],
                                window: ScreenshotOverlayWindow) {
+        let started = DispatchTime.now().uptimeNanoseconds
+        let trace = window.overlayView.captureTrace
+        Log.info("Capture", "计时 stage=6 event=confirm t_ns=\(started) \(trace) windows=\(items.count)")
         let screenFrame = window.frame
         let snapshot = window.overlayView.snapshot
         closeOverlays()
@@ -1006,6 +1080,7 @@ public final class ScreenshotManager: ObservableObject {
             } onCancel: {
                 composeTask.cancel()
             }
+            Log.info("Capture", "计时 stage=7 event=windows-compose start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) count=\(composed.count) image=\(composed.image != nil) cancelled=\(Task.isCancelled) current=\(generation == self.captureGeneration)")
             guard !Task.isCancelled, generation == self.captureGeneration else { return }
             guard composed.count > 0 else {
                 HapticService.shared.perform(.operationFailed)
@@ -1022,7 +1097,7 @@ public final class ScreenshotManager: ObservableObject {
             Log.info("Capture", "窗口多选：\(composed.count) 个窗口 → \(image.width)×\(image.height)px")
             self.lastSelectionAppKit = .zero
             // 2026-11-26：用 await 前快照的 flow / modeTag
-            self.finishRegion(image, flow: flow, global: .zero, mode: modeTag, detectQR: false)
+            self.finishRegion(image, flow: flow, global: .zero, mode: modeTag, detectQR: false, trace: trace)
         }
     }
 
@@ -1074,14 +1149,17 @@ public final class ScreenshotManager: ObservableObject {
     ///
     /// - Parameter mode: 历史库模式标签。异步收尾路径必须在 await 前把标签快照传进来，
     ///   否则登记时读到的 `currentModeTag` 可能已被下一轮截图改写（2026-11-26 修复）。
-    private func handle(_ image: CGImage, action: CaptureDefaultAction, mode: String? = nil) {
-        finishRegion(image, flow: .direct(action), global: lastSelectionAppKit, mode: mode)
+    private func handle(_ image: CGImage, action: CaptureDefaultAction, mode: String? = nil, trace: String) {
+        Log.info("Capture", "计时 stage=7 event=crop-skip t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=not-needed")
+        finishRegion(image, flow: .direct(action), global: lastSelectionAppKit, mode: mode, trace: trace)
     }
 
     /// 登记一张已落盘的截图：刷新最近列表 + 可选提示音 + 事件广播。
     /// 供截图主流程与标注保存复用，保证两条链路行为一致。
     /// v130（SnowShot 对齐）②：同时写入截图历史库（缩略图 + 可检索，上限 500 条）。
-    public func registerCaptured(url: URL, data: Data, playSound: Bool = false, mode: String? = nil) {
+    public func registerCaptured(url: URL, data: Data, playSound: Bool = false, mode: String? = nil, trace: String = "") {
+        let started = DispatchTime.now().uptimeNanoseconds
+        defer { Log.info("Capture", "计时 stage=8 event=register start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) file=\(url.path) result=dispatched") }
         recent.insert(CapturedImage(url: url, createdAt: Date()), at: 0)
         if recent.count > 60 { recent = Array(recent.prefix(60)) }
         if playSound, Preferences.shared.value(Preferences.Keys.captureSound, default: true) { playShutterSound() }
@@ -1091,12 +1169,14 @@ public final class ScreenshotManager: ObservableObject {
         NotificationCenter.default.post(name: .tutorialScreenshotCaptured, object: nil,
                                         userInfo: ["path": url.path])
         // 不直接调用剪贴板模块：由 App 层接线把这条回调接到剪贴板历史入库
-        CaptureEventBus.onImageCaptured?(url, data)
+        CaptureEventBus.onImageCaptured?(url, data, trace)
     }
 
     /// 对已有截图执行某个动作（面板里点最近截图时用）
     public func apply(_ action: CaptureDefaultAction, to image: CGImage, url: URL,
-                      encodedPNG: Data? = nil) {
+                      encodedPNG: Data? = nil, trace: String = "") {
+        let started = DispatchTime.now().uptimeNanoseconds
+        defer { Log.info("Capture", "计时 stage=8 event=action-dispatched start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) file=\(url.path) action=\(action.rawValue)") }
         switch action {
         case .save:
             // 屏幕级反馈（2026-10-18 用户实障「截图后没有提示」）：
@@ -1106,14 +1186,16 @@ public final class ScreenshotManager: ObservableObject {
             Toast.show("已保存", icon: "checkmark.circle.fill")
             statusMessage = "已保存到 \(url.lastPathComponent)"
         case .clipboard:
-            guard copyToPasteboard(image, encodedPNG: encodedPNG ?? ImageProcessor.pngData(image)) else { return }
+            let copied = copyToPasteboard(image, encodedPNG: encodedPNG ?? ImageProcessor.pngData(image))
+            Log.info("Capture", "计时 stage=8 event=clipboard-result t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) file=\(url.path) copied=\(copied)")
+            guard copied else { return }
             Toast.show("截图已复制", icon: "checkmark.circle.fill")   // spec 13 §4：截图复制场景
             statusMessage = "已复制到剪贴板"
         case .ocr:
             if let encodedPNG {
-                recognize(imageData: encodedPNG, historyPath: url.path)
+                recognize(imageData: encodedPNG, historyPath: url.path, trace: trace)
             } else {
-                recognize(image, historyPath: url.path)
+                recognize(image, historyPath: url.path, trace: trace)
             }
         case .pin:
             PinnedScreenshotManager.shared.show(image: image)
@@ -1383,15 +1465,15 @@ public final class ScreenshotManager: ObservableObject {
     // MARK: OCR
 
     /// 识别一张图（结果写入 ocrText，并广播给剪贴板等模块）
-    public func recognize(_ image: CGImage, historyPath: String? = nil) {
+    public func recognize(_ image: CGImage, historyPath: String? = nil, trace: String = "") {
         guard let data = ImageProcessor.pngData(image) else { HapticService.shared.perform(.operationFailed); return }
-        recognize(imageData: data, historyPath: historyPath)
+        recognize(imageData: data, historyPath: historyPath, trace: trace)
     }
 
     /// v139：动作条「翻译」——识字后直接打开结果窗的翻译页签（自动提取并翻译）
-    public func recognizeAndTranslate(_ image: CGImage) {
+    public func recognizeAndTranslate(_ image: CGImage, trace: String = "") {
         guard let data = ImageProcessor.pngData(image) else { HapticService.shared.perform(.operationFailed); return }
-        recognize(imageData: data, autoTranslate: true)
+        recognize(imageData: data, autoTranslate: true, trace: trace)
     }
 
     // MARK: v224 「复制并识别 / 复制并翻译」——打开结果窗，由用户自己选文字复制
@@ -1401,20 +1483,23 @@ public final class ScreenshotManager: ObservableObject {
     /// 用户：「不是直接复制到剪贴板，而是应该打开之前那个单独窗口，
     /// 信息可以让用户手动选择」。所以这两个动作不再自动写剪贴板，
     /// 窗口里可以框选、可以点复制、可以切翻译页签。
-    public func recognizeShowing(_ image: CGImage) {
+    public func recognizeShowing(_ image: CGImage, trace: String = "") {
         guard let data = ImageProcessor.pngData(image) else { HapticService.shared.perform(.operationFailed); return }
-        recognize(imageData: data, forceWindow: true)
+        recognize(imageData: data, forceWindow: true, trace: trace)
     }
 
     public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false,
-                          historyPath: String? = nil) {
+                          historyPath: String? = nil, trace: String = "") {
         recognitionTask?.cancel()
         let generation = captureGeneration
         let historyPath = historyPath ?? lastHistoryPath
+        let started = DispatchTime.now().uptimeNanoseconds
         isRecognizing = true
         statusMessage = nil
         recognitionTask = Task { @MainActor in
+            var result = "failed"
             defer {
+                Log.info("Capture", "计时 stage=8 event=ocr-task-end start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) file=\(historyPath ?? "") result=\(result) cancelled=\(Task.isCancelled) current=\(generation == self.captureGeneration)")
                 if !Task.isCancelled, generation == self.captureGeneration {
                     self.isRecognizing = false
                     self.recognitionTask = nil
@@ -1423,6 +1508,8 @@ public final class ScreenshotManager: ObservableObject {
             guard !Task.isCancelled, generation == self.captureGeneration else { return }
             do {
                 let text = try await OCRService.shared.recognizeText(imageData: imageData, quality: .thorough)
+                result = text.isEmpty ? "empty" : "success"
+                Log.info("Capture", "计时 stage=8 event=ocr-result t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) file=\(historyPath ?? "") empty=\(text.isEmpty)")
                 guard !Task.isCancelled, generation == self.captureGeneration else { return }
                 self.ocrText = text
                 self.statusMessage = text.isEmpty ? CaptureError.noText.errorDescription : nil
@@ -1459,6 +1546,7 @@ public final class ScreenshotManager: ObservableObject {
                     }
                 }
             } catch {
+                result = error.isLLMCancellation ? "cancelled" : "failed"
                 guard !Task.isCancelled, generation == self.captureGeneration,
                       !error.isLLMCancellation else { return }
                 Toast.show("文字识别失败", icon: "exclamationmark.circle.fill")   // spec 13 §4：OCR 失败场景
@@ -1531,7 +1619,7 @@ public final class ScreenshotManager: ObservableObject {
         if recent.count > 60 { recent = Array(recent.prefix(60)) }
         CaptureHistoryStore.shared.record(url: url, mode: "long")   // v130②：长截图入历史
         lastHistoryPath = url.path
-        CaptureEventBus.onImageCaptured?(url, data)
+        CaptureEventBus.onImageCaptured?(url, data, "")
         let total = overlaps.reduce(0, +)
         statusMessage = "长截图已保存（重叠 \(total) 像素）"
         HapticService.shared.perform(.screenshot)

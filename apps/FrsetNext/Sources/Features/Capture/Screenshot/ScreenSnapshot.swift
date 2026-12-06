@@ -216,7 +216,7 @@ enum ScreenSnapshot {
 
     static func beginEpoch(reason: String) -> Int {
         let epoch = epochCounter.next()
-        Log.info("Capture", "截图 epoch 开始：\(epoch) 来源=\(reason)")
+        Log.info("Capture", "截图 epoch 开始：\(epoch) 来源=\(reason) pid=\(ProcessInfo.processInfo.processIdentifier) t_ns=\(DispatchTime.now().uptimeNanoseconds) build=\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") ?? "?")")
         return epoch
     }
     static func isCurrentEpoch(_ epoch: Int) -> Bool { epochCounter.isCurrent(epoch) }
@@ -333,16 +333,19 @@ enum ScreenSnapshot {
             if let epoch, !isCurrentEpoch(epoch) { return true }
             return false
         }
-        let trace = "display=\(displayID.map { String($0) } ?? "?") generation=\(generation.map { String($0) } ?? "?") epoch=\(epoch.map { String($0) } ?? "?")"
+        let trace = "pid=\(ProcessInfo.processInfo.processIdentifier) display=\(displayID.map { String($0) } ?? "?") generation=\(generation.map { String($0) } ?? "?") epoch=\(epoch.map { String($0) } ?? "?")"
+        var result = "cancelled"
+        defer { Log.info("Capture", "计时 stage=4 event=screen-task-end start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=\(result)") }
         var probeMs: Double = 0   // v292 B1：32×32 校验累计耗时（native + SCK 两段）
         func finish(_ image: CGImage?, _ channel: String,
                     error: CaptureError = .invalidImage) -> Result<CGImage, CaptureError> {
+            result = image == nil ? "failed" : "success"
             let ms = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
             Log.info("Capture", String(format: "%@ D%@ %.0fms %@ · 校验 %.1fms", channel,
                                        displayID.map { String($0) } ?? "?",
                                        ms,
                                        image.map { "\($0.width)×\($0.height)px" } ?? "无可用图像",
-                                       probeMs))
+                                       probeMs) + " \(trace) stage=4 start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds)")
             if let image { return .success(image) }
             return .failure(error)
         }
@@ -364,12 +367,14 @@ enum ScreenSnapshot {
         let nativeProbeStart = DispatchTime.now().uptimeNanoseconds
         let nativeProbe = native.map { probe($0, size: screenFrame.size) }
         probeMs += Double(DispatchTime.now().uptimeNanoseconds - nativeProbeStart) / 1_000_000
+        Log.info("Capture", "计时 stage=4 event=native-validation start_ns=\(nativeProbeStart) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) usable=\(nativeProbe?.usable == true)")
         let usableNative = nativeProbe?.usable == true ? native : nil
         let nativeColor = nativeProbe?.monochrome
         if !toastVisible, let usableNative, nativeColor == nil {
             return finish(usableNative, "冻结帧 screencapture")
         }
         if shouldCancel() { return nil }
+        let fallbackStarted = DispatchTime.now().uptimeNanoseconds
         let sckResult: Result<CGImage, CaptureError>?
         // SCK 沿用本屏实际执行的绝对截止时间，回退不重新获得完整等待时间。
         if captureBudget.expired {
@@ -387,11 +392,13 @@ enum ScreenSnapshot {
             sckResult = await captureScreenAdaptive(screen: screen, toast: resolvedToast,
                                                    budget: captureBudget, isCancelled: shouldCancel)
         }
-        if shouldCancel() { return nil }
         let sck = try? sckResult?.get()
+        Log.info("Capture", "计时 stage=2 event=adaptive-capture-end start_ns=\(fallbackStarted) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) image=\(sck != nil) cancelled=\(shouldCancel()) budget_expired=\(captureBudget.expired)")
+        if shouldCancel() { return nil }
         let sckProbeStart = DispatchTime.now().uptimeNanoseconds
         let sckProbe = sck.map { probe($0, size: screenFrame.size) }
         probeMs += Double(DispatchTime.now().uptimeNanoseconds - sckProbeStart) / 1_000_000
+        Log.info("Capture", "计时 stage=4 event=sck-validation start_ns=\(sckProbeStart) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) usable=\(sckProbe?.usable == true)")
         let usableSCK = sckProbe?.usable == true ? sck : nil
         if let usableSCK, let usableNative {
             if toastVisible {

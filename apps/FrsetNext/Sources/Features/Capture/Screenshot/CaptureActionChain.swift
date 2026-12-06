@@ -25,10 +25,10 @@ public struct CaptureActionTool: Identifiable {
     public let systemImage: String
     /// 工具条内键位（无修饰，单字符；配合 ⌘ 使用）
     public let key: Character?
-    public let handler: (CGImage, URL) -> Void
+    public let handler: (CGImage, URL, String) -> Void
 
     public init(id: String, title: String, systemImage: String,
-                key: Character? = nil, handler: @escaping (CGImage, URL) -> Void) {
+                key: Character? = nil, handler: @escaping (CGImage, URL, String) -> Void) {
         self.id = id; self.title = title; self.systemImage = systemImage
         self.key = key; self.handler = handler
     }
@@ -68,11 +68,14 @@ public enum CaptureActionChain {
     /// 数组 + 20 个闭包，而工具条 body 的 primaryTool/tool(id:) 派生查询每帧多次触发
     /// 全量重建 + 线性查找。数组实质不可变，改成 static let 只建一次。
     public static let tools: [CaptureActionTool] = [
-        CaptureActionTool(id: "copy", title: "复制", systemImage: "doc.on.doc", key: "c") { image, _ in
-            guard ScreenshotManager.shared.copyToPasteboard(image) else { return }
+        CaptureActionTool(id: "copy", title: "复制", systemImage: "doc.on.doc", key: "c") { image, _, trace in
+            let started = DispatchTime.now().uptimeNanoseconds
+            let copied = ScreenshotManager.shared.copyToPasteboard(image)
+            Log.info("Capture", "计时 stage=8 event=tool-copy start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=\(copied ? "success" : "failed")")
+            guard copied else { return }
             Toast.show("截图已复制", icon: "checkmark.circle.fill")
         },
-        CaptureActionTool(id: "recentCopy", title: "近期复制", systemImage: "list.bullet.clipboard") { _, _ in
+        CaptureActionTool(id: "recentCopy", title: "近期复制", systemImage: "list.bullet.clipboard") { _, _, _ in
             Task { @MainActor in ScreenshotManager.shared.openRecentClipboard() }
         },
         // v218（对齐 1capture / 用户：「复制、复制并 OCR 这种同一类功能」）：
@@ -80,37 +83,39 @@ public enum CaptureActionChain {
         // v224（用户：「不是直接复制到剪贴板，而是打开之前那个单独窗口，
         // 信息让用户手动选择」）：这两个动作改为「识别 → 开结果窗」，
         // 不自动写剪贴板；窗口里可框选、可点复制、可切翻译页签。
-        CaptureActionTool(id: "copyOCR", title: "复制并识别", systemImage: "doc.text.viewfinder") { image, _ in
-            ScreenshotManager.shared.recognizeShowing(image)
+        CaptureActionTool(id: "copyOCR", title: "复制并识别", systemImage: "doc.text.viewfinder") { image, _, trace in
+            ScreenshotManager.shared.recognizeShowing(image, trace: trace)
         },
-        CaptureActionTool(id: "copyTranslate", title: "复制并翻译", systemImage: "character.book.closed") { image, _ in
-            ScreenshotManager.shared.recognizeAndTranslate(image)
+        CaptureActionTool(id: "copyTranslate", title: "复制并翻译", systemImage: "character.book.closed") { image, _, trace in
+            ScreenshotManager.shared.recognizeAndTranslate(image, trace: trace)
         },
         // v235：动作条之前的落盘只是暂存（App 私有目录），点「保存」才复制到下载目录
-        CaptureActionTool(id: "save", title: "保存", systemImage: "square.and.arrow.down", key: "s") { _, url in
-            ScreenshotManager.shared.commitToSaveDirectory(staged: url)
+        CaptureActionTool(id: "save", title: "保存", systemImage: "square.and.arrow.down", key: "s") { _, url, trace in
+            let started = DispatchTime.now().uptimeNanoseconds
+            let saved = ScreenshotManager.shared.commitToSaveDirectory(staged: url)
+            Log.info("Capture", "计时 stage=8 event=tool-save start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) file=\(url.path) saved_file=\(saved?.path ?? "") result=\(saved == nil ? "failed" : "success")")
         },
         // v233：按 1Capture 的叫法统一成「钉住」（原来叫「贴图」）
-        CaptureActionTool(id: "pin", title: "钉住", systemImage: "pin.fill", key: "p") { image, _ in
+        CaptureActionTool(id: "pin", title: "钉住", systemImage: "pin.fill", key: "p") { image, _, _ in
             PinnedScreenshotManager.shared.show(image: image)
             Toast.show("已钉在屏幕上", icon: "pin.fill")
         },
         // v263（用户：「钉住就变成一个图标，然后选择钉住或者是这种多形态的，
         // 一个形态一个选项」）：四个外观形态各占一个选项，选中即按该形态钉住。
-        CaptureActionTool(id: "pinClassic", title: "经典", systemImage: "rectangle.portrait") { image, _ in
+        CaptureActionTool(id: "pinClassic", title: "经典", systemImage: "rectangle.portrait") { image, _, _ in
             Self.pin(image, preset: "classic")
         },
-        CaptureActionTool(id: "pinBorderless", title: "无边框", systemImage: "rectangle.dashed") { image, _ in
+        CaptureActionTool(id: "pinBorderless", title: "无边框", systemImage: "rectangle.dashed") { image, _, _ in
             Self.pin(image, preset: "borderless")
         },
-        CaptureActionTool(id: "pinCard", title: "卡片", systemImage: "rectangle.on.rectangle") { image, _ in
+        CaptureActionTool(id: "pinCard", title: "卡片", systemImage: "rectangle.on.rectangle") { image, _, _ in
             Self.pin(image, preset: "card")
         },
-        CaptureActionTool(id: "pinAccent", title: "强调", systemImage: "rectangle.inset.filled") { image, _ in
+        CaptureActionTool(id: "pinAccent", title: "强调", systemImage: "rectangle.inset.filled") { image, _, _ in
             Self.pin(image, preset: "accent")
         },
         // 图帘（原悬挂架）：把这张直接挂到屏幕顶边，不落到截图文件夹
-        CaptureActionTool(id: "curtain", title: "挂到图帘", systemImage: "rectangle.stack.badge.plus", key: "g") { _, url in
+        CaptureActionTool(id: "curtain", title: "挂到图帘", systemImage: "rectangle.stack.badge.plus", key: "g") { _, url, _ in
             // 控制器是 @MainActor：动作条 handler 是同步非隔离闭包，这里显式切回主线程
             Task { @MainActor in
                 if ImageCurtainController.shared.attach(url: url, manual: true) {
@@ -121,35 +126,35 @@ public enum CaptureActionChain {
                 }
             }
         },
-        CaptureActionTool(id: "ocr", title: "识字", systemImage: "text.viewfinder", key: "o") { image, _ in
-            ScreenshotManager.shared.recognize(image)
+        CaptureActionTool(id: "ocr", title: "识字", systemImage: "text.viewfinder", key: "o") { image, _, trace in
+            ScreenshotManager.shared.recognize(image, trace: trace)
         },
-        CaptureActionTool(id: "qrCode", title: "识码", systemImage: "qrcode.viewfinder", key: "r") { image, _ in
+        CaptureActionTool(id: "qrCode", title: "识码", systemImage: "qrcode.viewfinder", key: "r") { image, _, _ in
             ScreenshotManager.shared.recognizeQR(image)
         },
-        CaptureActionTool(id: "ocrTranslate", title: "翻译", systemImage: "character.book.closed", key: "f") { image, _ in
-            ScreenshotManager.shared.recognizeAndTranslate(image)
+        CaptureActionTool(id: "ocrTranslate", title: "翻译", systemImage: "character.book.closed", key: "f") { image, _, trace in
+            ScreenshotManager.shared.recognizeAndTranslate(image, trace: trace)
         },
-        CaptureActionTool(id: "screenTranslate", title: "屏幕翻译", systemImage: "character.book.closed", key: "t") { image, _ in
+        CaptureActionTool(id: "screenTranslate", title: "屏幕翻译", systemImage: "character.book.closed", key: "t") { image, _, _ in
             let origin = ScreenshotManager.shared.lastSelectionAppKit
             ScreenTranslator.run(image: image, pinOrigin: origin.isNull ? nil : origin.origin)
         },
-        CaptureActionTool(id: "annotate", title: "编辑", systemImage: "pencil.and.outline", key: "e") { image, _ in
+        CaptureActionTool(id: "annotate", title: "编辑", systemImage: "pencil.and.outline", key: "e") { image, _, _ in
             AnnotationEditorController.shared.open(image: image)
         },
-        CaptureActionTool(id: "beautify", title: "美化", systemImage: "wand.and.stars", key: "b") { image, _ in
+        CaptureActionTool(id: "beautify", title: "美化", systemImage: "wand.and.stars", key: "b") { image, _, _ in
             BeautifyController.shared.show(image: image)
         },
-        CaptureActionTool(id: "airDrop", title: "空投", systemImage: "dot.radiowaves.left.and.right", key: "d") { _, url in
+        CaptureActionTool(id: "airDrop", title: "空投", systemImage: "dot.radiowaves.left.and.right", key: "d") { _, url, _ in
             NotificationCenter.default.post(name: .frsetAirDropFiles, object: nil,
                                             userInfo: ["urls": [url]])
             Toast.show("已发起隔空投送", icon: "dot.radiowaves.left.and.right")
         },
-        CaptureActionTool(id: "history", title: "历史", systemImage: "clock.arrow.circlepath", key: "h") { _, _ in
+        CaptureActionTool(id: "history", title: "历史", systemImage: "clock.arrow.circlepath", key: "h") { _, _, _ in
             CaptureHistoryWindowController.shared.show()
         },
-        CaptureActionTool(id: "longShot", title: "长截图", systemImage: "arrow.up.and.down.text.horizontal", key: "l") { _, _ in
-            if !LongScreenshotCoordinator.shared.beginFromLastSelection() {
+        CaptureActionTool(id: "longShot", title: "长截图", systemImage: "arrow.up.and.down.text.horizontal", key: "l") { _, _, trace in
+            if !LongScreenshotCoordinator.shared.beginFromLastSelection(trace: trace) {
                 LongScreenshotCoordinator.shared.beginSelection()
             }
         },
@@ -205,9 +210,13 @@ public enum CaptureActionChain {
     }
 
     /// 执行某个动作（命令面板 / 工具条 / 默认动作共用）
-    public static func perform(id: String, image: CGImage, url: URL) {
+    public static func perform(id: String, image: CGImage, url: URL, trace: String = "") {
+        let started = DispatchTime.now().uptimeNanoseconds
+        var result = "unknown-tool"
+        defer { Log.info("Capture", "计时 stage=8 event=tool-dispatched start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) file=\(url.path) action=\(id) result=\(result)") }
         guard let tool = tool(id: id) else { return }
-        tool.handler(image, url)
+        tool.handler(image, url, trace)
+        result = "dispatched"
     }
 
     // MARK: 呈现
@@ -215,15 +224,15 @@ public enum CaptureActionChain {
     /// 选区确认后弹出动作面板（固定屏幕居中，不再贴选区）
     @MainActor
     static func present(image: CGImage, url: URL, selectionAppKit: CGRect,
-                        completion: (() -> Void)? = nil) {
+                        completion: (() -> Void)? = nil, trace: String = "") {
         guard showToolbarAfterSelection else {
-            ScreenshotManager.shared.apply(ScreenshotManager.shared.defaultAction, to: image, url: url)
+            ScreenshotManager.shared.apply(ScreenshotManager.shared.defaultAction, to: image, url: url, trace: trace)
             completion?()
             return
         }
         let panel = sharedPanel ?? CaptureActionToolbarPanel()
         sharedPanel = panel
-        panel.present(image: image, url: url, completion: completion)
+        panel.present(image: image, url: url, completion: completion, trace: trace)
     }
 
     /// 启动预热：提前把面板与 SwiftUI 视图树建好（不显示），
@@ -250,6 +259,7 @@ final class CaptureActionToolbarPanel: NSPanel {
     private var hostingView: NSHostingView<CaptureActionToolbarView>?
     private var currentImage: CGImage?
     private var currentURL: URL?
+    private var currentTrace = ""
     private var keyMonitor: Any?
     private var onCaptureFinished: (() -> Void)?
 
@@ -308,7 +318,9 @@ final class CaptureActionToolbarPanel: NSPanel {
         return NSSize(width: max(minWidth, previewW + 20), height: previewH + 20 + 56)
     }
 
-    func present(image: CGImage, url: URL, completion: (() -> Void)? = nil) {
+    func present(image: CGImage, url: URL, completion: (() -> Void)? = nil, trace: String = "") {
+        let started = DispatchTime.now().uptimeNanoseconds
+        defer { Log.info("Capture", "计时 stage=8 event=toolbar-display-request start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) file=\(url.path) token=\(model.presentToken)") }
         let previousCompletion = onCaptureFinished
         onCaptureFinished = nil
         previousCompletion?()
@@ -316,6 +328,7 @@ final class CaptureActionToolbarPanel: NSPanel {
         onCaptureFinished = completion
         currentImage = image
         currentURL = url
+        currentTrace = trace
         model.preview = NSImage(cgImage: image,
                                 size: NSSize(width: image.width, height: image.height))
         model.defaultToolID = CaptureActionChain.toolID(for: ScreenshotManager.shared.defaultAction)
@@ -388,6 +401,7 @@ final class CaptureActionToolbarPanel: NSPanel {
         isDismissing = false
         currentImage = nil
         currentURL = nil
+        currentTrace = ""
         model.preview = nil
         let captureFinished = onCaptureFinished
         onCaptureFinished = nil
@@ -428,8 +442,10 @@ final class CaptureActionToolbarPanel: NSPanel {
 
     private func execute(toolID: String) {
         guard let image = currentImage, let url = currentURL else { return }
+        let trace = currentTrace
+        Log.info("Capture", "计时 stage=8 event=tool-selected t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) file=\(url.path) action=\(toolID) token=\(model.presentToken)")
         dismiss {
-            CaptureActionChain.perform(id: toolID, image: image, url: url)
+            CaptureActionChain.perform(id: toolID, image: image, url: url, trace: trace)
         }
     }
 }

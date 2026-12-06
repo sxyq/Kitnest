@@ -281,7 +281,9 @@ final class LongScreenshotPreviewController: NSObject, NSWindowDelegate {
 
     private override init() { super.init() }
 
-    func show(image: CGImage) {
+    func show(image: CGImage, trace: String = "") {
+        let started = DispatchTime.now().uptimeNanoseconds
+        defer { Log.info("Capture", "计时 stage=8 event=long-editor-request start_ns=\(started) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace)") }
         window?.close()
         let document = LongScreenshotEditorDocumentView(image: image)
         let editor = LongScreenshotEditorWindow(
@@ -295,19 +297,32 @@ final class LongScreenshotPreviewController: NSObject, NSWindowDelegate {
                     Log.warn("Capture", "长截图保存：取不到文档图")
                     return
                 }
+                let queued = DispatchTime.now().uptimeNanoseconds
                 Self.imageEncodingQueue.async {
+                    let started = DispatchTime.now().uptimeNanoseconds
                     let data = ImageProcessor.pngData(image)
+                    let encoded = DispatchTime.now().uptimeNanoseconds
+                    Log.info("Capture", "计时 stage=7 event=long-encode start_ns=\(started) end_ns=\(encoded) \(trace) result=\(data == nil ? "failed" : "success")")
                     DispatchQueue.main.async {
+                        Log.info("Capture", "计时 stage=7 event=long-encoded-delivery start_ns=\(encoded) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=\(data == nil ? "failed" : "success")")
+                        var result = "failed"
+                        defer { Log.info("Capture", "计时 stage=8 event=long-save-end queued_ns=\(queued) start_ns=\(started) encoded_ns=\(encoded) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) result=\(result)") }
                         guard let data else {
                             Log.warn("Capture", "长截图保存：PNG 编码失败")
                             return
                         }
-                        guard let url = ScreenshotManager.shared.savePNG(data, pixelSize: CGSize(width: image.width, height: image.height)) else {
+                        let writeStarted = DispatchTime.now().uptimeNanoseconds
+                        let url = ScreenshotManager.shared.savePNG(data, pixelSize: CGSize(width: image.width, height: image.height))
+                        let writeEnded = DispatchTime.now().uptimeNanoseconds
+                        Log.info("Capture", "计时 stage=7 event=long-write start_ns=\(writeStarted) end_ns=\(writeEnded) \(trace) result=\(url == nil ? "failed" : "success")")
+                        guard let url else {
                             Log.warn("Capture", "长截图保存：savePNG 返回 nil")
                             return
                         }
-                        ScreenshotManager.shared.registerCaptured(url: url, data: data, playSound: true, mode: "long")   // v130②
+                        ScreenshotManager.shared.registerCaptured(url: url, data: data, playSound: true, mode: "long", trace: trace)   // v130②
+                        result = "success"
                         Log.info("Capture", "长截图保存：\(url.path)")
+                        Log.info("Capture", "计时 stage=8 event=long-file t_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) file=\(url.path)")
                     }
                 }
             },
@@ -317,10 +332,15 @@ final class LongScreenshotPreviewController: NSObject, NSWindowDelegate {
                     Log.warn("Capture", "长截图复制：内容视图/文档图不可用")
                     return
                 }
+                let queued = DispatchTime.now().uptimeNanoseconds
                 Self.imageEncodingQueue.async {
+                    let started = DispatchTime.now().uptimeNanoseconds
                     let data = ImageProcessor.pngData(image)
+                    let encoded = DispatchTime.now().uptimeNanoseconds
                     DispatchQueue.main.async {
-                        guard ScreenshotManager.shared.copyToPasteboard(image, encodedPNG: data) else { return }
+                        let copied = ScreenshotManager.shared.copyToPasteboard(image, encodedPNG: data)
+                        Log.info("Capture", "计时 stage=8 event=long-copy-end queued_ns=\(queued) start_ns=\(started) encoded_ns=\(encoded) end_ns=\(DispatchTime.now().uptimeNanoseconds) \(trace) copied=\(copied)")
+                        guard copied else { return }
                         Toast.show("长截图已复制", icon: "checkmark.circle.fill")
                         Log.info("Capture", "长截图复制：已写入剪贴板")
                     }
