@@ -784,7 +784,7 @@ public struct ClipboardThumbnailView: View {
     }()
 
     private var fileIcon: NSImage? {
-        guard item.type == .file, let path = item.content?.split(separator: "\n").first else { return nil }
+        guard item.type == .file, let path = item.content?.split(separator: "\n", maxSplits: 1).first else { return nil }
         let filePath = String(path)
         let key = filePath as NSString
         if let hit = Self.fileIconCache.object(forKey: key) { return hit }
