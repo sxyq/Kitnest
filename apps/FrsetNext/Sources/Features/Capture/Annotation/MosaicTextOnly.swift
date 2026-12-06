@@ -22,13 +22,8 @@ public enum MosaicTextOnly {
 
     /// 识别文本行矩形（**图像像素、左上原点**，与标注坐标系一致）
     ///
-    /// 2026-11-26 修复（二轮 low）：`VNRecognizeTextRequest(.accurate)` 是同步 perform，
-    /// 而调用方在 mouseUp 的主线程里（AnnotationEditorWindow → textLines），4K 截图上首次
-    /// 识别可阻塞数百毫秒、期间无超时无取消。现在：
-    ///   · 结果按图像对象缓存（只留最后一张，见 `cachedImage`），同一张图只识别一次；
-    ///   · 调用方可在图像载入时先调 `prewarm(in:)` 把识别丢到后台，之后这里直接命中缓存；
-    ///   · 未预热时仍同步识别一次——保持原有「首次调用即得结果」的契约，
-    ///     避免调用方把空的懒缓存记下来、导致「仅文本」整场失效。
+    /// 2026-11-26 引入单图缓存；同步入口保留给现有排障调用。
+    /// 交互画布使用 textLineTask，与 prewarm 接续同一后台任务，缓存未就绪也不在主线程识别。
     public static func textLineRects(in image: CGImage) -> [CGRect] {
         if let cached = cachedRects(for: image) { return cached }
         let rects = recognize(in: image)
@@ -36,43 +31,58 @@ public enum MosaicTextOnly {
         return rects
     }
 
-    /// 后台预热识别（**不阻塞调用线程**）。建议在图像载入后立刻调用。
-    ///
-    /// 同一张图只会真正跑一次：命中缓存或已有任务在跑时直接返回。
-    /// 注意：预热尚未完成时若 `textLineRects` 被同步调用，会再识别一次（不在这里
-    /// 阻塞等待——主线程上的等待比多跑一遍 Vision 更难接受）。
+    /// 后台预热与画布落笔共用同一图片的识别任务。
     public static func prewarm(in image: CGImage) {
-        cacheLock.lock()
-        let done = cachedImage === image
-        let running = inFlightImage === image
-        if !done && !running { inFlightImage = image }
-        cacheLock.unlock()
-        guard !done, !running else { return }
-        DispatchQueue.global(qos: .utility).async {
-            let rects = recognize(in: image)
-            cacheLock.lock()
-            if inFlightImage === image {
-                cachedImage = image
-                cachedLineRects = rects
-                inFlightImage = nil
-            }
-            cacheLock.unlock()
-        }
+        _ = textLineTask(in: image)
     }
 
-    static func clearCache(for image: CGImage) {
+    static func textLineTask(in image: CGImage) -> (id: UUID, task: Task<[CGRect], Never>) {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        if cachedImage === image {
+            let rects = cachedLineRects
+            return (UUID(), Task { rects })
+        }
+        if let inFlight, inFlight.image === image { return (inFlight.id, inFlight.task) }
+        let id = UUID()
+        let request = VNRecognizeTextRequest()
+        let task = Task.detached(priority: .utility) {
+            await withTaskCancellationHandler {
+                guard !Task.isCancelled else { return [CGRect]() }
+                let rects = recognize(in: image, request: request)
+                if !Task.isCancelled { finish(rects, for: image, id: id) }
+                return rects
+            } onCancel: {
+                request.cancel()
+            }
+        }
+        inFlight = (image, id, task)
+        return (id, task)
+    }
+
+    static func clearCache(for image: CGImage, keeping recognitionIDs: Set<UUID> = []) {
         cacheLock.lock()
         if cachedImage === image {
             cachedImage = nil
             cachedLineRects = []
         }
-        if inFlightImage === image { inFlightImage = nil }
+        let work = inFlight?.image === image ? inFlight : nil
+        if work != nil { inFlight = nil }
         cacheLock.unlock()
+        if let work, !recognitionIDs.contains(work.id) { work.task.cancel() }
+    }
+
+    private static func finish(_ rects: [CGRect], for image: CGImage, id: UUID) {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        guard inFlight?.id == id else { return }
+        cachedImage = image
+        cachedLineRects = rects
+        inFlight = nil
     }
 
     /// 实际识别（可能在任意线程调用）
-    private static func recognize(in image: CGImage) -> [CGRect] {
-        let request = VNRecognizeTextRequest()
+    private static func recognize(in image: CGImage, request: VNRecognizeTextRequest = VNRecognizeTextRequest()) -> [CGRect] {
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = false
         request.minimumTextHeight = 0.004
@@ -104,7 +114,7 @@ public enum MosaicTextOnly {
     private static let cacheLock = NSLock()
     private static var cachedImage: CGImage?
     private static var cachedLineRects: [CGRect] = []
-    private static var inFlightImage: CGImage?
+    private static var inFlight: (image: CGImage, id: UUID, task: Task<[CGRect], Never>)?
 
     private static func cachedRects(for image: CGImage) -> [CGRect]? {
         cacheLock.lock()

@@ -10445,3 +10445,2422 @@ index df6b13be..b35080d1 100644
 前批已一次完整读回candidateControls、剩余字节getter及直接bodyColumns消费，核对selectedBytes仅局部使用；原header/agentSheet/buildAgentPrompt/copyAgentPrompt和pendingTrash确认/执行链证据继续复用。本次仅回读safeBytes删除边界及精确引用结果，不重复前五体。最终6个原键中2个FIXED/迁移、safeBytes为REMOVE、3个保留原TODO；源码不扩至其他文件，NEEDS_MEASUREMENT不整体改为VERIFIED。
 
 本批只有轻量读改，无编译/benchmark/测试、数据构造或新计算任务；Plato当前primary编译独占槽保持。实际性能数值、真实多选/全选/确认动作与原Storage授权提示高度、曲面/回弹/触控板UI确认仍沿原模块TODO，由主协调排期。StorageManagerWindow.swift及本稳定段读回后停写，Plato唯一负责共享CSV/台账/模块文档/索引/Git与必要统一编译。
+
+## ANNOTATE-MOSAIC-ASYNC：仅文本笔触接续后台识别（FIXED，源码稳定停写）
+
+本包业务源码仅限 `apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationEditorWindow.swift` 与同目录 `MosaicTextOnly.swift`。两个文件最终读回后已停写，可供Plato编译。状态为FIXED；首次松手实际耗时、真实文字命中、快速连续笔触与导出/关闭/换图交互待原UI与性能时段。
+
+实际阅读工作区基点：`5ba9aaf05a1ca15dd03c81af1842f19830c0bddb` + 本包未提交差异；AnnotationEditorWindow.swift实际文件历史版为 `5b4ec5823c209339b07464da318b498018c6d850`，MosaicTextOnly.swift为 `2fa0a7558324d35b1b3058b3a70cd4cadab83337`。下表reviewed_revision为当前原CSV历史字段原值，分别保留，不把工作区基点替代原阅读版。
+
+实际源码最终差异：AnnotationEditorWindow.swift +189/-57；MosaicTextOnly.swift +40/-30；合计+229/-87。初次停写为+218/-87，随后补全跨换图的识别任务取消身份；编译与共享资料/Git由Plato统一执行。
+
+### 确定原因、迁移及直接消费者
+
+原交互链为AnnotationCanvasView.mouseUp→textLines→MosaicTextOnly.textLineRects→recognize→VNImageRequestHandler.perform。原prewarm是utility GCD任务，只标识inFlightImage；缓存未完成时同步入口仍重新识别，首次松手会在主线程执行Vision。
+
+现prewarm与画布textLines共用textLineTask：同图缓存直接返回矩形；同图在途返回同一Task；新识别由utility detached任务执行。原NSLock继续保护单图缓存和在途槽，UUID只区分这次在途发布。取消通过原VNRecognizeTextRequest.cancel传到Vision；取消或失去槽身份后不再写全局缓存。accurate、usesLanguageCorrection=false、minimumTextHeight=0.004、图像左上原点转换及行矩形计算保持。
+
+松手先把原笔触加入annotations与撤销栈，然后异步等待同图识别；它在队列中的编辑位置已确定。完成时仅替换对应UUID，命中仍生成minX-2/maxX+2、height+6的逐行马赛克；无命中仍保留原笔触。处理中占位笔触暂不送进绘制或橡皮命中，完成后按识别结果绘制。resolveTextMosaic同步展开当前annotations、ops和redoOps，对删除索引按展开后的前缀计数，最后沿原trimOps限制撤销及整图快照数量。record/undo/redo/apply主体沿现有实现，已完整回读其栈顺序与.imageSnapshot换图入口。
+
+换底图：image.didSet同步清本地textLineCache，并从全局单图槽移除旧图。没有已接收待识别笔触时取消旧预热；已有笔触继续以落笔时捕获的base和原标注坐标完成，不把旧图矩形装入新图本地缓存。预热、旧任务及单图缓存均不增加另一份像素副本。
+
+清空：先取消全部待识别笔触，清任务表并取消当前识别，再清annotations/ops/redoOps；仅剩redo时也清空。已取消任务不会迟到追加。撤销/重做：占位笔触即时进栈，识别完成后展开对应历史，不把已经撤销的笔触重新追加到当前图层。
+
+复制/保存：原`func composite() -> CGImage?`迁移为`func composite(completion: @escaping (CGImage) -> Void)`。resolvedAnnotations只捕获动作当时的annotations与其中待识别任务；等待已接收的首笔等结果后再合成，任务被清空取消则停止该次成图。关窗或底图身份改变也停止旧成图。原AnnotationCompositor.composite→roundedCorners→Watermark.applied顺序保留；圆角以动作时imageScale换算。copyTapped、saveTapped和debugCornerDemo、debugNewToolsDemo四个直接成图消费者全部迁移到completion；同步成图调用已无残留。两个排障消费者只迁移源码，本轮未执行。
+
+关闭：windowWillClose先finishForClose。无文件来源关窗取消待识别笔触与当前识别；有sourcePath时仅继续完成关闭时已在annotations中的笔触，独立保存该快照，不再发布到已关闭画布。移除未被快照消费的任务，清单图缓存/在途槽；任务结束释放捕获的CGImage。控制器pendingHistorySaves只保存尚未完成的路径与任务，完成立即移除。相同路径重开先等待这份关闭快照再恢复，避免从旧历史条目覆盖新快照；openGeneration使打开其他图片后原重开请求失效。内存图片入口仍同步构造窗口，原复制/保存回调、文件来源和单窗口行为保留。
+
+必要外部消费者沿原执行体证据复用：CaptureHistoryView.swift:69继续标注调用open(url:annotationState:)；CaptureHistoryStore.updateAnnotationState(path:json:)在原私有queue.async写SQLite；ScreenshotManager.swift:1126/1562/1568、CaptureActionChain.swift:138、PinWindow.swift:1454、CaptureModule.swift:110沿原open(image:)/open(url:)/openLatest入口。AnnotationEditorWindow.init只构造一个AnnotationCanvasView。CaptureModule.swift的FRSET_MOSAIC_PROBE仍是唯一同步textLineRects排障消费者，本包保留该公开同步方法；交互画布已不消费它。
+
+### 原表完整身份（25项，含必要未改消费者；不重复计审阅键）
+
+```json
+[
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationCanvasView",
+    "kind": "var",
+    "name": "image",
+    "signature": "var image: CGImage",
+    "has_body": "1",
+    "property_kind": "observed",
+    "line": "13",
+    "lines": "6",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "eee3a91d125d7ecda415a754ddce778ff9f97b37"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationCanvasView",
+    "kind": "var",
+    "name": "textLineCache",
+    "signature": "private var textLineCache: [CGRect]?",
+    "has_body": "0",
+    "property_kind": "stored",
+    "line": "90",
+    "lines": "0",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "0f00f957bfc80946ee0516fb2d7412295f0f78fa"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationCanvasView",
+    "kind": "init",
+    "name": "init",
+    "signature": "init(image: CGImage)",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "109",
+    "lines": "11",
+    "review_status": "FIXED",
+    "reviewed_revision": "c7e2f9e0+wt"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationCanvasView",
+    "kind": "deinit",
+    "name": "deinit",
+    "signature": "deinit",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "121",
+    "lines": "1",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "9e6ee8b5+wt"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationCanvasView",
+    "kind": "func",
+    "name": "draw",
+    "signature": "override func draw(_ dirtyRect: NSRect)",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "191",
+    "lines": "214",
+    "review_status": "FIXED",
+    "reviewed_revision": "20261126"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationCanvasView",
+    "kind": "func",
+    "name": "mouseUp",
+    "signature": "override func mouseUp(with event: NSEvent)",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "654",
+    "lines": "90",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationCanvasView",
+    "kind": "func",
+    "name": "textLines",
+    "signature": "private func textLines() -> [CGRect]",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "751",
+    "lines": "7",
+    "review_status": "NEEDS_MEASUREMENT",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationCanvasView",
+    "kind": "func",
+    "name": "eraseAt",
+    "signature": "private func eraseAt(_ ip: CGPoint)",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "883",
+    "lines": "7",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationCanvasView",
+    "kind": "func",
+    "name": "clear",
+    "signature": "func clear()",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "1485",
+    "lines": "10",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationCanvasView",
+    "kind": "func",
+    "name": "composite",
+    "signature": "func composite() -> CGImage?",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "1497",
+    "lines": "14",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationEditorWindow",
+    "kind": "init",
+    "name": "init",
+    "signature": "init(image: CGImage)",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "1714",
+    "lines": "80",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationEditorWindow",
+    "kind": "func",
+    "name": "copyTapped",
+    "signature": "@objc private func copyTapped()",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "1941",
+    "lines": "4",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationEditorWindow",
+    "kind": "func",
+    "name": "saveTapped",
+    "signature": "@objc private func saveTapped()",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "1946",
+    "lines": "4",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationEditorController",
+    "kind": "init",
+    "name": "init",
+    "signature": "private override init()",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "2005",
+    "lines": "1",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationEditorController",
+    "kind": "func",
+    "name": "open",
+    "signature": "public func open(url: URL)",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "2015",
+    "lines": "3",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationEditorController",
+    "kind": "func",
+    "name": "open",
+    "signature": "public func open(url: URL, annotationState: String)",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "2021",
+    "lines": "12",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationEditorController",
+    "kind": "func",
+    "name": "debugCornerDemo",
+    "signature": "public func debugCornerDemo()",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "2036",
+    "lines": "25",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationEditorController",
+    "kind": "func",
+    "name": "debugNewToolsDemo",
+    "signature": "public func debugNewToolsDemo()",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "2064",
+    "lines": "37",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationEditorController",
+    "kind": "func",
+    "name": "open",
+    "signature": "public func open(image: CGImage, tool: AnnotationTool? = nil)",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "2145",
+    "lines": "39",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/AnnotationEditorWindow.swift",
+    "owner": "AnnotationEditorController",
+    "kind": "func",
+    "name": "windowWillClose",
+    "signature": "public func windowWillClose(_ notification: Notification)",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "2185",
+    "lines": "12",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "70030300"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/MosaicTextOnly.swift",
+    "owner": "MosaicTextOnly",
+    "kind": "func",
+    "name": "textLineRects",
+    "signature": "public static func textLineRects(in image: CGImage) -> [CGRect]",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "32",
+    "lines": "6",
+    "review_status": "FIXED",
+    "reviewed_revision": "20261126"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/MosaicTextOnly.swift",
+    "owner": "MosaicTextOnly",
+    "kind": "func",
+    "name": "prewarm",
+    "signature": "public static func prewarm(in image: CGImage)",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "44",
+    "lines": "18",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "c7e2f9e0+wt"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/MosaicTextOnly.swift",
+    "owner": "MosaicTextOnly",
+    "kind": "func",
+    "name": "clearCache",
+    "signature": "static func clearCache(for image: CGImage)",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "63",
+    "lines": "9",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "9e6ee8b5+wt"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/MosaicTextOnly.swift",
+    "owner": "MosaicTextOnly",
+    "kind": "func",
+    "name": "recognize",
+    "signature": "private static func recognize(in image: CGImage) -> [CGRect]",
+    "has_body": "1",
+    "property_kind": "",
+    "line": "74",
+    "lines": "23",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "c7e2f9e0+wt"
+  },
+  {
+    "module": "Capture",
+    "file": "Features/Capture/Annotation/MosaicTextOnly.swift",
+    "owner": "MosaicTextOnly",
+    "kind": "var",
+    "name": "inFlightImage",
+    "signature": "private static var inFlightImage: CGImage?",
+    "has_body": "0",
+    "property_kind": "stored",
+    "line": "107",
+    "lines": "0",
+    "review_status": "REVIEWED_OK",
+    "reviewed_revision": "2fa0a7558324d35b1b3058b3a70cd4cadab83337"
+  }
+]
+```
+
+### 签名/声明迁移及新增项
+
+- AnnotationCanvasView / func / textLines：`private func textLines() -> [CGRect]` → `private func textLines() -> (id: UUID, task: Task<[CGRect], Never>)`。
+- AnnotationCanvasView / func / composite：`func composite() -> CGImage?` → `func composite(completion: @escaping (CGImage) -> Void)`。
+- MosaicTextOnly / func / clearCache：`static func clearCache(for image: CGImage)` → `static func clearCache(for image: CGImage, keeping recognitionIDs: Set<UUID> = [])`。
+- MosaicTextOnly / func / recognize：`private static func recognize(in image: CGImage) -> [CGRect]` → `private static func recognize(in image: CGImage, request: VNRecognizeTextRequest = VNRecognizeTextRequest()) -> [CGRect]`。
+- MosaicTextOnly / var / inFlightImage：旧`private static var inFlightImage: CGImage?`由`private static var inFlight: (image: CGImage, id: UUID, task: Task<[CGRect], Never>)?`替换；同一槽同时保存原图、识别任务及本次发布身份，供预热/首笔复用与取消，不新增第二份图片缓存。原inFlightImage身份由Plato按正式生成器处理去向。
+- 新增AnnotationCanvasView私有任务表`private var textMosaicTasks: [UUID: (recognitionID: UUID, recognition: Task<[CGRect], Never>, task: Task<[Annotation], Never>)] = [:]`：笔触ID关联识别身份、原识别任务及待完成结果，用于原位替换、导出等待和清空取消；`private var isClosing = false`：窗口关闭后禁止迟到任务改画布或成图。
+- 新增AnnotationCanvasView方法`private func resolveTextMosaic(_ id: UUID, with result: [Annotation])`、`@discardableResult private func resolvedAnnotations(completion: @escaping ([Annotation]?) -> Void) -> Task<[Annotation]?, Never>`、`@discardableResult func finishForClose(save: (([Annotation]) -> Void)?) -> Task<[Annotation]?, Never>`。
+- 新增AnnotationEditorController私有属性`private var pendingHistorySaves: [String: (id: UUID, task: Task<[Annotation]?, Never>)] = [:]`：仅在关闭快照尚未完成时按路径保存任务，同源重开等待此结果、结束移除；`private var openGeneration = 0`：新开图片使旧异步重开请求失效。
+- 新增MosaicTextOnly方法`static func textLineTask(in image: CGImage) -> (id: UUID, task: Task<[CGRect], Never>)`、`private static func finish(_ rects: [CGRect], for image: CGImage, id: UUID)`。
+
+以上新增身份是实际源码声明，正式CSV新键由Plato生成，不猜原表没有的行号或历史阅读版。
+
+### 受影响完整函数/属性前后体
+
+下列前后体与完整差异保留初次停写阶段；最终取消身份补全及两primary结果见本节末尾交付实录，现行签名采用上节最终声明。
+
+#### AnnotationEditorWindow.swift / image
+
+before（原文件第13行起）：
+
+```swift
+    var image: CGImage {
+        didSet {
+            // 2026-11-30：抹除及撤销会替换底图，旧图的全局识别缓存随替换释放。
+            if image !== oldValue { MosaicTextOnly.clearCache(for: oldValue) }
+        }
+    }
+```
+
+after（本包文件第13行起）：
+
+```swift
+    var image: CGImage {
+        didSet {
+            // 2026-11-30：抹除及撤销会替换底图，旧图的全局识别缓存随替换释放。
+            if image !== oldValue {
+                MosaicTextOnly.clearCache(for: oldValue, cancelInFlight: textMosaicTasks.isEmpty)
+            }
+            textLineCache = nil
+        }
+    }
+```
+
+#### AnnotationEditorWindow.swift / canvas_init_deinit
+
+before（原文件第109行起）：
+
+```swift
+    init(image: CGImage) {
+        // CGImageSourceCreateImageAtIndex 产出的图像是**惰性解码**的：每次 draw 都可能重新解码。
+        // 编辑器每帧都要画底图（光标环/笔触都触发重绘），惰性解码会让「移动橡皮擦」直接卡死。
+        // 进编辑器时一次性解成设备 RGB 位图，后续每帧只做贴图。
+        self.image = Self.decoded(image)
+        // 仅文本模式启用时才预热，普通标注不加载 Vision 文本模型。
+        // textLines() 保留首次使用时的同步识别，预热未完成也能取得结果。
+        if MosaicTextOnly.isEnabled { MosaicTextOnly.prewarm(in: self.image) }
+        super.init(frame: .zero)
+        wantsLayer = true
+    }
+
+    deinit { MosaicTextOnly.clearCache(for: image) }
+```
+
+after（本包文件第115行起）：
+
+```swift
+    init(image: CGImage) {
+        // CGImageSourceCreateImageAtIndex 产出的图像是**惰性解码**的：每次 draw 都可能重新解码。
+        // 编辑器每帧都要画底图（光标环/笔触都触发重绘），惰性解码会让「移动橡皮擦」直接卡死。
+        // 进编辑器时一次性解成设备 RGB 位图，后续每帧只做贴图。
+        self.image = Self.decoded(image)
+        // 仅文本模式启用时才预热，普通标注不加载 Vision 文本模型。
+        // 松手时接续同一任务；不在主线程等待 Vision。
+        if MosaicTextOnly.isEnabled { MosaicTextOnly.prewarm(in: self.image) }
+        super.init(frame: .zero)
+        wantsLayer = true
+    }
+
+    deinit {
+        for task in textMosaicTasks.values { task.cancel() }
+        MosaicTextOnly.clearCache(for: image, cancelInFlight: true)
+    }
+```
+
+#### AnnotationEditorWindow.swift / clear_composite
+
+before（原文件第1485行起）：
+
+```swift
+    func clear() {
+        guard !annotations.isEmpty || canUndo else { return }
+        annotations.removeAll()
+        ops.removeAll()
+        redoOps.removeAll()
+        if selectedTextID != nil { selectText(nil) }
+        if selectedShapeID != nil { selectShape(nil) }
+        needsDisplay = true
+        onChange?()
+    }
+
+    /// 合成结果（无标注则返回原图）；设了圆角就再切一次圆角
+    func composite() -> CGImage? {
+        guard let base = AnnotationCompositor.composite(base: image, annotations: annotations) else {
+            return nil
+        }
+        let rounded: CGImage
+        if cornerRadius > 0 {
+            let scale = max(imageScale, 0.0001)
+            rounded = AnnotationCompositor.roundedCorners(base, radius: cornerRadius / scale) ?? base
+        } else {
+            rounded = base
+        }
+        // v220：水印只在导出时盖上去，编辑预览不受影响
+        return Watermark.applied(to: rounded)
+    }
+```
+
+after（本包文件第1580行起）：
+
+```swift
+    func clear() {
+        for task in textMosaicTasks.values { task.cancel() }
+        textMosaicTasks.removeAll()
+        MosaicTextOnly.clearCache(for: image, cancelInFlight: true)
+        guard !annotations.isEmpty || canUndo || canRedo else { return }
+        annotations.removeAll()
+        ops.removeAll()
+        redoOps.removeAll()
+        if selectedTextID != nil { selectText(nil) }
+        if selectedShapeID != nil { selectShape(nil) }
+        needsDisplay = true
+        onChange?()
+    }
+
+    /// 合成结果（无标注则返回原图）；设了圆角就再切一次圆角
+    func composite(completion: @escaping (CGImage) -> Void) {
+        let source = image
+        let radius = cornerRadius / max(imageScale, 0.0001)
+        resolvedAnnotations { [weak self] annotations in
+            guard let self, !self.isClosing, self.image === source, let annotations,
+                  let base = AnnotationCompositor.composite(base: source, annotations: annotations) else { return }
+            let rounded = radius > 0 ? AnnotationCompositor.roundedCorners(base, radius: radius) ?? base : base
+            // v220：水印只在导出时盖上去，编辑预览不受影响
+            completion(Watermark.applied(to: rounded))
+        }
+    }
+```
+
+#### AnnotationEditorWindow.swift / copyTapped_saveTapped
+
+before（原文件第1941行起）：
+
+```swift
+    @objc private func copyTapped() {
+        guard let image = canvas.composite() else { return }
+        onCopy?(image)
+    }
+
+    @objc private func saveTapped() {
+        guard let image = canvas.composite() else { return }
+        onSave?(image)
+    }
+```
+
+after（本包文件第2036行起）：
+
+```swift
+    @objc private func copyTapped() {
+        canvas.composite { [weak self] image in self?.onCopy?(image) }
+    }
+
+    @objc private func saveTapped() {
+        canvas.composite { [weak self] image in self?.onSave?(image) }
+    }
+```
+
+#### AnnotationEditorWindow.swift / controller_open_url
+
+before（原文件第1998行起）：
+
+```swift
+public final class AnnotationEditorController: NSObject, NSWindowDelegate {
+    public static let shared = AnnotationEditorController()
+
+    private var window: AnnotationEditorWindow?
+    /// v130（SnowShot 对齐）②：当前编辑图的来源路径（关闭时把未完成标注快照写回截图历史）
+    private var sourcePath: String?
+
+    private override init() { super.init() }
+
+    /// 打开最近一张截图；没有则返回 false（由调用方决定是否弹文件选择）
+    @discardableResult
+    public func openLatest() -> Bool {
+        guard let first = ScreenshotManager.shared.recent.first else { return false }
+        open(url: first.url)
+        return true
+    }
+
+    public func open(url: URL) {
+        open(url: url, annotationState: "")
+    }
+
+    /// v130②：打开图片并恢复未完成标注（历史窗「继续标注」入口）。
+    /// `annotationState` 为历史库 annotation_state 列的 JSON；空串 = 无快照。
+    public func open(url: URL, annotationState: String) {
+        guard let image = ImageProcessor.cgImage(from: url) else {
+            Log.warn("Capture", "标注：无法读取图片 \(url.lastPathComponent)")
+            return
+        }
+        open(image: image)
+        sourcePath = url.path
+        if let restored = AnnotationStateSnapshot.decode(annotationState), !restored.isEmpty {
+            window?.canvas.restore(annotations: restored)
+            Log.info("Capture", "标注：已恢复未完成标注 \(restored.count) 条")
+        }
+    }
+```
+
+after（本包文件第2091行起）：
+
+```swift
+public final class AnnotationEditorController: NSObject, NSWindowDelegate {
+    public static let shared = AnnotationEditorController()
+
+    private var window: AnnotationEditorWindow?
+    /// v130（SnowShot 对齐）②：当前编辑图的来源路径（关闭时把未完成标注快照写回截图历史）
+    private var sourcePath: String?
+    /// 只持有尚未落库的关闭快照；同源重开接续它，完成后立即移除。
+    private var pendingHistorySaves: [String: (id: UUID, task: Task<[Annotation]?, Never>)] = [:]
+    private var openGeneration = 0
+
+    private override init() { super.init() }
+
+    /// 打开最近一张截图；没有则返回 false（由调用方决定是否弹文件选择）
+    @discardableResult
+    public func openLatest() -> Bool {
+        guard let first = ScreenshotManager.shared.recent.first else { return false }
+        open(url: first.url)
+        return true
+    }
+
+    public func open(url: URL) {
+        open(url: url, annotationState: "")
+    }
+
+    /// v130②：打开图片并恢复未完成标注（历史窗「继续标注」入口）。
+    /// `annotationState` 为历史库 annotation_state 列的 JSON；空串 = 无快照。
+    public func open(url: URL, annotationState: String) {
+        guard let image = ImageProcessor.cgImage(from: url) else {
+            Log.warn("Capture", "标注：无法读取图片 \(url.lastPathComponent)")
+            return
+        }
+        window?.close()
+        openGeneration &+= 1
+        let generation = openGeneration
+        let present: ([Annotation]?) -> Void = { [weak self] restored in
+            guard let self, self.openGeneration == generation else { return }
+            self.open(image: image)
+            self.sourcePath = url.path
+            if let restored, !restored.isEmpty {
+                self.window?.canvas.restore(annotations: restored)
+                Log.info("Capture", "标注：已恢复未完成标注 \(restored.count) 条")
+            }
+        }
+        if let pending = pendingHistorySaves[url.path]?.task {
+            Task { @MainActor in present(await pending.value) }
+        } else {
+            present(AnnotationStateSnapshot.decode(annotationState))
+        }
+    }
+```
+
+#### AnnotationEditorWindow.swift / mouseUp_textLines_helpers
+
+before（原文件第654行起）：
+
+```swift
+    override func mouseUp(with event: NSEvent) {
+        updateCursor(imagePoint(convert(event.locationInWindow, from: nil)))
+        if let old = shapeDragOld {
+            defer { shapeDragOld = nil; shapeEndpoint = nil; dragStart = nil }
+            if let updated = selectedShape, updated != old {
+                record(.modify(old: old, new: updated), coalescing: false)
+                onShapeSelectionChange?(updated)
+            }
+            return
+        }
+        if tool == .eraser {
+            isErasing = false
+            return
+        }
+        if tool == .removal {
+            defer { removalStroke = nil; needsDisplay = true }
+            guard var stroke = removalStroke, !stroke.isEmpty else { return }
+            let ip = imagePoint(convert(event.locationInWindow, from: nil))
+            stroke.append(ip)
+            applyRemoval(stroke: stroke)
+            return
+        }
+        // 文字：拖动/缩放结束
+        if tool == .text {
+            defer {
+                textDragOld = nil; textDragAnchor = nil; textDragMoved = false; dragStart = nil
+                activeHandle = nil; handleDragStart = nil; handleStartCenter = nil
+            }
+            // 控制点缩放：每档都已进撤销栈（连续操作会合并），这里只同步工具条
+            if activeHandle != nil {
+                onTextSelectionChange?(selectedText)
+                return
+            }
+            guard textDragMoved, let old = textDragOld,
+                  let updated = annotations.first(where: { $0.id == old.id }) else { return }
+            // 2026-11-26 修复：拖动收尾单独成条、并作为合并屏障（与形状拖动 L605 一致），
+            // 免得紧随其后的滑杆/取色改动被并进这一条，一次 ⌘Z 回退两步
+            record(.modify(old: old, new: updated), coalescing: false)
+            onTextSelectionChange?(updated)
+            return
+        }
+        defer { dragStart = nil; draft = nil; needsDisplay = true }
+        guard let start = dragStart else { return }
+        let ip = imagePoint(convert(event.locationInWindow, from: nil))
+        let finished: Annotation?
+        if tool == .pen || tool == .highlighter || tool.isBrush {
+            var a = draft ?? Annotation(tool: tool, points: [start],
+                                        colorHex: AnnotationCompositor.hex(of: color),
+                                        lineWidth: strokeWidth(for: tool),
+                                        blockSize: mosaicBlock)
+            a.points.append(ip)
+            finished = a
+        } else {
+            finished = Annotation(tool: tool, points: [start, ip],
+                                  colorHex: AnnotationCompositor.hex(of: color),
+                                  lineWidth: strokeWidth(for: tool), shapeStyle: shapeStyle)
+        }
+        // v264：仅文本马赛克 —— 笔触只用来指定范围，实际糊的是与之相交的文本行
+        if let a = finished, a.tool == .mosaic, MosaicTextOnly.isEnabled {
+            let lines = textLines()
+            let hits = lines.filter {
+                MosaicTextOnly.stroke(a.points, hits: $0, radius: a.lineWidth / 2)
+            }
+            if !hits.isEmpty {
+                for rect in hits {
+                    let line = Annotation(tool: .mosaic,
+                                          points: [CGPoint(x: rect.minX - 2, y: rect.midY),
+                                                   CGPoint(x: rect.maxX + 2, y: rect.midY)],
+                                          colorHex: a.colorHex,
+                                          lineWidth: rect.height + 6,
+                                          blockSize: a.blockSize)
+                    annotations.append(line)
+                    record(.annotation(line))
+                }
+                onChange?()
+                Log.info("Capture", "仅文本马赛克：命中 \(hits.count) 行（共 \(lines.count) 行文本）")
+                return
+            }
+            Log.info("Capture", "仅文本马赛克：笔触未碰到文本行，按普通马赛克处理")
+        }
+        if let a = finished, isValid(a) {
+            annotations.append(a)
+            record(.annotation(a))
+            if a.tool == .line || a.tool == .rectangle || a.tool == .ellipse { selectShape(a) }
+            onChange?()
+            if a.tool == .mosaic {
+                Log.info("Capture", "马赛克笔触：\(a.points.count) 点，直径 \(Int(a.lineWidth))px，块 \(Int(a.blockSize))px")
+            }
+        }
+    }
+
+    // MARK: 物体抹除（eSearch removeObj 对齐）
+
+    /// 抹除笔刷半径（细/中/粗 → 16/32/64 直径）
+    var brushRadius: CGFloat { max(8, brushWidth) / 2 }
+
+    /// v264：文本行矩形（懒识别 + 缓存；同一次编辑里反复刷不会重跑 Vision）
+    private func textLines() -> [CGRect] {
+        if let cache = textLineCache { return cache }
+        let lines = MosaicTextOnly.textLineRects(in: image)
+        textLineCache = lines
+        Log.info("Capture", "仅文本马赛克：识别到 \(lines.count) 行文本")
+        return lines
+    }
+```
+
+after（本包文件第664行起）：
+
+```swift
+    override func mouseUp(with event: NSEvent) {
+        updateCursor(imagePoint(convert(event.locationInWindow, from: nil)))
+        if let old = shapeDragOld {
+            defer { shapeDragOld = nil; shapeEndpoint = nil; dragStart = nil }
+            if let updated = selectedShape, updated != old {
+                record(.modify(old: old, new: updated), coalescing: false)
+                onShapeSelectionChange?(updated)
+            }
+            return
+        }
+        if tool == .eraser {
+            isErasing = false
+            return
+        }
+        if tool == .removal {
+            defer { removalStroke = nil; needsDisplay = true }
+            guard var stroke = removalStroke, !stroke.isEmpty else { return }
+            let ip = imagePoint(convert(event.locationInWindow, from: nil))
+            stroke.append(ip)
+            applyRemoval(stroke: stroke)
+            return
+        }
+        // 文字：拖动/缩放结束
+        if tool == .text {
+            defer {
+                textDragOld = nil; textDragAnchor = nil; textDragMoved = false; dragStart = nil
+                activeHandle = nil; handleDragStart = nil; handleStartCenter = nil
+            }
+            // 控制点缩放：每档都已进撤销栈（连续操作会合并），这里只同步工具条
+            if activeHandle != nil {
+                onTextSelectionChange?(selectedText)
+                return
+            }
+            guard textDragMoved, let old = textDragOld,
+                  let updated = annotations.first(where: { $0.id == old.id }) else { return }
+            // 2026-11-26 修复：拖动收尾单独成条、并作为合并屏障（与形状拖动 L605 一致），
+            // 免得紧随其后的滑杆/取色改动被并进这一条，一次 ⌘Z 回退两步
+            record(.modify(old: old, new: updated), coalescing: false)
+            onTextSelectionChange?(updated)
+            return
+        }
+        defer { dragStart = nil; draft = nil; needsDisplay = true }
+        guard let start = dragStart else { return }
+        let ip = imagePoint(convert(event.locationInWindow, from: nil))
+        let finished: Annotation?
+        if tool == .pen || tool == .highlighter || tool.isBrush {
+            var a = draft ?? Annotation(tool: tool, points: [start],
+                                        colorHex: AnnotationCompositor.hex(of: color),
+                                        lineWidth: strokeWidth(for: tool),
+                                        blockSize: mosaicBlock)
+            a.points.append(ip)
+            finished = a
+        } else {
+            finished = Annotation(tool: tool, points: [start, ip],
+                                  colorHex: AnnotationCompositor.hex(of: color),
+                                  lineWidth: strokeWidth(for: tool), shapeStyle: shapeStyle)
+        }
+        // v264：仅文本马赛克 —— 笔触只用来指定范围，实际糊的是与之相交的文本行
+        if let a = finished, a.tool == .mosaic, MosaicTextOnly.isEnabled {
+            let base = image
+            let recognition = textLines()
+            textMosaicTasks[a.id] = Task { @MainActor [weak self] in
+                let lines = await recognition.value
+                guard !Task.isCancelled else { return [] }
+                let hits = lines.filter {
+                    MosaicTextOnly.stroke(a.points, hits: $0, radius: a.lineWidth / 2)
+                }
+                let result = hits.isEmpty ? [a] : hits.map { rect in
+                    Annotation(tool: .mosaic,
+                               points: [CGPoint(x: rect.minX - 2, y: rect.midY),
+                                        CGPoint(x: rect.maxX + 2, y: rect.midY)],
+                               colorHex: a.colorHex, lineWidth: rect.height + 6,
+                               blockSize: a.blockSize)
+                }
+                if let self, !self.isClosing, self.textMosaicTasks[a.id] != nil {
+                    if self.image === base { self.textLineCache = lines }
+                    self.resolveTextMosaic(a.id, with: result)
+                    self.textMosaicTasks[a.id] = nil
+                    self.needsDisplay = true
+                    self.onChange?()
+                }
+                if hits.isEmpty {
+                    Log.info("Capture", "仅文本马赛克：笔触未碰到文本行，按普通马赛克处理")
+                } else {
+                    Log.info("Capture", "仅文本马赛克：命中 \(hits.count) 行（共 \(lines.count) 行文本）")
+                }
+                return result
+            }
+            annotations.append(a)
+            record(.annotation(a))
+            return
+        }
+        if let a = finished, isValid(a) {
+            annotations.append(a)
+            record(.annotation(a))
+            if a.tool == .line || a.tool == .rectangle || a.tool == .ellipse { selectShape(a) }
+            onChange?()
+            if a.tool == .mosaic {
+                Log.info("Capture", "马赛克笔触：\(a.points.count) 点，直径 \(Int(a.lineWidth))px，块 \(Int(a.blockSize))px")
+            }
+        }
+    }
+
+    // MARK: 物体抹除（eSearch removeObj 对齐）
+
+    /// 抹除笔刷半径（细/中/粗 → 16/32/64 直径）
+    var brushRadius: CGFloat { max(8, brushWidth) / 2 }
+
+    /// v264：文本行矩形（懒识别 + 缓存；同一次编辑里反复刷不会重跑 Vision）
+    private func textLines() -> Task<[CGRect], Never> {
+        if let cache = textLineCache { return Task { cache } }
+        return MosaicTextOnly.textLineTask(in: image)
+    }
+
+    /// 把占位笔触及两侧历史展开为原文本行操作，保留图层顺序和逐行撤销。
+    private func resolveTextMosaic(_ id: UUID, with result: [Annotation]) {
+        func expand(_ a: Annotation) -> [Annotation] { a.id == id ? result : [a] }
+        func rewrite(_ op: EditOp, before state: [Annotation]) -> [EditOp] {
+            switch op {
+            case .annotation(let a):
+                return expand(a).map { .annotation($0) }
+            case .remove(let a, let index):
+                let adjusted = state.prefix(index).reduce(0) { $0 + expand($1).count }
+                return expand(a).map { .remove($0, index: adjusted) }
+            default:
+                return [op]
+            }
+        }
+        var state = annotations
+        var rewritten: [[EditOp]] = []
+        for op in ops.reversed() {
+            switch op {
+            case .annotation(let a): state.removeAll { $0.id == a.id }
+            case .remove(let a, let index): state.insert(a, at: index)
+            case .modify(let old, _):
+                if let index = state.firstIndex(where: { $0.id == old.id }) { state[index] = old }
+            case .imageSnapshot: break
+            }
+            rewritten.append(rewrite(op, before: state))
+        }
+        ops = rewritten.reversed().flatMap { $0 }
+        state = annotations
+        rewritten.removeAll(keepingCapacity: true)
+        for op in redoOps.reversed() {
+            rewritten.append(rewrite(op, before: state))
+            switch op {
+            case .annotation(let a): state.append(a)
+            case .remove(let a, _): state.removeAll { $0.id == a.id }
+            case .modify(_, let new):
+                if let index = state.firstIndex(where: { $0.id == new.id }) { state[index] = new }
+            case .imageSnapshot: break
+            }
+        }
+        redoOps = Array(rewritten.flatMap { $0 }.reversed())
+        annotations = annotations.flatMap(expand)
+        trimOps()
+    }
+
+    /// 只等待本次动作已经接收的笔触，后续编辑不进入这份快照。
+    @discardableResult
+    private func resolvedAnnotations(completion: @escaping ([Annotation]?) -> Void) -> Task<[Annotation]?, Never> {
+        let snapshot = annotations
+        let pending = textMosaicTasks.filter { id, _ in snapshot.contains { $0.id == id } }
+        return Task { @MainActor in
+            var resolved = snapshot
+            for (id, task) in pending {
+                let result = await task.value
+                guard !task.isCancelled else { completion(nil); return nil }
+                resolved = resolved.flatMap { $0.id == id ? result : [$0] }
+            }
+            completion(resolved)
+            return resolved
+        }
+    }
+
+    @discardableResult
+    func finishForClose(save: (([Annotation]) -> Void)?) -> Task<[Annotation]?, Never> {
+        isClosing = true
+        let snapshot = resolvedAnnotations { if let annotations = $0 { save?(annotations) } }
+        let hasPending = annotations.contains { textMosaicTasks[$0.id] != nil }
+        for (id, task) in textMosaicTasks where save == nil || !annotations.contains(where: { $0.id == id }) {
+            task.cancel()
+        }
+        textMosaicTasks.removeAll()
+        MosaicTextOnly.clearCache(for: image, cancelInFlight: save == nil || !hasPending)
+        return snapshot
+    }
+```
+
+#### AnnotationEditorWindow.swift / eraseAt
+
+before（原文件第883行起）：
+
+```swift
+    private func eraseAt(_ ip: CGPoint) {
+        guard let index = annotations.lastIndex(where: { hitTest($0, at: ip) }) else { return }
+        let victim = annotations.remove(at: index)
+        record(.remove(victim, index: index))
+        needsDisplay = true
+        onChange?()
+    }
+```
+
+after（本包文件第976行起）：
+
+```swift
+    private func eraseAt(_ ip: CGPoint) {
+        guard let index = annotations.lastIndex(where: {
+            textMosaicTasks[$0.id] == nil && hitTest($0, at: ip)
+        }) else { return }
+        let victim = annotations.remove(at: index)
+        record(.remove(victim, index: index))
+        needsDisplay = true
+        onChange?()
+    }
+```
+
+#### MosaicTextOnly.swift / MosaicTextOnly_task_cache_recognize
+
+before（原文件第32行起）：
+
+```swift
+    public static func textLineRects(in image: CGImage) -> [CGRect] {
+        if let cached = cachedRects(for: image) { return cached }
+        let rects = recognize(in: image)
+        store(rects, for: image)
+        return rects
+    }
+
+    /// 后台预热识别（**不阻塞调用线程**）。建议在图像载入后立刻调用。
+    ///
+    /// 同一张图只会真正跑一次：命中缓存或已有任务在跑时直接返回。
+    /// 注意：预热尚未完成时若 `textLineRects` 被同步调用，会再识别一次（不在这里
+    /// 阻塞等待——主线程上的等待比多跑一遍 Vision 更难接受）。
+    public static func prewarm(in image: CGImage) {
+        cacheLock.lock()
+        let done = cachedImage === image
+        let running = inFlightImage === image
+        if !done && !running { inFlightImage = image }
+        cacheLock.unlock()
+        guard !done, !running else { return }
+        DispatchQueue.global(qos: .utility).async {
+            let rects = recognize(in: image)
+            cacheLock.lock()
+            if inFlightImage === image {
+                cachedImage = image
+                cachedLineRects = rects
+                inFlightImage = nil
+            }
+            cacheLock.unlock()
+        }
+    }
+
+    static func clearCache(for image: CGImage) {
+        cacheLock.lock()
+        if cachedImage === image {
+            cachedImage = nil
+            cachedLineRects = []
+        }
+        if inFlightImage === image { inFlightImage = nil }
+        cacheLock.unlock()
+    }
+
+    /// 实际识别（可能在任意线程调用）
+    private static func recognize(in image: CGImage) -> [CGRect] {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        request.minimumTextHeight = 0.004
+        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        do {
+            try handler.perform([request])
+        } catch {
+            Log.warn("Capture", "仅文本马赛克：文本检测失败 \(error.localizedDescription)")
+            return []
+        }
+        guard let observations = request.results else { return [] }
+        let W = CGFloat(image.width), H = CGFloat(image.height)
+        return observations.compactMap { obs in
+            let box = obs.boundingBox          // 归一化，左下原点
+            guard box.width > 0, box.height > 0 else { return nil }
+            return CGRect(x: box.minX * W,
+                          y: (1 - box.maxY) * H,
+                          width: box.width * W,
+                          height: box.height * H)
+        }
+    }
+
+    // MARK: 识别结果缓存（2026-11-26 修复）
+    //
+    // 只缓存**最后一张**图像：条目里存的是强引用，被缓存图像不会释放，
+    // 因此 `===` 身份比较是可靠的（不会出现 ObjectIdentifier 复用导致串图），
+    // 内存上也只多留一张图。
+
+    private static let cacheLock = NSLock()
+    private static var cachedImage: CGImage?
+    private static var cachedLineRects: [CGRect] = []
+    private static var inFlightImage: CGImage?
+
+    private static func cachedRects(for image: CGImage) -> [CGRect]? {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        guard cachedImage === image else { return nil }
+        return cachedLineRects
+    }
+
+    private static func store(_ rects: [CGRect], for image: CGImage) {
+        cacheLock.lock()
+        cachedImage = image
+        cachedLineRects = rects
+        cacheLock.unlock()
+    }
+```
+
+after（本包文件第27行起）：
+
+```swift
+    public static func textLineRects(in image: CGImage) -> [CGRect] {
+        if let cached = cachedRects(for: image) { return cached }
+        let rects = recognize(in: image)
+        store(rects, for: image)
+        return rects
+    }
+
+    /// 后台预热与画布落笔共用同一图片的识别任务。
+    public static func prewarm(in image: CGImage) {
+        _ = textLineTask(in: image)
+    }
+
+    static func textLineTask(in image: CGImage) -> Task<[CGRect], Never> {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        if cachedImage === image {
+            let rects = cachedLineRects
+            return Task { rects }
+        }
+        if let inFlight, inFlight.image === image { return inFlight.task }
+        let id = UUID()
+        let request = VNRecognizeTextRequest()
+        let task = Task.detached(priority: .utility) {
+            await withTaskCancellationHandler {
+                guard !Task.isCancelled else { return [CGRect]() }
+                let rects = recognize(in: image, request: request)
+                if !Task.isCancelled { finish(rects, for: image, id: id) }
+                return rects
+            } onCancel: {
+                request.cancel()
+            }
+        }
+        inFlight = (image, id, task)
+        return task
+    }
+
+    static func clearCache(for image: CGImage, cancelInFlight: Bool = false) {
+        cacheLock.lock()
+        if cachedImage === image {
+            cachedImage = nil
+            cachedLineRects = []
+        }
+        let task = inFlight?.image === image ? inFlight?.task : nil
+        if task != nil { inFlight = nil }
+        cacheLock.unlock()
+        if cancelInFlight { task?.cancel() }
+    }
+
+    private static func finish(_ rects: [CGRect], for image: CGImage, id: UUID) {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        guard inFlight?.id == id else { return }
+        cachedImage = image
+        cachedLineRects = rects
+        inFlight = nil
+    }
+
+    /// 实际识别（可能在任意线程调用）
+    private static func recognize(in image: CGImage, request: VNRecognizeTextRequest = VNRecognizeTextRequest()) -> [CGRect] {
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        request.minimumTextHeight = 0.004
+        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        do {
+            try handler.perform([request])
+        } catch {
+            Log.warn("Capture", "仅文本马赛克：文本检测失败 \(error.localizedDescription)")
+            return []
+        }
+        guard let observations = request.results else { return [] }
+        let W = CGFloat(image.width), H = CGFloat(image.height)
+        return observations.compactMap { obs in
+            let box = obs.boundingBox          // 归一化，左下原点
+            guard box.width > 0, box.height > 0 else { return nil }
+            return CGRect(x: box.minX * W,
+                          y: (1 - box.maxY) * H,
+                          width: box.width * W,
+                          height: box.height * H)
+        }
+    }
+
+    // MARK: 识别结果缓存（2026-11-26 修复）
+    //
+    // 只缓存**最后一张**图像：条目里存的是强引用，被缓存图像不会释放，
+    // 因此 `===` 身份比较是可靠的（不会出现 ObjectIdentifier 复用导致串图），
+    // 内存上也只多留一张图。
+
+    private static let cacheLock = NSLock()
+    private static var cachedImage: CGImage?
+    private static var cachedLineRects: [CGRect] = []
+    private static var inFlight: (image: CGImage, id: UUID, task: Task<[CGRect], Never>)?
+
+    private static func cachedRects(for image: CGImage) -> [CGRect]? {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        guard cachedImage === image else { return nil }
+        return cachedLineRects
+    }
+
+    private static func store(_ rects: [CGRect], for image: CGImage) {
+        cacheLock.lock()
+        cachedImage = image
+        cachedLineRects = rects
+        cacheLock.unlock()
+    }
+```
+
+#### AnnotationEditorWindow.swift / debugCornerDemo
+
+before（原文件第2036行起）：
+
+```swift
+    public func debugCornerDemo() {
+        let size = NSSize(width: 420, height: 260)
+        let image = NSImage(size: size)
+        image.lockFocus()
+        NSColor(calibratedRed: 0.98, green: 0.97, blue: 0.94, alpha: 1).setFill()
+        NSRect(origin: .zero, size: size).fill()
+        NSColor(calibratedRed: 0.20, green: 0.45, blue: 0.90, alpha: 1).setFill()
+        NSRect(x: 24, y: 24, width: 372, height: 90).fill()
+        ("圆角预览示例" as NSString).draw(at: NSPoint(x: 24, y: 170),
+            withAttributes: [.font: NSFont.systemFont(ofSize: 26, weight: .bold),
+                             .foregroundColor: NSColor.black])
+        image.unlockFocus()
+        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+
+        open(image: cg)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            guard let editor = self?.window else { return }
+            editor.toolbarModel.cornerRadius = 24
+            editor.canvas.cornerRadius = 24
+            if let out = editor.canvas.composite(), let data = ImageProcessor.pngData(out) {
+                try? data.write(to: URL(fileURLWithPath: "/tmp/annot_round.png"))
+                Log.info("Capture", "排障：圆角成图已写 /tmp/annot_round.png（\(out.width)×\(out.height)）")
+            }
+        }
+    }
+```
+
+after（本包文件第2143行起）：
+
+```swift
+    public func debugCornerDemo() {
+        let size = NSSize(width: 420, height: 260)
+        let image = NSImage(size: size)
+        image.lockFocus()
+        NSColor(calibratedRed: 0.98, green: 0.97, blue: 0.94, alpha: 1).setFill()
+        NSRect(origin: .zero, size: size).fill()
+        NSColor(calibratedRed: 0.20, green: 0.45, blue: 0.90, alpha: 1).setFill()
+        NSRect(x: 24, y: 24, width: 372, height: 90).fill()
+        ("圆角预览示例" as NSString).draw(at: NSPoint(x: 24, y: 170),
+            withAttributes: [.font: NSFont.systemFont(ofSize: 26, weight: .bold),
+                             .foregroundColor: NSColor.black])
+        image.unlockFocus()
+        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+
+        open(image: cg)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            guard let editor = self?.window else { return }
+            editor.toolbarModel.cornerRadius = 24
+            editor.canvas.cornerRadius = 24
+            editor.canvas.composite { out in
+                guard let data = ImageProcessor.pngData(out) else { return }
+                try? data.write(to: URL(fileURLWithPath: "/tmp/annot_round.png"))
+                Log.info("Capture", "排障：圆角成图已写 /tmp/annot_round.png（\(out.width)×\(out.height)）")
+            }
+        }
+    }
+```
+
+#### AnnotationEditorWindow.swift / debugNewToolsDemo
+
+before（原文件第2064行起）：
+
+```swift
+    public func debugNewToolsDemo() {
+        let size = NSSize(width: 1000, height: 700)
+        let img = NSImage(size: size)
+        img.lockFocus()
+        NSColor(calibratedRed: 0.97, green: 0.96, blue: 0.94, alpha: 1).setFill()
+        NSRect(origin: .zero, size: size).fill()
+
+        ("新标注工具验收" as NSString).draw(at: NSPoint(x: 60, y: 640),
+            withAttributes: [.font: NSFont.systemFont(ofSize: 36, weight: .bold),
+                             .foregroundColor: NSColor(calibratedWhite: 0.15, alpha: 1)])
+
+        // 正文：放大镜/模糊的取样对象（NSImage 左下原点 → 图上 y 100..600）
+        let body = (1...14).map { "第 \($0) 行：放大镜与模糊的取样区域" }.joined(separator: "\n")
+        (body as NSString).draw(in: NSRect(x: 600, y: 120, width: 380, height: 500),
+            withAttributes: [.font: NSFont.systemFont(ofSize: 15),
+                             .foregroundColor: NSColor(calibratedWhite: 0.2, alpha: 1)])
+
+        // 色块：聚光灯的取样对象（图上 y 300..520）
+        for (i, c) in [NSColor.systemBlue, NSColor.systemOrange, NSColor.systemGreen].enumerated() {
+            c.withAlphaComponent(0.35).setFill()
+            NSRect(x: 40 + i * 110, y: 180, width: 90, height: 220).fill()
+        }
+        img.unlockFocus()
+        guard let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+
+        open(image: cg)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { [weak self] in
+            guard let editor = self?.window else { return }
+            editor.canvas.installDemoNewTools()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                if let out = editor.canvas.composite(), let data = ImageProcessor.pngData(out) {
+                    try? data.write(to: URL(fileURLWithPath: "/tmp/annot_newtools.png"))
+                    Log.info("Capture", "排障：新工具成图已写 /tmp/annot_newtools.png（\(out.width)×\(out.height)）")
+                }
+            }
+        }
+    }
+```
+
+after（本包文件第2172行起）：
+
+```swift
+    public func debugNewToolsDemo() {
+        let size = NSSize(width: 1000, height: 700)
+        let img = NSImage(size: size)
+        img.lockFocus()
+        NSColor(calibratedRed: 0.97, green: 0.96, blue: 0.94, alpha: 1).setFill()
+        NSRect(origin: .zero, size: size).fill()
+
+        ("新标注工具验收" as NSString).draw(at: NSPoint(x: 60, y: 640),
+            withAttributes: [.font: NSFont.systemFont(ofSize: 36, weight: .bold),
+                             .foregroundColor: NSColor(calibratedWhite: 0.15, alpha: 1)])
+
+        // 正文：放大镜/模糊的取样对象（NSImage 左下原点 → 图上 y 100..600）
+        let body = (1...14).map { "第 \($0) 行：放大镜与模糊的取样区域" }.joined(separator: "\n")
+        (body as NSString).draw(in: NSRect(x: 600, y: 120, width: 380, height: 500),
+            withAttributes: [.font: NSFont.systemFont(ofSize: 15),
+                             .foregroundColor: NSColor(calibratedWhite: 0.2, alpha: 1)])
+
+        // 色块：聚光灯的取样对象（图上 y 300..520）
+        for (i, c) in [NSColor.systemBlue, NSColor.systemOrange, NSColor.systemGreen].enumerated() {
+            c.withAlphaComponent(0.35).setFill()
+            NSRect(x: 40 + i * 110, y: 180, width: 90, height: 220).fill()
+        }
+        img.unlockFocus()
+        guard let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+
+        open(image: cg)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { [weak self] in
+            guard let editor = self?.window else { return }
+            editor.canvas.installDemoNewTools()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                editor.canvas.composite { out in
+                    guard let data = ImageProcessor.pngData(out) else { return }
+                    try? data.write(to: URL(fileURLWithPath: "/tmp/annot_newtools.png"))
+                    Log.info("Capture", "排障：新工具成图已写 /tmp/annot_newtools.png（\(out.width)×\(out.height)）")
+                }
+            }
+        }
+    }
+```
+
+#### AnnotationEditorWindow.swift / open_image_windowWillClose
+
+before（原文件第2145行起）：
+
+```swift
+    public func open(image: CGImage, tool: AnnotationTool? = nil) {
+        // 编辑器是单实例：旧窗口（含深链/贴图/剪贴板多入口开的）一律收掉，
+        // 否则会出现「两个编辑器叠着、输入框落在旧窗口上」的幽灵状态。
+        for w in NSApp.windows where w is AnnotationEditorWindow { w.close() }
+        window = nil
+        sourcePath = nil   // v130②：无文件来源（仅内存图）不写标注快照
+        let editor = AnnotationEditorWindow(image: image)
+        if let tool, let index = AnnotationTool.allCases.firstIndex(of: tool) {
+            editor.toolbarModel.toolIndex = index
+            editor.canvas.tool = tool
+        }
+        editor.delegate = self
+        editor.onCopy = { image in
+            guard ScreenshotManager.shared.copyToPasteboard(image) else { return }
+            Toast.show("标注图已复制", icon: "checkmark.circle.fill")
+        }
+        editor.onSave = { image in
+            guard let data = ImageProcessor.pngData(image),
+                  let url = ScreenshotManager.shared.savePNG(data, pixelSize: CGSize(width: image.width, height: image.height)) else {
+                Toast.show("标注图保存失败", icon: "exclamationmark.triangle", isWarning: true)
+                return
+            }
+            ScreenshotManager.shared.registerCaptured(url: url, data: data, mode: "annotate")   // v130②
+            Toast.show("标注图已保存", icon: "checkmark.circle.fill")
+        }
+        window = editor
+        editor.center()
+        editor.makeKeyAndOrderFront(nil)
+        // 画布为第一响应者：笔刷光标圈（mouseMoved）与工具快捷键（keyDown）才能收到事件
+        editor.makeFirstResponder(editor.canvas)
+        NSApp.activate(ignoringOtherApps: true)
+        // 无鼠标环境的视觉验收钩子（probe.annotate = 1）
+        if UserDefaults.standard.bool(forKey: "probe.annotate") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                editor.canvas.runAnnotateTextProbe()
+            }
+        }
+        Log.info("Capture", "标注：编辑器窗口已显示（\(Int(editor.frame.width))×\(Int(editor.frame.height))）origin=\(editor.frame.origin) screen=\(NSScreen.main?.frame.size ?? .zero)")
+    }
+
+    public func windowWillClose(_ notification: Notification) {
+        if (notification.object as? AnnotationEditorWindow) === window {
+            // v130（SnowShot 对齐）②：关闭时若有未保存标注，快照写回截图历史库
+            // （annotation_state 列 → 下次「继续标注」恢复）；已保存走 onSave 新记录，不覆盖。
+            if let path = sourcePath, let canvas = window?.canvas, !canvas.annotations.isEmpty {
+                CaptureHistoryStore.shared.updateAnnotationState(
+                    path: path, json: AnnotationStateSnapshot.encode(canvas.annotations))
+            }
+            sourcePath = nil
+            window = nil
+        }
+    }
+}
+```
+
+after（本包文件第2254行起）：
+
+```swift
+    public func open(image: CGImage, tool: AnnotationTool? = nil) {
+        openGeneration &+= 1
+        // 编辑器是单实例：旧窗口（含深链/贴图/剪贴板多入口开的）一律收掉，
+        // 否则会出现「两个编辑器叠着、输入框落在旧窗口上」的幽灵状态。
+        for w in NSApp.windows where w is AnnotationEditorWindow { w.close() }
+        window = nil
+        sourcePath = nil   // v130②：无文件来源（仅内存图）不写标注快照
+        let editor = AnnotationEditorWindow(image: image)
+        if let tool, let index = AnnotationTool.allCases.firstIndex(of: tool) {
+            editor.toolbarModel.toolIndex = index
+            editor.canvas.tool = tool
+        }
+        editor.delegate = self
+        editor.onCopy = { image in
+            guard ScreenshotManager.shared.copyToPasteboard(image) else { return }
+            Toast.show("标注图已复制", icon: "checkmark.circle.fill")
+        }
+        editor.onSave = { image in
+            guard let data = ImageProcessor.pngData(image),
+                  let url = ScreenshotManager.shared.savePNG(data, pixelSize: CGSize(width: image.width, height: image.height)) else {
+                Toast.show("标注图保存失败", icon: "exclamationmark.triangle", isWarning: true)
+                return
+            }
+            ScreenshotManager.shared.registerCaptured(url: url, data: data, mode: "annotate")   // v130②
+            Toast.show("标注图已保存", icon: "checkmark.circle.fill")
+        }
+        window = editor
+        editor.center()
+        editor.makeKeyAndOrderFront(nil)
+        // 画布为第一响应者：笔刷光标圈（mouseMoved）与工具快捷键（keyDown）才能收到事件
+        editor.makeFirstResponder(editor.canvas)
+        NSApp.activate(ignoringOtherApps: true)
+        // 无鼠标环境的视觉验收钩子（probe.annotate = 1）
+        if UserDefaults.standard.bool(forKey: "probe.annotate") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                editor.canvas.runAnnotateTextProbe()
+            }
+        }
+        Log.info("Capture", "标注：编辑器窗口已显示（\(Int(editor.frame.width))×\(Int(editor.frame.height))）origin=\(editor.frame.origin) screen=\(NSScreen.main?.frame.size ?? .zero)")
+    }
+
+    public func windowWillClose(_ notification: Notification) {
+        if (notification.object as? AnnotationEditorWindow) === window {
+            // v130（SnowShot 对齐）②：关闭时若有未保存标注，快照写回截图历史库
+            // （annotation_state 列 → 下次「继续标注」恢复）；已保存走 onSave 新记录，不覆盖。
+            if let path = sourcePath, let canvas = window?.canvas {
+                let id = UUID()
+                let task = canvas.finishForClose { [weak self] annotations in
+                    if !annotations.isEmpty {
+                        CaptureHistoryStore.shared.updateAnnotationState(
+                            path: path, json: AnnotationStateSnapshot.encode(annotations))
+                    }
+                    if self?.pendingHistorySaves[path]?.id == id {
+                        self?.pendingHistorySaves[path] = nil
+                    }
+                }
+                pendingHistorySaves[path] = (id, task)
+            } else {
+                window?.canvas.finishForClose(save: nil)
+            }
+            sourcePath = nil
+            window = nil
+        }
+    }
+}
+```
+
+#### AnnotationEditorWindow.swift / draw
+
+before（原文件第191行起）：
+
+```swift
+    override func draw(_ dirtyRect: NSRect) {
+        let frameStart = CACurrentMediaTime()
+        defer {
+            let ms = (CACurrentMediaTime() - frameStart) * 1000
+            if ms > 40 {
+                Log.warn("Capture", "标注画布重绘 \(Int(ms))ms（dirty \(Int(dirtyRect.width))×\(Int(dirtyRect.height))）")
+            }
+        }
+        EditorBackdrop.color.setFill()
+        bounds.fill()
+
+        let f = fitRect
+        guard f.width > 0, let ctx = NSGraphicsContext.current?.cgContext else { return }
+
+        let radius = max(0, cornerRadius)
+
+        // 图片投影：让截图从画布上「浮」起来（工具条改为悬浮胶囊后需要这层空间关系）
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: 1), blur: 16,
+                      color: CGColor(gray: 0, alpha: 0.30))
+        ctx.setFillColor(CGColor(gray: 1, alpha: 1))
+        if radius > 0 {
+            ctx.addPath(CGPath(roundedRect: f, cornerWidth: radius, cornerHeight: radius,
+                               transform: nil))
+            ctx.fillPath()
+        } else {
+            ctx.fill(f)
+        }
+        ctx.restoreGState()
+
+        // 底图：临时还原成 CG 常规坐标系，避免在 flipped 视图里上下颠倒
+        ctx.saveGState()
+        if radius > 0 {
+            ctx.addPath(CGPath(roundedRect: f, cornerWidth: radius, cornerHeight: radius,
+                               transform: nil))
+            ctx.clip()
+        }
+        ctx.translateBy(x: 0, y: bounds.height)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.interpolationQuality = .high
+        ctx.draw(image, in: CGRect(x: f.minX, y: bounds.height - f.maxY, width: f.width, height: f.height))
+        ctx.restoreGState()
+
+        // 1px 描边：浅色底上给图片一个确定的边界（圆角时沿圆角走）
+        ctx.saveGState()
+        ctx.setStrokeColor(CGColor(gray: 0, alpha: 0.10))
+        ctx.setLineWidth(1)
+        let borderRect = f.insetBy(dx: 0.5, dy: 0.5)
+        if radius > 0 {
+            ctx.addPath(CGPath(roundedRect: borderRect, cornerWidth: radius, cornerHeight: radius,
+                               transform: nil))
+            ctx.strokePath()
+        } else {
+            ctx.stroke(borderRect)
+        }
+        ctx.restoreGState()
+
+        // 标注：图像像素坐标 → 视图坐标
+        ctx.saveGState()
+        ctx.translateBy(x: f.minX, y: f.minY)
+        let scale = imageScale   // v126（性能审计 F0279）：计算属性外提，draw 内多处引用
+        ctx.scaleBy(x: scale, y: scale)
+        let canvasRect = CGRect(x: 0, y: 0, width: CGFloat(image.width), height: CGFloat(image.height))
+        if mosaicCacheBase !== image {
+            mosaicPixelCache.removeAll()
+            blurImageCache.removeAll()
+            blurCacheOrder.removeAll()
+            textLineCache = nil
+            mosaicCacheBase = image
+        }
+        let mosaicProvider: (CGFloat) -> CGImage? = { [weak self] block in
+            guard let self else { return nil }
+            let key = Int(block)
+            if let cached = self.mosaicPixelCache[key] { return cached }
+            guard let p = AnnotationCompositor.pixelated(self.image, block: block) else { return nil }
+            self.mosaicPixelCache[key] = p
+            return p
+        }
+        let blurProvider: (CGFloat) -> CGImage? = { [weak self] radius in
+            guard let self else { return nil }
+            let key = Int(radius)
+            if let cached = self.blurImageCache[key] { return cached }
+            guard let b = AnnotationCompositor.blurred(self.image, radius: radius) else { return nil }
+            // 2026-11-26 修复：按插入顺序淘汰，最多留 blurCacheLimit 档（整幅模糊图很占内存）
+            self.blurImageCache[key] = b
+            self.blurCacheOrder.removeAll { $0 == key }
+            self.blurCacheOrder.append(key)
+            while self.blurCacheOrder.count > Self.blurCacheLimit {
+                let evicted = self.blurCacheOrder.removeFirst()
+                self.blurImageCache[evicted] = nil
+            }
+            return b
+        }
+        // 2026-11-26 修复：标注绘制也纳入与底图相同的圆角裁切。
+        // 旧实现圆角 clip 只包住底图（上面的 save/restore 已结束），标注在 restore 之后绘制、
+        // 仅被 canvasRect 裁剪，于是贴近四角的标注在编辑区完整可见，而导出（composite
+        // 先烧标注再切圆角）后被切掉，与 v176 注释宣称的「所见即所得」不符。
+        ctx.saveGState()
+        if radius > 0 {
+            let ir = radius / max(scale, 0.0001)
+            ctx.addPath(CGPath(roundedRect: canvasRect, cornerWidth: ir, cornerHeight: ir,
+                               transform: nil))
+            ctx.clip()
+        }
+        AnnotationCompositor.draw(annotations, in: canvasRect, base: image,
+                                  mosaicCache: mosaicProvider, blurCache: blurProvider)
+        if let draft = draft {
+            AnnotationCompositor.draw([draft], in: canvasRect, base: image,
+                                      mosaicCache: mosaicProvider, blurCache: blurProvider)
+        }
+        ctx.restoreGState()
+
+        // 备注工具：起点已点下、还没放文本框时，画一个准星提示「再点空白处」
+        if let anchor = remarkAnchor {
+            let r = max(5, 8 / max(scale, 0.01))
+            ctx.setStrokeColor(CGColor(gray: 0, alpha: 0.55))
+            ctx.setLineWidth(3 / max(scale, 0.01))
+            ctx.strokeEllipse(in: CGRect(x: anchor.x - r, y: anchor.y - r, width: r * 2, height: r * 2))
+            ctx.setStrokeColor(Theme.accentNS.cgColor)
+            ctx.setLineWidth(1.5 / max(scale, 0.01))
+            ctx.strokeEllipse(in: CGRect(x: anchor.x - r, y: anchor.y - r, width: r * 2, height: r * 2))
+        }
+        // 笔刷光标环：白描边 + 深色内描边，任何底色上都看得清
+        if let p = cursorPoint, let radius = brushRingRadius {
+            ctx.saveGState()
+            let base = CGRect(x: p.x - radius, y: p.y - radius, width: radius * 2, height: radius * 2)
+            ctx.setStrokeColor(CGColor(gray: 0, alpha: 0.55))
+            ctx.setLineWidth(3 / max(scale, 0.01))
+            ctx.strokeEllipse(in: base)
+            ctx.setStrokeColor(CGColor(gray: 1, alpha: 0.95))
+            ctx.setLineWidth(1.2 / max(scale, 0.01))
+            ctx.strokeEllipse(in: base)
+            ctx.restoreGState()
+        }
+        // 抹除涂抹预览（半透明蓝，线宽 = 实际笔刷直径）
+        if let stroke = removalStroke, stroke.count >= 1 {
+            ctx.saveGState()
+            let br = brushRadius   // v126（性能审计 F0279）：计算属性外提
+            ctx.setFillColor(CGColor(red: 0.2, green: 0.5, blue: 1, alpha: 0.35))
+            ctx.setStrokeColor(CGColor(red: 0.2, green: 0.5, blue: 1, alpha: 0.45))
+            ctx.setLineWidth(br * 2)
+            ctx.setLineCap(.round)
+            ctx.setLineJoin(.round)
+            if stroke.count == 1 {
+                let p = stroke[0]
+                ctx.fillEllipse(in: CGRect(x: p.x - br, y: p.y - br,
+                                           width: br * 2, height: br * 2))
+            } else {
+                let path = CGMutablePath()
+                path.move(to: stroke[0])
+                for p in stroke.dropFirst() { path.addLine(to: p) }
+                ctx.addPath(path)
+                ctx.strokePath()
+            }
+            ctx.restoreGState()
+        }
+        ctx.restoreGState()
+
+        if let shape = selectedShape {
+            let points = shape.points.map {
+                CGPoint(x: f.minX + $0.x * scale, y: f.minY + $0.y * scale)
+            }
+            Theme.accentNS.setStroke()
+            if shape.tool != .line, let r = AnnotationCompositor.rect(of: shape) {
+                let path = NSBezierPath(rect: CGRect(x: f.minX + r.minX * scale - 4,
+                                                    y: f.minY + r.minY * scale - 4,
+                                                    width: r.width * scale + 8,
+                                                    height: r.height * scale + 8))
+                path.lineWidth = 1
+                path.setLineDash([4, 3], count: 2, phase: 0)
+                path.stroke()
+            }
+            if shape.tool == .line {
+                for point in points {
+                    let dot = NSBezierPath(ovalIn: CGRect(x: point.x - 5, y: point.y - 5,
+                                                         width: 10, height: 10))
+                    Theme.accentNS.setFill()
+                    dot.fill()
+                    NSColor.white.setStroke()
+                    dot.lineWidth = 1
+                    dot.stroke()
+                }
+            }
+        }
+
+        // 选中文字的选择框：虚线胶囊 + 淡蓝底（提示「这段文字可以被拖动/改字号」），
+        // 四角与边中点是控制点——拖动即按比例改字号
+        if let a = selectedText, let r = AnnotationCompositor.textBounds(a) {
+            let s = scale   // v126（性能审计 F0279）：复用已外提的 imageScale
+            let vr = CGRect(x: f.minX + r.minX * s - 6,
+                            y: f.minY + r.minY * s - 5,
+                            width: r.width * s + 12,
+                            height: r.height * s + 10)
+            let path = NSBezierPath.continuousRoundedRect(vr, radius: 4)
+            Theme.accentNS.withAlphaComponent(0.10).setFill()
+            path.fill()
+            Theme.accentNS.withAlphaComponent(0.95).setStroke()
+            path.lineWidth = 1.2
+            path.setLineDash([4, 3], count: 2, phase: 0)
+            path.stroke()
+
+            // 控制点：实心方块 + 白描边（角）；边中点稍扁
+            for (handle, rect) in handleRects(for: vr) {
+                // v156：控制点也走 G2（原来 x/y 半径 2 / 2.5 的圆弧；5pt 见方，
+                // 这点椭圆差异肉眼不可见，统一成 2.5 后与其它圆角同一条曲线）
+                let dot = NSBezierPath.continuousRoundedRect(rect, radius: 2.5)
+                Theme.accentNS.setFill()
+                dot.fill()
+                NSColor.white.withAlphaComponent(0.95).setStroke()
+                dot.lineWidth = 1
+                dot.stroke()
+            }
+        }
+    }
+```
+
+after（本包文件第200行起）：
+
+```swift
+    override func draw(_ dirtyRect: NSRect) {
+        let frameStart = CACurrentMediaTime()
+        defer {
+            let ms = (CACurrentMediaTime() - frameStart) * 1000
+            if ms > 40 {
+                Log.warn("Capture", "标注画布重绘 \(Int(ms))ms（dirty \(Int(dirtyRect.width))×\(Int(dirtyRect.height))）")
+            }
+        }
+        EditorBackdrop.color.setFill()
+        bounds.fill()
+
+        let f = fitRect
+        guard f.width > 0, let ctx = NSGraphicsContext.current?.cgContext else { return }
+
+        let radius = max(0, cornerRadius)
+
+        // 图片投影：让截图从画布上「浮」起来（工具条改为悬浮胶囊后需要这层空间关系）
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: 1), blur: 16,
+                      color: CGColor(gray: 0, alpha: 0.30))
+        ctx.setFillColor(CGColor(gray: 1, alpha: 1))
+        if radius > 0 {
+            ctx.addPath(CGPath(roundedRect: f, cornerWidth: radius, cornerHeight: radius,
+                               transform: nil))
+            ctx.fillPath()
+        } else {
+            ctx.fill(f)
+        }
+        ctx.restoreGState()
+
+        // 底图：临时还原成 CG 常规坐标系，避免在 flipped 视图里上下颠倒
+        ctx.saveGState()
+        if radius > 0 {
+            ctx.addPath(CGPath(roundedRect: f, cornerWidth: radius, cornerHeight: radius,
+                               transform: nil))
+            ctx.clip()
+        }
+        ctx.translateBy(x: 0, y: bounds.height)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.interpolationQuality = .high
+        ctx.draw(image, in: CGRect(x: f.minX, y: bounds.height - f.maxY, width: f.width, height: f.height))
+        ctx.restoreGState()
+
+        // 1px 描边：浅色底上给图片一个确定的边界（圆角时沿圆角走）
+        ctx.saveGState()
+        ctx.setStrokeColor(CGColor(gray: 0, alpha: 0.10))
+        ctx.setLineWidth(1)
+        let borderRect = f.insetBy(dx: 0.5, dy: 0.5)
+        if radius > 0 {
+            ctx.addPath(CGPath(roundedRect: borderRect, cornerWidth: radius, cornerHeight: radius,
+                               transform: nil))
+            ctx.strokePath()
+        } else {
+            ctx.stroke(borderRect)
+        }
+        ctx.restoreGState()
+
+        // 标注：图像像素坐标 → 视图坐标
+        ctx.saveGState()
+        ctx.translateBy(x: f.minX, y: f.minY)
+        let scale = imageScale   // v126（性能审计 F0279）：计算属性外提，draw 内多处引用
+        ctx.scaleBy(x: scale, y: scale)
+        let canvasRect = CGRect(x: 0, y: 0, width: CGFloat(image.width), height: CGFloat(image.height))
+        if mosaicCacheBase !== image {
+            mosaicPixelCache.removeAll()
+            blurImageCache.removeAll()
+            blurCacheOrder.removeAll()
+            mosaicCacheBase = image
+        }
+        let mosaicProvider: (CGFloat) -> CGImage? = { [weak self] block in
+            guard let self else { return nil }
+            let key = Int(block)
+            if let cached = self.mosaicPixelCache[key] { return cached }
+            guard let p = AnnotationCompositor.pixelated(self.image, block: block) else { return nil }
+            self.mosaicPixelCache[key] = p
+            return p
+        }
+        let blurProvider: (CGFloat) -> CGImage? = { [weak self] radius in
+            guard let self else { return nil }
+            let key = Int(radius)
+            if let cached = self.blurImageCache[key] { return cached }
+            guard let b = AnnotationCompositor.blurred(self.image, radius: radius) else { return nil }
+            // 2026-11-26 修复：按插入顺序淘汰，最多留 blurCacheLimit 档（整幅模糊图很占内存）
+            self.blurImageCache[key] = b
+            self.blurCacheOrder.removeAll { $0 == key }
+            self.blurCacheOrder.append(key)
+            while self.blurCacheOrder.count > Self.blurCacheLimit {
+                let evicted = self.blurCacheOrder.removeFirst()
+                self.blurImageCache[evicted] = nil
+            }
+            return b
+        }
+        // 2026-11-26 修复：标注绘制也纳入与底图相同的圆角裁切。
+        // 旧实现圆角 clip 只包住底图（上面的 save/restore 已结束），标注在 restore 之后绘制、
+        // 仅被 canvasRect 裁剪，于是贴近四角的标注在编辑区完整可见，而导出（composite
+        // 先烧标注再切圆角）后被切掉，与 v176 注释宣称的「所见即所得」不符。
+        ctx.saveGState()
+        if radius > 0 {
+            let ir = radius / max(scale, 0.0001)
+            ctx.addPath(CGPath(roundedRect: canvasRect, cornerWidth: ir, cornerHeight: ir,
+                               transform: nil))
+            ctx.clip()
+        }
+        let visible = textMosaicTasks.isEmpty ? annotations
+            : annotations.filter { textMosaicTasks[$0.id] == nil }
+        AnnotationCompositor.draw(visible, in: canvasRect, base: image,
+                                  mosaicCache: mosaicProvider, blurCache: blurProvider)
+        if let draft = draft {
+            AnnotationCompositor.draw([draft], in: canvasRect, base: image,
+                                      mosaicCache: mosaicProvider, blurCache: blurProvider)
+        }
+        ctx.restoreGState()
+
+        // 备注工具：起点已点下、还没放文本框时，画一个准星提示「再点空白处」
+        if let anchor = remarkAnchor {
+            let r = max(5, 8 / max(scale, 0.01))
+            ctx.setStrokeColor(CGColor(gray: 0, alpha: 0.55))
+            ctx.setLineWidth(3 / max(scale, 0.01))
+            ctx.strokeEllipse(in: CGRect(x: anchor.x - r, y: anchor.y - r, width: r * 2, height: r * 2))
+            ctx.setStrokeColor(Theme.accentNS.cgColor)
+            ctx.setLineWidth(1.5 / max(scale, 0.01))
+            ctx.strokeEllipse(in: CGRect(x: anchor.x - r, y: anchor.y - r, width: r * 2, height: r * 2))
+        }
+        // 笔刷光标环：白描边 + 深色内描边，任何底色上都看得清
+        if let p = cursorPoint, let radius = brushRingRadius {
+            ctx.saveGState()
+            let base = CGRect(x: p.x - radius, y: p.y - radius, width: radius * 2, height: radius * 2)
+            ctx.setStrokeColor(CGColor(gray: 0, alpha: 0.55))
+            ctx.setLineWidth(3 / max(scale, 0.01))
+            ctx.strokeEllipse(in: base)
+            ctx.setStrokeColor(CGColor(gray: 1, alpha: 0.95))
+            ctx.setLineWidth(1.2 / max(scale, 0.01))
+            ctx.strokeEllipse(in: base)
+            ctx.restoreGState()
+        }
+        // 抹除涂抹预览（半透明蓝，线宽 = 实际笔刷直径）
+        if let stroke = removalStroke, stroke.count >= 1 {
+            ctx.saveGState()
+            let br = brushRadius   // v126（性能审计 F0279）：计算属性外提
+            ctx.setFillColor(CGColor(red: 0.2, green: 0.5, blue: 1, alpha: 0.35))
+            ctx.setStrokeColor(CGColor(red: 0.2, green: 0.5, blue: 1, alpha: 0.45))
+            ctx.setLineWidth(br * 2)
+            ctx.setLineCap(.round)
+            ctx.setLineJoin(.round)
+            if stroke.count == 1 {
+                let p = stroke[0]
+                ctx.fillEllipse(in: CGRect(x: p.x - br, y: p.y - br,
+                                           width: br * 2, height: br * 2))
+            } else {
+                let path = CGMutablePath()
+                path.move(to: stroke[0])
+                for p in stroke.dropFirst() { path.addLine(to: p) }
+                ctx.addPath(path)
+                ctx.strokePath()
+            }
+            ctx.restoreGState()
+        }
+        ctx.restoreGState()
+
+        if let shape = selectedShape {
+            let points = shape.points.map {
+                CGPoint(x: f.minX + $0.x * scale, y: f.minY + $0.y * scale)
+            }
+            Theme.accentNS.setStroke()
+            if shape.tool != .line, let r = AnnotationCompositor.rect(of: shape) {
+                let path = NSBezierPath(rect: CGRect(x: f.minX + r.minX * scale - 4,
+                                                    y: f.minY + r.minY * scale - 4,
+                                                    width: r.width * scale + 8,
+                                                    height: r.height * scale + 8))
+                path.lineWidth = 1
+                path.setLineDash([4, 3], count: 2, phase: 0)
+                path.stroke()
+            }
+            if shape.tool == .line {
+                for point in points {
+                    let dot = NSBezierPath(ovalIn: CGRect(x: point.x - 5, y: point.y - 5,
+                                                         width: 10, height: 10))
+                    Theme.accentNS.setFill()
+                    dot.fill()
+                    NSColor.white.setStroke()
+                    dot.lineWidth = 1
+                    dot.stroke()
+                }
+            }
+        }
+
+        // 选中文字的选择框：虚线胶囊 + 淡蓝底（提示「这段文字可以被拖动/改字号」），
+        // 四角与边中点是控制点——拖动即按比例改字号
+        if let a = selectedText, let r = AnnotationCompositor.textBounds(a) {
+            let s = scale   // v126（性能审计 F0279）：复用已外提的 imageScale
+            let vr = CGRect(x: f.minX + r.minX * s - 6,
+                            y: f.minY + r.minY * s - 5,
+                            width: r.width * s + 12,
+                            height: r.height * s + 10)
+            let path = NSBezierPath.continuousRoundedRect(vr, radius: 4)
+            Theme.accentNS.withAlphaComponent(0.10).setFill()
+            path.fill()
+            Theme.accentNS.withAlphaComponent(0.95).setStroke()
+            path.lineWidth = 1.2
+            path.setLineDash([4, 3], count: 2, phase: 0)
+            path.stroke()
+
+            // 控制点：实心方块 + 白描边（角）；边中点稍扁
+            for (handle, rect) in handleRects(for: vr) {
+                // v156：控制点也走 G2（原来 x/y 半径 2 / 2.5 的圆弧；5pt 见方，
+                // 这点椭圆差异肉眼不可见，统一成 2.5 后与其它圆角同一条曲线）
+                let dot = NSBezierPath.continuousRoundedRect(rect, radius: 2.5)
+                Theme.accentNS.setFill()
+                dot.fill()
+                NSColor.white.withAlphaComponent(0.95).setStroke()
+                dot.lineWidth = 1
+                dot.stroke()
+            }
+        }
+    }
+```
+
+### 完整实际差异
+
+```diff
+diff --git a/apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationEditorWindow.swift b/apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationEditorWindow.swift
+index 0caadf72..fded153b 100644
+--- a/apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationEditorWindow.swift
++++ b/apps/FrsetNext/Sources/Features/Capture/Annotation/AnnotationEditorWindow.swift
+@@ -13,7 +13,10 @@ final class AnnotationCanvasView: NSView {
+     var image: CGImage {
+         didSet {
+             // 2026-11-30：抹除及撤销会替换底图，旧图的全局识别缓存随替换释放。
+-            if image !== oldValue { MosaicTextOnly.clearCache(for: oldValue) }
++            if image !== oldValue {
++                MosaicTextOnly.clearCache(for: oldValue, cancelInFlight: textMosaicTasks.isEmpty)
++            }
++            textLineCache = nil
+         }
+     }
+     /// 已确认的标注
+@@ -88,6 +91,9 @@ final class AnnotationCanvasView: NSView {
+     private var mosaicCacheBase: CGImage?
+     /// v264：仅文本马赛克的文本行缓存（底图变化时与马赛克缓存一起失效）
+     private var textLineCache: [CGRect]?
++    /// 已提交笔触先占编辑位置，识别后在原位置替换，不覆盖后续编辑。
++    private var textMosaicTasks: [UUID: Task<[Annotation], Never>] = [:]
++    private var isClosing = false
+     /// 抹除工具：正在涂抹的轨迹（图像像素坐标、左上原点）
+     private var removalStroke: [CGPoint]?
+     private var removalInProgress = false
+@@ -112,13 +118,16 @@ final class AnnotationCanvasView: NSView {
+         // 进编辑器时一次性解成设备 RGB 位图，后续每帧只做贴图。
+         self.image = Self.decoded(image)
+         // 仅文本模式启用时才预热，普通标注不加载 Vision 文本模型。
+-        // textLines() 保留首次使用时的同步识别，预热未完成也能取得结果。
++        // 松手时接续同一任务；不在主线程等待 Vision。
+         if MosaicTextOnly.isEnabled { MosaicTextOnly.prewarm(in: self.image) }
+         super.init(frame: .zero)
+         wantsLayer = true
+     }
+ 
+-    deinit { MosaicTextOnly.clearCache(for: image) }
++    deinit {
++        for task in textMosaicTasks.values { task.cancel() }
++        MosaicTextOnly.clearCache(for: image, cancelInFlight: true)
++    }
+ 
+     /// 一次性解码到内存位图（RGBA8，sRGB），返回可高速重复绘制的 CGImage
+     private static func decoded(_ image: CGImage) -> CGImage {
+@@ -255,7 +264,6 @@ final class AnnotationCanvasView: NSView {
+             mosaicPixelCache.removeAll()
+             blurImageCache.removeAll()
+             blurCacheOrder.removeAll()
+-            textLineCache = nil
+             mosaicCacheBase = image
+         }
+         let mosaicProvider: (CGFloat) -> CGImage? = { [weak self] block in
+@@ -292,7 +300,9 @@ final class AnnotationCanvasView: NSView {
+                                transform: nil))
+             ctx.clip()
+         }
+-        AnnotationCompositor.draw(annotations, in: canvasRect, base: image,
++        let visible = textMosaicTasks.isEmpty ? annotations
++            : annotations.filter { textMosaicTasks[$0.id] == nil }
++        AnnotationCompositor.draw(visible, in: canvasRect, base: image,
+                                   mosaicCache: mosaicProvider, blurCache: blurProvider)
+         if let draft = draft {
+             AnnotationCompositor.draw([draft], in: canvasRect, base: image,
+@@ -710,26 +720,38 @@ final class AnnotationCanvasView: NSView {
+         }
+         // v264：仅文本马赛克 —— 笔触只用来指定范围，实际糊的是与之相交的文本行
+         if let a = finished, a.tool == .mosaic, MosaicTextOnly.isEnabled {
+-            let lines = textLines()
+-            let hits = lines.filter {
+-                MosaicTextOnly.stroke(a.points, hits: $0, radius: a.lineWidth / 2)
+-            }
+-            if !hits.isEmpty {
+-                for rect in hits {
+-                    let line = Annotation(tool: .mosaic,
+-                                          points: [CGPoint(x: rect.minX - 2, y: rect.midY),
+-                                                   CGPoint(x: rect.maxX + 2, y: rect.midY)],
+-                                          colorHex: a.colorHex,
+-                                          lineWidth: rect.height + 6,
+-                                          blockSize: a.blockSize)
+-                    annotations.append(line)
+-                    record(.annotation(line))
++            let base = image
++            let recognition = textLines()
++            textMosaicTasks[a.id] = Task { @MainActor [weak self] in
++                let lines = await recognition.value
++                guard !Task.isCancelled else { return [] }
++                let hits = lines.filter {
++                    MosaicTextOnly.stroke(a.points, hits: $0, radius: a.lineWidth / 2)
+                 }
+-                onChange?()
+-                Log.info("Capture", "仅文本马赛克：命中 \(hits.count) 行（共 \(lines.count) 行文本）")
+-                return
++                let result = hits.isEmpty ? [a] : hits.map { rect in
++                    Annotation(tool: .mosaic,
++                               points: [CGPoint(x: rect.minX - 2, y: rect.midY),
++                                        CGPoint(x: rect.maxX + 2, y: rect.midY)],
++                               colorHex: a.colorHex, lineWidth: rect.height + 6,
++                               blockSize: a.blockSize)
++                }
++                if let self, !self.isClosing, self.textMosaicTasks[a.id] != nil {
++                    if self.image === base { self.textLineCache = lines }
++                    self.resolveTextMosaic(a.id, with: result)
++                    self.textMosaicTasks[a.id] = nil
++                    self.needsDisplay = true
++                    self.onChange?()
++                }
++                if hits.isEmpty {
++                    Log.info("Capture", "仅文本马赛克：笔触未碰到文本行，按普通马赛克处理")
++                } else {
++                    Log.info("Capture", "仅文本马赛克：命中 \(hits.count) 行（共 \(lines.count) 行文本）")
++                }
++                return result
+             }
+-            Log.info("Capture", "仅文本马赛克：笔触未碰到文本行，按普通马赛克处理")
++            annotations.append(a)
++            record(.annotation(a))
++            return
+         }
+         if let a = finished, isValid(a) {
+             annotations.append(a)
+@@ -748,12 +770,83 @@ final class AnnotationCanvasView: NSView {
+     var brushRadius: CGFloat { max(8, brushWidth) / 2 }
+ 
+     /// v264：文本行矩形（懒识别 + 缓存；同一次编辑里反复刷不会重跑 Vision）
+-    private func textLines() -> [CGRect] {
+-        if let cache = textLineCache { return cache }
+-        let lines = MosaicTextOnly.textLineRects(in: image)
+-        textLineCache = lines
+-        Log.info("Capture", "仅文本马赛克：识别到 \(lines.count) 行文本")
+-        return lines
++    private func textLines() -> Task<[CGRect], Never> {
++        if let cache = textLineCache { return Task { cache } }
++        return MosaicTextOnly.textLineTask(in: image)
++    }
++
++    /// 把占位笔触及两侧历史展开为原文本行操作，保留图层顺序和逐行撤销。
++    private func resolveTextMosaic(_ id: UUID, with result: [Annotation]) {
++        func expand(_ a: Annotation) -> [Annotation] { a.id == id ? result : [a] }
++        func rewrite(_ op: EditOp, before state: [Annotation]) -> [EditOp] {
++            switch op {
++            case .annotation(let a):
++                return expand(a).map { .annotation($0) }
++            case .remove(let a, let index):
++                let adjusted = state.prefix(index).reduce(0) { $0 + expand($1).count }
++                return expand(a).map { .remove($0, index: adjusted) }
++            default:
++                return [op]
++            }
++        }
++        var state = annotations
++        var rewritten: [[EditOp]] = []
++        for op in ops.reversed() {
++            switch op {
++            case .annotation(let a): state.removeAll { $0.id == a.id }
++            case .remove(let a, let index): state.insert(a, at: index)
++            case .modify(let old, _):
++                if let index = state.firstIndex(where: { $0.id == old.id }) { state[index] = old }
++            case .imageSnapshot: break
++            }
++            rewritten.append(rewrite(op, before: state))
++        }
++        ops = rewritten.reversed().flatMap { $0 }
++        state = annotations
++        rewritten.removeAll(keepingCapacity: true)
++        for op in redoOps.reversed() {
++            rewritten.append(rewrite(op, before: state))
++            switch op {
++            case .annotation(let a): state.append(a)
++            case .remove(let a, _): state.removeAll { $0.id == a.id }
++            case .modify(_, let new):
++                if let index = state.firstIndex(where: { $0.id == new.id }) { state[index] = new }
++            case .imageSnapshot: break
++            }
++        }
++        redoOps = Array(rewritten.flatMap { $0 }.reversed())
++        annotations = annotations.flatMap(expand)
++        trimOps()
++    }
++
++    /// 只等待本次动作已经接收的笔触，后续编辑不进入这份快照。
++    @discardableResult
++    private func resolvedAnnotations(completion: @escaping ([Annotation]?) -> Void) -> Task<[Annotation]?, Never> {
++        let snapshot = annotations
++        let pending = textMosaicTasks.filter { id, _ in snapshot.contains { $0.id == id } }
++        return Task { @MainActor in
++            var resolved = snapshot
++            for (id, task) in pending {
++                let result = await task.value
++                guard !task.isCancelled else { completion(nil); return nil }
++                resolved = resolved.flatMap { $0.id == id ? result : [$0] }
++            }
++            completion(resolved)
++            return resolved
++        }
++    }
++
++    @discardableResult
++    func finishForClose(save: (([Annotation]) -> Void)?) -> Task<[Annotation]?, Never> {
++        isClosing = true
++        let snapshot = resolvedAnnotations { if let annotations = $0 { save?(annotations) } }
++        let hasPending = annotations.contains { textMosaicTasks[$0.id] != nil }
++        for (id, task) in textMosaicTasks where save == nil || !annotations.contains(where: { $0.id == id }) {
++            task.cancel()
++        }
++        textMosaicTasks.removeAll()
++        MosaicTextOnly.clearCache(for: image, cancelInFlight: save == nil || !hasPending)
++        return snapshot
+     }
+ 
+     /// 各工具落笔宽度：马赛克用独立笔刷直径，其余用线宽
+@@ -881,7 +974,9 @@ final class AnnotationCanvasView: NSView {
+     /// 橡皮：删除命中点处的一个标注（从后往前找第一个命中）。
+     /// v71：进撤销栈（此前橡皮删除不可撤销）；滑动时每个命中图元各占一条撤销记录。
+     private func eraseAt(_ ip: CGPoint) {
+-        guard let index = annotations.lastIndex(where: { hitTest($0, at: ip) }) else { return }
++        guard let index = annotations.lastIndex(where: {
++            textMosaicTasks[$0.id] == nil && hitTest($0, at: ip)
++        }) else { return }
+         let victim = annotations.remove(at: index)
+         record(.remove(victim, index: index))
+         needsDisplay = true
+@@ -1483,7 +1578,10 @@ final class AnnotationCanvasView: NSView {
+     }
+ 
+     func clear() {
+-        guard !annotations.isEmpty || canUndo else { return }
++        for task in textMosaicTasks.values { task.cancel() }
++        textMosaicTasks.removeAll()
++        MosaicTextOnly.clearCache(for: image, cancelInFlight: true)
++        guard !annotations.isEmpty || canUndo || canRedo else { return }
+         annotations.removeAll()
+         ops.removeAll()
+         redoOps.removeAll()
+@@ -1494,19 +1592,16 @@ final class AnnotationCanvasView: NSView {
+     }
+ 
+     /// 合成结果（无标注则返回原图）；设了圆角就再切一次圆角
+-    func composite() -> CGImage? {
+-        guard let base = AnnotationCompositor.composite(base: image, annotations: annotations) else {
+-            return nil
++    func composite(completion: @escaping (CGImage) -> Void) {
++        let source = image
++        let radius = cornerRadius / max(imageScale, 0.0001)
++        resolvedAnnotations { [weak self] annotations in
++            guard let self, !self.isClosing, self.image === source, let annotations,
++                  let base = AnnotationCompositor.composite(base: source, annotations: annotations) else { return }
++            let rounded = radius > 0 ? AnnotationCompositor.roundedCorners(base, radius: radius) ?? base : base
++            // v220：水印只在导出时盖上去，编辑预览不受影响
++            completion(Watermark.applied(to: rounded))
+         }
+-        let rounded: CGImage
+-        if cornerRadius > 0 {
+-            let scale = max(imageScale, 0.0001)
+-            rounded = AnnotationCompositor.roundedCorners(base, radius: cornerRadius / scale) ?? base
+-        } else {
+-            rounded = base
+-        }
+-        // v220：水印只在导出时盖上去，编辑预览不受影响
+-        return Watermark.applied(to: rounded)
+     }
+ 
+     /// 排障：预置一组覆盖五个新工具的示例标注（kitnest://annotate?demo=1）
+@@ -1939,13 +2034,11 @@ final class AnnotationEditorWindow: NSWindow {
+     }
+ 
+     @objc private func copyTapped() {
+-        guard let image = canvas.composite() else { return }
+-        onCopy?(image)
++        canvas.composite { [weak self] image in self?.onCopy?(image) }
+     }
+ 
+     @objc private func saveTapped() {
+-        guard let image = canvas.composite() else { return }
+-        onSave?(image)
++        canvas.composite { [weak self] image in self?.onSave?(image) }
+     }
+ 
+     @objc private func closeTapped() { performClose(nil) }
+@@ -2001,6 +2094,9 @@ public final class AnnotationEditorController: NSObject, NSWindowDelegate {
+     private var window: AnnotationEditorWindow?
+     /// v130（SnowShot 对齐）②：当前编辑图的来源路径（关闭时把未完成标注快照写回截图历史）
+     private var sourcePath: String?
++    /// 只持有尚未落库的关闭快照；同源重开接续它，完成后立即移除。
++    private var pendingHistorySaves: [String: (id: UUID, task: Task<[Annotation]?, Never>)] = [:]
++    private var openGeneration = 0
+ 
+     private override init() { super.init() }
+ 
+@@ -2023,11 +2119,22 @@ public final class AnnotationEditorController: NSObject, NSWindowDelegate {
+             Log.warn("Capture", "标注：无法读取图片 \(url.lastPathComponent)")
+             return
+         }
+-        open(image: image)
+-        sourcePath = url.path
+-        if let restored = AnnotationStateSnapshot.decode(annotationState), !restored.isEmpty {
+-            window?.canvas.restore(annotations: restored)
+-            Log.info("Capture", "标注：已恢复未完成标注 \(restored.count) 条")
++        window?.close()
++        openGeneration &+= 1
++        let generation = openGeneration
++        let present: ([Annotation]?) -> Void = { [weak self] restored in
++            guard let self, self.openGeneration == generation else { return }
++            self.open(image: image)
++            self.sourcePath = url.path
++            if let restored, !restored.isEmpty {
++                self.window?.canvas.restore(annotations: restored)
++                Log.info("Capture", "标注：已恢复未完成标注 \(restored.count) 条")
++            }
++        }
++        if let pending = pendingHistorySaves[url.path]?.task {
++            Task { @MainActor in present(await pending.value) }
++        } else {
++            present(AnnotationStateSnapshot.decode(annotationState))
+         }
+     }
+ 
+@@ -2052,7 +2159,8 @@ public final class AnnotationEditorController: NSObject, NSWindowDelegate {
+             guard let editor = self?.window else { return }
+             editor.toolbarModel.cornerRadius = 24
+             editor.canvas.cornerRadius = 24
+-            if let out = editor.canvas.composite(), let data = ImageProcessor.pngData(out) {
++            editor.canvas.composite { out in
++                guard let data = ImageProcessor.pngData(out) else { return }
+                 try? data.write(to: URL(fileURLWithPath: "/tmp/annot_round.png"))
+                 Log.info("Capture", "排障：圆角成图已写 /tmp/annot_round.png（\(out.width)×\(out.height)）")
+             }
+@@ -2091,7 +2199,8 @@ public final class AnnotationEditorController: NSObject, NSWindowDelegate {
+             guard let editor = self?.window else { return }
+             editor.canvas.installDemoNewTools()
+             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+-                if let out = editor.canvas.composite(), let data = ImageProcessor.pngData(out) {
++                editor.canvas.composite { out in
++                    guard let data = ImageProcessor.pngData(out) else { return }
+                     try? data.write(to: URL(fileURLWithPath: "/tmp/annot_newtools.png"))
+                     Log.info("Capture", "排障：新工具成图已写 /tmp/annot_newtools.png（\(out.width)×\(out.height)）")
+                 }
+@@ -2143,6 +2252,7 @@ public final class AnnotationEditorController: NSObject, NSWindowDelegate {
+     }
+ 
+     public func open(image: CGImage, tool: AnnotationTool? = nil) {
++        openGeneration &+= 1
+         // 编辑器是单实例：旧窗口（含深链/贴图/剪贴板多入口开的）一律收掉，
+         // 否则会出现「两个编辑器叠着、输入框落在旧窗口上」的幽灵状态。
+         for w in NSApp.windows where w is AnnotationEditorWindow { w.close() }
+@@ -2186,9 +2296,20 @@ public final class AnnotationEditorController: NSObject, NSWindowDelegate {
+         if (notification.object as? AnnotationEditorWindow) === window {
+             // v130（SnowShot 对齐）②：关闭时若有未保存标注，快照写回截图历史库
+             // （annotation_state 列 → 下次「继续标注」恢复）；已保存走 onSave 新记录，不覆盖。
+-            if let path = sourcePath, let canvas = window?.canvas, !canvas.annotations.isEmpty {
+-                CaptureHistoryStore.shared.updateAnnotationState(
+-                    path: path, json: AnnotationStateSnapshot.encode(canvas.annotations))
++            if let path = sourcePath, let canvas = window?.canvas {
++                let id = UUID()
++                let task = canvas.finishForClose { [weak self] annotations in
++                    if !annotations.isEmpty {
++                        CaptureHistoryStore.shared.updateAnnotationState(
++                            path: path, json: AnnotationStateSnapshot.encode(annotations))
++                    }
++                    if self?.pendingHistorySaves[path]?.id == id {
++                        self?.pendingHistorySaves[path] = nil
++                    }
++                }
++                pendingHistorySaves[path] = (id, task)
++            } else {
++                window?.canvas.finishForClose(save: nil)
+             }
+             sourcePath = nil
+             window = nil
+diff --git a/apps/FrsetNext/Sources/Features/Capture/Annotation/MosaicTextOnly.swift b/apps/FrsetNext/Sources/Features/Capture/Annotation/MosaicTextOnly.swift
+index d15ca823..a935aaa8 100644
+--- a/apps/FrsetNext/Sources/Features/Capture/Annotation/MosaicTextOnly.swift
++++ b/apps/FrsetNext/Sources/Features/Capture/Annotation/MosaicTextOnly.swift
+@@ -22,13 +22,8 @@ public enum MosaicTextOnly {
+ 
+     /// 识别文本行矩形（**图像像素、左上原点**，与标注坐标系一致）
+     ///
+-    /// 2026-11-26 修复（二轮 low）：`VNRecognizeTextRequest(.accurate)` 是同步 perform，
+-    /// 而调用方在 mouseUp 的主线程里（AnnotationEditorWindow → textLines），4K 截图上首次
+-    /// 识别可阻塞数百毫秒、期间无超时无取消。现在：
+-    ///   · 结果按图像对象缓存（只留最后一张，见 `cachedImage`），同一张图只识别一次；
+-    ///   · 调用方可在图像载入时先调 `prewarm(in:)` 把识别丢到后台，之后这里直接命中缓存；
+-    ///   · 未预热时仍同步识别一次——保持原有「首次调用即得结果」的契约，
+-    ///     避免调用方把空的懒缓存记下来、导致「仅文本」整场失效。
++    /// 2026-11-26 引入单图缓存；同步入口保留给现有排障调用。
++    /// 交互画布使用 textLineTask，与 prewarm 接续同一后台任务，缓存未就绪也不在主线程识别。
+     public static func textLineRects(in image: CGImage) -> [CGRect] {
+         if let cached = cachedRects(for: image) { return cached }
+         let rects = recognize(in: image)
+@@ -36,43 +31,58 @@ public enum MosaicTextOnly {
+         return rects
+     }
+ 
+-    /// 后台预热识别（**不阻塞调用线程**）。建议在图像载入后立刻调用。
+-    ///
+-    /// 同一张图只会真正跑一次：命中缓存或已有任务在跑时直接返回。
+-    /// 注意：预热尚未完成时若 `textLineRects` 被同步调用，会再识别一次（不在这里
+-    /// 阻塞等待——主线程上的等待比多跑一遍 Vision 更难接受）。
++    /// 后台预热与画布落笔共用同一图片的识别任务。
+     public static func prewarm(in image: CGImage) {
++        _ = textLineTask(in: image)
++    }
++
++    static func textLineTask(in image: CGImage) -> Task<[CGRect], Never> {
+         cacheLock.lock()
+-        let done = cachedImage === image
+-        let running = inFlightImage === image
+-        if !done && !running { inFlightImage = image }
+-        cacheLock.unlock()
+-        guard !done, !running else { return }
+-        DispatchQueue.global(qos: .utility).async {
+-            let rects = recognize(in: image)
+-            cacheLock.lock()
+-            if inFlightImage === image {
+-                cachedImage = image
+-                cachedLineRects = rects
+-                inFlightImage = nil
++        defer { cacheLock.unlock() }
++        if cachedImage === image {
++            let rects = cachedLineRects
++            return Task { rects }
++        }
++        if let inFlight, inFlight.image === image { return inFlight.task }
++        let id = UUID()
++        let request = VNRecognizeTextRequest()
++        let task = Task.detached(priority: .utility) {
++            await withTaskCancellationHandler {
++                guard !Task.isCancelled else { return [CGRect]() }
++                let rects = recognize(in: image, request: request)
++                if !Task.isCancelled { finish(rects, for: image, id: id) }
++                return rects
++            } onCancel: {
++                request.cancel()
+             }
+-            cacheLock.unlock()
+         }
++        inFlight = (image, id, task)
++        return task
+     }
+ 
+-    static func clearCache(for image: CGImage) {
++    static func clearCache(for image: CGImage, cancelInFlight: Bool = false) {
+         cacheLock.lock()
+         if cachedImage === image {
+             cachedImage = nil
+             cachedLineRects = []
+         }
+-        if inFlightImage === image { inFlightImage = nil }
++        let task = inFlight?.image === image ? inFlight?.task : nil
++        if task != nil { inFlight = nil }
+         cacheLock.unlock()
++        if cancelInFlight { task?.cancel() }
++    }
++
++    private static func finish(_ rects: [CGRect], for image: CGImage, id: UUID) {
++        cacheLock.lock()
++        defer { cacheLock.unlock() }
++        guard inFlight?.id == id else { return }
++        cachedImage = image
++        cachedLineRects = rects
++        inFlight = nil
+     }
+ 
+     /// 实际识别（可能在任意线程调用）
+-    private static func recognize(in image: CGImage) -> [CGRect] {
+-        let request = VNRecognizeTextRequest()
++    private static func recognize(in image: CGImage, request: VNRecognizeTextRequest = VNRecognizeTextRequest()) -> [CGRect] {
+         request.recognitionLevel = .accurate
+         request.usesLanguageCorrection = false
+         request.minimumTextHeight = 0.004
+@@ -104,7 +114,7 @@ public enum MosaicTextOnly {
+     private static let cacheLock = NSLock()
+     private static var cachedImage: CGImage?
+     private static var cachedLineRects: [CGRect] = []
+-    private static var inFlightImage: CGImage?
++    private static var inFlight: (image: CGImage, id: UUID, task: Task<[CGRect], Never>)?
+ 
+     private static func cachedRects(for image: CGImage) -> [CGRect]? {
+         cacheLock.lock()
+```
+
+### 停写与待验证去向
+
+两源码和本稳定节停写。Plato可对最终版本执行必要primary编译后统一生成/资料/Git；本包只标FIXED。原textLines性能项继续保留首次真实图片Vision耗时、快速连续笔触/撤销重做/处理中橡皮、换底图、清空、复制保存、关闭后同源重开的UI结果。原composite大图同步合成耗时属于既有独立量测项，本包只改变等待已接收文本笔触的时机。
+
+### 最终取消身份及整合验证实录（2026-12-06）
+
+最终源码+229/-87：待笔触同时持有recognitionID、recognition与自身结果Task；image.didSet清旧槽时保留已接收笔触的识别ID，清空/deinit/无来源关闭同时取消笔触与原识别Task。finishForClose仅保留已接收关闭快照需要的ID，避免取消同一识别Task的其他必要消费者；Task取消经VNRecognizeTextRequest.cancel传到Vision。此补全覆盖原“旧图离开inFlight槽后只cancel笔触Task”的缺口。
+
+最终两文件在macOS按345上下文、单frontend/线程1/no-WMO/nice10、普通磁盘串行typecheck：AnnotationEditorWindow.swift 1.733192125秒、exit0、3条既有警告/0错误、最大RSS278806528B；MosaicTextOnly.swift 0.213268708秒、exit0、0警告/错误、最大RSS219430912B。启动pressure=warning(level2)，Swap used9706206658B/free1031211581B。源码只记FIXED，首次真实图片Vision、连续笔触、撤销/重做/换图/关闭及导出仍沿原TODO。
+
+整合读回：原25键及16个新/迁移身份均在原审查记录/台账唯一匹配；5个旧签名记REMOVE并保留原阅读，32个变化现行键FIXED、4必要未改消费者沿原状态。func_table仅两文件生成一次，现行声明195→206，原索引按+142行/+11声明同步；CodeGraph两文件/231节点exit0。原性能问题与未覆盖运行条件留在原行，未执行UI或新量测。
+
+
+
+
+
+
+
