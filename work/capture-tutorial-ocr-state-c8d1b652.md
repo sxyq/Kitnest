@@ -9734,6 +9734,98 @@ duration/CPU/RSS口径覆盖本次编译及量测子进程，不能拆成单个 
 
 本次无用途临时物范围明确为 `/tmp/kitnest-append-measure.h3Z2aJ/` 的 append_bench.swift、run.sh、append_bench，以及 `/var/folders/qg/9dwb4nzn18bfx3yj6183n9h80000gn/T/kitnest-append-plan.o5tJGsyOwU/` 的 spec.json、plan.json；交付时清理这五个文件及两个空目录。正式资源历史与既有模块缓存保留。融合候选不采纳，本节完整读回后停写；计算槽已交20，完整 append/滚动会话仍沿原 TODO。
 
+## ARCHIVE-STREAM-REAL-SRCZIP：真实流解析成本与两项不采纳候选
 
+### 完整身份、实际读取版与原状态
 
+共同原字段：module=Archive，file=Features/Archive/Core/ArchiveCore.swift，kind=func，has_body=1，feature_id=ARCHIVE，doc_path=docs/20-源码实现/Features/Archive/模块说明.md。实际文件最后提交版为 `0f00f957bfc80946ee0516fb2d7412295f0f78fa`，本批开始时该文件工作区差异为空；本批正式源码差异仍为零。原表各键的 reviewed_revision 分别保留，不用本次树版本替换历史阅读版。
+
+| owner / name | 完整 signature | 原表 line / reviewed_revision / review_status |
+| --- | --- | --- |
+| ArchiveCore / listStreaming | `public static func listStreaming(url: URL, password: String? = nil, includeAuxiliary: Bool = false, onPreliminary: @escaping ([ArchiveEntry]) -> Void, completion: @escaping ([ArchiveEntry], String?) -> Void)` | 696 / 70030300 / NEEDS_MEASUREMENT |
+| ListOutputStreamer / feed | `func feed(_ data: Data) -> Int` | 636 / 70030300 / REVIEWED_OK |
+| ListOutputStreamer / finish | `func finish() -> [ArchiveEntry]` | 656 / 70030300 / REVIEWED_OK |
+| ListOutputStreamer / emitNewEntriesIfDue | `func emitNewEntriesIfDue(now: Date, minInterval: TimeInterval = 0.15, enqueue: ([ArchiveEntry]) -> Void)` | 622 / 70030300 / REVIEWED_OK |
+| ListOutputStreamer / decode | `private func decode(_ bytes: ArraySlice<UInt8>) -> String` | 668 / 20261127 / REVIEWED_OK |
+| ListOutputStreamer / consume | `private func consume(_ line: String)` | 674 / 70030300 / REVIEWED_OK |
+| ListOutputStreamer / flush | `private func flush()` | 684 / 70030300 / REVIEWED_OK |
+| ArchiveCore / makeEntry | `static func makeEntry(fields: [String: String], unnamedPath: String?) -> ArchiveEntry?` | 574 / 70030300 / REVIEWED_OK |
+| ArchiveCore / parseListOutput | `static func parseListOutput(_ text: String, unnamedPath: String? = nil) -> [ArchiveEntry]` | 523 / 70030300 / REVIEWED_OK |
+| ArchiveCore / isAuxiliary | `public static func isAuxiliary(_ path: String) -> Bool` | 124 / 70030300 / REVIEWED_OK |
+| ArchiveCore / isHardUnsafeEntryPath | `public static func isHardUnsafeEntryPath(_ path: String) -> Bool` | 231 / 70030300 / REVIEWED_OK |
+| ArchiveCore / isUnsafeEntryPath | `public static func isUnsafeEntryPath(_ path: String) -> Bool` | 252 / 70030300 / REVIEWED_OK |
+
+### 实际输入与覆盖边界
+
+输入为现存 JDK 源码包 `/Users/sunyiyang/Library/Java/JavaVirtualMachines/temurin-24/Contents/Home/lib/src.zip`，54,108,934 B；执行随项目正式分发的 `/Volumes/Lexar/Project/kitnest-performance/apps/FrsetNext/Resources/bin/7zz l -slt -ba -mmt=1 <src.zip>`，退出0，真实stdout为5,274,388 B，解析15,482项。只启动这一次7zz；之后比较都复用该次真实stdout，不制造归档或条目。
+
+临时入口逐段直接提取生产 `ArchiveEntry`、`isAuxiliary`、Windows保留名与路径安全方法、`parseListOutput`、`makeEntry`、完整 `ListOutputStreamer`，与当前源段逐字一致。编译仅导入Foundation，使用Swift 6.4.2 / swift-driver 1.168.6、`swiftc -O -j 1 -num-threads 1`，无WMO；原锁、UTF-8完整行/isoLatin1回退、空行分块、字段映射及4,000,000字节压缩阈值全部保留。
+
+首轮生产方法真实执行链为7zz stdout→每块至多65,536 B→`feed`→`consume/decode/flush/makeEntry`→`emitNewEntriesIfDue`→收集增量→`finish`；输出读取显式16MiB/s，真实stdout临时保存以65,536 B块、8MiB/s串行写出。比较轮只串行读这一份stdout并重放，保留原150ms发射间隔。仅捕获stdout与必要等价参考数组，不复制服务或启动窗口。
+
+原生产消费者为 `ArchiveBrowserModel.reload()`（ArchiveBrowserWindow.swift:407起）→`ArchiveCore.listStreaming`（422）→`onPreliminary`（423–443）按reloadGeneration筛选并首次替换/后续追加`entries`→最终completion（444起）再次校验代次后覆盖全量。生产7zz/解析位于后台，deliveryQueue按顺序投递，主队列更新模型；本批未执行该deliveryQueue、主队列UI发布、子索引重建、窗口、密码交互、120s超时及完整取消流程。
+
+流式`finish`返回7zz顺序；全量`parseListOutput`才按`localizedStandardCompare`排序。首轮比较先对流式结果应用相同排序再逐项比较全部ArchiveEntry字段，同时独立比较辅助过滤结果；两者均true，过滤后仍15,482项。增量仅为最终列表前缀，前缀逐项顺序为true。这里保留当前流式顺序，不为比较改业务排序。
+
+### 首轮原始结果
+
+```text
+sevenZipExit 0 stdoutBytes 5274388
+feed calls 81 totalMs 261.664414 medianMs 3.094875 p95Ms 4.358125 maxMs 4.56975
+emitIncludingCallback calls 81 totalMs 0.908745 medianMs 0.0005 p95Ms 0.001125 maxMs 0.505542
+finishMs 0.003542 streamWallMs 996.102625 entries 15482 addedByFeed 15482 batches 3 preliminaryEntries 13879 firstBatchMs 583.517709 preliminaryOrderEqual true
+referenceParseIncludingSortMs 344.70025 allFieldsEqualAfterSameSort true filteredFieldsEqual true filteredCount 15482
+```
+
+`feed`计时含锁、字节缓冲、完整行解码、字段解析、条目构造及缓冲压缩；`emit`计时含原节流、增量数组及本入口收集回调；`finish`含原锁/尾块收尾。996.103ms包含7zz启动、读取限速与解析；583.518ms是本入口收到首批的时间，不记为UI可浏览时延。全量参考344.700ms还含全文拆行与排序，不能直接与纯feed成本作优化比率。
+
+### 候选一：字段字典保留容量，不采纳
+
+候选仅在临时原类副本中将`flush`的`fields = [:]`换成`fields.removeAll(keepingCapacity: true)`；没有进入正式源码。原/新交替各3次，全部15,482项的所有字段、原始顺序与本轮原方法参考一致，增量仍是最终前缀。每轮固定65,536字节分块，实际150ms节流使各轮发射边界随运行时间变化。
+
+```text
+run original-1 feedMs 218.776248 emitMs 0.526960 finishMs 0.000333 wallMs 220.224583 entries 15482 batches 2 preliminary 11010
+run candidate-1 feedMs 229.322086 emitMs 0.499000 finishMs 0.000333 wallMs 231.381708 entries 15482 batches 2 preliminary 11387
+run original-2 feedMs 267.662959 emitMs 0.442999 finishMs 0.000291 wallMs 269.577417 entries 15482 batches 2 preliminary 8558
+run candidate-2 feedMs 219.591791 emitMs 0.325540 finishMs 0.000333 wallMs 221.049125 entries 15482 batches 2 preliminary 11010
+run original-3 feedMs 225.959043 emitMs 0.317583 finishMs 0.000334 wallMs 227.152375 entries 15482 batches 2 preliminary 10634
+run candidate-3 feedMs 210.154709 emitMs 0.352666 finishMs 0.000291 wallMs 211.675375 entries 15482 batches 2 preliminary 11387
+allFieldsAndOrderEqual=true on all five comparisons against first original
+preliminaryOrderEqual=true on all six runs
+```
+
+feed中位225.959043→219.591791ms，首对218.776248→229.322086ms变慢；本轮不采用，不扩样追小幅差异。
+
+### 候选二：空白判定不构造trim字符串，不采纳
+
+恢复原`fields = [:]`，临时副本仅将`line.trimmingCharacters(in: .whitespaces).isEmpty`改成`line.unicodeScalars.allSatisfy { CharacterSet.whitespaces.contains($0) }`。原/新交替各3次，全部字段与原始顺序一致。
+
+```text
+run original-1 feedMs 210.773462 emitMs 0.521040 finishMs 0.000333 wallMs 212.234041 entries 15482 batches 2 preliminary 11387
+run candidate-1 feedMs 209.945709 emitMs 0.470956 finishMs 0.000250 wallMs 211.749458 entries 15482 batches 2 preliminary 11387
+run original-2 feedMs 220.563128 emitMs 0.430166 finishMs 0.000292 wallMs 222.925209 entries 15482 batches 2 preliminary 10826
+run candidate-2 feedMs 217.122917 emitMs 0.319623 finishMs 0.000292 wallMs 218.794792 entries 15482 batches 2 preliminary 10826
+run original-3 feedMs 223.584339 emitMs 0.522752 finishMs 0.000292 wallMs 225.129209 entries 15482 batches 2 preliminary 10634
+run candidate-3 feedMs 276.198174 emitMs 0.437083 finishMs 0.000083 wallMs 278.676250 entries 15482 batches 2 preliminary 9288
+allFieldsAndOrderEqual=true on all five comparisons against first original
+preliminaryOrderEqual=true on all six runs
+```
+
+feed中位220.563128→217.122917ms，第三对223.584339→276.198174ms变慢；本轮不采用，不再增加parser变体。
+
+### 固定资源、实际原生统计与停写
+
+每个独立批次启动前由task-resources一次分配本机普通磁盘workers=1、threads=1、nice10；首轮batch=1，比较各batch=6，运行中不采样/调参。三个批次启动时均为内存warning、建议预算0、Swap余量低于2GiB，固定单工位完成，退出均0。
+
+| 批次 | task_type | duration_seconds（含编译） | cpu_seconds | max_rss_bytes |
+| --- | --- | ---: | ---: | ---: |
+| 真实7zz首轮 | archive-production-stream-first-run | 6.307216541 | 2.921184 | 173834240 |
+| 字典复用比较 | archive-production-stream-field-reuse-compare | 6.872499125 | 3.512762 | 175030272 |
+| 空白判定比较 | archive-production-stream-whitespace-compare | 4.933307999999999 | 3.4668959999999998 | 170426368 |
+
+统计口径为`waited_children_cpu_time`及`waited_children_max_rss_not_tree_peak`，覆盖本批编译与方法子进程；任务树同时峰值、平均内存、峰值CPU未知。正式资源历史保留在`/Users/sunyiyang/.agent-global/task-resources/history.jsonl`。本批没有正式源码改动，listStreaming仍NEEDS_MEASUREMENT，decode既有优化/其余历史状态保持；仅完成真实src.zip的离线生产解析覆盖，完整listStreaming和窗口TODO不升级为VERIFIED。
+
+本批无用途临时物仅`/tmp/kitnest-archive-stream.nj_uivcc/`内的`actual-7zz-output.slt`、`archive_stream`、`candidate.swift`、`compare-plan.json`、`compare-spec.json`、`main.swift`、`plan.json`、`production.swift`、`run.sh`、`spec.json`、`whitespace-plan.json`；本节稳定后逐项删除再删除空目录。保留真实src.zip、正式7zz、资源历史和既有编译模块缓存。计算槽已交20，不再运行归档量测。
+
+下一候选仅准备输入与原证据：module=Capture，file=Features/Capture/Pin/PinWindow.swift，owner=PinStyle，kind=func，name=sampledBorderColor，signature=`public static func sampledBorderColor(for image: CGImage?) -> NSColor`，has_body=1，feature_id=CAPTURE，原表line=68、reviewed_revision=48c5fb11、review_status=NEEDS_MEASUREMENT。真实输入复用`/Volumes/Lexar/Project/kitnest-performance/docs/assets/website-shots/settings.png`（234,604 B、1880×1304）。现行方法只建32×32×4=4,096 B取样位图、统计四周3px环共348点；一份源图解码RGBA为9,806,080 B量级，运行时/解码瞬态另计。原消费者为`PinImageView.autoBorderColor`懒属性（658）及描边颜色选择（673），原48c5fb11证据说明仅自动色且borderWidth>0首次描边触发。可离屏仅执行生产取样与颜色返回，不运行Pin窗口/draw或剪贴板；本轮尚未准备或执行该候选，计算槽保留给20。
 
