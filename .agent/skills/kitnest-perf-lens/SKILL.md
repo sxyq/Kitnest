@@ -58,6 +58,8 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 
 ### 仍准确（保留）
 
+- AppKit玻璃底衬（2026-12-06）：`GlassTintOverlayView`须与`GlassSurface`一致，在降低透明度时使用不透明`Theme.readingBase`，普通玻璃继续原`Theme.glassTint`；NSWorkspace辅助功能通知在主队列刷新、弱捕获宿主，deinit撤销。GlassHost已有后端通知不能替代上方独立着色层的更新；浅深/Midnight与往返效果沿W-002待实机。
+
 - 钉图小模式关闭（2026-12-06）：hideChrome入口的isSmallMode判断只约束新淡出；0.18秒动画期间缩图后，完成回调也须按当前模式保留关闭钮并恢复alpha=1。只读源码与一次primary编译已完成，跨阈值交互沿W-044待实机。
 
 - 剪贴板后台匹配（2026-11-30）：`clipboard.$items` 回调直接把发布数组传入 `refreshClipboardMatches(items:)`；`@Published` 在赋值前发送，不能在该回调回读旧 `clipboard.items` 后缓存结果。设置预览只随样例变化刷新；新条目、编辑及删除后的窗口交互待实机量测。
@@ -94,6 +96,7 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 - `DatabaseManager.migrate` 已合并重复的收藏插入，保留level列就绪后的显式level=1缺失收藏迁移及反向兼容字段同步；不额外增加迁移版本标记。实际库3318条、剪贴板收藏0条，level默认1及索引已只读核实；完整启动及大量收藏耗时仍待实测。
 - 标注文字 `wrapText` 保留逐字符测宽，以原文、完整NSFont和精确宽度缓存结果（32项、1MiB成本预算）；真实5905字三组设置输出与原方法一致，同轮原计算83.62–189.24ms、复用0.007–0.293ms。只说明换行方法，窗口拖动、字体切换与导出仍待实机交互。
 - `ScreenshotManager.reloadRecent` 当前已在utility队列调用 `scanCapturedImages` 并回主线程发布；审阅目录扫描时沿现有后台路径分析，不重复要求后台化。
+- Capture助手退场证据（2026-12-06）：`PPOCROCREmote.recognize`的Task取消/10秒stdout期限→terminate/waitUntilExit→defer清目录，记录的是本次请求返回路径；应用整体退出时的helper存活与目录退场需相应现场字段，缺失时保留原TODO。源码输入未变时复用原完整体/编译/索引，只补原表遗漏关联。
 - `ScreenTranslator.runAsync` 在原detached任务中连续渲染与PNG编码，MainActor继续暂存、登记和钉图；现有1925×911截图的正式编码方法三次为131.06/140.16/174.81ms，整轮翻译完成交互仍待实机确认。
 - `CaptureSectionView.pickAndStitch` 在原后台拼接闭包中继续PNG编码，再传给 `saveStitchedResult`；失败反馈、保存、历史与触感仍按原主线程顺序执行。写盘耗时及选图完成交互仍待实机测量。
 - `PinMenuView.setEntries` 按原字号与固定色准备当前行图标，`draw`复用；换菜单替换行，不建立全局缓存。原15种符号两色1x/2x离屏像素一致，同轮24次图标绘制49.98–58.41ms→2.35–2.92ms；首次符号初始化准备151.34ms，窗口悬停及子菜单交互仍待实测。

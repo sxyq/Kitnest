@@ -261,6 +261,7 @@ struct GlassSurface: View {
 final class GlassTintOverlayView: NSView {
 
     private var observer: NSObjectProtocol?
+    private var accessibilityObserver: NSObjectProtocol?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -270,12 +271,19 @@ final class GlassTintOverlayView: NSView {
         observer = NotificationCenter.default.addObserver(
             forName: Personalization.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in self?.refreshColors() }
+        accessibilityObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+            object: nil, queue: .main
+        ) { [weak self] _ in self?.refreshColors() }
     }
 
     required init?(coder: NSCoder) { fatalError("GlassTintOverlayView 不支持 NSCoder") }
 
     deinit {
         if let observer { NotificationCenter.default.removeObserver(observer) }
+        if let accessibilityObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(accessibilityObserver)
+        }
     }
 
     override func viewDidChangeEffectiveAppearance() {
@@ -291,7 +299,9 @@ final class GlassTintOverlayView: NSView {
     private func refreshColors() {
         let appearance = window?.effectiveAppearance ?? effectiveAppearance
         appearance.performAsCurrentDrawingAppearance {
-            let color = NSColor(Theme.glassTint).cgColor
+            // 与 GlassSurface 同步：降低透明度时不保留半透明底衬和霜感。
+            let fill = LiquidGlass.reduceTransparency ? Theme.readingBase : Theme.glassTint
+            let color = NSColor(fill).cgColor
             if layer?.backgroundColor != color { layer?.backgroundColor = color }
         }
     }
