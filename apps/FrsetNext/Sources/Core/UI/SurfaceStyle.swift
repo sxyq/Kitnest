@@ -41,9 +41,6 @@ struct SurfaceStyle: ViewModifier {
     let kind: SurfaceKind
     var radius: CGFloat = Theme.Radius.card
 
-    @Environment(\.colorScheme) private var colorScheme
-    private var dark: Bool { colorScheme == .dark }
-
     @ViewBuilder
     func body(content: Content) -> some View {
         switch kind {
