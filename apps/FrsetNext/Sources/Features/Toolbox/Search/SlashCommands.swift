@@ -50,11 +50,12 @@ public enum SlashCommandCatalog {
     /// 全量命令（每次打开面板时构建：工具启停状态可能是新的）
     @MainActor
     public static func build() -> [SlashCommand] {
+        let tools = ToolRegistry.enabledTools
         var out: [SlashCommand] = []
-        out.reserveCapacity(ToolRegistry.enabledTools.count + 2)
+        out.reserveCapacity(tools.count + 2)
 
         // ① 工具命令
-        for tool in ToolRegistry.enabledTools {
+        for tool in tools {
             let token = tool.keyword.isEmpty ? tool.identifier : tool.keyword
             var terms = aliases[tool.identifier] ?? []
             terms.append(tool.identifier)
