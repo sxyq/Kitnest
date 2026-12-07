@@ -650,7 +650,7 @@ public final class ScreenshotManager: ObservableObject {
             // v267：右下角拖拽角标整套移除（用户：「之前不是没让你加」）。
             // 截图完成后只保留动作工具条，不再有任何自动浮在右下角的预览窗。
             CaptureActionChain.present(image: cropped, url: url, selectionAppKit: global,
-                                       completion: takeCaptureSessionCompletion())
+                                       historyRecordEnqueued: true, completion: takeCaptureSessionCompletion())
         }
     }
 
@@ -843,7 +843,7 @@ public final class ScreenshotManager: ObservableObject {
                 HapticService.shared.perform(.screenshot)
                 self.autoDetectQR(in: image)   // v130⑤：自动检测二维码
                 CaptureActionChain.present(image: image, url: url, selectionAppKit: global,
-                                           completion: self.takeCaptureSessionCompletion())
+                                           historyRecordEnqueued: true, completion: self.takeCaptureSessionCompletion())
             }
         }
     }
@@ -924,7 +924,7 @@ public final class ScreenshotManager: ObservableObject {
                 self.registerCaptured(url: url, data: data, playSound: true, mode: modeTag)
                 HapticService.shared.perform(.screenshot)
                 CaptureActionChain.present(image: composed, url: url, selectionAppKit: .zero,
-                                           completion: self.takeCaptureSessionCompletion())
+                                           historyRecordEnqueued: true, completion: self.takeCaptureSessionCompletion())
             }
         }
     }

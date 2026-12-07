@@ -58,7 +58,9 @@ ISS-CAP-001/002/003见补丁；macOS故障验收仍未运行。ISS-AUD-005是两
 
 原非Swift全量扫描缺172旧行、全语言/闭包/顶层缺口和CodeGraph验证仍分别开放。旧Lite台账工具在临时夹具中重现：`--strict` 返回1但删除历史行、写入待补占位；在不变生产表的副本上未重现删除。现有Lite工具默认只读，遵循 [定向重锚门禁](../../../tools/README.md#lite-台账写入门禁)，该门禁替代根工程指南旧命令。不自动写入新条目；宽范围逐体审阅、生成器与上下文指纹仍不由此工具完成。
 
-OCR子批 `B-P01-002-LITE` 已有实际源码改动：apply显式传url.path，CGImage入口透传，Data入口在Task前固定historyPath，教程通知及历史回填均使用该值。既有台账门禁不放宽。两方法签名迁移与受影响审阅状态见[迁移收据](LITE-OCR-IDENTITY-MIGRATION.json)；旧载荷仍为历史、未转为本轮通过。Store的updateOCR函数体及SQL未变，也未改其历史证据，调用者改为逐请求路径后的当前上下文复审仍开放。没有macOS运行，验收用可控的两次OCR逆序、已有截图来源与无路径对照。
+OCR子批 `B-P01-002-LITE` 已读回 `908230d5adfd084401a9fba65796f33d28bb6c64`，确认实际源码改动：apply显式传url.path，CGImage入口透传，Data入口在Task前固定historyPath，教程通知及历史回填均使用该值。既有台账门禁不放宽。两方法签名迁移与受影响审阅状态见[迁移收据](LITE-OCR-IDENTITY-MIGRATION.json)；旧载荷仍为历史、未转为本轮通过。Store的updateOCR函数体及SQL未变，也未改其历史证据，调用者改为逐请求路径后的当前上下文复审仍开放。没有macOS运行，验收用可控的两次OCR逆序、已有截图来源与无路径对照。
+
+普通工具条后续子批 `B-P01-003-LITE` 只修复 ISS-LITE-TOOLBAR-OCR-001：三种普通截图经同一暂存图登记后传入来源，面板关闭前固定原路径，仅「识字」显式交给OCR。Save copy不新登记；编辑/演示路径、翻译/复制并识别与无法证明来源的动作原样保留。Swift主表新增1个存储属性，历史4,306条仅12坐标变动，8个函数须复审。见[迁移收据](LITE-TOOLBAR-OCR-MIGRATION.json)。未运行Swift/macOS，待按普通截图模式验证通知及历史归属，独立追踪Store调用环境。
 
 其他OCR来源契约ISS-CAP-004、Lite取消代际ISS-LITE-002、标注关闭/重开ISS-LITE-003、异常输入ISS-CAP-005、同步items死代码候选ISS-CAP-006分别开放。PERF-CAP-001的ImageIO仅为候选；没有画质变化或性能收益结论。
 

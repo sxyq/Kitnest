@@ -214,14 +214,16 @@ public enum CaptureActionChain {
 
     /// 选区确认后弹出动作面板（固定屏幕居中，不再贴选区）
     static func present(image: CGImage, url: URL, selectionAppKit: CGRect,
-                        completion: (() -> Void)? = nil) {
+                        historyRecordEnqueued: Bool = false, completion: (() -> Void)? = nil) {
         DispatchQueue.main.async {
-            presentOnMain(image: image, url: url, completion: completion)
+            presentOnMain(image: image, url: url, historyRecordEnqueued: historyRecordEnqueued,
+                          completion: completion)
         }
     }
 
     @MainActor
-    private static func presentOnMain(image: CGImage, url: URL, completion: (() -> Void)?) {
+    private static func presentOnMain(image: CGImage, url: URL, historyRecordEnqueued: Bool,
+                                      completion: (() -> Void)?) {
         guard showToolbarAfterSelection else {
             ScreenshotManager.shared.apply(ScreenshotManager.shared.defaultAction, to: image, url: url)
             completion?()
@@ -229,7 +231,8 @@ public enum CaptureActionChain {
         }
         let panel = sharedPanel ?? CaptureActionToolbarPanel()
         sharedPanel = panel
-        panel.present(image: image, url: url, completion: completion)
+        panel.present(image: image, url: url, historyRecordEnqueued: historyRecordEnqueued,
+                      completion: completion)
     }
 
     /// 启动预热：提前把面板与 SwiftUI 视图树建好（不显示），
@@ -256,6 +259,7 @@ final class CaptureActionToolbarPanel: NSPanel {
     private var hostingView: NSHostingView<CaptureActionToolbarView>?
     private var currentImage: CGImage?
     private var currentURL: URL?
+    private var currentHistoryPath: String?
     private var keyMonitor: Any?
     private var onCaptureFinished: (() -> Void)?
 
@@ -314,11 +318,13 @@ final class CaptureActionToolbarPanel: NSPanel {
         return NSSize(width: max(minWidth, previewW + 20), height: previewH + 20 + 56)
     }
 
-    func present(image: CGImage, url: URL, completion: (() -> Void)? = nil) {
+    func present(image: CGImage, url: URL, historyRecordEnqueued: Bool,
+                 completion: (() -> Void)? = nil) {
         isDismissing = false
         onCaptureFinished = completion
         currentImage = image
         currentURL = url
+        currentHistoryPath = historyRecordEnqueued ? url.path : nil
         model.preview = NSImage(cgImage: image,
                                 size: NSSize(width: image.width, height: image.height))
         model.defaultToolID = CaptureActionChain.toolID(for: ScreenshotManager.shared.defaultAction)
@@ -383,6 +389,7 @@ final class CaptureActionToolbarPanel: NSPanel {
             self.isDismissing = false
             self.currentImage = nil
             self.currentURL = nil
+            self.currentHistoryPath = nil
             self.model.preview = nil
             completion?()
             let captureFinished = self.onCaptureFinished
@@ -425,8 +432,14 @@ final class CaptureActionToolbarPanel: NSPanel {
 
     private func execute(toolID: String) {
         guard let image = currentImage, let url = currentURL else { return }
+        // The staged path was enqueued with this exact image, unlike the mutable latest path.
+        let historyPath = currentHistoryPath
         dismiss {
-            CaptureActionChain.perform(id: toolID, image: image, url: url)
+            if toolID == "ocr", let historyPath {
+                ScreenshotManager.shared.recognize(image, historyPath: historyPath)
+            } else {
+                CaptureActionChain.perform(id: toolID, image: image, url: url)
+            }
         }
     }
 }

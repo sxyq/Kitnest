@@ -1,0 +1,1682 @@
+{
+  "issue_id": "ISS-LITE-TOOLBAR-OCR-001",
+  "batch": "B-P01-003-LITE",
+  "parent_commit": "908230d5adfd084401a9fba65796f33d28bb6c64",
+  "method": "固定父源码＋全签名＋旧坐标互核，不按简称、顺序或独立行号推断；保留旧证据。严格闸门未改。",
+  "source_snapshots": {
+    "Features/Capture/Screenshot/CaptureActionChain.swift": {
+      "before_sha256": "b40eb24359ff99708d48132eb32feeaf753cac6f83000b67674e491f48489d52",
+      "after_sha256": "0a6fbe2cd5d9d9c9db806decfb58785eb9e7fe0eecd4a60d30308b777d08d7ef"
+    },
+    "Features/Capture/Screenshot/ScreenshotManager.swift": {
+      "before_sha256": "f72ee920854068d2a97759e903738eef1e3dd9b88d4b99e3163e8d88652e2fe1",
+      "after_sha256": "d27d3ee5499ee491e213d2c06ec2e2d1e7a0e65435339bdd58a303b25dff9ff7"
+    }
+  },
+  "formal_new_reviewed_bodies": 0,
+  "counts": {
+    "swift_master_previous": 11619,
+    "swift_master_current": 11620,
+    "swift_master_existing_edits": 36,
+    "new_stored_properties": 1,
+    "legacy_total": 4306,
+    "legacy_coordinate_edits": 12,
+    "human_same_signature_status_resets": 5,
+    "human_new_exact_not_reviewed_rows": 3
+  },
+  "introduced_stored_property": {
+    "module": "Capture",
+    "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+    "owner": "CaptureActionToolbarPanel",
+    "kind": "var",
+    "name": "currentHistoryPath",
+    "signature": "",
+    "line": "262",
+    "lines": "0",
+    "complexity": "1",
+    "feature_id": "CAPTURE",
+    "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+    "perf_priority": "",
+    "review_status": "NOT_REVIEWED",
+    "reviewed_revision": "",
+    "review_note": "",
+    "action": "",
+    "measurement": "",
+    "perf_issue": ""
+  },
+  "limitations": [
+    "仅原普通工具条识字。historyRecordEnqueued证明按同一暂存文件路径提交入库请求，不证明异步INSERT成功或旧路径不会重用。",
+    "另存会复制且变更最近项目指针，本批仍固定原登记暂存路径。编辑/排障/无来源与其他动作不新绑定，Store SQL不改。",
+    "没有Swift或macOS执行、CodeGraph更新、性能实测及正式执行体通过。"
+  ],
+  "changes": [
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionChain",
+        "kind": "func",
+        "name": "present",
+        "signature": "static func present(image: CGImage, url: URL, selectionAppKit: CGRect, completion: (() -> Void)? = nil)",
+        "line": "216",
+        "lines": "6",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "选区确认后弹动作面板的入口：DispatchQueue.main.async 转发到主线程的 presentOnMain，避免在覆盖层回调栈里直接建窗；每次框选一次，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "216",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "static func present(image: CGImage, url: URL, selectionAppKit: CGRect, completion: (() -> Void)? = nil)",
+        "line": 216,
+        "source_lines": 6,
+        "sha256": "e0d10ecde1cd0148ea1f8c2f6647f846c011a4f5927b3f96246a83057cec9ebf"
+      },
+      "current_source_slice": {
+        "full_signature": "static func present(image: CGImage, url: URL, selectionAppKit: CGRect, historyRecordEnqueued: Bool = false, completion: (() -> Void)? = nil)",
+        "line": 216,
+        "source_lines": 7,
+        "sha256": "334a7dc56df6a3b5e01e9401fbbfe30302e0d00ccc970e3301dc5c4e7c056ec9"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionChain",
+        "name": "present",
+        "kind": "func",
+        "line": "216",
+        "status": "KEEP",
+        "evidence": "2026-11-19：ScreenshotManager截图成功及FrsetNextApp深链调用；把UI建面板操作异步投到主队列，selectionAppKit参数当前未消费"
+      },
+      "previous_legacy_raw_sha256": "ed15761f5c3785dc482ebdcf01dad9171f4adf1546519fefff14cd380d9233d7",
+      "legacy_classification": "historical_only",
+      "previous_human_review_row": {
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionChain",
+        "name": "present",
+        "signature": "static func present(image: CGImage, url: URL, selectionAppKit: CGRect, completion: (() -> Void)? = nil)",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "选区确认后弹动作面板的入口：DispatchQueue.main.async 转发到主线程的 presentOnMain，避免在覆盖层回调栈里直接建窗；每次框选一次，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—",
+        "review2": "capture-a:CONFIRM",
+        "review3": ""
+      },
+      "previous_human_raw_sha256": "244f7d8689a14c74262aa9f86a55d365817b689618d5340804398cf95eb1b13c",
+      "disposition": "new_exact_not_reviewed_row"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionChain",
+        "kind": "func",
+        "name": "presentOnMain",
+        "signature": "private static func presentOnMain(image: CGImage, url: URL, completion: (() -> Void)?)",
+        "line": "224",
+        "lines": "10",
+        "complexity": "2",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "主线程执行：未开工具条时直接执行默认动作，否则复用单例面板 present；面板经 warmUp 预热后无重建开销，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "225",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "private static func presentOnMain(image: CGImage, url: URL, completion: (() -> Void)?)",
+        "line": 224,
+        "source_lines": 10,
+        "sha256": "7e99fc6cbea0ad4c5ad619c3945c663ec8913204044502da537002b53b548262"
+      },
+      "current_source_slice": {
+        "full_signature": "private static func presentOnMain(image: CGImage, url: URL, historyRecordEnqueued: Bool, completion: (() -> Void)?)",
+        "line": 225,
+        "source_lines": 12,
+        "sha256": "e477073a461622414045b564dead66cd2e2aa1686a083e2d3bbffa5749283d91"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionChain",
+        "name": "presentOnMain",
+        "kind": "func",
+        "line": "224",
+        "status": "KEEP",
+        "evidence": "2026-11-19：present主队列闭包调用；关闭工具条偏好时直接执行默认动作，否则复用单例NSPanel呈现"
+      },
+      "previous_legacy_raw_sha256": "0a493d61085814eecb87f3f49e1c1f6dcfead50b9b670dc240fa688b596b3e55",
+      "legacy_classification": "historical_only",
+      "previous_human_review_row": {
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionChain",
+        "name": "presentOnMain",
+        "signature": "private static func presentOnMain(image: CGImage, url: URL, completion: (() -> Void)?)",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "主线程执行：未开工具条时直接执行默认动作，否则复用单例面板 present；面板经 warmUp 预热后无重建开销，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—",
+        "review2": "capture-a:CONFIRM",
+        "review3": ""
+      },
+      "previous_human_raw_sha256": "60c815fb11c58675edcf498f709f5bd3af4340785bca8c4830eb38a20d9d8f57",
+      "disposition": "new_exact_not_reviewed_row"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionChain",
+        "kind": "func",
+        "name": "warmUp",
+        "signature": "public static func warmUp()",
+        "line": "238",
+        "lines": "5",
+        "complexity": "2",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "启动预热：guard sharedPanel == nil 保证只建一次单例面板与 SwiftUI 视图树（源码注释口径：省掉首次渲染几百毫秒）；由 CaptureModule 启动 2s 后调用，保留。",
+        "action": "保留",
+        "measurement": "源码注释口径：预热后每次框选只是更新 model，省掉首次渲染几百毫秒",
+        "perf_issue": "—"
+      },
+      "current_line": "241",
+      "current_status": "REVIEWED_OK",
+      "previous_source_slice": {
+        "full_signature": "public static func warmUp()",
+        "line": 238,
+        "source_lines": 5,
+        "sha256": "67cbc06ffe0ee35a1dfa8695c0d172166bfca3a7c13e3231f45caefa99b5e65e"
+      },
+      "current_source_slice": {
+        "full_signature": "public static func warmUp()",
+        "line": 241,
+        "source_lines": 5,
+        "sha256": "67cbc06ffe0ee35a1dfa8695c0d172166bfca3a7c13e3231f45caefa99b5e65e"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionChain",
+        "name": "warmUp",
+        "kind": "func",
+        "line": "238",
+        "status": "KEEP",
+        "evidence": "2026-11-19：CaptureModule启动调用；主Actor仅创建一次并保留未显示动作面板"
+      },
+      "previous_legacy_raw_sha256": "3e30a955ce03297ca5f657a086bad1b9aaf6bcf05c537a938c20683af33b1898",
+      "legacy_classification": "historical_only"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionChain",
+        "kind": "var",
+        "name": "debugExpandGroup",
+        "signature": "",
+        "line": "245",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "248",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 245,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 248,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionChain",
+        "kind": "var",
+        "name": "sharedPanel",
+        "signature": "",
+        "line": "248",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "251",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 248,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 251,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "let",
+        "name": "model",
+        "signature": "",
+        "line": "255",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "258",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 255,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 258,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "var",
+        "name": "hostingView",
+        "signature": "",
+        "line": "256",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "259",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 256,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 259,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "var",
+        "name": "currentImage",
+        "signature": "",
+        "line": "257",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "260",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 257,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 260,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "var",
+        "name": "currentURL",
+        "signature": "",
+        "line": "258",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "261",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 258,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 261,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "var",
+        "name": "keyMonitor",
+        "signature": "",
+        "line": "259",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "263",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 259,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 263,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "var",
+        "name": "onCaptureFinished",
+        "signature": "",
+        "line": "260",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "264",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 260,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 264,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "init",
+        "name": "init",
+        "signature": "init()",
+        "line": "262",
+        "lines": "27",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "单例 NSPanel 构造：borderless+nonactivating、hidesOnDeactivate=false（深链场景注释论证）、NSHostingView 一次安装、installKeyMonitors 一次；整个 App 生命周期只跑一次，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "266",
+      "current_status": "REVIEWED_OK",
+      "previous_source_slice": {
+        "full_signature": "init()",
+        "line": 262,
+        "source_lines": 27,
+        "sha256": "bb3170fb5ed5c646379c4b5376de94e7e3b56d9cb3750387b5f76e2e7f4954ba"
+      },
+      "current_source_slice": {
+        "full_signature": "init()",
+        "line": 266,
+        "source_lines": 27,
+        "sha256": "bb3170fb5ed5c646379c4b5376de94e7e3b56d9cb3750387b5f76e2e7f4954ba"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "name": "init",
+        "kind": "init",
+        "line": "262",
+        "status": "KEEP",
+        "evidence": "2026-11-19：present首次使用或warmUp唯一构造；建非激活浮窗、SwiftUI host与本地键监听，并接模型选取/关闭回调"
+      },
+      "previous_legacy_raw_sha256": "dda555ec408b7042095f9bc30cb398b623ac45b811c8f6e0326959e8507e8c90",
+      "legacy_classification": "historical_only"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "var",
+        "name": "canBecomeKey",
+        "signature": "",
+        "line": "290",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "294",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 290,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 294,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "func",
+        "name": "panelSize",
+        "signature": "static func panelSize(for image: CGImage?, style: CaptureToolbarStyle) -> NSSize",
+        "line": "296",
+        "lines": "20",
+        "complexity": "6",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "预览面板尺寸纯几何计算：预览图 340×200 内等比缩放，工具条预留 56pt；present 时调用一次，无分配问题，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "300",
+      "current_status": "REVIEWED_OK",
+      "previous_source_slice": {
+        "full_signature": "static func panelSize(for image: CGImage?, style: CaptureToolbarStyle) -> NSSize",
+        "line": 296,
+        "source_lines": 20,
+        "sha256": "c0e5820a4da171f5c979f20ff136c8f571c3a8771667ccfbf5a34257dea43374"
+      },
+      "current_source_slice": {
+        "full_signature": "static func panelSize(for image: CGImage?, style: CaptureToolbarStyle) -> NSSize",
+        "line": 300,
+        "source_lines": 20,
+        "sha256": "c0e5820a4da171f5c979f20ff136c8f571c3a8771667ccfbf5a34257dea43374"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "name": "panelSize",
+        "kind": "func",
+        "line": "296",
+        "status": "KEEP",
+        "evidence": "2026-11-19：present按当前style与图像调用；定各样式最小宽及预览缩放，上限340×200并保底预览高度210"
+      },
+      "previous_legacy_raw_sha256": "99b0f31af53ee625c79a8cbe3e8055b512e9ada3ae7d66f20d53357b402cb7d5",
+      "legacy_classification": "historical_only"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "func",
+        "name": "present",
+        "signature": "func present(image: CGImage, url: URL, completion: (() -> Void)? = nil)",
+        "line": "317",
+        "lines": "35",
+        "complexity": "3",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "每次框选更新 model（preview/defaultToolID/样式/重置 token）+ setContentSize + 淡入；样式每次重读偏好是有意设计（设置切换后下次框选即生效）；presentToken 自增让视图清残留状态；设计完整，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "321",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "func present(image: CGImage, url: URL, completion: (() -> Void)? = nil)",
+        "line": 317,
+        "source_lines": 35,
+        "sha256": "0213445c0288825d8debc1ef0419d63244febcc0ddde1bf81a6922dcb0d3ac39"
+      },
+      "current_source_slice": {
+        "full_signature": "func present(image: CGImage, url: URL, historyRecordEnqueued: Bool, completion: (() -> Void)? = nil)",
+        "line": 321,
+        "source_lines": 37,
+        "sha256": "489ad98f96bf1a3caf241cdf56c45b742f44913d8918b0c0da9f93ebcacec604"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "name": "present",
+        "kind": "func",
+        "line": "317",
+        "status": "KEEP",
+        "evidence": "2026-11-19：presentOnMain共用实例调用；替换当前图像/URL/默认动作/样式/一次性debug展开值，递增token后定位并淡入"
+      },
+      "previous_legacy_raw_sha256": "e219e3f63827b1e76384d3b3ecc6297e098266355a1cdffb84c06eb7b3da30d7",
+      "legacy_classification": "historical_only",
+      "previous_human_review_row": {
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "name": "present",
+        "signature": "func present(image: CGImage, url: URL, completion: (() -> Void)? = nil)",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "每次框选更新 model（preview/defaultToolID/样式/重置 token）+ setContentSize + 淡入；样式每次重读偏好是有意设计（设置切换后下次框选即生效）；presentToken 自增让视图清残留状态；设计完整，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—",
+        "review2": "",
+        "review3": ""
+      },
+      "previous_human_raw_sha256": "38d43b824153127f52ec0d21e9f82b48ad9f3e0c0c256caf6d3c9c7b18f5c93d",
+      "disposition": "new_exact_not_reviewed_row"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "func",
+        "name": "placementOrigin",
+        "signature": "private func placementOrigin(size: NSSize) -> NSPoint",
+        "line": "358",
+        "lines": "9",
+        "complexity": "2",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "目标位置纯几何：水平居中、垂直落在可见区自底向上 1/4 处（v219 修正注释口径），带 12pt 边距 clamp，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "364",
+      "current_status": "REVIEWED_OK",
+      "previous_source_slice": {
+        "full_signature": "private func placementOrigin(size: NSSize) -> NSPoint",
+        "line": 358,
+        "source_lines": 9,
+        "sha256": "da6896c13b50f236d31caea92bcb0955dbc0cb06a3719260c4d225c265ecb32c"
+      },
+      "current_source_slice": {
+        "full_signature": "private func placementOrigin(size: NSSize) -> NSPoint",
+        "line": 364,
+        "source_lines": 9,
+        "sha256": "da6896c13b50f236d31caea92bcb0955dbc0cb06a3719260c4d225c265ecb32c"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "name": "placementOrigin",
+        "kind": "func",
+        "line": "358",
+        "status": "KEEP",
+        "evidence": "2026-11-19：present设置窗口原点调用；在主显示器visibleFrame水平居中并定位到底部向上四分之一附近，边缘留12pt"
+      },
+      "previous_legacy_raw_sha256": "5440ed1d4a83a7e89cd8d12a067d4ee477795c6df435c348f728c93436a5186a",
+      "legacy_classification": "historical_only"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "var",
+        "name": "isDismissing",
+        "signature": "",
+        "line": "369",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "375",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 369,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 375,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "func",
+        "name": "dismiss",
+        "signature": "func dismiss(completion: (() -> Void)? = nil)",
+        "line": "371",
+        "lines": "22",
+        "complexity": "4",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "130ms 淡出后 orderOut 并显式清 currentImage/currentURL/preview 引用（面板单例不重建，防旧图驻留）；presentToken guard 防旧完成块干扰新一轮 present，竞态处理正确，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "377",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "func dismiss(completion: (() -> Void)? = nil)",
+        "line": 371,
+        "source_lines": 22,
+        "sha256": "c7417c2de84122a283daa3317f913f20a8fabfb318efe0b3df921d4c6bf9b245"
+      },
+      "current_source_slice": {
+        "full_signature": "func dismiss(completion: (() -> Void)? = nil)",
+        "line": 377,
+        "source_lines": 23,
+        "sha256": "64a0b7958944f1269969c3a4aaba27fdca2f1d5c346a5263fe893109bce16b6c"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "name": "dismiss",
+        "kind": "func",
+        "line": "371",
+        "status": "KEEP",
+        "evidence": "2026-11-19：按钮、Esc及外点登记回调共用；token守护淡出完成，随后orderOut、注销瞬态窗并释放图像/URL引用"
+      },
+      "previous_legacy_raw_sha256": "55cd2807262cc4e9d25043054b51bef07c6baded4ac28403dfcb6ed55fc9a264",
+      "legacy_classification": "historical_only",
+      "previous_human_review_row": {
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "name": "dismiss",
+        "signature": "func dismiss(completion: (() -> Void)? = nil)",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "130ms 淡出后 orderOut 并显式清 currentImage/currentURL/preview 引用（面板单例不重建，防旧图驻留）；presentToken guard 防旧完成块干扰新一轮 present，竞态处理正确，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—",
+        "review2": "capture-a:CONFIRM",
+        "review3": ""
+      },
+      "previous_human_raw_sha256": "0b0493c72cf0dad87d03f40af7983f23e02e4125d954d8ae640a800bfec76f70",
+      "disposition": "same_signature_current_status_reset"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "func",
+        "name": "close",
+        "signature": "override func close()",
+        "line": "394",
+        "lines": "1",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "一行委托 dismiss()，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "401",
+      "current_status": "REVIEWED_OK",
+      "previous_source_slice": {
+        "full_signature": "override func close()",
+        "line": 394,
+        "source_lines": 1,
+        "sha256": "4f587f42bdcf2099cf77eefb50ed6cb8c63d7d7ef82ed5aebeea5eeceb093a36"
+      },
+      "current_source_slice": {
+        "full_signature": "override func close()",
+        "line": 401,
+        "source_lines": 1,
+        "sha256": "4f587f42bdcf2099cf77eefb50ed6cb8c63d7d7ef82ed5aebeea5eeceb093a36"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "name": "close",
+        "kind": "func",
+        "line": "394",
+        "status": "KEEP",
+        "evidence": "2026-11-19：NSWindow close覆写；统一转入异步淡出dismiss，不直接销毁预热单例面板"
+      },
+      "previous_legacy_raw_sha256": "fab3868717e49ad0b4e820cb2cc01b0c053e9cb4ec4161261811c1781cdd2466",
+      "legacy_classification": "historical_only"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "func",
+        "name": "cancelOperation",
+        "signature": "override func cancelOperation(_ sender: Any?)",
+        "line": "397",
+        "lines": "1",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "一行委托 dismiss()（Esc 兜底：panel 未成 key 时 local monitor 收不到 keyDown），保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "404",
+      "current_status": "REVIEWED_OK",
+      "previous_source_slice": {
+        "full_signature": "override func cancelOperation(_ sender: Any?)",
+        "line": 397,
+        "source_lines": 1,
+        "sha256": "858fc4fd7f6bf0ddc5519635311dfd7e6e3a4836142fcfba74d9e0f7c1ea4bbc"
+      },
+      "current_source_slice": {
+        "full_signature": "override func cancelOperation(_ sender: Any?)",
+        "line": 404,
+        "source_lines": 1,
+        "sha256": "858fc4fd7f6bf0ddc5519635311dfd7e6e3a4836142fcfba74d9e0f7c1ea4bbc"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "name": "cancelOperation",
+        "kind": "func",
+        "line": "397",
+        "status": "KEEP",
+        "evidence": "2026-11-19：AppKit响应链取消操作调用；作为local key monitor无法接Esc时的关闭回退"
+      },
+      "previous_legacy_raw_sha256": "4f69f5958b698a162c21bc5da193764810479b3476a4eb4c115d57e9f5b479a6",
+      "legacy_classification": "historical_only"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "func",
+        "name": "installKeyMonitors",
+        "signature": "private func installKeyMonitors()",
+        "line": "401",
+        "lines": "24",
+        "complexity": "6",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "注册 local keyDown monitor：Esc 关闭、回车执行默认动作、⌘+字母匹配工具键位。monitor 注册后永不移除——面板是单例、生命周期等于 App，可接受；若未来改为多实例会泄漏，需随实例移除。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "keyMonitor 从不移除（单例面板下无实际影响）"
+      },
+      "current_line": "408",
+      "current_status": "REVIEWED_OK",
+      "previous_source_slice": {
+        "full_signature": "private func installKeyMonitors()",
+        "line": 401,
+        "source_lines": 24,
+        "sha256": "e913a059e7f143035c711045d1c02489cff4e5941873dcd6e76ffbff9e36ad45"
+      },
+      "current_source_slice": {
+        "full_signature": "private func installKeyMonitors()",
+        "line": 408,
+        "source_lines": 24,
+        "sha256": "e913a059e7f143035c711045d1c02489cff4e5941873dcd6e76ffbff9e36ad45"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "name": "installKeyMonitors",
+        "kind": "func",
+        "line": "401",
+        "status": "KEEP",
+        "evidence": "2026-11-19：init唯一调用；注册限定本窗口的local keyDown处理Esc、Return默认动作及⌘单字符工具键"
+      },
+      "previous_legacy_raw_sha256": "b6433427b6e1eff9397d0dc0cffe8343427f55a8ef34eb1288294a87c2596503",
+      "legacy_classification": "historical_only"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "kind": "func",
+        "name": "execute",
+        "signature": "private func execute(toolID: String)",
+        "line": "426",
+        "lines": "6",
+        "complexity": "2",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "取 currentImage/currentURL 后先 dismiss 再在完成回调里 CaptureActionChain.perform，保证面板先收再执行动作，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "433",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "private func execute(toolID: String)",
+        "line": 426,
+        "source_lines": 6,
+        "sha256": "92cc981292522964eee37e9688b2752eb83f100871d64136a7a3b64579bfaf91"
+      },
+      "current_source_slice": {
+        "full_signature": "private func execute(toolID: String)",
+        "line": 433,
+        "source_lines": 12,
+        "sha256": "7fee64b7ee74139577d05acbfc789f65797b8d0cfed689ea1ae57861ef47bedc"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "name": "execute",
+        "kind": "func",
+        "line": "426",
+        "status": "KEEP",
+        "evidence": "2026-11-19：模型onPick与键盘分支调用；先捕获当前图像/URL，淡出完成后经CaptureActionChain.perform执行工具"
+      },
+      "previous_legacy_raw_sha256": "ed305d6fa240c4b650e69b1c674554b357d1a4a4b6ffbfc59d37f2b21c7917f6",
+      "legacy_classification": "historical_only",
+      "previous_human_review_row": {
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureActionToolbarPanel",
+        "name": "execute",
+        "signature": "private func execute(toolID: String)",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "取 currentImage/currentURL 后先 dismiss 再在完成回调里 CaptureActionChain.perform，保证面板先收再执行动作，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—",
+        "review2": "capture-a:CONFIRM",
+        "review3": ""
+      },
+      "previous_human_raw_sha256": "e27b76c239a76c9178a33c6aed46ca4e62e2a3a81192c9fb8686a98cbe622323",
+      "disposition": "same_signature_current_status_reset"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureToolbarModel",
+        "kind": "var",
+        "name": "preview",
+        "signature": "",
+        "line": "437",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "450",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 437,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 450,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureToolbarModel",
+        "kind": "var",
+        "name": "defaultToolID",
+        "signature": "",
+        "line": "438",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "451",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 438,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 451,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureToolbarModel",
+        "kind": "var",
+        "name": "style",
+        "signature": "",
+        "line": "440",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "453",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 440,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 453,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureToolbarModel",
+        "kind": "var",
+        "name": "presentToken",
+        "signature": "",
+        "line": "442",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "455",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 442,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 455,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureToolbarModel",
+        "kind": "var",
+        "name": "isSettingsPreview",
+        "signature": "",
+        "line": "443",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "456",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 443,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 456,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureToolbarModel",
+        "kind": "var",
+        "name": "previewFeedback",
+        "signature": "",
+        "line": "444",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "457",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 444,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 457,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureToolbarModel",
+        "kind": "var",
+        "name": "onPreviewFeedback",
+        "signature": "",
+        "line": "445",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "458",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 445,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 458,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureToolbarModel",
+        "kind": "var",
+        "name": "debugExpand",
+        "signature": "",
+        "line": "447",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "460",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 447,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 460,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureToolbarModel",
+        "kind": "var",
+        "name": "onPick",
+        "signature": "",
+        "line": "448",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "461",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 448,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 461,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureToolbarModel",
+        "kind": "var",
+        "name": "onDismiss",
+        "signature": "",
+        "line": "449",
+        "lines": "0",
+        "complexity": "1",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "NOT_REVIEWED",
+        "reviewed_revision": "",
+        "review_note": "",
+        "action": "",
+        "measurement": "",
+        "perf_issue": ""
+      },
+      "current_line": "462",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "",
+        "line": 449,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "current_source_slice": {
+        "full_signature": "",
+        "line": 462,
+        "source_lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureToolbarModel",
+        "kind": "func",
+        "name": "pick",
+        "signature": "func pick(_ id: String)",
+        "line": "451",
+        "lines": "9",
+        "complexity": "3",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "70030300",
+        "review_note": "设置预览模式给 feedback 文案，否则转发 onPick；一行委托级别，保留。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "464",
+      "current_status": "REVIEWED_OK",
+      "previous_source_slice": {
+        "full_signature": "func pick(_ id: String)",
+        "line": 451,
+        "source_lines": 9,
+        "sha256": "9bac399fcaf0f62ddfa2f7fc56a0428251a4b593bcdd6f8b41fdcce1acdd7786"
+      },
+      "current_source_slice": {
+        "full_signature": "func pick(_ id: String)",
+        "line": 464,
+        "source_lines": 9,
+        "sha256": "9bac399fcaf0f62ddfa2f7fc56a0428251a4b593bcdd6f8b41fdcce1acdd7786"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/CaptureActionChain.swift",
+        "owner": "CaptureToolbarModel",
+        "name": "pick",
+        "kind": "func",
+        "line": "451",
+        "status": "KEEP",
+        "evidence": "2026-11-19：CaptureActionToolbarView统一按钮回调；设置预览只发布工具标题反馈，正式状态交onPick执行"
+      },
+      "previous_legacy_raw_sha256": "9c73c447ee01313002980b6583db961e9eeb8f090a88d87f31c77240c64fea64",
+      "legacy_classification": "historical_only"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+        "owner": "ScreenshotManager",
+        "kind": "func",
+        "name": "finishRegion",
+        "signature": "private func finishRegion(_ cropped: CGImage, flow: PendingFlow, global: CGRect)",
+        "line": "633",
+        "lines": "23",
+        "complexity": "4",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "49cd59ed",
+        "review_note": "读全函数。直连动作 / 工具条两条收尾；先暂存再弹动作条",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "633",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "private func finishRegion(_ cropped: CGImage, flow: PendingFlow, global: CGRect)",
+        "line": 633,
+        "source_lines": 23,
+        "sha256": "a01286e51271ed66fc36a82840268a4108661ee99a754439b673145c592e494a"
+      },
+      "current_source_slice": {
+        "full_signature": "private func finishRegion(_ cropped: CGImage, flow: PendingFlow, global: CGRect)",
+        "line": 633,
+        "source_lines": 23,
+        "sha256": "8b3706c063eb35a2c13d672959781523c5c285ecf86f4a3be9e6d1ce25edff64"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+        "owner": "ScreenshotManager",
+        "name": "finishRegion",
+        "kind": "func",
+        "line": "633",
+        "status": "KEEP",
+        "evidence": "2026-11-20：直接流程交handle；工具条先暂存、登记、识码，再呈现原动作条。"
+      },
+      "previous_legacy_raw_sha256": "3792eecc323a95ba20751ffc958f664f074e5127132cd7c6f57192664182bc2d",
+      "legacy_classification": "historical_only",
+      "previous_human_review_row": {
+        "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+        "owner": "ScreenshotManager",
+        "name": "finishRegion",
+        "signature": "private func finishRegion(_ cropped: CGImage, flow: PendingFlow, global: CGRect)",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "49cd59ed",
+        "review_note": "读全函数。直连动作 / 工具条两条收尾；先暂存再弹动作条",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—",
+        "review2": "capture-a:CONFIRM",
+        "review3": ""
+      },
+      "previous_human_raw_sha256": "d52439c69c12d955c57efcb5adb91ff557a24e607ee8b61c2fa34aba34c2a012",
+      "disposition": "same_signature_current_status_reset"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+        "owner": "ScreenshotManager",
+        "kind": "func",
+        "name": "commitWindow",
+        "signature": "private func commitWindow(rect: CGRect, windowID: CGWindowID, clickPoint: CGPoint, window: ScreenshotOverlayWindow)",
+        "line": "779",
+        "lines": "71",
+        "complexity": "10",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "FIXED",
+        "reviewed_revision": "20261126",
+        "review_note": "读全函数。SCK 窗口级 + 冻结帧对色，通过才替换；否则用冻结帧裁切；【二轮新问题·low】754-818 行：先取 snapshot/closeOverlays，再在 @MainActor Task 里裁冻结帧、试 SCK 窗口图并用 windowImageMatchesFrozen 对照，失败沿用冻结帧；三条失败分支都 finishCaptureSession。问题：await 之后（799 行）重新读 self.pendingFlow，807/811 行还用共享的 currentModeTag。若用户在 SCK 抓窗这最多 4s 内又发起一轮截图，pendingFlow 已被新一轮覆盖，这次旧提交会按新流程分流（例如本该进动作条却直接执行复制/OCR）；currentModeTag 也会写错历史标签。；【2026-11-26 已修】`commitWindow` 在 await 前快照 `let flow = pendingFlow` / `let modeTag = \"window\"`（ScreenshotManager.swift:783-784），收尾只用快照（:829-846），不再读被新一轮截图覆盖的 `self.pendingFlow` / `currentModeTag`。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "779",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "private func commitWindow(rect: CGRect, windowID: CGWindowID, clickPoint: CGPoint, window: ScreenshotOverlayWindow)",
+        "line": 779,
+        "source_lines": 71,
+        "sha256": "2fdc6f11f4fbb4723f1e1864626c66c0b0a17fd9d3c1d862919ae6dd47ef3f20"
+      },
+      "current_source_slice": {
+        "full_signature": "private func commitWindow(rect: CGRect, windowID: CGWindowID, clickPoint: CGPoint, window: ScreenshotOverlayWindow)",
+        "line": 779,
+        "source_lines": 71,
+        "sha256": "0ccb39cef1f9677326c059de6dba4cf3c1e5aac189b2fa9203338337b82f6dc6"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+        "owner": "ScreenshotManager",
+        "name": "commitWindow",
+        "kind": "func",
+        "line": "779",
+        "status": "KEEP",
+        "evidence": "2026-11-20：冻结图与SCK窗口图对照后收尾；异步结束晚读共享pendingFlow可串用下一次动作。"
+      },
+      "previous_legacy_raw_sha256": "218f00a73bee53538beb5e9496929a866cb4737bf5532a6599e28ef795c857ff",
+      "legacy_classification": "historical_only",
+      "previous_human_review_row": {
+        "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+        "owner": "ScreenshotManager",
+        "name": "commitWindow",
+        "signature": "private func commitWindow(rect: CGRect, windowID: CGWindowID, clickPoint: CGPoint, window: ScreenshotOverlayWindow)",
+        "review_status": "FIXED",
+        "reviewed_revision": "20261126",
+        "review_note": "读全函数。SCK 窗口级 + 冻结帧对色，通过才替换；否则用冻结帧裁切；【二轮新问题·low】754-818 行：先取 snapshot/closeOverlays，再在 @MainActor Task 里裁冻结帧、试 SCK 窗口图并用 windowImageMatchesFrozen 对照，失败沿用冻结帧；三条失败分支都 finishCaptureSession。问题：await 之后（799 行）重新读 self.pendingFlow，807/811 行还用共享的 currentModeTag。若用户在 SCK 抓窗这最多 4s 内又发起一轮截图，pendingFlow 已被新一轮覆盖，这次旧提交会按新流程分流（例如本该进动作条却直接执行复制/OCR）；currentModeTag 也会写错历史标签。；【2026-11-26 已修】`commitWindow` 在 await 前快照 `let flow = pendingFlow` / `let modeTag = \"window\"`（ScreenshotManager.swift:783-784），收尾只用快照（:829-846），不再读被新一轮截图覆盖的 `self.pendingFlow` / `currentModeTag`。",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—",
+        "review2": "capture-a:NEW_ISSUE",
+        "review3": ""
+      },
+      "previous_human_raw_sha256": "fa189cb3af607f06ad87a9551fb9198d5954ae42b2229060c0c87bcaed55c92d",
+      "disposition": "same_signature_current_status_reset"
+    },
+    {
+      "previous_swift_master_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+        "owner": "ScreenshotManager",
+        "kind": "func",
+        "name": "commitWindows",
+        "signature": "private func commitWindows(items: [(rect: CGRect, windowID: CGWindowID, clickPoint: CGPoint)], window: ScreenshotOverlayWindow)",
+        "line": "858",
+        "lines": "73",
+        "complexity": "12",
+        "feature_id": "CAPTURE",
+        "doc_path": "docs/20-源码实现/Features/Capture/模块说明.md",
+        "perf_priority": "",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "49cd59ed",
+        "review_note": "读全函数。多窗口逐个 SCK/冻结帧 → 纵向拼接；空结果给 Toast",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—"
+      },
+      "current_line": "858",
+      "current_status": "NOT_REVIEWED",
+      "previous_source_slice": {
+        "full_signature": "private func commitWindows(items: [(rect: CGRect, windowID: CGWindowID, clickPoint: CGPoint)], window: ScreenshotOverlayWindow)",
+        "line": 858,
+        "source_lines": 73,
+        "sha256": "4d6a940cd4851854768c64b0ee96a8275296d7c80eb7b380e00c4eb069c59c75"
+      },
+      "current_source_slice": {
+        "full_signature": "private func commitWindows(items: [(rect: CGRect, windowID: CGWindowID, clickPoint: CGPoint)], window: ScreenshotOverlayWindow)",
+        "line": 858,
+        "source_lines": 73,
+        "sha256": "5115685b25a259a3ab14fade730c592f71dc6241365b990883073082b4ec76f9"
+      },
+      "previous_legacy_row": {
+        "module": "Capture",
+        "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+        "owner": "ScreenshotManager",
+        "name": "commitWindows",
+        "kind": "func",
+        "line": "858",
+        "status": "KEEP",
+        "evidence": "2026-11-20：逐窗获取后纵向合成；共享flow及mode晚读、无选区用zero与消费者isNull不一致。"
+      },
+      "previous_legacy_raw_sha256": "561d444e64b7dc5f3f824d446676091db976bb9ab95a18ae5e8419df48c13612",
+      "legacy_classification": "historical_only",
+      "previous_human_review_row": {
+        "file": "Features/Capture/Screenshot/ScreenshotManager.swift",
+        "owner": "ScreenshotManager",
+        "name": "commitWindows",
+        "signature": "private func commitWindows(items: [(rect: CGRect, windowID: CGWindowID, clickPoint: CGPoint)], window: ScreenshotOverlayWindow)",
+        "review_status": "REVIEWED_OK",
+        "reviewed_revision": "49cd59ed",
+        "review_note": "读全函数。多窗口逐个 SCK/冻结帧 → 纵向拼接；空结果给 Toast",
+        "action": "保留",
+        "measurement": "—",
+        "perf_issue": "—",
+        "review2": "capture-a:CONFIRM",
+        "review3": ""
+      },
+      "previous_human_raw_sha256": "c0760be37fc0a5d10af4edda7dde031677ddd20ab3b26702374e8cb9efee6a05",
+      "disposition": "same_signature_current_status_reset"
+    }
+  ],
+  "strict_writer_validation": {
+    "mode": "--check, two affected Swift files",
+    "coordinate_only": 78,
+    "signature_linked": 0,
+    "planned_line_edits": 0,
+    "unresolved": [
+      "ScreenshotManager.apply",
+      "ScreenshotManager.copyToPasteboard",
+      "ScreenshotManager.recognize"
+    ],
+    "action": "strict check intentionally rejects, no write; this targeted receipt does not override the generic gate"
+  }
+}
