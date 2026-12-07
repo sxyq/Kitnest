@@ -2,3 +2,4 @@ batch_id,variant,parent_commit,state,scope,test_ids,confirmed_commit,next_step
 B-P00-001,full,d91d1010acd76f2f33a7b5c0bc7d80dbdbd34c9c,REMOTE_CONFIRMED,固定基线、任务全文、任务/文件/文档清单和控制入口,T-P00-TREE-FULL;T-P00-ENV-FULL,26bb3299e6675144c4c5b30218b59d0888b50343,已读回ref/parent/tree；P01未交付。
 B-P01-001-FULL,full,26bb3299e6675144c4c5b30218b59d0888b50343,BLOCKED,本地曾实施Store及审计工具，当前执行环境offline，完整源码/表提交尚未完成,,,先核实可恢复材料并重验；不要将候选77/73计为已交付。
 B-RECOVERY-001-FULL,full,26bb3299e6675144c4c5b30218b59d0888b50343,PREPARED,恢复控制检查点及SHA核对的Store补丁；业务源码/原主表未应用,,,远端读回后以实际HEAD恢复；本提交不能代替P01源码交付。
+B-P00-FULL-STRICT-001,full,d24e346c99b7713581377ff17af8f87fd9610f98,PREPARED,重建台账工具的严格门禁与旧实现/无体声明分离；定向非Swift清单与证据。,T-P00-FULL-STRICT,,读回专项分支；另恢复P01和Lite独立工具。

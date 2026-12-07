@@ -1,36 +1,26 @@
 #!/usr/bin/env python3
-"""重建函数审阅台账：行号重锚 + 补新增函数 + 处理重命名/删除。
+"""按完整执行体身份重锚审阅台账，保留历史及人工证据。
 
-为什么需要它
-------------
-`函数审阅台账.csv` 是**人工撰写证据**的产物（每条 evidence 写清"为什么留"），
-但它的坐标（line）会随每次改码漂移。以前靠手工维护，结果 202 条行号过期、
-v249–v260 新增函数整批漏账。本脚本只做机械部分：
+已有台账按 (file, owner, kind, name, signature, has_body) 对应当前清单；
+仅刷新匹配行的坐标，无法确认完整键的旧行原样保留。新增行接入与当前
+签名完全匹配的人工审查记录；无执行体声明独立登记，不能充当实读证据。
 
-  · 行号重锚：按 (file, owner, kind, name) 分组，组内按旧行号顺序与清单行号顺序
-    一一对齐（同 owner 同名的重载不会互相吸行）；
-  · 重命名：RENAMES 里登记的旧名 → 新名；
-  · 补新增：清单里有、台账里没有的函数，按 EVIDENCE 补证据；缺证据时用占位文案
-    并打印 `??`（`--strict` 下直接失败，防止"待补证据"混进主线）；
-  · 丢弃：源码里已不存在的函数（真删）从台账移除。
+默认模式允许新增未审实现进入待审台账。--strict 要求本次新增实现均有
+有效审查状态和非空人工证据，否则退出 1 且不改写台账。已有历史待审行和
+无体声明不参与该闸门；历史简键 EVIDENCE 不能为同名重载补造审查证据。
 
-不做什么
---------
-不自动编造 evidence。新增函数的"为什么留"必须由人读源码后写进 EVIDENCE，
-否则宁可在 `--strict` 下报红，也不要让台账变成一张没有信息量的表。
-
-用法
-----
-    python3 tools/rebuild_ledger.py            # 重建并打印统计
-    python3 tools/rebuild_ledger.py --strict   # 有缺证据条目时返回 1（闸门用）
+用法：
+    python3 tools/rebuild_ledger.py
+    python3 tools/rebuild_ledger.py --strict
 """
 from __future__ import annotations
 
+import argparse
 import collections
 import csv
 import os
 import sys
-from func_table import read_csv, write_csv, load_reviews
+from func_table import REVIEW_STATUSES, load_reviews, read_csv, write_csv
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV = os.path.join(ROOT, "docs", "00-总览", "数据表", "FrsetNext-函数清单.csv")
@@ -2928,20 +2918,28 @@ EVIDENCE.update({
         "节日、节气及既有文本优先级保持",
 })
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="新增实现缺少有效审查证据时退出 1 且不改写台账",
+    )
+    args = parser.parse_args(argv)
+
     inv = read_csv(CSV)
     led = read_csv(LED)
     reviews = load_reviews()
     fields = ["file", "owner", "kind", "name", "signature"]
     current = {tuple(r[k] for k in fields) + (str(r["has_body"]),): r
                for r in inv if r["kind"] in FUNC_KINDS}
-    implementations = {key[:-1] for key in current if key[-1] == "1"}
     out, covered = [], set()
     reanchored = historical = 0
     for original in led:
         row = dict(original)
         key = tuple(row.get(k, "") for k in fields)
-        key += ("0" if row.get("status") == "DECLARATION" or key not in implementations else "1",)
+        # A former implementation does not become evidence for a current declaration.
+        key += ("0" if row.get("status") == "DECLARATION" else "1",)
         now = current.get(key)
         if now is None:
             # 未能确认完整旧键的人工条目留在原台账，单列为历史行。
@@ -2954,6 +2952,7 @@ def main() -> int:
         out.append(row)
 
     added = unread = declarations = 0
+    missing_evidence = []
     for key, row in current.items():
         if key in covered:
             continue
@@ -2964,12 +2963,28 @@ def main() -> int:
             state = "DECLARATION"
             evidence = "无实现体声明；不计函数体实读。"
             declarations += 1
-        elif not rec:
-            unread += 1
+        else:
+            if not rec:
+                unread += 1
+            if args.strict and (
+                state not in REVIEW_STATUSES
+                or state == "NOT_REVIEWED"
+                or not (evidence or "").strip()
+            ):
+                missing_evidence.append(key[:-1])
         out.append({"module": row["module"], "file": row["file"], "owner": row["owner"],
                     "name": row["name"], "kind": row["kind"], "signature": row["signature"],
                     "line": str(row["line"]), "status": state, "evidence": evidence})
         added += 1
+    if missing_evidence:
+        print(
+            f"严格校验失败：{len(missing_evidence)} 条新增实现缺少有效审查证据；台账未改写。",
+            file=sys.stderr,
+        )
+        for key in missing_evidence:
+            print(f"  {key!r}", file=sys.stderr)
+        return 1
+
     out.sort(key=lambda r: (r["file"], int(r["line"]), r.get("signature", "")))
     write_csv(LED, out, ["module", "file", "owner", "name", "kind", "signature",
                          "line", "status", "evidence"])
