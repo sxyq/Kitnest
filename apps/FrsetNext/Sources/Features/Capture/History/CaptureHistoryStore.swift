@@ -93,6 +93,8 @@ public final class CaptureHistoryStore {
     public static let maxEntries = 500
 
     private let db: SQLiteDatabase
+    /// 只有成功打开的持久库，才拥有此目录中全部历史缩略图的引用信息。
+    private let hasPersistentHistoryDatabase: Bool
     private let dir = AppDirectories.sub("capture-history")
     private let queue = DispatchQueue(label: "com.frset.capture-history")
 
@@ -103,11 +105,13 @@ public final class CaptureHistoryStore {
         let path = AppDirectories.base.appendingPathComponent("capture-history.sqlite").path
         do {
             db = try SQLiteDatabase(path: path)
+            hasPersistentHistoryDatabase = true
         } catch {
             // v200（2026-11-04，修工程全图 P0-5）：截图历史库损坏/磁盘满不应让 App 启动即崩。
-            // 降级为内存库；后续 record/prune 都是 try?，功能不可用但主流程继续。
+            // 当前会话降级为内存历史，不能据此清理旧持久目录；主截图流程继续。
             Log.error("CaptureHistory", "历史库打开失败，已降级为内存库：\(error)")
             db = SQLiteDatabase.fallback()
+            hasPersistentHistoryDatabase = false
         }
         try? db.exec("""
         CREATE TABLE IF NOT EXISTS capture_history (
@@ -216,16 +220,21 @@ public final class CaptureHistoryStore {
     public func delete(id: String) {
         queue.async { [weak self] in
             guard let self else { return }
-            // 连缩略图一起删
-            if let rows = try? self.db.query("SELECT thumb_path FROM capture_history WHERE id = ?", [.text(id)]) {
-                for r in rows {
-                    if let p = r.string("thumb_path"), !p.isEmpty {
-                        try? FileManager.default.removeItem(atPath: p)
-                    }
+            // 失败也触发重查；查询成功时可恢复历史窗口先移除条目的乐观状态。
+            defer { self.notifyChange() }
+            guard let rows = try? self.db.query(
+                "SELECT thumb_path FROM capture_history WHERE id = ?", [.text(id)]) else { return }
+            do {
+                try self.db.run("DELETE FROM capture_history WHERE id = ?", [.text(id)])
+            } catch {
+                // SQL 失败时保留文件，不能让仍在库中的记录失去缩略图。
+                return
+            }
+            for r in rows {
+                if let p = r.string("thumb_path"), !p.isEmpty {
+                    try? FileManager.default.removeItem(atPath: p)
                 }
             }
-            try? self.db.run("DELETE FROM capture_history WHERE id = ?", [.text(id)])
-            self.notifyChange()
         }
     }
 
@@ -239,11 +248,15 @@ public final class CaptureHistoryStore {
             if let rows = try? self.db.query(
                 "SELECT id, thumb_path FROM capture_history ORDER BY created_at ASC LIMIT ?", [.int(overflow)]) {
                 for r in rows {
+                    guard let id = r.string("id") else { continue }
+                    do {
+                        try self.db.run("DELETE FROM capture_history WHERE id = ?", [.text(id)])
+                    } catch {
+                        // 删除记录未成功时，保留其缩略图并留待之后重试。
+                        continue
+                    }
                     if let p = r.string("thumb_path"), !p.isEmpty {
                         try? FileManager.default.removeItem(atPath: p)
-                    }
-                    if let id = r.string("id") {
-                        try? self.db.run("DELETE FROM capture_history WHERE id = ?", [.text(id)])
                     }
                 }
             }
@@ -253,9 +266,12 @@ public final class CaptureHistoryStore {
 
     /// 孤儿缩略图清理（库里已无记录引用的文件）
     private func cleanOrphanThumbnails() {
+        // 降级内存库不含旧持久记录，不能用它判定旧文件已无引用。
+        guard hasPersistentHistoryDatabase else { return }
         let fm = FileManager.default
         guard let files = try? fm.contentsOfDirectory(atPath: dir.path) else { return }
-        let rows = (try? db.query("SELECT thumb_path FROM capture_history")) ?? []
+        // 读取失败与成功读到空库不同；失败时不做任何文件清理。
+        guard let rows = try? db.query("SELECT thumb_path FROM capture_history") else { return }
         let known = Set(rows.compactMap { $0.string("thumb_path") })
         for name in files where name.hasPrefix("thumb-") {
             let full = dir.appendingPathComponent(name).path

@@ -6,6 +6,10 @@
 
 Lite全局父任务/依赖的权威快照仍为Full P00 `26bb3299e6675144c4c5b30218b59d0888b50343`；DR-03-001与DR-17-002先本表后该快照解析。不要复制全局总表。
 
+## Lite Store恢复子批
+
+`B-P01-LITE-STORE-RECOVERY` 从 `07fb3160` 应用存档补丁，目标源码SHA-256 `1e20e296c0dc25664d4aec2e33ffe9c8b23aac2ef8f6ac49602baf628ce6b126`。已更新Swift主表、历史台账坐标、符号索引与Capture模块记录；T-P01-LITE-CAPTURE-SQLITE为Dot Linux临时SQLite语义3/3，不是应用测试。以下离线事实保留为此前快照；Lite Store源码已不再停在P00。Full、本轮正式审阅指纹、审阅工具及macOS故障注入均须独立完成。
+
 ## 当前阻断与保存边界
 
 2026-12-07执行环境被标记offline；实际exec返回连接502。此前两次约33.6MB历史CSV的完整blob上传均发生执行运行时替换，没有形成P01分支提交。GitHub连接器的小文件写入仍可用，授权未被撤回；不得要求用户重新授权已经允许的工作。
