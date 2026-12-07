@@ -59,6 +59,7 @@ description: Kitnest 全链路性能/交互/渲染热点诊断；先独立读函
 ### 仍准确（保留）
 
 - AppKit玻璃底衬（2026-12-06）：`GlassTintOverlayView`须与`GlassSurface`一致，在降低透明度时使用不透明`Theme.readingBase`，普通玻璃继续原`Theme.glassTint`；NSWorkspace辅助功能通知在主队列刷新、弱捕获宿主，deinit撤销。GlassHost已有后端通知不能替代上方独立着色层的更新；浅深/Midnight与往返效果沿W-002待实机。
+- 设置壁纸恢复（2026-12-07）：macOS13旧单参`onChange(of:perform:)`调用旧版本闭包，传入新Bool不使捕获self的Environment值自动变新；`AppearancePreviewBlock.loadWallpaper`同步缓存回调现改读`NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency`当前状态，保留降低透明度时丢弃结果，无新增状态。源码FIXED，修复后同页off/on/off沿W-002/SET-007待现场，原24/76量测TODO保持；新零参/双参API从macOS14可用，不能无条件替换macOS13路径。
 
 - 钉图小模式关闭（2026-12-06）：hideChrome入口的isSmallMode判断只约束新淡出；0.18秒动画期间缩图后，完成回调也须按当前模式保留关闭钮并恢复alpha=1。只读源码与一次primary编译已完成，跨阈值交互沿W-044待实机。
 

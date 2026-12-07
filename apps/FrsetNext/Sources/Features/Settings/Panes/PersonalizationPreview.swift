@@ -362,7 +362,7 @@ struct AppearancePreviewBlock: View {
     /// 2026-11-26 修复：后台解码壁纸后才落值；期间偏好可能已切走，回填前再确认一次。
     private func loadWallpaper() {
         AppearancePreviewWallpaper.load { image in
-            guard self.needsWallpaper else { return }
+            guard !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency else { return }
             self.wallpaper = image
         }
     }
