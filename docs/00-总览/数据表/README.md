@@ -3,6 +3,14 @@
 本目录是全仓唯一的数据表目录（2026-11-23 自 `00-总览/数据表/` 迁入）。
 结论要能对回源码或 CSV；机器产物不要手工编辑。
 
+## 2026-12-07 当前Swift原表口径与Capture补证
+
+当前主Swift清单覆盖348文件、128,637行、12,902个完整身份：函数类4,785项，其中有体4,733、无体52；computed 1,908、observed 73、有体初始化闭包stored_closure 87、普通stored 6,030、requirement 19。当前状态为REVIEWED_OK 12,319、FIXED 466、NEEDS_MEASUREMENT 52、NOT_REVIEWED 63、VERIFIED 2；63条NOT_REVIEWED全部action=DECLARATION（无体函数41、requirement 19、另列存储声明3），不计待读执行体。版本栏与注记空值均0，未分类NOT_REVIEWED为0；这些数字仅描述当前原表，不覆盖下方各日期历史或表外文件。
+
+Noether线程`01a24aa0-3fa9-72b3-8a58-e630c07aa397`的19键停写交付进入原清单、审查记录、Swift台账和必要属性表：11个计时身份（8 stored、1 init、2 computed）实读版为`1954156beed70c51544dc985b79ecbc5f61eac46`；8个原Kuhn getter保留旧全文及旧版本未知历史，本次新阅读版分别为HistoryStore `7ae562053943a2744860aa7b343aaafd252da70a`、HistoryView `4764a1ec66dba63f5022966616dfed93debbcc8b`、Eyedropper `33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`。新增声明和源文件数均不变，无新增源码故障或量测完成；源码输入与两份Swift索引头部一致，复用既有索引及CodeGraph，不重建。
+
+其余三个NOT_REVIEWED存储原键已有A包明确分类：CalendarSectionView.scrollHostView与CalendarWindowAnchor.view来自`A-source-review-handoff.json#/toolbox_calendar_section_storage_twenty_two_increment`，实读版`4cc2454a4ca74bca5601ff828bc7a8a56b94547d`；SearchSectionView.previewTools来自同文件A26完整键，实读版`98af7c885432bfc0a6e0b5de88a2e2cb544b15d0`。前两项为NSView构造/引用输入，后一项为三项数组及空action，无非空初始化闭包；保留原DECLARATION，不重复读体。
+
 ## 2026-12-07 非Swift原阅读身份字段归位
 
 当前非Swift原表为83个有记录文件、1,324项，包含另列的2个Swift工具文件31项。原有180条空`reviewed_revision`均为`runtime / has_body=1 / REVIEWED_OK`：`FrsetStatsBar/frset_runcat_frames.c` 2条、`frset_sensor_names.c` 5条、`frset_barsettings.m` 1条、`frset_barwidgets.m` 172条，路径均位于`apps/FrsetNext/Sources/`。本次仅将原注记中的实际阅读身份及原作者/消息来源归入非Swift清单与审查记录的版本栏：75条原文为`cfa1de4b工作区`，105条为`cfa1de4b工作区当前完整体`；不将其改称纯净提交，也不另造包名。原注记、状态、行动、量测与原字段为空的Git历史保留，新增执行体审阅0。Swift专用台账不新增这些非Swift行。
