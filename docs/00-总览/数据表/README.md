@@ -3,6 +3,10 @@
 本目录是全仓唯一的数据表目录（2026-11-23 自 `00-总览/数据表/` 迁入）。
 结论要能对回源码或 CSV；机器产物不要手工编辑。
 
+## 2026-12-07 非Swift原阅读身份字段归位
+
+当前非Swift原表为83个有记录文件、1,324项，包含另列的2个Swift工具文件31项。原有180条空`reviewed_revision`均为`runtime / has_body=1 / REVIEWED_OK`：`FrsetStatsBar/frset_runcat_frames.c` 2条、`frset_sensor_names.c` 5条、`frset_barsettings.m` 1条、`frset_barwidgets.m` 172条，路径均位于`apps/FrsetNext/Sources/`。本次仅将原注记中的实际阅读身份及原作者/消息来源归入非Swift清单与审查记录的版本栏：75条原文为`cfa1de4b工作区`，105条为`cfa1de4b工作区当前完整体`；不将其改称纯净提交，也不另造包名。原注记、状态、行动、量测与原字段为空的Git历史保留，新增执行体审阅0。Swift专用台账不新增这些非Swift行。
+
 2026-12-04 存储四入口45键沿 `work/storage-four-entry-current-3bcfadb8.md` 按原完整键合入：四个存储声明补 `REVIEWED_OK/KEEP`，其余追加原体与消费者证据，header及地图body两项继续 `NEEDS_MEASUREMENT`。清单保留12,878项，声明签名、行号、has_body未变；定向复用 `func_table.apply_reviews/write_csv`，符号索引及模块依赖图沿当前348文件规模复用。模块说明定位 `Features/Monitor/Storage/模块说明.md`。
 
 同日 `HapticConfiguration.swift` 九个原存储键沿原20字段 `haptics_configuration_stored_nine_increment` 补 `REVIEWED_OK/KEEP`；实际文件版 `4c62dd75`，保留 `has_body=0/lines=0`。声明清单仍12,878项，审查记录8,452行、审阅台账5,704行、属性与ObjC表7,924行；两包合计仅13个原未读存储声明补状态，执行体增量0。具体初始化与消费链见 Haptics 原模块说明。
