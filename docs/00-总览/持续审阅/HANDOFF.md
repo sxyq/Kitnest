@@ -1,24 +1,93 @@
 # 最新交接
 
-## 版本和权威入口
+审阅轮次 `DEEP-2026-12-07`，当前版本 `lite`。
 
-本专项为 `sxyq/Kitnest` / `DEEP-2026-12-07`，当前 `lite`。固定基线与树见BASELINE.json。已确认远端专项分支起点分别为full `d91d1010acd76f2f33a7b5c0bc7d80dbdbd34c9c`、lite `94e25f6199fce6719b327b705be1cc2474bd6394`；初始化批次B-P00-001准备提交，最终SHA从同批Git消息及远端读取取得，不预填自身SHA。
+完整原始要求仍以TASK_SPEC.md为准。Full P00已确认 `26bb3299e6675144c4c5b30218b59d0888b50343`，Lite P00已确认 `1caefe4e5f02ca199cd81b127343978b3bd788d8`。原始正式基线仍以BASELINE.json为准。本恢复提交只更新控制资料及补丁存档。
 
-全局控制快照已从full专项分支读回确认：`26bb3299e6675144c4c5b30218b59d0888b50343`。Lite本地任务的父项/依赖先查本表，未找到时查此提交的 `docs/00-总览/数据表/持续审阅任务.csv`；当前外部ID为DR-03-001、DR-17-002。不要复制全局总表。
+Lite全局父任务/依赖的权威快照仍为Full P00 `26bb3299e6675144c4c5b30218b59d0888b50343`；DR-03-001与DR-17-002先本表后该快照解析。不要复制全局总表。
 
-先读README.md→TASK_SPEC.md全文→AGENT_RULES.md→任务/问题/验证/批次表；原函数表与历史证据保留。
+## 当前阻断与保存边界
 
-## 当前和下一批
+2026-12-07执行环境被标记offline；实际exec返回连接502。此前两次约33.6MB历史CSV的完整blob上传均发生执行运行时替换，没有形成P01分支提交。GitHub连接器的小文件写入仍可用，授权未被撤回；不得要求用户重新授权已经允许的工作。
 
-1. B-P00-001：固定基线、全文任务书、248项全局任务、文件/文档覆盖、双分支与环境限制。远端提交后核查树和差异。
-2. B-P00-002：审计工具代理正在扩展现有主表的稳定身份/指纹/独立轮次；原Swift清单12902行、有体6801。原非Swift1324行与当前扫描1152行不一致，不可盲目覆盖；`rebuild_ledger.py --strict`未执行所宣称严格检查，已登记。
-3. B-P01-001-FULL / B-P01-001-LITE：CaptureHistoryStore三项清理保护问题；对象/来源与测试应随实际源码批次入表。先完成小批次，不扩展为整个Capture重写。
-4. 后续优先核查Capture缩略图全图解码候选及Lite OCR在await后读取可变历史路径的差异，实际研究后决定。
+本次是**恢复控制检查点**。业务源码路径、工具和原主表仍为P00版本。本检查点保存交接与一份经过字节哈希核对的 [Store恢复补丁](recovery/CaptureHistoryStore.patch)，以及 [机器可读恢复事实](recovery/CHECKPOINT.json)。不能把补丁存档描述为源码树已应用。
 
-## 并发和验证
+补丁针对两版固定P00同一311行源码。应用后的327行文件SHA-256必须为：
+```text
+1e20e296c0dc25664d4aec2e33ffe9c8b23aac2ef8f6ac49602baf628ce6b126
+```
 
-root提交和维护控制文件；requirements_control校核要求，audit_infrastructure修改指定工具，capture_review仅改两版本CaptureHistoryStore。只按已登记范围编辑，提交前重新读HEAD。
+root已从实际读回内容重建目标源并核对该SHA与离线前实测一致；离线后未运行git apply或编译。其他本地未提交工具、表、文档及agent-notes是否仍可找回尚未确认。若找不回，重新实施和验证，不冒称原文件已保存。
 
-Linux无Swift/Apple SDK/CodeGraph，不部署、不运行用户App。两树完整哈希不代表依赖或macOS构建通过。远端正式分支可继续开发，本轮原始基线不随之改变。
+## 最后本地状态（不是远端源码交付）
 
-若会话意外中断，只承认远端实际提交。当前准备中的源码/工具若未在远端找到，不推定已实现；按任务与问题重新恢复。
+| 项目 | Full | Lite |
+|---|---:|---:|
+| Swift原主表 | 12903 | 11619 |
+| 非Swift原主表 | 1375 | 401 |
+| 旧台账 | 11836 | 4306 |
+| 工具测试方法通过 | 27 | 13 |
+| 正式本轮记录已写 | 76（55条工具已失效需复审） | 0 |
+| 真正补齐并核定后的候选 | 77 = Store18+工具56+probe3 | 73 = Store18+工具52+probe3 |
+
+Full最后刷新由audit_infrastructure离线前实际执行；requirements的最后独立原表比较早于该刷新。Full当时主表中Store18与probe3为REVIEWED，55工具为REVIEW_REQUIRED，新测试尚无正式记录。Lite115行准确分类（88有体、27无体），11905行仍UNKNOWN；9组完整旧键歧义未解。机器识别不等于已审。
+
+两版Store18有体=16方法/初始化器+2getter；另有13闭包和1defer人工分析，归入父体证据，不另加自动扫描完成数。4体改写：init、delete、pruneLocked、cleanOrphanThumbnails；新增Bool无体。保护了失败查询、内存降级、SQL删除失败三个分支。defer只安排重查，查询成功时才可能恢复乐观UI；没有跨数据库/文件系统原子事务保证。
+
+旧行全部保留，非目标原字段与目标旧人工/性能字段无变化；Full台账人工载荷多重集保留，仅14坐标；Lite台账顺序和其他字段保留，仅14坐标。这是离线前结果，恢复后需重验。
+
+## 先恢复并闭合当前批次
+
+1. 先读取两专项分支最新HEAD及本HANDOFF。不要把分支重置到P00；本控制提交也必须保留。
+2. 检查原工作树和agent-notes能否取得，先保全未提交/未跟踪文件。不得先reset --hard、clean或覆盖checkout。
+3. 实际复核本轮工具、Store、测试、主表和证据。共享review_state.py已知SHA为7d3e3c68908d7d73d052b4176a194c1ac97388b1a23da5b8da06e7fd020b9796；没有其他完整源码快照就不能假定工具已恢复。
+4. Full重读55条工具改变后的上下文，补新增测试对象；重新计算体/上下文并核对关联，才可能形成77条有效记录。原root准备脚本硬编码旧76/26等口径，不能原样重跑覆盖最终证据。
+5. Lite建立自身研究/问题/验证和73候选的实际正式记录；工具关联本地任务DR-P01-LITE-X01/X02。Full全局父依赖快照不等于helper已支持跨表解析。
+6. 更新既有Capture模块说明、修改记录、行为对照表及实际文档覆盖。新增9条macOS矩阵尚未经过最后独立文件复核。项目skill收尾与完整字典也未完成。
+7. 运行真正适用测试与保存校验，形成源码+表+文档原子提交，以expected SHA、非强推更新专项分支并读回。若只保存恢复包，则仍标恢复检查点，不能标P01源码交付。
+
+## 已发现且须接续的问题
+
+ISS-CAP-001/002/003见补丁；macOS故障验收仍未运行。ISS-AUD-005是两生成器定向人工证据/范围保留，006/007是新helper在内部复查发现的失效与空ID缺陷；ISS-AUD-008是新Lite适配接入时的缺Capture防覆盖漏洞。以上工具修复曾在本地通过回归，尚未保存在本远端源码树。
+
+原非Swift全量扫描缺172旧行、Full旧strict契约、全语言/闭包/顶层缺口、CodeGraph不可用仍分别开放。Lite旧台账生成器可删未匹配历史行且strict报错前先写盘，本轮不得调用。
+
+下一源码批次B-P01-002-LITE只读研究已完成，OCR源码未改：apply显式传url.path，CGImage入口透传，Data入口在Task前固定historyPath。它改变两方法签名，须明确受限适配器范围与身份迁移。ScreenshotManager变化会使Store上下文失效，应按真实影响复审。
+
+其他OCR来源契约ISS-CAP-004、Lite取消代际ISS-LITE-002、标注关闭/重开ISS-LITE-003、异常输入ISS-CAP-005、同步items死代码候选ISS-CAP-006分别开放。PERF-CAP-001的ImageIO仅为候选；没有画质变化或性能收益结论。
+
+## 平台与协作边界
+
+root唯一Git写入者；持续由requirements_control、audit_infrastructure、capture_review按阶段继续分工、交叉复核。不要只开启一次子代理后独自完成剩余工作。
+
+本机Linux，没有Swift/Apple SDK/CodeGraph。Python SQLite3.53.1的3/3仅是独立语义探针；没有macOS编译、UI、应用级故障注入或性能通过。既有测试文档的CH-01至CH-09均未执行，完整提纲保存在CHECKPOINT.json。正式main与variant/without-transfer-cast只读，禁止强推、自动部署、重启用户应用或变更系统授权。
+
+## 恢复后的安全命令
+
+以下命令只在实际找回并复核本轮新工具后运行，不能在P00旧脚本上照抄。
+
+Full：
+```bash
+python3 -B -m unittest discover -s tests -p 'test_review_state.py' -v
+python3 -B tests/capture_history_sqlite_semantics.py
+python3 -B tools/func_table.py --files Features/Capture/History/CaptureHistoryStore.swift
+python3 -B tools/non_swift_func_table.py --files tools/review_state.py tools/func_table.py tools/non_swift_func_table.py tools/reconcile.py tests/test_review_state.py tests/capture_history_sqlite_semantics.py
+python3 -B tools/reconcile.py
+git -c core.whitespace=cr-at-eol diff --check
+```
+
+若从P00表重做或索引确已失效，再按原流程运行Full的rebuild_ledger、symbol_index_md和swift_catalog；旧--strict未实现有效严格契约，退出0不能替代人工字段保留对比。Full非Swift必须保持上述定向范围。
+
+Lite：
+```bash
+python3 -B -m unittest discover -s tests -p 'test_lite_review_adapter.py' -v
+python3 -B tests/capture_history_sqlite_semantics.py
+python3 -B tools/lite_review_adapter.py
+python3 -B tools/lite_review_adapter.py --check
+python3 -B tools/reconcile.py
+git -c core.whitespace=cr-at-eol diff --check
+```
+
+Lite不要运行旧两主表writer或旧rebuild_ledger；用adapter只重锚本批唯一方法键。需要时沿原symbol_index_md、swift_catalog更新索引。
+
+正式记录写入后，须再用各版正确入口刷新状态，并运行独立记录核对；对象数量是核对预期，不能为了达到77/73批量填通过。

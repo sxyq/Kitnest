@@ -1,11 +1,11 @@
 # 新对话恢复提示词
 
-【按令执行｜Kitnest 持续多代理深审接续】
+继续sxyq/Kitnest全量深度审阅与重构，持续使用多个子代理分阶段研究、实施、交叉复核和提交。
 
-继续 sxyq/Kitnest 的全量深度技术调研、逐函数/执行体/功能链路重新审阅、性能/安全/缓存改进、架构和目录重构、灵动岛/悬浮窗/设置系统升级、完整版与Lite独立适配以及全量文档/审计治理。
+先读refactor/deep-review-full与refactor/deep-review-lite的真实最新远端HEAD，再读docs/00-总览/持续审阅/README.md、TASK_SPEC.md全文、AGENT_RULES.md、HANDOFF.md、PROGRESS.md、recovery/CHECKPOINT.json及任务/问题/批次表。全局任务权威在Full；Lite保持独立证据与适配。
 
-先实际读取 refactor/deep-review-full 与 refactor/deep-review-lite 的最新远端HEAD；从 docs/00-总览/持续审阅/README.md 找到并完整读取 TASK_SPEC.md 和 AGENT_RULES.md，核对 BASELINE.json、HANDOFF.md、PROGRESS.md 与 docs/00-总览/数据表/持续审阅任务.csv 及其问题/研究/审阅/验证/批次记录。全局任务权威只在full，Lite维护自己的真实任务和证据。不要重建分支、另造台账、只读上轮总结或沿用历史通过。
+最新一轮因执行环境offline/exec 502及大CSV上传中断停在恢复控制检查点。P00已确认；P01源码树尚未交付。恢复补丁的目标Store SHA已核对，但其余本地工具/表/agent-notes是否能找回须重新确认。先保全工作区，不reset/clean/覆盖，不从历史通过状态推定本轮完成。
 
-持续使用多个子代理，每批按不重叠范围分工并交叉复核，root作为唯一Git提交者。按HANDOFF下一具体任务连续做真实源码审阅、外部调研、及时登记问题、落实有依据的改动、运行适用验证并同步函数表和关联文档。每个可恢复小批次立即提交专项分支并读回远端父提交、树、关键内容和SHA，无须重复请求已有授权。
+优先闭合B-P01-001-FULL/LITE：Full仍76旧记录（55工具需复审），核实后预计77；Lite正式记录未写，候选73。按本版工具与实际源哈希重审、重建关联、定向生成、验证保留和真实运行结果，再原子提交并非强推读回。macOS验收明确待测。之后才继续Lite OCR三函数来源路径修复及受限adapter签名迁移，其他来源/取消/标注事项分别开放。
 
-正式main与variant/without-transfer-cast只读；先核对并保留他人新提交，不强推、不盲目合并、不自动部署或改变本机应用。审阅、源码修复、静态测试、macOS验收和Git交付状态分开。无法运行的验证保留明确命令、场景和后续步骤。此恢复文本仅导航，不替代29章任务全文，未完成范围不得删减。
+此提示只导航，不缩减原29章全量任务。授权已在当前任务给出，不重复请求权限；若环境仍不可用，说明实际阻断并保存可保存的真实检查点。
