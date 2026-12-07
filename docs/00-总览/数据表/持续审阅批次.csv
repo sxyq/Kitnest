@@ -1,0 +1,2 @@
+batch_id,variant,parent_commit,state,scope,test_ids,confirmed_commit,next_step
+B-P00-001,lite,94e25f6199fce6719b327b705be1cc2474bd6394,PREPARED,真实基线/248项全局任务或37项Lite本地任务/29章任务书/固定控制入口,T-P00-TREE-LITE;T-P00-ENV-LITE,,原子提交并读回；下批记录确认SHA

@@ -1,0 +1,50 @@
+{
+  "repository": "sxyq/Kitnest",
+  "review_round": "DEEP-2026-12-07",
+  "variant": "lite",
+  "baseline_branch": "variant/without-transfer-cast",
+  "baseline_commit": "94e25f6199fce6719b327b705be1cc2474bd6394",
+  "baseline_tree": "88dbbba9ad3214284e08644ea04b82d82a2461f9",
+  "special_branch": "refactor/deep-review-lite",
+  "initialized_at": "2026-12-07T15:26:31+08:00",
+  "initial_remote_confirmed_sha": "94e25f6199fce6719b327b705be1cc2474bd6394",
+  "tracked_files": 2000,
+  "tracked_bytes": 351975395,
+  "baseline_blob_hash_mismatches": [],
+  "submodules": [],
+  "lfs_pointer_files": [],
+  "history_commit_count": 1294,
+  "history_shallow": false,
+  "history_blob_mode": "partial clone; complete commit history available, non-baseline historical blobs fetched on demand",
+  "task_spec_sha256": "ee5afa77c137e9ac716d74ac90b24dbc20dfe898c935851ac1b0b0c0bd119a89",
+  "git_read": "clone/fetch supported",
+  "git_write": "Git CLI push has no username credential; authenticated GitHub Git-object API with expected SHA and non-force ref update",
+  "permissions_observed": {
+    "push": true,
+    "branches_protected": false,
+    "rulesets": []
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "python": "3.12.16",
+    "node": "24.22.3",
+    "swift": null,
+    "apple_sdk": null,
+    "codegraph": null
+  },
+  "scope_note": "Tracked baseline content complete and hashed; vendor/header/license/dependency sufficiency and all file content review remain separate tasks.",
+  "peer_baseline": {
+    "variant": "full",
+    "baseline_branch": "main",
+    "baseline_commit": "d91d1010acd76f2f33a7b5c0bc7d80dbdbd34c9c",
+    "baseline_tree": "a8760d02e80dc0ebba1471bb9172b494856b2eeb",
+    "special_branch": "refactor/deep-review-full",
+    "tracked_files": 2049,
+    "tracked_bytes": 500713241,
+    "baseline_blob_hash_mismatches": [],
+    "submodules": [],
+    "lfs_pointer_files": []
+  },
+  "global_control_commit": "26bb3299e6675144c4c5b30218b59d0888b50343",
+  "global_control_branch": "refactor/deep-review-full"
+}
