@@ -9907,6 +9907,26 @@ task-resources编译加执行批次结果：status=completed、exit_code=0、dur
 
 本包完整读回后停写，仅交方法量测与上述精确剩余UI项，原FIXED/历史身份不变。本批无用途临时物为`/tmp/kitnest-pin-sample.mxWX5X/production.swift`、`main.swift`、`run.sh`、`spec.json`、`plan.json`、`pin_sample`，交付时逐项删除后删除空目录；真实PNG、共享历史及既有模块缓存保留。计算槽释放，后续批次另行统一安排。
 
+## PIN-PREPARE-CHAIN：现有后台入口与同步构造边界
+
+复用9832–9908的真实PNG方法结果。本次只补构造/准备消费者，PinWindow.swift仍为`0f00f957bfc80946ee0516fb2d7412295f0f78fa`且源码差异0，没有重复计时或解码。
+
+全部实际视图构造为`PinImageView.init(image: CGImage, frame: NSRect, appearance: PinAppearance)`（660–664）→基础图像存入let；`PinnedScreenshotContentView.init(image: CGImage, frame frameRect: NSRect, appearance: PinAppearance = .current)`（755–795）同步调用super并接工具条；`PinnedScreenshotWindow.init(image: CGImage, origin: NSPoint, appearance: PinAppearance = .current)`（1487–1522）同步建立contentView并呈现；`PinnedScreenshotManager.show(image: CGImage, at origin: NSPoint? = nil, appearance: PinAppearance = .current) -> Bool`（1610–1623）同步创建该窗口。`repinLast() -> Bool`（1646–1649）将lastImage直接交同一show。设置预览唯一额外基础视图构造在`PinSettingsPreview.swift::PinPreviewScene.init(interactive: Bool)`（46–49），输入为现有`CapturePreviewImage.image`；没有后台准备参数。
+
+PinWindow.swift内已有两个后台变换任务：`PinnedScreenshotContentView.annotateClicked()`（1442–1455）固定源图及旋转/翻转后detached调用`flattened`，返回主线程打开AnnotationEditor；`copyClicked()`（1457–1473）后台flatten/PNG后回主线程写剪贴板。它们发生于钉图已显示之后，都不回到Pin窗口构造；不能用这两条任务消除首次Pin取色。
+
+实际可复用的外部后台入口如下，现有源码均未传入预计算颜色：
+
+| 当前入口 | 后台准备→主线程交接 | 同源准备可扩展的位置 |
+| --- | --- | --- |
+| ScreenshotManager.swift::`public func pin(url: URL)`（1542–1549） | 已有`pinImageDecodeQueue`（55）内`ImageProcessor.cgImage(from:)`，再main.async调用manager.show | 最小单一路径可在这次既有decode任务计算一次颜色；必要新增源码归属为`Features/Capture/Screenshot/ScreenshotManager.swift`，PinWindow.swift构造链接收该结果。 |
+| CaptureWorkflow.swift::`private func perform(_ step: WorkflowStep, data: Data, ctx: inout Context) throws`，`.pin`（324–331） | 已有workflow串行queue内读CGImage，再main.sync调用show | 该分支另有现成后台图像，不经过ScreenshotManager.pin；若覆盖工作流须单独贯通原分支。 |
+| ScreenTranslator.swift::`@MainActor static func runAsync(image: CGImage, pinOrigin: NSPoint?) async`（45–101） | 原detached（80–84）render+PNG，随后主线程stage/register/show | 已有一次结果准备可连同颜色返回；该图像由现有翻译任务生成。 |
+| BeautifyPanel.swift::`private func showOnMain(image: CGImage)`（118起），onPin（140–143） | 原renderQueue已发布rendered，用户以后点onPin才show | 每次滑杆render不一定会钉图，提前逐次取色会增加无消费的计算，不能将其当作统一Pin准备任务。 |
+| CaptureActionChain.tools的pin（94–97）/四个preset→`private static func pin(_ image: CGImage, preset: String)`（183–188）；ScreenshotManager.apply的.pin（1118–1121） | 直接同步交CGImage给show | 不经过上述后台decode；只改某一后台入口不能覆盖全部首次取色。 |
+
+结论：现有后台入口确实存在，不能将全部构造说成“没有后台源”；PinWindow.swift自身没有统一的显示前后台任务。对单一路径预计算至少需要上述ScreenshotManager.swift追加归属及当前Pin构造参数贯通，不能在本文件凭空增加异步状态/首次备用色/重绘通道来替代。原首调用尚未拆出解码、CG/NSColor首次使用和调度份额，本次据此不改Pin源码、不命名确定缩放根因。后续可从`pin(url:)`原任务起点继续，由主协调按需要分配该精确文件。
+
 ## ARCHIVE-SELECTION-MINI-ARRAYS：两处原属性源码最小改动，FIXED
 
 ### 原完整身份与读取版
