@@ -1,0 +1,220 @@
+{
+  "review_round": "DEEP-2026-12-07",
+  "date": "2026-12-07",
+  "timezone": "Asia/Taipei",
+  "checkpoint_kind": "RECOVERY_CONTROL_ONLY",
+  "environment": {
+    "state": "offline",
+    "observed_error": "exec-server capabilities query failed; websocket HTTP 502 Bad Gateway",
+    "native_git_push": "Earlier attempt had no HTTPS Git credentials; authenticated GitHub connector writes remain available",
+    "large_blob": "Two full UTF-8 create_blob calls for a 33,622,062-byte CSV ended in exec runtime replacement. No P01 branch update occurred. No claim of GitHub size-limit failure or completed upload."
+  },
+  "confirmed_before_checkpoint": {
+    "full": "26bb3299e6675144c4c5b30218b59d0888b50343",
+    "lite": "1caefe4e5f02ca199cd81b127343978b3bd788d8",
+    "main": "d91d1010acd76f2f33a7b5c0bc7d80dbdbd34c9c",
+    "formal_lite": "94e25f6199fce6719b327b705be1cc2474bd6394"
+  },
+  "preserved_here": {
+    "patch": "recovery/CaptureHistoryStore.patch",
+    "source_path": "apps/FrsetNext/Sources/Features/Capture/History/CaptureHistoryStore.swift",
+    "base_source_sha256": "0ef9b9ea83b24724ec368a04135bbdd62d6c97ea4f27f821c353401ed9e2f23a",
+    "target_source_sha256": "1e20e296c0dc25664d4aec2e33ffe9c8b23aac2ef8f6ac49602baf628ce6b126",
+    "base_lines": 311,
+    "target_lines": 327,
+    "verification": "Both remote P00 source texts read and equal. Recovery source reconstructed by exact replacement and SHA-256 matched the previously observed workspace bytes. Patch has not been applied by an executor after the environment went offline. Business source path in this checkpoint stays at P00."
+  },
+  "last_observed_workspace": {
+    "full": {
+      "swift_rows": 12903,
+      "non_swift_rows": 1375,
+      "legacy_ledger_rows": 11836,
+      "tool_unittest_methods_passed": 27,
+      "formal_review_rows": 76,
+      "reviewed": 21,
+      "review_required": 55,
+      "expected_after_real_revalidation": 77,
+      "composition_after_revalidation": "18 Store + 56 tools/tests + 3 SQLite probe",
+      "provenance": "Final targeted refresh and reconcile reported by audit_infrastructure before offline; independent preservation comparison preceded that final refresh.",
+      "hashes": {
+        "FrsetNext-函数清单.csv": "8126e0018dc3981c7db750feee63a57413333d1a308ba7659a3a9c5d900235a9",
+        "FrsetNext-函数清单-非Swift.csv": "d79185e803ca4d7d8ca130ec1a8e0a89db1463cb3c6478c211ed2aa681d22ac0",
+        "函数审阅台账.csv": "2beb0f150490f3ebb52cdebd31f3a560877964a04e8e998efe4d79634f1f10d9",
+        "持续审阅记录.csv": "388d49d31fdf4f51d32d5357f3a7ea1f8a4fa05635000bf11045b478e08dcd03"
+      }
+    },
+    "lite": {
+      "swift_rows": 11619,
+      "non_swift_rows": 401,
+      "legacy_ledger_rows": 4306,
+      "tool_unittest_methods_passed": 13,
+      "classified_rows": 115,
+      "executable_classified_rows": 88,
+      "unknown_rows": 11905,
+      "full_semantic_duplicate_groups": 9,
+      "formal_review_rows": 0,
+      "candidate_review_rows": 73,
+      "candidate_composition": "18 Store + 52 tools/tests + 3 SQLite probe; remaining 15 classified tool bodies were not promoted",
+      "provenance": "Agent generation and independent source/CSV comparison completed before offline; do not assume files remain available."
+    },
+    "shared_helper_sha256": "7d3e3c68908d7d73d052b4176a194c1ac97388b1a23da5b8da06e7fd020b9796",
+    "source_review": "18 current Store inventory bodies; 13 nested closures and 1 defer recorded as parent-body evidence, not added to independent inventory completion count",
+    "sqlite_probe": "3 isolated Python sqlite3 cases passed on SQLite 3.53.1; not Swift application testing",
+    "macos": "No Swift compiler, Apple SDK, application fault injection, UI validation or performance measurement performed",
+    "original_row_preservation": "Both branches retained all old rows; targeted old human/performance fields and untargeted old fields unchanged. Full old ledger payload multiset retained with 14 navigation changes; Lite ledger preserved order and all non-line fields with 14 changes."
+  },
+  "unresolved_issues": [
+    {
+      "id": "ISS-CAP-001",
+      "scope": "both",
+      "finding": "Reference SELECT failure was treated as an empty set before deleting thumbnails.",
+      "local_result": "Successful-query guard implemented in preserved patch; macOS pending."
+    },
+    {
+      "id": "ISS-CAP-002",
+      "scope": "both",
+      "finding": "Fallback memory DB cannot establish complete references for the persistent thumbnail directory.",
+      "local_result": "Immutable persistent-DB flag implemented in preserved patch; old fallback itself predates this work."
+    },
+    {
+      "id": "ISS-CAP-003",
+      "scope": "both",
+      "finding": "delete/prune removed files before potentially failing SQL DELETE.",
+      "local_result": "DELETE succeeds before file removal; defer schedules query refresh, not guaranteed UI recovery."
+    },
+    {
+      "id": "ISS-AUD-001",
+      "scope": "full",
+      "finding": "Full non-Swift full scan omits 172 old rows: 135 C/ObjC declarations, 34 third-party JS, 3 historical Python.",
+      "next": "Use exact targeted files while collector remains incomplete."
+    },
+    {
+      "id": "ISS-AUD-002",
+      "scope": "full",
+      "finding": "rebuild_ledger --strict is not an effective parsed strict gate.",
+      "next": "Independent contract fix remains open."
+    },
+    {
+      "id": "ISS-AUD-003",
+      "scope": "both",
+      "finding": "Anonymous closures, nested/top-level code and table-external Swift tools are not comprehensively enumerated.",
+      "next": "No whole-project precise completion denominator."
+    },
+    {
+      "id": "ISS-AUD-004",
+      "scope": "both",
+      "finding": "CodeGraph CLI unavailable.",
+      "next": "Run real codegraph sync . in a capable environment; do not fabricate graph."
+    },
+    {
+      "id": "ISS-AUD-005",
+      "scope": "full",
+      "finding": "Targeted generators could reclassify unrelated rows and overwrite newer human master fields from older sources.",
+      "local_result": "Full Swift and non-Swift protection and regressions implemented locally; not included in this control checkpoint."
+    },
+    {
+      "id": "ISS-AUD-006",
+      "scope": "full",
+      "finding": "New helper draft retained stale successful verification before review completion.",
+      "local_result": "Fixed locally; independent reproductions and 12 status/change combinations passed."
+    },
+    {
+      "id": "ISS-AUD-007",
+      "scope": "full",
+      "finding": "New helper draft accepted required ID lists consisting only of separators.",
+      "local_result": "Fixed locally with actual nonempty parsed-ID checks."
+    },
+    {
+      "id": "ISS-AUD-008",
+      "scope": "lite",
+      "finding": "New adapter integration initially let old Swift writer erase migrated fields when Capture was absent.",
+      "local_result": "Fixed locally: missing-Capture fixture exits 2 and preserves 7 rows/IDs; 13-test suite passed."
+    },
+    {
+      "id": "ISS-LITE-001",
+      "scope": "lite",
+      "finding": "OCR apply drops explicit URL and async completion rereads mutable lastHistoryPath.",
+      "next": "B-P01-002-LITE three-function source path transfer and request snapshot; research only, source unchanged."
+    },
+    {
+      "id": "ISS-CAP-004",
+      "scope": "both",
+      "finding": "Other OCR/translation toolbar, deep-link and Island inputs can still bind unrelated latest history.",
+      "next": "Define explicit source/no-history contract in a separate batch."
+    },
+    {
+      "id": "ISS-LITE-002",
+      "scope": "lite",
+      "finding": "Initial OCR task lacks explicit task handle/generation control.",
+      "next": "Separate lifecycle review; toolbar dismiss precedes a normal handler, not automatic cancellation."
+    },
+    {
+      "id": "ISS-LITE-003",
+      "scope": "lite",
+      "finding": "Annotation close/reopen differs from Full pendingHistorySaves/finishForClose.",
+      "next": "Read full async close chain and validate; no macOS reproduction claimed."
+    },
+    {
+      "id": "ISS-CAP-005",
+      "scope": "both",
+      "finding": "Large annotation arrays, abnormal geometry, negative query limits and insertion/UI failure semantics remain open."
+    },
+    {
+      "id": "ISS-CAP-006",
+      "scope": "both",
+      "finding": "Public synchronous items method currently has no observed call sites.",
+      "next": "Do not delete without public/implicit/historical caller proof."
+    },
+    {
+      "id": "PERF-CAP-001",
+      "scope": "both",
+      "finding": "makeThumbnail decodes full image before scaling to 240.",
+      "next": "ImageIO candidate only; orientation/color/alpha/small-image semantics and actual device measurement required."
+    }
+  ],
+  "source_research": [
+    "https://sqlite.org/c3ref/step.html",
+    "https://sqlite.org/inmemorydb.html",
+    "https://sqlite.org/lang_transaction.html",
+    "https://sqlite.org/atomiccommit.html",
+    "https://sqlite.org/c3ref/bind_blob.html",
+    "https://developer.apple.com/videos/play/wwdc2018/416/",
+    "https://docs.python.org/3.12/library/csv.html",
+    "https://docs.python.org/3.12/library/hashlib.html",
+    "https://docs.python.org/3.12/library/uuid.html",
+    "https://docs.python.org/3.12/library/ast.html",
+    "https://docs.python.org/3.12/library/pathlib.html",
+    "https://docs.python.org/3.12/library/unittest.html"
+  ],
+  "macos_pending_matrix": [
+    "CH-01: 499->500->501; count actual DB rows/IDs, preserve original images.",
+    "CH-02: normal explicit delete; empty thumbnail path and absent ID.",
+    "CH-03: orphan reference SELECT prepare failure and partial-result step failure versus successful empty set.",
+    "CH-04: delete SELECT, COUNT and overflow-candidate SELECT failure; distinguish their control flow.",
+    "CH-05: persistent open failure and usable memory fallback; old directory unchanged, own session entries remain independently deletable.",
+    "CH-06: explicit/overflow DELETE failure preserves referenced file; temporary count above 500 possible.",
+    "CH-07: SQL success plus file-delete failure; later valid persistent cleanup may reclaim orphan.",
+    "CH-08: delete failure followed by successful UI reload; respect active filter and generation.",
+    "CH-09: delete failure plus reload failure still yields empty-array UI limitation; recover with later successful query."
+  ],
+  "local_artifacts_not_confirmed_saved": [
+    "Full and Lite tool implementations and new tests except the preserved Store patch",
+    "Generated master CSVs, old ledgers and indexes",
+    "Full 76 review rows, 11 research rows, associated issues/tests/variant table; Full 77th and all Lite 73 records remain to be written",
+    "agent-notes/audit/{tool_evidence,lite_tool_evidence,full_final_generation_report,lite_generation_report,full_batch_symbol_ids,lite_batch_symbol_ids}.json",
+    "agent-notes/requirements/{verify_final_round_records.py,INDEX_STATE_DICTIONARY_PATCH.md,full_generated_table_crosscheck.json,lite_generated_table_crosscheck.json}",
+    "agent-notes/capture/B-P01-002-LITE-ocr-path-research.md and object/research/annotation materials",
+    "Both branches' existing Capture module, change-log and behavior-test document edits",
+    "Project skill close-out note and complete current document-coverage update were not finished"
+  ],
+  "next_batch_cautions": [
+    "Recover current worktrees before any reset/clean/checkout overwrite; preserve local uncommitted and untracked work.",
+    "Do not replay the old 26-test/55-object evidence generator over the newer 27/56 work.",
+    "Full 55 tool reviews must be re-read and re-anchored; do not merely replace hashes to force pass.",
+    "Lite uses its own restricted adapter and task/research IDs; UNKNOWN remains without identity or review.",
+    "Lite original ledger generator can delete unmatched historical rows and write before strict failure; do not run it.",
+    "OCR next batch changes two signatures: extend the adapter and record identity migration explicitly.",
+    "Changing ScreenshotManager invalidates Store context; reassess affected records before accepting review."
+  ],
+  "variant": "full"
+}
