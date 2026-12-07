@@ -55,10 +55,24 @@ Java的`tools/icondump/IconDump.java`原Hooke全文包`exec-573b86ff-79eb-4ba1-8
 ### 表外、第三方与生成资源边界
 
 - 第三方233项单列：`tools/mtapy` 20个Python文件199项，复用既有来源证据；`.agents/skills/lieflat-charts` 4个JavaScript文件34项（30个函数/回调、4个顶层），保留独立作者、PolyForm Noncommercial许可及安装来源。以上不归为项目自有应用实现。
-- `apps/FrsetNext/Vendor/ocr/{onnxruntime_c_api.h,onnxruntime_ep_c_api.h,onnxruntime_error_code.h}` 为3份Microsoft/MIT第三方头，已记文件版`e7facb517cd3fc10a446030a855c7101454bc111`；头内声明数量未统计，记未知，不填0，不并入上述182条C键。
+- `apps/FrsetNext/Vendor/ocr/{onnxruntime_c_api.h,onnxruntime_ep_c_api.h,onnxruntime_error_code.h}` 为3份Microsoft/MIT第三方头，实际文件版均为`e7facb517cd3fc10a446030a855c7101454bc111`；声明统计见下表，独立于上述182条C键及自有执行体审阅数。
 - `apps/FrsetNext/Sources/FrsetStatsBar/frset_runcat_frames.c` 的10段RunCat Neo/Apache-2.0预生成PNG按资源分类，不增报函数；该文件2个访问函数仍归项目自有runtime。生成资源数量与声明数量分别记载。
 - `apps/FrsetNext/tools/{amd_inject_smoke,amd_mcpui_probe,amd_mirror_smoke}/main.swift` 已按existing_test收录原非Swift表；主构建build.sh只采Sources，两smoke的Channel/Decoder依赖在`13c6769a5270a6b6491bb9375da003b9d2833e4c`已删除，不恢复或运行旧工具。mcpui的本机adb、外接设备/root/helper APK及远端进程退出状态未采样。另1份入图YAML属于Skill配置，无执行入口。
 - CodeGraph本次实际同步2个生成器文件、68节点，5.3秒exit0；随后status为426文件、17,712节点、41,716边，Index is up to date。9份Shell和3份ORT头未入图。主Swift符号索引与模块规模头部按原入口更新为348文件、128,637行、12,908声明、4,785函数类；产品源码与既有编译输入不变。
+
+### 2026-12-07 ORT第三方头声明统计
+
+使用本机libclang正式C语法入口，仅解析`onnxruntime_c_api.h`及其包含的另外两头，目标`arm64-apple-macos13`、C11、当前macOS SDK；exit0、诊断0。按展开位置归属各原文件，去重同一位置/种类/名称的游标，排除系统头、参数和预处理定义；`ORT_API2_STATUS`等宏展开后的函数指针计字段，`ORT_RUNTIME_CLASS`产生的不透明struct前向声明与typedef按实际语法分别登记。统计仅涵盖该macOS条件分支，不包含Windows或C++分支，也不新增第三方逐体审阅结论。`ORT_API_VERSION`为31。
+
+下列文件均位于`apps/FrsetNext/Vendor/ocr/`，版权/许可直接来自各文件首部的Microsoft Corporation / MIT标注。struct列为“定义/前向声明”；函数指针数是相应字段或typedef的子集；typedef与struct/enum可指向同一类型，各列不得当成互斥API实体相加。
+
+| 文件 | 行数 | 全局函数声明（有体） | struct定义/前向 | union定义 | enum类型/枚举值 | typedef（其中函数指针） | 字段（其中函数指针） |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| onnxruntime_c_api.h | 9,227 | 6（0） | 20/59 | 0 | 24/126 | 113（16） | 625（535） |
+| onnxruntime_ep_c_api.h | 3,315 | 0（0） | 16/24 | 1 | 5/14 | 33（3） | 189（164） |
+| onnxruntime_error_code.h | 98 | 0（0） | 0/0 | 0 | 1/16 | 1（0） | 0（0） |
+
+沿既有完整范围对照：原表434个源码文件，加这3个第三方头，共437个源码文件；CodeGraph的426个输入为425个源码文件及1份YAML配置，另9份Shell已在原表、3份ORT头在本节单列。10段预生成PNG仍作为既有C文件内资源另列，不增加源码文件或自有函数数；第三方来源/声明统计与自有完整体证据分别保留。
 
 ## 2026-12-07 非Swift原阅读身份字段归位
 
