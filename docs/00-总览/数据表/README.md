@@ -11,6 +11,41 @@ Noether线程`01a24aa0-3fa9-72b3-8a58-e630c07aa397`的19键停写交付进入原
 
 其余三个NOT_REVIEWED存储原键已有A包明确分类：CalendarSectionView.scrollHostView与CalendarWindowAnchor.view来自`A-source-review-handoff.json#/toolbox_calendar_section_storage_twenty_two_increment`，实读版`4cc2454a4ca74bca5601ff828bc7a8a56b94547d`；SearchSectionView.previewTools来自同文件A26完整键，实读版`98af7c885432bfc0a6e0b5de88a2e2cb544b15d0`。前两项为NSView构造/引用输入，后一项为三项数组及空action，无非空初始化闭包；保留原DECLARATION，不重复读体。
 
+### 全语言完整键分类（本轮原表实数）
+
+以下合计来自主Swift清单12,902项及原非Swift清单1,324项，共431个有记录文件、14,226个完整身份；非Swift表内另列的31项Swift工具不重复计入主Sources。表中有体、初始化闭包与顶层均为语法分类，第三方只记录已有来源、文件版和许可分类，不新增第三方逐体审阅结论。普通stored归入无执行体声明，有体stored_closure单列；下方旧日期数字保留历史。
+
+| 语言与范围 | 有记录文件 | 完整键 | 有体函数/方法 | 执行属性computed/observed | 有体初始化闭包 | 顶层执行 | 无执行体声明 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Swift主Sources | 348 | 12,902 | 4,733 | 1,981 | 87 | 0 | 6,101 |
+| Swift工具 | 2 | 31 | 1 | 0 | 1 | 2 | 27 |
+| C | 10 | 182 | 55 | 0 | 0 | 0 | 127 |
+| ObjC | 5 | 279 | 271 | 0 | 0 | 0 | 8 |
+| Python | 46 | 368 | 322 | 0 | 0 | 46 | 0 |
+| JavaScript | 10 | 451 | 441 | 0 | 0 | 10 | 0 |
+| Java | 1 | 2 | 1 | 0 | 0 | 1 | 0 |
+| Shell | 9 | 11 | 2 | 0 | 0 | 9 | 0 |
+| 合计 | 431 | 14,226 | 5,826 | 1,981 | 88 | 68 | 6,263 |
+
+| 来源口径 | 有记录文件 | 完整键 | 有体函数/方法 | 执行属性 | 有体初始化闭包 | 顶层执行 | 无执行体声明 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| runtime（主Swift Sources及非Swift runtime） | 366 | 13,602 | 5,295 | 1,981 | 87 | 3 | 6,236 |
+| tool | 28 | 232 | 176 | 0 | 1 | 28 | 27 |
+| existing_test | 6 | 148 | 142 | 0 | 0 | 6 | 0 |
+| third_party | 24 | 233 | 209 | 0 | 0 | 24 | 0 |
+| historical_tool | 2 | 6 | 4 | 0 | 0 | 2 | 0 |
+| build | 5 | 5 | 0 | 0 | 0 | 5 | 0 |
+
+主Swift原表reviewed_revision/review_note空值均0，源码状态NEEDS_FIX为0；非Swift原表1,324项的这两个字段空值均0，NEEDS_FIX为0，未分类NOT_REVIEWED为0。后者135条NOT_REVIEWED全部为无体声明（C 127、ObjC 8），不是待读执行体。全表仍有52条Swift及12条非Swift NEEDS_MEASUREMENT；原24候选、原性能与UI待办照旧，字段齐备不新增运行量测结果。
+
+### 表外、第三方与生成资源边界
+
+- 第三方233项单列：`tools/mtapy` 20个Python文件199项，复用既有来源证据；`.agents/skills/lieflat-charts` 4个JavaScript文件34项（30个函数/回调、4个顶层），保留独立作者、PolyForm Noncommercial许可及安装来源。以上不归为项目自有应用实现。
+- `apps/FrsetNext/Vendor/ocr/{onnxruntime_c_api.h,onnxruntime_ep_c_api.h,onnxruntime_error_code.h}` 为3份Microsoft/MIT第三方头，已记文件版`e7facb517cd3fc10a446030a855c7101454bc111`；头内声明数量未统计，记未知，不填0，不并入上述182条C键。
+- `apps/FrsetNext/Sources/FrsetStatsBar/frset_runcat_frames.c` 的10段RunCat Neo/Apache-2.0预生成PNG按资源分类，不增报函数；该文件2个访问函数仍归项目自有runtime。生成资源数量与声明数量分别记载。
+- `apps/FrsetNext/tools/{amd_inject_smoke,amd_mcpui_probe,amd_mirror_smoke}/main.swift` 是当前原表外的3个Swift工具源码；缺少表内完整声明身份、执行种类数量及对应阅读版记录，保留为表外证据范围，不以CodeGraph入图替代审阅记录。另1份入图YAML属于Skill配置，无执行入口。
+- CodeGraph复用当前状态：426文件、17,712节点、41,716边，Index is up to date；9份Shell和3份ORT头未入图。主Swift符号索引与模块规模头部仍为348文件、128,637行、12,902声明、4,785函数类，资料字段补证未改变源码输入，不重建索引。
+
 ## 2026-12-07 非Swift原阅读身份字段归位
 
 当前非Swift原表为83个有记录文件、1,324项，包含另列的2个Swift工具文件31项。原有180条空`reviewed_revision`均为`runtime / has_body=1 / REVIEWED_OK`：`FrsetStatsBar/frset_runcat_frames.c` 2条、`frset_sensor_names.c` 5条、`frset_barsettings.m` 1条、`frset_barwidgets.m` 172条，路径均位于`apps/FrsetNext/Sources/`。本次仅将原注记中的实际阅读身份及原作者/消息来源归入非Swift清单与审查记录的版本栏：75条原文为`cfa1de4b工作区`，105条为`cfa1de4b工作区当前完整体`；不将其改称纯净提交，也不另造包名。原注记、状态、行动、量测与原字段为空的Git历史保留，新增执行体审阅0。Swift专用台账不新增这些非Swift行。
