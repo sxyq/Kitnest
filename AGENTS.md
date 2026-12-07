@@ -1,5 +1,9 @@
 # AGENTS.md — Kitnest 项目指南
 
+## 当前隔离深审专项（2026-12-07）
+
+本专项按用户完整任务书在 `refactor/deep-review-full` / `refactor/deep-review-lite` 连续执行。先读 `docs/00-总览/持续审阅/README.md`、`TASK_SPEC.md`、`AGENT_RULES.md` 和 `HANDOFF.md`。本轮已授权小批次提交这两个专项分支，`main` 与 `variant/without-transfer-cast` 只读；旧本机唯一路径、日常不建Lite工作树、自动同步或推送main要求不适用本隔离专项。其余零打扰、真实验证、历史证据及数据保护约束继续有效。持续使用多代理并按文件划分范围，总控为唯一提交者。
+
 > 给在本仓库工作的 Agent / 开发者的操作手册。**先读本文再动手。**
 
 ## 项目是什么

@@ -1,0 +1,3 @@
+test_id,batch_id,variant,source_commit,kind,status,method,result,limitations,evidence
+T-P00-TREE-FULL,B-P00-001,full,d91d1010acd76f2f33a7b5c0bc7d80dbdbd34c9c,BASELINE_INTEGRITY,TEST_PASSED,"git ls-tree -rlz 固定提交；逐blob计算SHA1(b""blob ""+size+b""\0""+原始内容)，与Git树ID比较；基线已变化的工作文件从固定blob读取。",2049文件 / 500713241字节；哈希不符0；子模块0；LFS指针0。,仅受控文件内容完整性；不等同全部源码阅读、依赖适配或macOS构建。,docs/00-总览/数据表/持续审阅初始文件清单.csv;docs/00-总览/持续审阅/BASELINE.json
+T-P00-ENV-FULL,B-P00-001,full,d91d1010acd76f2f33a7b5c0bc7d80dbdbd34c9c,ENVIRONMENT,TEST_PASSED,"uname; Python/Node/Git版本；shutil.which(swift,swiftc,clang,gcc,codegraph,xcrun)",Linux x86_64；Python3.12.16；Node24.22.3；Git2.56.1；GCC可用；Swift/Clang/Apple SDK/CodeGraph不可用。,macOS、UI、设备性能测试未运行；当前无自动化工作流。,docs/00-总览/持续审阅/BASELINE.json
