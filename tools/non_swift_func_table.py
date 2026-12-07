@@ -197,7 +197,10 @@ def scan_c(lines):
 def scope_of(rel):
     if rel.startswith("tools/mtapy/"):
         return "third_party"
-    if rel.startswith("docs/30-") or rel.startswith("FRONT/tools/verify_"):
+    if rel.startswith(("docs/30-", "FRONT/tools/verify_",
+                       "apps/FrsetNext/tools/amd_inject_smoke/",
+                       "apps/FrsetNext/tools/amd_mcpui_probe/",
+                       "apps/FrsetNext/tools/amd_mirror_smoke/")):
         return "existing_test"
     if rel.startswith(("tools/perf_audit/", "tools/perfaudit/")) or rel.endswith("swift_fieldmd.py"):
         return "historical_tool"
@@ -236,8 +239,10 @@ def scan(path, rel, language):
 
 def collect():
     rows, files = [], 0
+    app = os.path.join(ROOT, "apps", "FrsetNext")
     roots = [SRC, os.path.join(ROOT, "tools"), os.path.join(ROOT, "FRONT"),
-             os.path.join(ROOT, "deploy"), os.path.join(ROOT, "docs", "30-测试")]
+             os.path.join(ROOT, "deploy"), os.path.join(ROOT, "docs", "30-测试"),
+             os.path.join(app, "tools")]
     for root in roots:
         for base, dirs, names in os.walk(root):
             dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d not in ("node_modules", "__pycache__"))
@@ -248,16 +253,14 @@ def collect():
                 path = os.path.join(base, name)
                 files += 1
                 rows.extend(scan(path, os.path.relpath(path, ROOT), language))
-    app = os.path.join(ROOT, "apps", "FrsetNext")
-    for base in (app, os.path.join(app, "tools")):
-        for name in sorted(os.listdir(base)):
-            language = LANGUAGES.get(os.path.splitext(name)[1])
-            if name.startswith("._") or not language:
-                continue
-            path = os.path.join(base, name)
-            if os.path.isfile(path):
-                files += 1
-                rows.extend(scan(path, os.path.relpath(path, ROOT), language))
+    for name in sorted(os.listdir(app)):
+        language = LANGUAGES.get(os.path.splitext(name)[1])
+        if name.startswith("._") or not language:
+            continue
+        path = os.path.join(app, name)
+        if os.path.isfile(path):
+            files += 1
+            rows.extend(scan(path, os.path.relpath(path, ROOT), language))
     rows.sort(key=lambda r: (r["language"], r["file"], r["line"], r["name"]))
     return rows, files
 
@@ -274,13 +277,15 @@ def main():
         rows = [r for r in read_csv(OUT) if r["file"] not in targets]
         for rel in sorted(targets):
             language = LANGUAGES[os.path.splitext(rel)[1]]
-            rows.extend(scan(os.path.join(ROOT, rel), rel, language))
+            rows.extend(sorted(scan(os.path.join(ROOT, rel), rel, language),
+                               key=lambda r: (int(r["line"]), r["name"])))
         files = len(targets)
-        rows.sort(key=lambda r: (r["language"], r["file"], int(r["line"]), r["name"]))
     else:
         rows, files = collect()
     rules = load_mapping()
     for row in rows:
+        if args.files and row["file"] not in targets:
+            continue
         row["source_scope"] = scope_of(row["file"])
         old = previous.get((row["file"], row["owner"], row["name"], row["signature"]), {})
         feature_id, doc_path = map_decl(
@@ -291,7 +296,8 @@ def main():
         for field in REVIEW_FIELDS:
             if field != "review_status" and old.get(field):
                 row[field] = old[field]
-    states = apply_reviews(rows)
+    apply_reviews([r for r in rows if not args.files or r["file"] in targets])
+    states = Counter(r["review_status"] for r in rows)
     function_rows = [r for r in rows if r["kind"] in ("func", "method", "init", "deinit", "subscript")]
     functions = Counter(r["language"] for r in function_rows)
     bodies = Counter(str(r.get("has_body", "")) for r in function_rows)

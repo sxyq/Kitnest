@@ -5,7 +5,9 @@
 
 ## 2026-12-07 当前Swift原表口径与Capture补证
 
-当前主Swift清单覆盖348文件、128,637行、12,902个完整身份：函数类4,785项，其中有体4,733、无体52；computed 1,908、observed 73、有体初始化闭包stored_closure 87、普通stored 6,030、requirement 19。当前状态为REVIEWED_OK 12,319、FIXED 466、NEEDS_MEASUREMENT 52、NOT_REVIEWED 63、VERIFIED 2；63条NOT_REVIEWED全部action=DECLARATION（无体函数41、requirement 19、另列存储声明3），不计待读执行体。版本栏与注记空值均0，未分类NOT_REVIEWED为0；这些数字仅描述当前原表，不覆盖下方各日期历史或表外文件。
+当前主Swift清单覆盖348文件、128,637行、12,908个完整身份：函数类4,785项，其中有体4,733、无体52；computed 1,908、observed 73、有体初始化/存储闭包stored_closure 85、普通stored 6,038、requirement 19。当前状态为REVIEWED_OK 12,325、FIXED 466、NEEDS_MEASUREMENT 52、NOT_REVIEWED 63、VERIFIED 2；63条NOT_REVIEWED全部action=DECLARATION（无体函数41、requirement 19、另列存储声明3），不计待读执行体。版本栏与注记空值均0，未分类NOT_REVIEWED为0；这些数字仅描述当前原表，不覆盖下方各日期历史或表外文件。
+
+19键归档时主Swift为12,902项；本次共享正式解析只影响StatsDataProvider与OCRHelper：前者按B原同行声明证据净增6个stored，后者沿24完整guard证据将image/crop两键从误记闭包改为stored，新增执行体0。原cpu合并身份及旧语法映射在审查记录/台账与原注记保留。非Swift新增Noether已读的三份AMD工具73键，5个生成器改动函数按当前真实工作区完整复读，原版本全文继续保存。
 
 Noether线程`01a24aa0-3fa9-72b3-8a58-e630c07aa397`的19键停写交付进入原清单、审查记录、Swift台账和必要属性表：11个计时身份（8 stored、1 init、2 computed）实读版为`1954156beed70c51544dc985b79ecbc5f61eac46`；8个原Kuhn getter保留旧全文及旧版本未知历史，本次新阅读版分别为HistoryStore `7ae562053943a2744860aa7b343aaafd252da70a`、HistoryView `4764a1ec66dba63f5022966616dfed93debbcc8b`、Eyedropper `33b62b09ec7b0cb5cefcf64830eb43d7353d8a6a`。新增声明和源文件数均不变，无新增源码故障或量测完成；源码输入与两份Swift索引头部一致，复用既有索引及CodeGraph，不重建。
 
@@ -13,38 +15,50 @@ Noether线程`01a24aa0-3fa9-72b3-8a58-e630c07aa397`的19键停写交付进入原
 
 ### 全语言完整键分类（本轮原表实数）
 
-以下合计来自主Swift清单12,902项及原非Swift清单1,324项，共431个有记录文件、14,226个完整身份；非Swift表内另列的31项Swift工具不重复计入主Sources。表中有体、初始化闭包与顶层均为语法分类，第三方只记录已有来源、文件版和许可分类，不新增第三方逐体审阅结论。普通stored归入无执行体声明，有体stored_closure单列；下方旧日期数字保留历史。
+以下合计来自主Swift清单12,908项及原非Swift清单1,397项，共434个有记录文件、14,305个完整身份；非Swift表内另列的104项Swift工具不重复计入主Sources。表中有体、初始化/存储闭包与顶层均按原字段分类，第三方只记录已有来源、文件版和许可分类，不新增第三方逐体审阅结论。普通stored归入无执行体声明，有体stored_closure单列；下方旧日期数字保留历史。
 
-| 语言与范围 | 有记录文件 | 完整键 | 有体函数/方法 | 执行属性computed/observed | 有体初始化闭包 | 顶层执行 | 无执行体声明 |
+| 语言与范围 | 有记录文件 | 完整键 | 有体函数/方法 | 执行属性computed/observed | 有体初始化/存储闭包 | 顶层/入口登记 | 无执行体声明 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Swift主Sources | 348 | 12,902 | 4,733 | 1,981 | 87 | 0 | 6,101 |
-| Swift工具 | 2 | 31 | 1 | 0 | 1 | 2 | 27 |
+| Swift主Sources | 348 | 12,908 | 4,733 | 1,981 | 85 | 0 | 6,109 |
+| Swift工具 | 5 | 104 | 20 | 1 | 9 | 5 | 69 |
 | C | 10 | 182 | 55 | 0 | 0 | 0 | 127 |
 | ObjC | 5 | 279 | 271 | 0 | 0 | 0 | 8 |
 | Python | 46 | 368 | 322 | 0 | 0 | 46 | 0 |
 | JavaScript | 10 | 451 | 441 | 0 | 0 | 10 | 0 |
 | Java | 1 | 2 | 1 | 0 | 0 | 1 | 0 |
 | Shell | 9 | 11 | 2 | 0 | 0 | 9 | 0 |
-| 合计 | 431 | 14,226 | 5,826 | 1,981 | 88 | 68 | 6,263 |
+| 合计 | 434 | 14,305 | 5,845 | 1,982 | 94 | 71 | 6,313 |
 
-| 来源口径 | 有记录文件 | 完整键 | 有体函数/方法 | 执行属性 | 有体初始化闭包 | 顶层执行 | 无执行体声明 |
+| 来源口径 | 有记录文件 | 完整键 | 有体函数/方法 | 执行属性 | 有体初始化/存储闭包 | 顶层/入口登记 | 无执行体声明 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| runtime（主Swift Sources及非Swift runtime） | 366 | 13,602 | 5,295 | 1,981 | 87 | 3 | 6,236 |
+| runtime（主Swift Sources及非Swift runtime） | 366 | 13,608 | 5,295 | 1,981 | 85 | 3 | 6,244 |
 | tool | 28 | 232 | 176 | 0 | 1 | 28 | 27 |
-| existing_test | 6 | 148 | 142 | 0 | 0 | 6 | 0 |
+| existing_test | 9 | 221 | 161 | 1 | 8 | 9 | 42 |
 | third_party | 24 | 233 | 209 | 0 | 0 | 24 | 0 |
 | historical_tool | 2 | 6 | 4 | 0 | 0 | 2 | 0 |
 | build | 5 | 5 | 0 | 0 | 0 | 5 | 0 |
 
-主Swift原表reviewed_revision/review_note空值均0，源码状态NEEDS_FIX为0；非Swift原表1,324项的这两个字段空值均0，NEEDS_FIX为0，未分类NOT_REVIEWED为0。后者135条NOT_REVIEWED全部为无体声明（C 127、ObjC 8），不是待读执行体。全表仍有52条Swift及12条非Swift NEEDS_MEASUREMENT；原24候选、原性能与UI待办照旧，字段齐备不新增运行量测结果。
+Java的`tools/icondump/IconDump.java`原Hooke全文包`exec-573b86ff-79eb-4ba1-8ccc-90446d2abed4`、阅读版`4ae7879bced4241bb1ef4273a81390ad501ecbc8`明确：`script/<top-level>`仅登记导入与类包装，没有额外静态初始化任务，真正入口仅`IconDump.main`。原表完整键和既有字段保留；上表71个script键含Java入口包装1键，真实顶层执行70项、Java本身0项，不把main之外再算一份执行代码。
+
+主Swift原表reviewed_revision/review_note空值均0，状态NEEDS_FIX为0；非Swift原表1,397项的这两个字段空值均0，NEEDS_FIX为5，均属下述3项遗留工具问题；未分类NOT_REVIEWED为0。后者135条NOT_REVIEWED全部为无体声明（C 127、ObjC 8），不是待读执行体。当前runtime自有执行体、执行属性、闭包和顶层没有未读或阅读身份/注记空缺；非runtime自有已知工具问题仍保留已读未改状态。全表仍有52条Swift及12条非Swift NEEDS_MEASUREMENT；原24候选、原性能与UI待办照旧，字段齐备不新增运行量测结果。
+
+三份AMD工具440行全文及历史直接调用链来自Noether的`AMD-TOOLS-READONLY`稳定包，正式线程`01a24aa0-3fa9-72b3-8a58-e630c07aa397`；inject/mcpui实际文件阅读版`a36785ea43ffd3862363680ee45d7686af3d24fc`，mirror版`c03f4f9e3e28a12f44cb287e7c8c96eea7804f88`。73个完整键分别20/29/24：函数/构造体19、computed 1、stored_closure 8、顶层3、stored 42；其中flagsOf是保存后同步调用的闭包，3个serial立即执行，4个filter/compactMap在局部初始化中同步消费。原64键映射及obj误分类历史保留，新增9键直接复用该全文包，不新增阅读人或运行结论。
+
+| 遗留工具源码问题 | NEEDS_FIX完整键（均位于apps/FrsetNext/tools） | 行动 |
+| --- | --- | --- |
+| amd_inject_smoke单CSD的AMD_KEY只记1条、AMD_FOCUS只记5条，统一要求至少6条 | amd_inject_smoke/main.swift：`-/script/<top-level>/<top-level>`；`InjectSmoke/func/summary/func summary()` | 已读未改，保留旧工具 |
+| amd_mcpui_probe的lines在global reader写入、主线程读取，缺同步 | amd_mcpui_probe/main.swift：`-/script/<top-level>/<top-level>`；`-/var/lines/var lines: [String]` | 已读未改，不运行探针 |
+| amd_mirror_smoke的summary完整条件与exit只看enqueued不一致 | amd_mirror_smoke/main.swift：`-/script/<top-level>/<top-level>` | 已读未改，不恢复已删依赖 |
+
+原A/B的正式agent_id未从现有包元数据取得；已有A/B文件路径、完整身份、实际阅读版和具体证据继续保留，本次未继续会话搜索。上表3项不计当前App故障。Swift 63条声明分类、C/ObjC 135条声明分类、第三方233项与生成PNG资源另列；不以已分类声明或第三方来源记录新增自有执行体阅读数。
 
 ### 表外、第三方与生成资源边界
 
 - 第三方233项单列：`tools/mtapy` 20个Python文件199项，复用既有来源证据；`.agents/skills/lieflat-charts` 4个JavaScript文件34项（30个函数/回调、4个顶层），保留独立作者、PolyForm Noncommercial许可及安装来源。以上不归为项目自有应用实现。
 - `apps/FrsetNext/Vendor/ocr/{onnxruntime_c_api.h,onnxruntime_ep_c_api.h,onnxruntime_error_code.h}` 为3份Microsoft/MIT第三方头，已记文件版`e7facb517cd3fc10a446030a855c7101454bc111`；头内声明数量未统计，记未知，不填0，不并入上述182条C键。
 - `apps/FrsetNext/Sources/FrsetStatsBar/frset_runcat_frames.c` 的10段RunCat Neo/Apache-2.0预生成PNG按资源分类，不增报函数；该文件2个访问函数仍归项目自有runtime。生成资源数量与声明数量分别记载。
-- `apps/FrsetNext/tools/{amd_inject_smoke,amd_mcpui_probe,amd_mirror_smoke}/main.swift` 是当前原表外的3个Swift工具源码；缺少表内完整声明身份、执行种类数量及对应阅读版记录，保留为表外证据范围，不以CodeGraph入图替代审阅记录。另1份入图YAML属于Skill配置，无执行入口。
-- CodeGraph复用当前状态：426文件、17,712节点、41,716边，Index is up to date；9份Shell和3份ORT头未入图。主Swift符号索引与模块规模头部仍为348文件、128,637行、12,902声明、4,785函数类，资料字段补证未改变源码输入，不重建索引。
+- `apps/FrsetNext/tools/{amd_inject_smoke,amd_mcpui_probe,amd_mirror_smoke}/main.swift` 已按existing_test收录原非Swift表；主构建build.sh只采Sources，两smoke的Channel/Decoder依赖在`13c6769a5270a6b6491bb9375da003b9d2833e4c`已删除，不恢复或运行旧工具。mcpui的本机adb、外接设备/root/helper APK及远端进程退出状态未采样。另1份入图YAML属于Skill配置，无执行入口。
+- CodeGraph本次实际同步2个生成器文件、68节点，5.3秒exit0；随后status为426文件、17,712节点、41,716边，Index is up to date。9份Shell和3份ORT头未入图。主Swift符号索引与模块规模头部按原入口更新为348文件、128,637行、12,908声明、4,785函数类；产品源码与既有编译输入不变。
 
 ## 2026-12-07 非Swift原阅读身份字段归位
 

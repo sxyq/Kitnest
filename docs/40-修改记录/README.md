@@ -1,5 +1,11 @@
 # 40-修改记录
 
+## 2026-12-07 AMD工具证据与声明解析
+
+原生成器递归收录三份AMD遗留Swift工具并按`existing_test`分类，定向生成保留其他原记录。共享解析沿同一正式入口补同行多绑定、区分跨行if/guard条件体；Noether已读440行对应73个现行键，3项工具问题由5个`NEEDS_FIX`键承载，不改动或运行旧工具、不恢复其已删依赖。5个改动生成器函数按`d91d1010acd76f2f33a7b5c0bc7d80dbdbd34c9c+WORKTREE`完整复读，原阅读历史保留。
+
+主Sources仅StatsDataProvider净增6个stored身份、OCRHelper两个条件绑定重分类；复用B/24实际文件阅读证据，新增执行体0。原函数清单、审查记录、台账、属性表及两份Swift索引同步真实身份；当前Swift12,908键、原非Swift表1,397键，原量测及UI待办照旧。具体版本、入口与问题承载键见原源码说明和原表。
+
 ## 2026-12-06 非Swift审阅范围与工具证据补录
 
 沿既有审阅结果更新非Swift函数清单：补录`tools/func_table.py`的`read_csv`、`write_csv`当前版证据，归档`extract_ast_csv.py`两个函数与顶层执行，以及外部Skill的34个完整身份项并标为`third_party`。保留历史路径、原阅读版本与导入即执行属性；外部Skill项不归作项目自有实现。

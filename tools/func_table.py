@@ -376,10 +376,19 @@ def function_details(codes: list[str], start: int):
 
 def property_details(codes: list[str], start: int):
     """同一属性行保留完整访问器范围，不把体内声明当成员。"""
+    condition_start = start
+    while condition_start > 0 and codes[condition_start - 1].rstrip().endswith(","):
+        condition_start -= 1
+    conditional = re.match(r"\s*(?:if|guard|while)\b", codes[condition_start])
     end = start
     braces = parens = brackets = 0
     while end < len(codes):
         code = codes[end]
+        if conditional and "{" in code:
+            prefix = code[:code.index("{")]
+            if parens + prefix.count("(") - prefix.count(")") == 0 and brackets + prefix.count("[") - prefix.count("]") == 0:
+                header = "\n".join(codes[start:end] + [prefix])
+                return end, "stored", re.sub(r"\s+", " ", header.split("=", 1)[0]).strip(), ""
         braces += code.count("{") - code.count("}")
         parens += code.count("(") - code.count(")")
         brackets += code.count("[") - code.count("]")
@@ -441,8 +450,21 @@ def scan_file(path: str, rel: str):
                     parts.append(code[start:column])
                     start = column + 1
             parts.extend((code[start:closing], code[closing:]))
-        codes.extend(parts)
-        source_lines.extend([line] * len(parts))
+        for part in parts:
+            declaration = PROP_RE.match(part)
+            start = braces = parens = brackets = 0
+            prefix = part[:declaration.start(2)] if declaration else ""
+            for column, char in enumerate(part) if declaration else ():
+                braces += (char == "{") - (char == "}")
+                parens += (char == "(") - (char == ")")
+                brackets += (char == "[") - (char == "]")
+                if char == "," and braces == parens == brackets == 0 and re.match(
+                        r"\s*[A-Za-z_]\w*\s*(?:=|:)", part[column + 1:]):
+                    codes.append(prefix + part[start:column].lstrip() if start else part[:column])
+                    source_lines.append(line)
+                    start = column + 1
+            codes.append(prefix + part[start:].lstrip() if start else part)
+            source_lines.append(line)
     rows = []
     # 栈元素：(类型名, 进入时的深度)
     stack: list[tuple[str, int]] = []

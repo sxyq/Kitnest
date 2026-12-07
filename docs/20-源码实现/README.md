@@ -1,5 +1,15 @@
 # 20-源码实现
 
+## 2026-12-07 AMD遗留工具与原声明解析入口
+
+Noether的`AMD-TOOLS-READONLY`完整包（线程`01a24aa0-3fa9-72b3-8a58-e630c07aa397`，已停写）全文覆盖`apps/FrsetNext/tools/{amd_inject_smoke,amd_mcpui_probe,amd_mirror_smoke}/main.swift`共440行。前两文件实际阅读版为`a36785ea43ffd3862363680ee45d7686af3d24fc`，mirror为`c03f4f9e3e28a12f44cb287e7c8c96eea7804f88`。原非Swift清单按现有`existing_test`列20/29/24共73键：19个函数/构造体、1个computed、8个stored_closure、3个顶层、42个stored；闭包包括3个立即执行serial、1个保存后同步调用的flagsOf、4个同步filter/compactMap初始化。原64键的映射保留，`obj`原误分类与分支完整证据在原注记中保存，补入`outPipe`及已全文读取的8个分支局部绑定；不扩展到所有函数局部变量。
+
+三项未改问题按5个完整键保留`NEEDS_FIX`：inject顶层和summary的统一至少6条门槛不适用于仅1条的AMD_KEY和仅5条的AMD_FOCUS；mcpui顶层及lines存在global reader写入与主线程读取的数组数据竞争；mirror顶层exit只看enqueued，而summary还要求gotConfig和readyForDisplay。其他68键逐项保留实际已读实现与消费者。三者均为遗留独立工具，`build.sh`实际版`93ad7166ddbc7a7e0cade4ac3c20f33f903bfccb`只采Sources；两smoke依赖Channel/Decoder已在`13c6769a5270a6b6491bb9375da003b9d2833e4c`删除。原命令的当前依赖、mcpui设备/root/helper环境与远端进程退出状态另列未知，不归作当前App故障。
+
+原正式生成路径最小修改：`non_swift_func_table.scope_of/collect/main`分类三工具、递归app/tools并避免直属重复，`--files`保留非目标原行顺序及字段；共享`func_table.scan_file/property_details`按括号层级拆同行绑定，并区分跨行条件体与初始化闭包。5个改动函数完整体、真实入口和读写消费者已复读，实际阅读身份为`d91d1010acd76f2f33a7b5c0bc7d80dbdbd34c9c+WORKTREE`，旧版本及全文保留在原审查记录。
+
+主Sources语法影响仅2文件：StatsDataProvider的ChildRec/Acc净增6个stored身份，沿B的`monitor_stored_stats_provider_increment`与实际文件版`cc463efb53513bd522486d161a2791285464855d`初始化/累加/排名/输出证据；OCRHelper的image/crop沿24完整guard及直接消费、实际版`e7facb517cd3fc10a446030a855c7101454bc111`改为stored条件绑定。原合并签名证据留在审查记录与台账历史，新增执行体0。产品源码与既有编译输入不变，原量测TODO全部保留。
+
 ## 2026-12-06 工具读写与归档提取证据
 
 `tools/func_table.py`当前文件版`fbd615c678ac52405304b0a6f729d5d014d80cd1`补记`read_csv(path)`与`write_csv(path, rows, fieldnames)`。前者以`newline`保留CSV字段内换行；后者复用未变化记录的原始表示，只重写发生变化的记录。调用路径包括函数表生成器、台账与reconcile工具，均为离线串行资料处理。
