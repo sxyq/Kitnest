@@ -1029,7 +1029,7 @@ public final class ScreenshotManager: ObservableObject {
             Toast.show("截图已复制", icon: "checkmark.circle.fill")   // spec 13 §4：截图复制场景
             statusMessage = "已复制到剪贴板"
         case .ocr:
-            recognize(image)
+            recognize(image, historyPath: url.path)
         case .pin:
             PinnedScreenshotManager.shared.show(image: image)
             Toast.show("已钉在屏幕上", icon: "pin.fill")
@@ -1289,9 +1289,9 @@ public final class ScreenshotManager: ObservableObject {
     // MARK: OCR
 
     /// 识别一张图（结果写入 ocrText，并广播给剪贴板等模块）
-    public func recognize(_ image: CGImage) {
+    public func recognize(_ image: CGImage, historyPath: String? = nil) {
         guard let data = ImageProcessor.pngData(image) else { HapticService.shared.perform(.operationFailed); return }
-        recognize(imageData: data)
+        recognize(imageData: data, historyPath: historyPath)
     }
 
     /// v139：动作条「翻译」——识字后直接打开结果窗的翻译页签（自动提取并翻译）
@@ -1312,7 +1312,10 @@ public final class ScreenshotManager: ObservableObject {
         recognize(imageData: data, forceWindow: true)
     }
 
-    public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false) {
+    public func recognize(imageData: Data, autoTranslate: Bool = false, forceWindow: Bool = false, inline: Bool = false,
+                          historyPath: String? = nil) {
+        // 在发布状态或启动异步任务前固定本次历史归属，避免取到后续截图的路径。
+        let requestHistoryPath = historyPath ?? lastHistoryPath
         isRecognizing = true
         statusMessage = nil
         Task { @MainActor in
@@ -1329,11 +1332,11 @@ public final class ScreenshotManager: ObservableObject {
                 }
                 if !text.isEmpty {
                     NotificationCenter.default.post(name: .tutorialScreenshotOCRCompleted, object: nil,
-                                                    userInfo: ["path": self.lastHistoryPath ?? ""])
+                                                    userInfo: ["path": requestHistoryPath ?? ""])
                     HapticService.shared.perform(.ocr)
                     CaptureEventBus.onTextRecognized?(text)
                     // v130（SnowShot 对齐）②：OCR 文本回填截图历史（历史窗可按文本搜索）
-                    if let p = self.lastHistoryPath {
+                    if let p = requestHistoryPath {
                         CaptureHistoryStore.shared.updateOCR(path: p, text: text)
                     }
                     // 弹出「原文对照 + 识别文本」结果窗（B5）

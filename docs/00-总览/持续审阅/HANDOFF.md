@@ -8,6 +8,8 @@ Lite全局父任务/依赖的权威快照仍为Full P00 `26bb3299e6675144c4c5b30
 
 ## Lite Store恢复子批
 
+- 台账安全预检子批已在远端 `f6dfe4f8e8d58ab6c0f6a08a1f39ee379b9fbc0f` 读回，留存原始4,306个台账行；不扩大其严格放行条件。
+
 `B-P01-LITE-STORE-RECOVERY` 从 `07fb3160` 应用存档补丁，目标源码SHA-256 `1e20e296c0dc25664d4aec2e33ffe9c8b23aac2ef8f6ac49602baf628ce6b126`。已更新Swift主表、历史台账坐标、符号索引与Capture模块记录；T-P01-LITE-CAPTURE-SQLITE为Dot Linux临时SQLite语义3/3，不是应用测试。以下离线事实保留为此前快照；Lite Store源码已不再停在P00。Full、本轮正式审阅指纹、审阅工具及macOS故障注入均须独立完成。
 
 ## 当前阻断与保存边界
@@ -56,7 +58,7 @@ ISS-CAP-001/002/003见补丁；macOS故障验收仍未运行。ISS-AUD-005是两
 
 原非Swift全量扫描缺172旧行、全语言/闭包/顶层缺口和CodeGraph验证仍分别开放。旧Lite台账工具在临时夹具中重现：`--strict` 返回1但删除历史行、写入待补占位；在不变生产表的副本上未重现删除。现有Lite工具默认只读，遵循 [定向重锚门禁](../../../tools/README.md#lite-台账写入门禁)，该门禁替代根工程指南旧命令。不自动写入新条目；宽范围逐体审阅、生成器与上下文指纹仍不由此工具完成。
 
-下一源码批次B-P01-002-LITE只读研究已完成，OCR源码未改：apply显式传url.path，CGImage入口透传，Data入口在Task前固定historyPath。它改变两方法签名，须明确受限适配器范围与身份迁移。ScreenshotManager变化会使Store上下文失效，应按真实影响复审。
+OCR子批 `B-P01-002-LITE` 已有实际源码改动：apply显式传url.path，CGImage入口透传，Data入口在Task前固定historyPath，教程通知及历史回填均使用该值。既有台账门禁不放宽。两方法签名迁移与受影响审阅状态见[迁移收据](LITE-OCR-IDENTITY-MIGRATION.json)；旧载荷仍为历史、未转为本轮通过。Store的updateOCR函数体及SQL未变，也未改其历史证据，调用者改为逐请求路径后的当前上下文复审仍开放。没有macOS运行，验收用可控的两次OCR逆序、已有截图来源与无路径对照。
 
 其他OCR来源契约ISS-CAP-004、Lite取消代际ISS-LITE-002、标注关闭/重开ISS-LITE-003、异常输入ISS-CAP-005、同步items死代码候选ISS-CAP-006分别开放。PERF-CAP-001的ImageIO仅为候选；没有画质变化或性能收益结论。
 
