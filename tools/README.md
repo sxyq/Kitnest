@@ -6,7 +6,7 @@
 |---|---|---|
 | `swift_fieldmd.py` | 解析 Swift `__swift5_fieldmd`/`__swift5_reflstr` 段：还原类型字段名与类型签名 | `python3 swift_fieldmd.py <arm64-slice> <out.json>` |
 | `func_table.py` | **唯一解析器**：重生成函数清单 CSV（跨行字符串/块注释按状态剥离 + 属性访问器跳体 + 声明修饰符白名单 → owner/行号/成员口径不漂移） | `python3 tools/func_table.py`（`--check` 只统计） |
-| `rebuild_ledger.py` | **台账重建**：行号重锚 + 重命名 + 补新增函数（证据从 `EVIDENCE` 取，占位文案可回填）+ 移除源码已删函数；不自动编证据，`--strict` 下缺证据直接失败 | `python3 tools/rebuild_ledger.py --strict` |
+| `rebuild_ledger.py` | Lite 历史台账安全预检；不补造证据、不增删行，默认只读 | `python3 tools/rebuild_ledger.py --check --files <Sources相对路径>` |
 | `symbol_index_md.py` | 把函数清单 CSV 渲染成 `docs/00-总览/符号索引.md` | `python3 tools/symbol_index_md.py apps/FrsetNext/Sources <csv> docs/00-总览/符号索引.md` |
 | `swift_catalog.py` | 重生成 `docs/00-总览/模块依赖图.md`（模块规模 + 跨模块顶层类型引用边；成员口径复用 `func_table`） | `python3 tools/swift_catalog.py` |
 | `symbol_index.py` | 逐声明 CSV（含结束行/体行数，供深读对账；口径同 `func_table`） | `python3 tools/symbol_index.py apps/FrsetNext/Sources <out.csv>` |
@@ -48,3 +48,7 @@ otool -tV -arch arm64 /Applications/Frset.app/Contents/MacOS/Frset > /tmp/disasm
 # demangle
 /Library/Developer/CommandLineTools/usr/bin/swift-demangle '$s5Frset16ClipboardManagerC'
 ```
+
+### Lite 台账写入门禁
+
+本节替代根工程指南中的旧 Lite `--strict` 重建示例；该命令不再自动写入或补新函数。经人工确认改动前的 Swift 主表来自固定 Git 提交后，传入 `--strict --prior-inventory <旧主表> --files <Sources 相对路径>` 先预检；只在单写入者且前后无并行改表时，明确加 `--apply`。工具复核两个输入与台账未变，只重锚唯一同签名的坐标，不核验引用提交来源、不证明当前执行体或审阅有效。新函数、重载歧义、签名迁移与缺证据必须另行审核，不启动旧全量重建补位。

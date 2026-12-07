@@ -1,35 +1,28 @@
 #!/usr/bin/env python3
-"""重建函数审阅台账：行号重锚 + 补新增函数 + 处理重命名/删除。
+"""保护 Lite 历史审阅台账；默认只读，不把坐标当成执行体身份。
 
-为什么需要它
-------------
-`函数审阅台账.csv` 是**人工撰写证据**的产物（每条 evidence 写清"为什么留"），
-但它的坐标（line）会随每次改码漂移。以前靠手工维护，结果 202 条行号过期、
-v249–v260 新增函数整批漏账。本脚本只做机械部分：
+旧台账没有签名，Lite Swift 主表没有 has_body。本工具仅检查函数坐标，
+不补造审阅证据、判定声明是否有体、生成新条目或自动迁移旧名/路径。
+唯一允许写入的是：在指定文件内，明确提供改动前的主表，三处简键各唯一，
+旧坐标匹配，且前后主表签名完全相同，才只改旧行的 line 字段。
+历史 evidence/RENAMES 字典保留供人工核查，不再作为自动写入依据。
 
-  · 行号重锚：按 (file, owner, kind, name) 分组，组内按旧行号顺序与清单行号顺序
-    一一对齐（同 owner 同名的重载不会互相吸行）；
-  · 重命名：RENAMES 里登记的旧名 → 新名；
-  · 补新增：清单里有、台账里没有的函数，按 EVIDENCE 补证据；缺证据时用占位文案
-    并打印 `??`（`--strict` 下直接失败，防止"待补证据"混进主线）；
-  · 丢弃：源码里已不存在的函数（真删）从台账移除。
-
-不做什么
---------
-不自动编造 evidence。新增函数的"为什么留"必须由人读源码后写进 EVIDENCE，
-否则宁可在 `--strict` 下报红，也不要让台账变成一张没有信息量的表。
-
-用法
-----
-    python3 tools/rebuild_ledger.py            # 重建并打印统计
-    python3 tools/rebuild_ledger.py --strict   # 有缺证据条目时返回 1（闸门用）
+用法：
+  python3 tools/rebuild_ledger.py --check --files Features/Example.swift
+  python3 tools/rebuild_ledger.py --strict --prior-inventory BEFORE.csv --files Features/Example.swift
+  # 完成只读验证后，显式加 --apply；任何未证明映射都不写。
 """
 from __future__ import annotations
 
+import argparse
 import collections
 import csv
+import io
 import os
+from pathlib import Path
+import stat
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV = os.path.join(ROOT, "docs", "00-总览", "数据表", "FrsetNext-函数清单.csv")
@@ -2926,116 +2919,163 @@ EVIDENCE.update({
         "节日、节气及既有文本优先级保持",
 })
 
-def main() -> int:
-    strict = "--strict" in sys.argv
+LEDGER_FIELDS = ("module", "file", "owner", "name", "kind", "line", "status", "evidence")
+INVENTORY_FIELDS = ("module", "file", "owner", "kind", "name", "signature", "line",
+                    "lines", "complexity", "feature_id", "doc_path", "perf_priority",
+                    "review_status", "reviewed_revision", "review_note", "action",
+                    "measurement", "perf_issue")
+KEY_FIELDS = ("file", "owner", "kind", "name")
+HISTORICAL_STATES = frozenset({"KEEP", "REVIEWED_OK", "FIXED", "VERIFIED", "NEEDS_MEASUREMENT", "NEEDS_FIX"})
 
-    inv = list(csv.DictReader(open(CSV, encoding="utf-8-sig")))
-    led = list(csv.DictReader(open(LED, encoding="utf-8-sig")))
 
-    by_name = collections.defaultdict(list)
-    for r in inv:
-        by_name[(r["file"], r["owner"], r["kind"], r["name"])].append(int(r["line"]))
-    for k in by_name:
-        by_name[k].sort()
+def read_snapshot(path, required, *, exact=False):
+    """Parse strict records and retain their exact raw text for surgical edits."""
+    raw = Path(path).read_bytes()
+    text = raw.decode("utf-8-sig")
+    lines = io.StringIO(text, newline="").readlines()
+    reader = csv.reader(lines, strict=True)
+    header = tuple(next(reader, ()))
+    if len(set(header)) != len(header) or not set(required) <= set(header) or (exact and header != required):
+        raise ValueError(f"{path}: CSV header does not match the expected Lite schema")
+    end = reader.line_num
+    header_text = "".join(lines[:end])
+    records = []
+    for values in reader:
+        begin, end = end, reader.line_num
+        if len(values) != len(header):
+            raise ValueError(f"{path}:{end}: wrong number of CSV fields")
+        row = dict(zip(header, values))
+        if any(not row[k].strip() for k in KEY_FIELDS) or not row["line"].isascii() or not row["line"].isdecimal() or int(row["line"]) < 1:
+            raise ValueError(f"{path}:{end}: invalid key fields or line number")
+        records.append((row, "".join(lines[begin:end])))
+    return raw, header_text, records
 
-    # 重载（同 owner 同名多条）按旧行号顺序与清单行号顺序一一对齐，
-    # 否则两条台账会同时吸到最近的那一行（v259 实测 7 组）。
-    grouped = collections.defaultdict(list)
-    for idx, r in enumerate(led):
-        name = r["name"]
-        key = (r["file"], r["owner"], r["kind"], name)
-        # v263：文件 / 类型改名后，旧台账行要按新键归组，否则整段被当成
-        # 「源码已无此函数」丢掉，再以占位证据重新加入。
-        # 2026-11-25（函数审查 NEEDS_FIX 落实）：两处修复——
-        #   ① `_NAME_ALIASES[0][1] if False else key[3]` 是恒取 key[3] 的死表达式，删掉；
-        #   ② Shelf→Curtain 改名只作用于**旧台账里的迁移期残留**（名字仍含 Shelf 或
-        #      文件在旧 Shelf 路径下）。v263 之后源码早已没有 Shelf 前缀，对现在新增的
-        #      台账行无条件 replace 会静默改写无关函数名（如未来出现的 MyShelfBar）。
-        key = (_PATH_ALIASES.get(key[0], key[0]), key[1], key[2], key[3])
-        legacy_shelf = ((key[3] is not None and "Shelf" in key[3]) or
-                        (key[0] is not None and "Shelf" in key[0]))
-        if legacy_shelf:
-            key = (key[0], key[1], key[2],
-                   key[3].replace("ScreenshotShelfController", "ImageCurtainController")
-                         .replace("Shelf", "Curtain"))
-        if (r["file"], r["owner"], name) in RENAMES:
-            name = RENAMES[(r["file"], r["owner"], name)]
-            key = (r["file"], r["owner"], r["kind"], name)
-        grouped[key].append((int(r["line"]), idx))
 
-    out = []
-    renamed = reanchored = dropped = 0
-    for key, items in grouped.items():
-        items.sort()
-        cand = by_name.get(key, [])
-        if not cand:
-            dropped += len(items)
-            print("  -- 源码已无此函数，台账移除:", key[0], key[3])
+def grouped_callables(records, files):
+    groups = collections.defaultdict(list)
+    for index, (row, _) in enumerate(records):
+        if row["kind"] in FUNC_KINDS and (not files or row["file"] in files):
+            groups[tuple(row[k] for k in KEY_FIELDS)].append((index, row))
+    return groups
+
+
+def inspect_scope(current, ledger, prior, files):
+    current_by_key = grouped_callables(current, files)
+    ledger_by_key = grouped_callables(ledger, files)
+    prior_by_key = grouped_callables(prior, files) if prior is not None else {}
+    issues = []
+    planned = {}
+    coordinate_only = proved = 0
+    for file in sorted(files - {key[0] for key in current_by_key}):
+        issues.append(((file,), "no current callable in selected file"))
+    if not current_by_key and not files:
+        issues.append(((), "the current inventory has no callable"))
+    for key in sorted(prior_by_key.keys() - current_by_key.keys()):
+        issues.append((key, "present in prior inventory but absent now; removal/rename needs manual review"))
+    for key, candidates in current_by_key.items():
+        historical = ledger_by_key.get(key, ())
+        if len(candidates) != 1 or len(historical) > 1:
+            issues.append((key, "ambiguous legacy key; never use line/order as identity"))
             continue
-        dropped += max(0, len(items) - len(cand))
-        for slot, (old_line, idx) in enumerate(items[:len(cand)]):
-            r = dict(led[idx])
-            name = r["name"]
-            if (r["file"], r["owner"], name) in RENAMES:
-                name = RENAMES[(r["file"], r["owner"], name)]
-                renamed += 1
-            new_line = cand[slot]
-            if new_line != old_line:
-                reanchored += 1
-            if legacy_shelf:
-                name = name.replace("ScreenshotShelfController", "ImageCurtainController").replace("Shelf", "Curtain")
-            r["name"] = name
-            r["file"] = _PATH_ALIASES.get(r["file"], r["file"])
-            r["line"] = str(new_line)
-            out.append(r)
-
-    covered = {(r["file"], r["owner"], r["kind"], r["name"], int(r["line"])) for r in out}
-    added = 0
-    no_evidence = []
-    for r in inv:
-        if r["kind"] not in FUNC_KINDS:
+        if not historical:
+            issues.append((key, "missing legacy row; no evidence can be assigned automatically"))
             continue
-        key = (r["file"], r["owner"], r["kind"], r["name"], int(r["line"]))
-        if key in covered:
+        _, now = candidates[0]
+        index, old = historical[0]
+        if (not old["evidence"].strip() or old["evidence"].lstrip().startswith("待补证据")
+                or old["status"].strip() not in HISTORICAL_STATES):
+            issues.append((key, "missing usable historical evidence; manual review required"))
             continue
-        ev = EVIDENCE.get((r["file"], r["name"]))
-        if not ev:
-            ev = "待补证据：新增函数，尚未逐个读源码填写"
-            no_evidence.append((r["file"], r["owner"], r["name"]))
-        out.append({"module": r["module"], "file": r["file"], "owner": r["owner"],
-                    "name": r["name"], "kind": r["kind"], "line": r["line"],
-                    "status": "KEEP", "evidence": ev})
-        added += 1
+        if prior is None:
+            if old["line"] == now["line"]:
+                coordinate_only += 1
+            else:
+                issues.append((key, "coordinate changed; prior inventory from a pinned commit required"))
+            continue
+        previous = prior_by_key.get(key, ())
+        if len(previous) != 1:
+            issues.append((key, "prior inventory does not give one unique identity"))
+            continue
+        _, old_source = previous[0]
+        sig = old_source["signature"]
+        if not sig.strip() or sig != now["signature"] or old_source["line"] != old["line"]:
+            issues.append((key, "prior signature or legacy coordinate does not match"))
+            continue
+        proved += 1
+        if old["line"] != now["line"]:
+            planned[index] = now["line"]
+    return coordinate_only, proved, planned, issues
 
-    out.sort(key=lambda r: (r["file"], int(r["line"])))
-    # 回填：上一次用占位文案落盘的条目，若现在 EVIDENCE 已补上，直接改写。
-    # （否则补完证据重跑脚本也修不好那条，只能手工动 CSV。）
-    backfilled = 0
-    for r in out:
-        if r["evidence"].startswith("待补证据"):
-            ev = EVIDENCE.get((r["file"], r["name"]))
-            if ev:
-                r["evidence"] = ev
-                backfilled += 1
 
-    with open(LED, "w", newline="", encoding="utf-8-sig") as fh:
-        w = csv.DictWriter(fh, fieldnames=["module", "file", "owner", "name",
-                                           "kind", "line", "status", "evidence"])
-        w.writeheader()
-        w.writerows(out)
+def serialize_reanchors(original, header, records, planned):
+    output = [header]
+    for index, (row, record) in enumerate(records):
+        if index not in planned:
+            output.append(record)
+            continue
+        eol = "\r\n" if record.endswith("\r\n") else "\n" if record.endswith("\n") else "\r" if record.endswith("\r") else ""
+        buf = io.StringIO(newline="")
+        values = dict(row, line=planned[index])
+        csv.DictWriter(buf, fieldnames=LEDGER_FIELDS, lineterminator="\r\n").writerow(values)
+        output.append(buf.getvalue()[:-2] + eol)
+    body = "".join(output).encode("utf-8")
+    return b"\xef\xbb\xbf" + body if original.startswith(b"\xef\xbb\xbf") else body
 
-    funcs = sum(1 for r in inv if r["kind"] in FUNC_KINDS)
-    print(f"台账 {len(led)} → {len(out)}；函数 {funcs}；重命名 {renamed}；"
-          f"行号重锚 {reanchored}；新增 {added}；移除 {dropped}；回填证据 {backfilled}")
 
-    if no_evidence:
-        print(f"\n✗ 有 {len(no_evidence)} 条新增函数缺证据（请补 EVIDENCE）：")
-        for f, o, n in no_evidence:
-            print(f"  {f}  {o}.{n}")
-        if strict:
+def replace_checked(path, original, updated):
+    target = Path(path)
+    if target.is_symlink() or not target.is_file():
+        raise ValueError(f"{path}: refusing to update a symlink or non-file")
+    mode = stat.S_IMODE(target.stat().st_mode)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            os.fchmod(stream.fileno(), mode)
+            stream.write(updated)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if target.is_symlink() or target.read_bytes() != original:
+            raise ValueError(f"{path}: ledger changed during validation; nothing replaced")
+        os.replace(temporary, target)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--files", nargs="+", default=[], metavar="SOURCE")
+    parser.add_argument("--prior-inventory", metavar="BEFORE_CSV")
+    parser.add_argument("--strict", action="store_true", help="reject unproven mapping and unavailable evidence")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="read-only; report coordinates without claiming review")
+    mode.add_argument("--apply", action="store_true", help="apply only proved line edits in selected files")
+    args = parser.parse_args(argv)
+    if args.apply and (not args.strict or not args.files or not args.prior_inventory):
+        parser.error("--apply requires --strict, --files and --prior-inventory")
+    try:
+        current_raw, _, current = read_snapshot(CSV, INVENTORY_FIELDS, exact=True)
+        raw, header, ledger = read_snapshot(LED, LEDGER_FIELDS, exact=True)
+        prior = read_snapshot(args.prior_inventory, INVENTORY_FIELDS, exact=True) if args.prior_inventory else None
+        coords, proved, planned, issues = inspect_scope(current, ledger, prior[2] if prior else None, set(args.files))
+        print(f"coordinate-only={coords}; signature-linked={proved}; planned-line-edits={len(planned)}; unresolved={len(issues)}")
+        for key, why in issues:
+            print(f"  {key!r}: {why}", file=sys.stderr)
+        if issues or (args.strict and coords):
+            print("Preflight rejected; ledger was not modified.", file=sys.stderr)
             return 1
-        print("  （非 --strict 模式：已写占位文案）")
-    return 0
+        if args.apply and planned:
+            if Path(CSV).read_bytes() != current_raw or Path(args.prior_inventory).read_bytes() != prior[0]:
+                raise ValueError("an inventory changed during validation; nothing replaced")
+            replace_checked(LED, raw, serialize_reanchors(raw, header, ledger, planned))
+            print(f"Updated {len(planned)} line coordinates; no rows added or removed.")
+        else:
+            print("No files modified.")
+        return 0
+    except (OSError, UnicodeError, csv.Error, ValueError) as error:
+        print(f"Ledger preflight failed: {error}", file=sys.stderr)
+        return 2
 
 
 EVIDENCE.update({

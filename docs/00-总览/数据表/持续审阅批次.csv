@@ -2,4 +2,5 @@ batch_id,variant,parent_commit,state,scope,test_ids,confirmed_commit,next_step
 B-P00-001,lite,94e25f6199fce6719b327b705be1cc2474bd6394,REMOTE_CONFIRMED,固定基线、任务全文、任务/文件/文档清单和控制入口,T-P00-TREE-LITE;T-P00-ENV-LITE,1caefe4e5f02ca199cd81b127343978b3bd788d8,已读回ref/parent/tree；P01未交付。
 B-P01-001-LITE,lite,1caefe4e5f02ca199cd81b127343978b3bd788d8,BLOCKED,整体P01未闭合；CaptureHistoryStore恢复已单列子批；审阅工具与当轮正式记录待恢复。,,,先确认Lite恢复子批，再恢复adapter及实时审阅证据；不继承离线候选计数。
 B-RECOVERY-001-LITE,lite,1caefe4e5f02ca199cd81b127343978b3bd788d8,REMOTE_CONFIRMED,恢复控制检查点及SHA核对的Store补丁；业务源码/原主表未应用,,07fb31601df2e544a6b5f611ed5aa1de27421c71,业务源码随后由独立Store恢复子批应用；此检查点自身没有应用源码。
-B-P01-LITE-STORE-RECOVERY,lite,07fb31601df2e544a6b5f611ed5aa1de27421c71,PREPARED,恢复CaptureHistoryStore四处改动，同步现有表格/索引/记录，SQLite临时库语义探针。,T-P01-LITE-CAPTURE-SQLITE,,以非强推更新专项ref并读回；后续验证macOS并恢复Lite adapter。
+B-P01-LITE-STORE-RECOVERY,lite,07fb31601df2e544a6b5f611ed5aa1de27421c71,REMOTE_CONFIRMED,恢复CaptureHistoryStore四处改动，同步现有表格/索引/记录，SQLite临时库语义探针。,T-P01-LITE-CAPTURE-SQLITE,0ecac621d9338d3cdfbaaf35a79f725a03aa3c41,已读回Lite专项ref；macOS与正式执行体审阅仍待完成。
+B-P01-LITE-LEDGER-PREFLIGHT,lite,0ecac621d9338d3cdfbaaf35a79f725a03aa3c41,PREPARED,旧台账严格预检失败前不写；只允许按唯一同签名证明定向重锚并保留历史。,T-P01-LITE-LEDGER-PREFLIGHT;T-P01-LITE-LEDGER-REAL-CHECK;T-P01-LITE-RECONCILE,,总控独立复核并读回专项提交；继续做签名迁移和当前执行体验证，不整体关闭P01。

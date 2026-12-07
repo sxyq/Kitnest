@@ -54,7 +54,7 @@ Full最后刷新由audit_infrastructure离线前实际执行；requirements的�
 
 ISS-CAP-001/002/003见补丁；macOS故障验收仍未运行。ISS-AUD-005是两生成器定向人工证据/范围保留，006/007是新helper在内部复查发现的失效与空ID缺陷；ISS-AUD-008是新Lite适配接入时的缺Capture防覆盖漏洞。以上工具修复曾在本地通过回归，尚未保存在本远端源码树。
 
-原非Swift全量扫描缺172旧行、Full旧strict契约、全语言/闭包/顶层缺口、CodeGraph不可用仍分别开放。Lite旧台账生成器可删未匹配历史行且strict报错前先写盘，本轮不得调用。
+原非Swift全量扫描缺172旧行、全语言/闭包/顶层缺口和CodeGraph验证仍分别开放。旧Lite台账工具在临时夹具中重现：`--strict` 返回1但删除历史行、写入待补占位；在不变生产表的副本上未重现删除。现有Lite工具默认只读，遵循 [定向重锚门禁](../../../tools/README.md#lite-台账写入门禁)，该门禁替代根工程指南旧命令。不自动写入新条目；宽范围逐体审阅、生成器与上下文指纹仍不由此工具完成。
 
 下一源码批次B-P01-002-LITE只读研究已完成，OCR源码未改：apply显式传url.path，CGImage入口透传，Data入口在Task前固定historyPath。它改变两方法签名，须明确受限适配器范围与身份迁移。ScreenshotManager变化会使Store上下文失效，应按真实影响复审。
 
@@ -82,7 +82,7 @@ git -c core.whitespace=cr-at-eol diff --check
 
 若从P00表重做或索引确已失效，再按原流程运行Full的rebuild_ledger、symbol_index_md和swift_catalog；旧--strict未实现有效严格契约，退出0不能替代人工字段保留对比。Full非Swift必须保持上述定向范围。
 
-Lite：
+Lite：坐标预检 `python3 -B tools/rebuild_ledger.py --check --files Features/Capture/History/CaptureHistoryStore.swift` 已在实际表只读验证。其余命令仅在下述完整适配器实际恢复后使用。
 ```bash
 python3 -B -m unittest discover -s tests -p 'test_lite_review_adapter.py' -v
 python3 -B tests/capture_history_sqlite_semantics.py

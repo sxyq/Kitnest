@@ -8,7 +8,7 @@
 | `FrsetNext-函数清单.csv` | **Swift 声明清单**（属性 + 函数）。列：`module,file,owner,kind,name,signature,line,lines,complexity,feature_id,doc_path,perf_priority,review_status,reviewed_revision,review_note,action,measurement,perf_issue`；`signature` 为声明到 `{` 前的归一化文本，用于区分同名重载 | `python3 tools/func_table.py`（唯一解析器，勿手改） |
 | `FrsetNext-函数清单-非Swift.csv` | **非 Swift 索引**：`language,file,owner,kind,name,line,lines`，覆盖 `FrsetStatsBar/*.m`（ObjC 方法 + 内嵌 C 函数）、`*.c`、`tools/*.py`。声明级定位，不参与 Swift 台账对账 | `python3 tools/non_swift_func_table.py`（生成物） |
 | `函数审查记录.csv` | **逐函数审查结论的来源**（人工维护）：`file,owner,name,signature,review_status,reviewed_revision,review_note,action,measurement,perf_issue`。生成时按 `file+owner+name+signature` 合并进函数清单；同名多行禁止按名字回退（防虚报已读） | 人工阅读源码后追加；状态取值 `NOT_REVIEWED / REVIEWED_OK / NEEDS_MEASUREMENT / NEEDS_FIX / FIXED / VERIFIED` |
-| `函数审阅台账.csv` | 逐函数审阅结论（KEEP/UNSURE + 调用点证据） | 人工审阅后维护；行号随 `func_table.py` 重跑重锚（`rebuild_ledger.py --strict`） |
+| `函数审阅台账.csv` | 逐函数审阅结论（KEEP/UNSURE + 调用点证据） | 保留历史行；`rebuild_ledger.py --check --files …` 默认只读，显式写入只允许重锚唯一签名对应的坐标 |
 | `预览窗口排查.csv` | 全部自建窗体、附属弹层、系统文件面板与提示框的目录及问题记录（136 行登记） | 随窗口源码改动和用户反馈持续更新（手写） |
 | `2026-10-20-个性化覆盖核对.csv` | 个性化设置项接入核对 | 一次性证据（勿扩） |
 | `UI与架构审计清单.csv`、`源文件分层与组件画像.csv` | UI 架构审计产物（层级违规/组件切片） | `python3 tools/ui_arch_audit.py` 产出（勿手改） |
@@ -33,7 +33,7 @@
   （声明级索引，274 条：objc 169 / c 53 / python 52）。两份表不合并、不互相换算总数；
   说「全项目函数数」时必须分别报「Swift 4,542（函数类声明）/ 非 Swift 274（声明级）」。
   ② 函数体内的嵌套函数（如 `func both(...)`）按设计不入表，只算所属的外层函数。
-  ③ 非 Swift 索引是正则声明级扫描：ObjC 宏生成的方法、C 静态内联可能漏记，不当作审查台账。
+  ③ 非 Swift 索引是正则声明级扫描：ObjC 宏生成的方法、C 静态内联可能漏记，不当作审查台账。旧全量生成器默认不扫描 `tests/`；本批用其 `scan` 对两个台账工具和新回归测试做定向定位，保留其余行，不用旧全量生成器覆盖。
 - 符号索引 `docs/00-总览/符号索引.md` 由
   `python3 tools/symbol_index_md.py apps/FrsetNext/Sources docs/00-总览/数据表/FrsetNext-函数清单.csv docs/00-总览/符号索引.md` 生成，
   改代码后与 CSV 一起重跑。
@@ -46,7 +46,7 @@
   `file+owner+name+signature` 精确对号（同名多行禁止按名字回退）。非 Swift 348 条
   声明亦在记录里（signature 为空、按 file+owner+name 对应）。抽查方式：随机取记录
   与源码对质（本轮抽 4+5 条全对上）。
-- 三方对账：`python3 tools/rebuild_ledger.py --strict` → `python3 tools/reconcile.py`（函数清单 ↔ 台账 ↔ 符号索引/依赖图数字全部一致为全绿）。
+- Lite 台账：`python3 tools/rebuild_ledger.py --check --files <Sources 相对路径>` 仅检查坐标；改行号的单写入门禁见 [tools/README.md](../../../tools/README.md)。缺证据或歧义须另行复核。其他索引仍用 `python3 tools/reconcile.py` 独立检查。
 - `feature_id`/`doc_path` 两列由 `func_table.py` 按 `源码与文档映射.csv` 的**最长前缀匹配**自动填入；
   匹配不到的声明两列填 `未映射`（明确标注，不生成不存在的链接）。
   同名重载靠 `file + owner + kind + name` 定位，禁止只按函数名建映射。
@@ -65,7 +65,7 @@
 
 ```bash
 python3 tools/func_table.py
-python3 tools/rebuild_ledger.py --strict
+python3 tools/rebuild_ledger.py --check --files Features/Capture/History/CaptureHistoryStore.swift
 python3 tools/symbol_index_md.py apps/FrsetNext/Sources docs/00-总览/数据表/FrsetNext-函数清单.csv docs/00-总览/符号索引.md
 python3 tools/swift_catalog.py
 python3 tools/reconcile.py

@@ -113,7 +113,7 @@ def main() -> int:
                             f"（不只是行号漂移），例：{sorted(real_missing)[:3]}")
         elif missing or extra:
             problems.append(f"台账行号漂移 {len(missing)} 条（函数都在，坐标过期）"
-                            f"→ 跑 tools/rebuild_ledger.py")
+                            f"→ 先用 tools/rebuild_ledger.py 做只读定向检查")
 
     # 3) 符号索引头部
     decls = len(fresh)
@@ -153,12 +153,10 @@ def main() -> int:
         print("✗ 对账不通过：")
         for p in problems:
             print("  -", p)
-        print("\n修法（按顺序）：")
-        print("  1) python3 tools/func_table.py")
-        print("  2) python3 tools/rebuild_ledger.py --strict    # 行号重锚 + 补新函数证据")
-        print("  3) python3 tools/symbol_index_md.py apps/FrsetNext/Sources "
-              "docs/00-总览/数据表/FrsetNext-函数清单.csv docs/00-总览/符号索引.md")
-        print("  4) python3 tools/swift_catalog.py")
+        print("\n先定位受影响文件，不运行 Lite 旧的全量写入器：")
+        print("  1) 在同一范围核对 Swift 源文件及函数清单坐标，保留历史记录。")
+        print("  2) python3 tools/rebuild_ledger.py --check --files <Sources相对路径>    # 只读定向检查，写入门禁见 tools/README.md")
+        print("  3) 在隔离输出复核符号索引及详细模块图；仅同步经核对的范围。")
         return 1
 
     print(f"✓ 全绿：{files} 文件 / {decls:,} 声明（函数 {funcs:,}）/ 台账 {len(led):,} 条，"
